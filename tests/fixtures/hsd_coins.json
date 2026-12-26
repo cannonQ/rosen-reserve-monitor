@@ -1,0 +1,16 @@
+[
+ {
+  "version": 0,
+  "height": 358160,
+  "value": 58142121392,
+  "address": "hs1qmkedeud3es5qhs45k7ft64gpddld599t7c79jf",
+  "covenant": {
+   "type": 0,
+   "action": "NONE",
+   "items": []
+  },
+  "coinbase": false,
+  "hash": "3a2665f747ff65789a7dcfefecab187a220df82166e16e300de2604ba4a8a216",
+  "index": 1
+ }
+]

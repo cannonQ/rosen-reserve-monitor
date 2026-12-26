@@ -1,0 +1,61 @@
+{
+ "about": "A separate count of the bridge's Bitcoin traffic and of the rewards paid for it, from the event list and the Ergo reward transactions of 2026-12-24. Amounts in sats, RSN and eRSN in raw units.",
+ "traffic": {
+  "deposits": {
+   "count": 111,
+   "completed": 110,
+   "pending": 1,
+   "amount": 1028358357,
+   "to": {
+    "cardano": {
+     "count": 61,
+     "amount": 833346429
+    },
+    "ergo": {
+     "count": 49,
+     "amount": 193663928
+    },
+    "ethereum": {
+     "count": 1,
+     "amount": 1348000
+    }
+   },
+   "bridge_fee": 5856888,
+   "network_fee": 162255
+  },
+  "withdrawals": {
+   "count": 123,
+   "paid": 119,
+   "rejected": 4,
+   "amount": 838735703,
+   "from": {
+    "cardano": {
+     "count": 68,
+     "amount": 774338745
+    },
+    "ergo": {
+     "count": 50,
+     "amount": 63060522
+    },
+    "ethereum": {
+     "count": 1,
+     "amount": 1336436
+    }
+   },
+   "bridge_fee": 5098489,
+   "network_fee": 100559
+  },
+  "first": "2024-06-13"
+ },
+ "rewards": {
+  "events_with_reward": 229,
+  "totals": {
+   "watchers_RSN": 17157830,
+   "rsbtc_bridge_fee_wallet": 10934372,
+   "guards_RSN": 7354842,
+   "rsbtc_network_fee_wallet": 267266,
+   "watchers_eRSN": 118682992,
+   "guards_eRSN": 50871226
+  }
+ }
+}

@@ -1,0 +1,13 @@
+[
+ {
+  "policy_id": "2dbc49f682ad21f6d18705cf446f9f7a277731ab70ae21a454f888b2",
+  "asset_name": "7273425443",
+  "asset_name_ascii": "rsBTC",
+  "fingerprint": "asset16xtxrn9ql9ttxq2l72vdq8nhtgg3yja8798ymz",
+  "minting_tx_hash": "2e0af3365973b9820ae00a34b8af5e33117cce1c59b57d96e13f6d72b7633dae",
+  "total_supply": "2100000000000000",
+  "mint_cnt": 1,
+  "burn_cnt": 0,
+  "creation_time": 1717500428
+ }
+]

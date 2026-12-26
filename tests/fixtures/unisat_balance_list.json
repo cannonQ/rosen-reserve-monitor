@@ -1,0 +1,197 @@
+{
+ "code": 0,
+ "data": {
+  "detail": [
+   {
+    "rune": "MAGICINTERNETMONEY",
+    "runeid": "840000:45",
+    "spacedRune": "MAGIC•INTERNET•MONEY",
+    "amount": "285156",
+    "pendingReceive": "0",
+    "pendingSpend": "0",
+    "pendingBalance": "0",
+    "symbol": "🧙",
+    "divisibility": 0
+   },
+   {
+    "rune": "SIGMAROSENTECH",
+    "runeid": "923462:1746",
+    "spacedRune": "SIGMA•ROSEN•TECH",
+    "amount": "31000000",
+    "pendingReceive": "0",
+    "pendingSpend": "0",
+    "pendingBalance": "0",
+    "symbol": "$",
+    "divisibility": 2
+   },
+   {
+    "rune": "MEWROSENTECH",
+    "runeid": "923440:1446",
+    "spacedRune": "MEW•ROSEN•TECH",
+    "amount": "6499270731",
+    "pendingReceive": "0",
+    "pendingSpend": "0",
+    "pendingBalance": "0",
+    "symbol": "¤",
+    "divisibility": 2
+   },
+   {
+    "rune": "DOGGOTOTHEMOON",
+    "runeid": "840000:3",
+    "spacedRune": "DOG•GO•TO•THE•MOON",
+    "amount": "12665805416",
+    "pendingReceive": "0",
+    "pendingSpend": "0",
+    "pendingBalance": "0",
+    "symbol": "🐕",
+    "divisibility": 5
+   },
+   {
+    "rune": "ROSENTECH",
+    "runeid": "923489:1220",
+    "spacedRune": "ROSEN•TECH",
+    "amount": "15000000000",
+    "pendingReceive": "0",
+    "pendingSpend": "0",
+    "pendingBalance": "0",
+    "symbol": "֍",
+    "divisibility": 3
+   },
+   {
+    "rune": "ETHROSENTECH",
+    "runeid": "923462:1750",
+    "spacedRune": "ETH•ROSEN•TECH",
+    "amount": "110000000000",
+    "pendingReceive": "0",
+    "pendingSpend": "0",
+    "pendingBalance": "0",
+    "symbol": "Ξ",
+    "divisibility": 9
+   },
+   {
+    "rune": "BNBROSENTECH",
+    "runeid": "923462:1752",
+    "spacedRune": "BNB•ROSEN•TECH",
+    "amount": "360000000000",
+    "pendingReceive": "0",
+    "pendingSpend": "0",
+    "pendingBalance": "0",
+    "symbol": "⟐",
+    "divisibility": 9
+   },
+   {
+    "rune": "ADAROSENTECH",
+    "runeid": "923462:1745",
+    "spacedRune": "ADA•ROSEN•TECH",
+    "amount": "749837303200",
+    "pendingReceive": "0",
+    "pendingSpend": "0",
+    "pendingBalance": "0",
+    "symbol": "₳",
+    "divisibility": 6
+   },
+   {
+    "rune": "PAIDEIAROSENTECH",
+    "runeid": "923462:1755",
+    "spacedRune": "PAIDEIA•ROSEN•TECH",
+    "amount": "2000000000000",
+    "pendingReceive": "0",
+    "pendingSpend": "0",
+    "pendingBalance": "0",
+    "symbol": "P",
+    "divisibility": 4
+   },
+   {
+    "rune": "DOGEROSENTECH",
+    "runeid": "923462:1756",
+    "spacedRune": "DOGE•ROSEN•TECH",
+    "amount": "2100000000000",
+    "pendingReceive": "0",
+    "pendingSpend": "0",
+    "pendingBalance": "0",
+    "symbol": "Ð",
+    "divisibility": 6
+   },
+   {
+    "rune": "GLUONROSENTECH",
+    "runeid": "923462:1757",
+    "spacedRune": "GLUON•ROSEN•TECH",
+    "amount": "2500000000000",
+    "pendingReceive": "0",
+    "pendingSpend": "0",
+    "pendingBalance": "0",
+    "symbol": "⚛",
+    "divisibility": 9
+   },
+   {
+    "rune": "GIZMOIMAGINARYKITTEN",
+    "runeid": "865193:4006",
+    "spacedRune": "GIZMO•IMAGINARY•KITTEN",
+    "amount": "6157945114504",
+    "pendingReceive": "0",
+    "pendingSpend": "0",
+    "pendingBalance": "0",
+    "symbol": "😺",
+    "divisibility": 8
+   },
+   {
+    "rune": "FIROROSENTECH",
+    "runeid": "958568:3167",
+    "spacedRune": "FIRO•ROSEN•TECH",
+    "amount": "30000000000000",
+    "pendingReceive": "0",
+    "pendingSpend": "0",
+    "pendingBalance": "0",
+    "symbol": "ƒ",
+    "divisibility": 8
+   },
+   {
+    "rune": "QUACKSROSENTECH",
+    "runeid": "923462:1751",
+    "spacedRune": "QUACKS•ROSEN•TECH",
+    "amount": "40000000000000",
+    "pendingReceive": "0",
+    "pendingSpend": "0",
+    "pendingBalance": "0",
+    "symbol": "Q",
+    "divisibility": 6
+   },
+   {
+    "rune": "HNSROSENTECH",
+    "runeid": "975972:1441",
+    "spacedRune": "HNS•ROSEN•TECH",
+    "amount": "80000000000000",
+    "pendingReceive": "0",
+    "pendingSpend": "0",
+    "pendingBalance": "0",
+    "symbol": "H",
+    "divisibility": 6
+   },
+   {
+    "rune": "ERGROSENTECH",
+    "runeid": "923462:1754",
+    "spacedRune": "ERG•ROSEN•TECH",
+    "amount": "949935224691481",
+    "pendingReceive": "0",
+    "pendingSpend": "0",
+    "pendingBalance": "0",
+    "symbol": "Σ",
+    "divisibility": 9
+   },
+   {
+    "rune": "PUPSWORLDPEACE",
+    "runeid": "840000:41",
+    "spacedRune": "PUPS•WORLD•PEACE",
+    "amount": "4200000000000000000000",
+    "pendingReceive": "0",
+    "pendingSpend": "0",
+    "pendingBalance": "0",
+    "symbol": "P",
+    "divisibility": 18
+   }
+  ],
+  "height": 981447,
+  "start": 0,
+  "total": 17
+ }
+}

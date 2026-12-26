@@ -1,0 +1,207 @@
+"""Shared JSON GET/POST: retries, timeouts, per-host pacing, second-source fallback, strict parsing.
+
+JSON numbers with a fraction are parsed as Decimal, so no amount is ever a float.
+"""
+import json
+import re
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from decimal import Decimal, InvalidOperation
+
+from . import BadReply, SourceError
+
+USER_AGENT = "rosen-reserve-monitor/0"
+TIMEOUT = 45
+TRIES = 4
+BACKOFF = (3, 8, 20, 40)
+MIN_INTERVAL = 1.0
+SLOW_HOSTS = {"open-api.unisat.io": 2.0, "api.blockcypher.com": 2.0}
+
+NO_REDIRECT_HOSTS = set()    # hosts whose URL holds a key: a redirect would hand it on
+LOCAL_HOSTS = {"127.0.0.1", "localhost"}     # a request to these never leaves this machine: no proxy, no redirect
+
+_IPV4 = re.compile(r"(?<![0-9])(?<![0-9]\.)[0-9]{1,3}(?:\.[0-9]{1,3}){3}(?![0-9]|\.[0-9])")
+# hex groups with colons, as a word of their own; \n, \r and \t may stand before it as two characters, in a text that was quoted
+_COLONS = re.compile(r"(?:(?<![0-9A-Za-z_])|(?<=\\[nrt]))[0-9A-Fa-f]{0,4}(?:::?[0-9A-Fa-f]{1,4})+(?:::)?(?![0-9A-Za-z_])")
+
+_last_call = {}
+_sleep = time.sleep
+_clock = time.monotonic
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, "redirect refused", headers, fp)
+
+
+_open_local = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect).open
+_open_no_redirect = urllib.request.build_opener(_NoRedirect).open    # proxies as usual
+
+
+def _transport(url, body, headers, timeout):
+    """One HTTP exchange -> (status, bytes). Tests replace this."""
+    req = urllib.request.Request(url, data=body, headers=headers)
+    host = urllib.parse.urlsplit(url).hostname
+    send = _open_local if host in LOCAL_HOSTS else _open_no_redirect if host in NO_REDIRECT_HOSTS else urllib.request.urlopen
+    try:
+        with send(req, timeout=timeout) as resp:
+            return resp.status, resp.read()
+    except urllib.error.HTTPError as e:
+        return e.code, e.read()
+
+
+def _pace(host):
+    gap = SLOW_HOSTS.get(host, MIN_INTERVAL)
+    last = _last_call.get(host)
+    if last is not None:
+        wait = last + gap - _clock()
+        if wait > 0:
+            _sleep(wait)
+    _last_call[host] = _clock()
+
+
+def mask(text):
+    """Text of a reply for an error message, with every IP address as <ip>: a refusal often quotes the caller's. Mask before
+    cutting to a length, or half an address stays."""
+    return _COLONS.sub(_mask_ipv6, _IPV4.sub("<ip>", str(text)))
+
+
+def _mask_ipv6(m):
+    groups = [g for g in m[0].split(":") if g]
+    is_address = len(groups) >= 2 if "::" in m[0] else len(groups) == 8
+    return "<ip>" if is_address else m[0]
+
+
+def decode(raw):
+    """Bytes -> JSON value, or BadReply for empty, HTML, non-JSON and null."""
+    text = raw.decode("utf-8", errors="replace").strip()
+    if not text:
+        raise BadReply("empty reply")
+    if text.startswith("<"):
+        raise BadReply("HTML reply")
+    try:
+        data = json.loads(text, parse_float=Decimal, parse_constant=_no_constant)
+    except ValueError as e:
+        raise BadReply(f"not JSON: {mask(text)[:80]!r}") from e
+    if data is None:
+        raise BadReply("null reply")
+    if isinstance(data, dict) and data.get("error") not in (None, "", False):
+        raise BadReply(f"error object: {mask(data.get('error'))[:200]}")
+    return data
+
+
+def _no_constant(name):
+    raise ValueError(f"non-numeric JSON constant {name}")
+
+
+def _request(url, body, parse, raw_lines):
+    """One source with retries. Returns parse(data). Raises SourceError or BadReply."""
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
+    if body is not None:
+        headers["Content-Type"] = "application/json"
+    host = urllib.parse.urlsplit(url).netloc
+    last = None
+    for attempt in range(TRIES):
+        _pace(host)
+        try:
+            status, raw = _transport(url, body, headers, TIMEOUT)
+        except Exception as e:  # network errors and timeouts are retried
+            last = SourceError(f"{host}: {type(e).__name__}: {mask(e)}")
+        else:
+            if status == 200:
+                try:
+                    if raw_lines:  # newline-delimited JSON stream; an empty stream is rejected by parse
+                        data = [decode(line) for line in raw.split(b"\n") if line.strip()]
+                    else:
+                        data = decode(raw)
+                    return parse(data)
+                except BadReply as e:
+                    last = BadReply(f"{host}: {mask(e)}")
+                except (KeyError, IndexError, TypeError, AttributeError, ValueError) as e:
+                    last = BadReply(f"{host}: unexpected shape ({type(e).__name__}: {mask(e)})")
+                if attempt >= 1:  # a rejected reply gets one retry only
+                    break
+            elif status == 429 or status >= 500:
+                last = SourceError(f"{host}: HTTP {status}")
+            else:
+                raise SourceError(f"{host}: HTTP {status}: {mask(raw.decode('latin-1')).encode('latin-1')[:150]!r}")
+        if attempt < TRIES - 1:
+            _sleep(BACKOFF[min(attempt, len(BACKOFF) - 1)])
+    raise last
+
+
+def fetch(sources, parse, body=None, raw_lines=False):
+    """Try each URL in order and return parse(data) from the first that works."""
+    if isinstance(sources, str):
+        sources = [sources]
+    payload = None if body is None else json.dumps(body).encode()
+    errors = []
+    for url in sources:
+        try:
+            return _request(url, payload, parse, raw_lines)
+        except (SourceError, BadReply) as e:
+            errors.append(e)
+    if len(errors) == 1:
+        raise errors[0]
+    cls = BadReply if all(isinstance(e, BadReply) for e in errors) else SourceError
+    raise cls("; ".join(str(e) for e in errors))
+
+
+# ---------------------------------------------------------------- strict converters
+
+def to_int(value, what="amount"):
+    """An int, or a string/Decimal holding an exact integer. Anything else raises."""
+    if isinstance(value, bool):
+        raise BadReply(f"{what}: boolean")
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str) and re.fullmatch(r"-?[0-9]+", value):
+        return int(value)
+    if isinstance(value, Decimal) and value.is_finite() and value == value.to_integral_value():
+        return int(value)
+    raise BadReply(mask(f"{what}: not an integer: {value!r}")[:200])
+
+
+def to_units(value, decimals, what="amount"):
+    """A decimal coin amount ('12.5' or Decimal) -> int smallest units, exactly."""
+    if isinstance(value, str) and re.fullmatch(r"-?[0-9]+(\.[0-9]+)?([eE]-?[0-9]+)?", value.strip()):
+        value = value.strip()
+    elif not isinstance(value, (int, Decimal)) or isinstance(value, bool):
+        raise BadReply(mask(f"{what}: not a number: {value!r}")[:200])
+    try:
+        sign, digits, exp = Decimal(value).as_tuple()
+    except (InvalidOperation, ValueError) as e:
+        raise BadReply(mask(f"{what}: not a number: {value!r}")[:200]) from e
+    n, shift = int("".join(map(str, digits))), exp + decimals
+    if shift >= 0:
+        n *= 10 ** shift
+    else:
+        n, rest = divmod(n, 10 ** -shift)
+        if rest:
+            raise BadReply(f"{what}: more than {decimals} decimals: {value}")
+    return -n if sign else n
+
+
+def need(condition, message):
+    if not condition:
+        raise BadReply(message)
+
+
+def as_list(data, what="reply"):
+    need(isinstance(data, list), f"{what}: expected a list")
+    return data
+
+
+def entry(address, amount, tokens=None):
+    return {"address": address, "amount": amount, "tokens": [] if tokens is None else tokens}
+
+
+def spend(txid, time_, height, fee, inputs, outputs, failed=False):
+    return {"txid": txid, "time": time_, "height": height, "confirmed": time_ is not None,
+            "fee": fee, "failed": failed, "inputs": inputs, "outputs": outputs}
+
+
+def newest_first(spends):
+    return sorted(spends, key=lambda s: (s["time"] is not None, -(s["time"] or 0), s["txid"]))

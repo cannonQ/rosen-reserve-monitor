@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.cache/
+
+# Notes and working papers stay on the machine that made them. The README and the two T-charts are the exceptions.
+*.md
+!/README.md
+!/reference/ada-tchart.md
+!/reference/eth-tchart.md
+evidence/
+
+# Secrets stay on the machine that made them.
+.env
+.env.*

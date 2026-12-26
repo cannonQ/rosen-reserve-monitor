@@ -1,0 +1,66 @@
+{
+ "about": "Entries of official token maps of earlier releases of rosen-bridge/contract that the map of release 7.2.0 no longer has in this form. checks/triggers.py accepts a token pair on them. Read on 2026-12-25. Releases 6.0.0 and 7.0.0 hold this entry in the same form; no other earlier release was read.",
+ "maps": [
+  {
+   "release": "7.0.0",
+   "file": "https://github.com/rosen-bridge/contract/releases/download/7.0.0/tokensMap-public-launch-7.0.0.json",
+   "sha256_of_file": "8b1cba988493317654b3c3e892f08ac20f34f53877b9d8cc1aebe2618be1bb0d",
+   "same_entry_in": [
+    {
+     "release": "6.0.0",
+     "file": "https://github.com/rosen-bridge/contract/releases/download/6.0.0/tokensMap-public-launch-6.0.0.json",
+     "sha256_of_file": "ff9fc0021d43269b38b896f4e0f0b936bdb0369a6d6ca93444aede9c0cab02c5"
+    }
+   ],
+   "tokens": [
+    {
+     "ergo": {
+      "tokenId": "8b08cdd5449a9592a9e79711d7d79249d7a03c535d17efaee83e216e80a44c4b",
+      "name": "RSN",
+      "decimals": 3,
+      "type": "EIP-004",
+      "residency": "native",
+      "extra": {}
+     },
+     "cardano": {
+      "tokenId": "04b95368393c821f180deee8229fbd941baaf9bd748ebcdbf7adbb14.727352534e",
+      "name": "rsRSN",
+      "decimals": 3,
+      "type": "CIP26",
+      "residency": "wrapped",
+      "extra": {
+       "policyId": "04b95368393c821f180deee8229fbd941baaf9bd748ebcdbf7adbb14",
+       "assetName": "727352534e"
+      }
+     },
+     "ethereum": {
+      "tokenId": "0xd207d3228ad136d56523ffbf04ee27062da82884",
+      "name": "rsRSN",
+      "decimals": 3,
+      "type": "ERC-20",
+      "residency": "wrapped",
+      "extra": {}
+     },
+     "binance": {
+      "tokenId": "0x1b1c907edf8a563d0a1f702973db6d8c812df77e",
+      "name": "rsRSN",
+      "decimals": 3,
+      "type": "ERC-20",
+      "residency": "wrapped",
+      "extra": {}
+     },
+     "bitcoin-runes": {
+      "tokenId": "923489:1220",
+      "name": "ROSEN\u2022TECH",
+      "decimals": 3,
+      "type": "Runes",
+      "residency": "wrapped",
+      "extra": {
+       "uniqueName": "ROSENTECH"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

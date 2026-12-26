@@ -1,0 +1,975 @@
+{
+ "assets": {
+  "handshake:HNS": {
+   "balance": -103287,
+   "decimals": 6,
+   "text": "-0.103287",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Short by 0.103287 HNS, less than 1 coin: payout fees. Pass.",
+   "evidence": "roll-forward of the lock wallet over its whole history",
+   "cause_established": true
+  },
+  "ergo:Troll": {
+   "balance": 0,
+   "decimals": 0,
+   "text": "0",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "cardano:SUNDAE": {
+   "balance": -1,
+   "decimals": 6,
+   "text": "-0.000001",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "One raw unit short. Dust. Pass.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens",
+   "cause_established": true
+  },
+  "cardano:IAG": {
+   "balance": -1,
+   "decimals": 6,
+   "text": "-0.000001",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "One raw unit short. Dust. Pass.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": false
+  },
+  "cardano:BTN": {
+   "balance": -1,
+   "decimals": 6,
+   "text": "-0.000001",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "One raw unit short. Dust. Pass.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens",
+   "cause_established": true
+  },
+  "bitcoin-runes:DOG•GO•TO•THE•MOON": {
+   "balance": -1,
+   "decimals": 5,
+   "text": "-0.00001",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "One raw unit short. Dust. Pass.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": false
+  },
+  "ergo:GIF": {
+   "balance": 0,
+   "decimals": 6,
+   "text": "0.000000",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "cardano:sOADA": {
+   "balance": 0,
+   "decimals": 6,
+   "text": "0.000000",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "cardano:LQ": {
+   "balance": -1,
+   "decimals": 6,
+   "text": "-0.000001",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "One raw unit short. Dust. Pass.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": false
+  },
+  "cardano:SNEK": {
+   "balance": -1,
+   "decimals": 0,
+   "text": "-1",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "One raw unit short. Dust. Pass.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": false
+  },
+  "ergo:GluonW GAUC": {
+   "balance": 0,
+   "decimals": 9,
+   "text": "0.000000000",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "cardano:OADA": {
+   "balance": 0,
+   "decimals": 6,
+   "text": "0.000000",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "cardano:INDY": {
+   "balance": -1,
+   "decimals": 6,
+   "text": "-0.000001",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "One raw unit short. Dust. Pass.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens",
+   "cause_established": true
+  },
+  "ergo:WALRUS": {
+   "balance": 0,
+   "decimals": 0,
+   "text": "0",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "ergo:Bober": {
+   "balance": 0,
+   "decimals": 3,
+   "text": "0.000",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "bitcoin:BTC": {
+   "balance": -212608,
+   "decimals": 8,
+   "text": "-0.00212608",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Short by 212,608 sats: miner fees, the duplicate payout of 2026-12-23 (100,697 sats) and one spend with no transfer (100,000 sats).",
+   "evidence": "roll-forward of the Bitcoin lock wallet, 2026-12-24 (its figures, reproduced by the balance here); chain reads of event 5875",
+   "cause_established": "partly"
+  },
+  "ergo:ERG": {
+   "balance": -92292929623,
+   "decimals": 9,
+   "text": "-92.292929623",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Short by 92.29 ERG once the 3,000 ERG of waiting deposits (events 6164 to 6166) are counted. Cause not found.",
+   "evidence": "chain reads: a 14-day sample, and the three deposits",
+   "cause_established": false
+  },
+  "doge:DOGE": {
+   "balance": -733140,
+   "decimals": 8,
+   "text": "-0.00733140",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Short by 0.0073314 DOGE, less than 1 coin: payout fees. Pass.",
+   "evidence": "roll-forward of the lock wallet over its whole history",
+   "cause_established": true
+  },
+  "cardano:NIKEPIG": {
+   "balance": 0,
+   "decimals": 0,
+   "text": "0",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "ergo:SigUSD": {
+   "balance": 0,
+   "decimals": 2,
+   "text": "0.00",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "cardano:MNT": {
+   "balance": 0,
+   "decimals": 6,
+   "text": "0.000000",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "bitcoin-runes:GIZMO•IMAGINARY•KITTEN": {
+   "balance": -1,
+   "decimals": 8,
+   "text": "-0.00000001",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "One raw unit short. Dust. Pass.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": false
+  },
+  "cardano:PALM": {
+   "balance": -1,
+   "decimals": 6,
+   "text": "-0.000001",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "One raw unit short. Found the two transfers that balance: 3,558,042,877 PALM out on BNB Chain on 2025-04-11 (0xd9035e73f43baad22320c47f139a94c44bdf297dd9d557e5e2017c0a98375028) and in on Cardano on 2025-04-16 (c5d82dc04a78a18c08d3e51c63484eee9bd5d2b210d3fb3797d90e39c6da6dd8). Pass.",
+   "evidence": "outgoing history of the bridge wallets on BNB Chain, read 2026-12-25; chain read of the Cardano transaction",
+   "cause_established": false
+  },
+  "ergo:SPF": {
+   "balance": 0,
+   "decimals": 6,
+   "text": "0.000000",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "cardano:SUGAR": {
+   "balance": 0,
+   "decimals": 0,
+   "text": "0",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "bitcoin-runes:MAGIC•INTERNET•MONEY": {
+   "balance": -1,
+   "decimals": 0,
+   "text": "-1",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "One raw unit short. Dust. Pass.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": false
+  },
+  "cardano:SOCKZ": {
+   "balance": -1,
+   "decimals": 0,
+   "text": "-1",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "One raw unit short. Dust. Pass.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens",
+   "cause_established": true
+  },
+  "ergo:QUACKS": {
+   "balance": 0,
+   "decimals": 6,
+   "text": "0.000000",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "ergo:USE": {
+   "balance": 0,
+   "decimals": 6,
+   "text": "0.000000",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "cardano:BANA": {
+   "balance": 0,
+   "decimals": 4,
+   "text": "0.0000",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "cardano:MIN": {
+   "balance": -1,
+   "decimals": 6,
+   "text": "-0.000001",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "One raw unit short. Dust. Pass.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens",
+   "cause_established": true
+  },
+  "ergo:COS": {
+   "balance": 0,
+   "decimals": 0,
+   "text": "0",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "cardano:DIS": {
+   "balance": 0,
+   "decimals": 8,
+   "text": "0.00000000",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "bitcoin-runes:BILLION•DOLLAR•CAT": {
+   "balance": -1,
+   "decimals": 0,
+   "text": "-1",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "One raw unit short. Dust. Pass.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens",
+   "cause_established": true
+  },
+  "cardano:HUNT": {
+   "balance": -1,
+   "decimals": 6,
+   "text": "-0.000001",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "One raw unit short. Dust. Pass.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens",
+   "cause_established": true
+  },
+  "ergo:MEW": {
+   "balance": 0,
+   "decimals": 2,
+   "text": "0.00",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "cardano:VYFI": {
+   "balance": -1,
+   "decimals": 6,
+   "text": "-0.000001",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "One raw unit short. Dust. Pass.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens",
+   "cause_established": true
+  },
+  "cardano:ADA": {
+   "balance": -5595436622,
+   "decimals": 6,
+   "text": "-5,595.436622",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Equal once payout fees are counted: fees 11,495.4 (3.4 ADA on each of 3,381 payouts) plus 20.4 other costs, less 5,920.4 other receipts, is the 5,595.4. See the T-chart.",
+   "evidence": "roll-forward of the Cardano wallets over their whole history, 2026-12-24 (reference/ada-tchart.md); own chain reads",
+   "cause_established": true
+  },
+  "ergo:COMET": {
+   "balance": 0,
+   "decimals": 0,
+   "text": "0",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "ergo:ErgOne": {
+   "balance": 0,
+   "decimals": 8,
+   "text": "0.00000000",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "ergo:EPOS": {
+   "balance": 0,
+   "decimals": 4,
+   "text": "0.0000",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "ergo:Paideia": {
+   "balance": 0,
+   "decimals": 4,
+   "text": "0.0000",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "cardano:SPLASH": {
+   "balance": -1,
+   "decimals": 6,
+   "text": "-0.000001",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "One raw unit short. Dust. Pass.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens",
+   "cause_established": true
+  },
+  "cardano:HOSKY": {
+   "balance": 0,
+   "decimals": 0,
+   "text": "0",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "binance:BNB": {
+   "balance": 49082014800000000,
+   "decimals": 18,
+   "text": "0.049082014800000000",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Surplus of 0.05 BNB. Cause not found. Pass.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": false
+  },
+  "ethereum:ETH": {
+   "balance": 468221889803597890,
+   "decimals": 18,
+   "text": "0.468221889803597890",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Surplus of 0.468 ETH, explained to zero: 0.743 sent in with no transfer, less 0.194 sent out with no transfer, less 0.081 gas. See the ETH T-chart.",
+   "evidence": "roll-forward of the three Ethereum wallets over their whole history, 2026-12-25 (reference/eth-tchart.md)",
+   "cause_established": "partly"
+  },
+  "ergo:GluonW GAU": {
+   "balance": 0,
+   "decimals": 9,
+   "text": "0.000000000",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "bitcoin-runes:UNCOMMON•GOODS": {
+   "balance": -1,
+   "decimals": 0,
+   "text": "-1",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "One raw unit short. Dust. Pass.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens",
+   "cause_established": true
+  },
+  "bitcoin-runes:LIQUIDIUM•TOKEN": {
+   "balance": -1,
+   "decimals": 2,
+   "text": "-0.01",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "One raw unit short. Dust. Pass.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens",
+   "cause_established": true
+  },
+  "ergo:RSN": {
+   "balance": 31796229,
+   "decimals": 3,
+   "text": "31,796.229",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Covered. The old Cardano wallet is the bridge's: DefiLlama listed it as a cold wallet until 2025-11-12. Pass.",
+   "evidence": "own chain reads; DefiLlama-Adapters, projects/rosen-bridge/index.js, versions of 2025-01-26 to 2025-11-12",
+   "cause_established": false,
+   "rosen_differs": {
+    "custody": 0,
+    "circulating": -946600152177
+   },
+   "caveat": null
+  },
+  "firo:FIRO": {
+   "balance": 1197641690350,
+   "decimals": 8,
+   "text": "11,976.41690350",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Not a real surplus. Transfer 6162 took in 28,000 rsFIRO and paid nothing out; Rosen marked it Seized on 2026-12-25. Two duplicate payouts took out 16,575.55 FIRO. Rosen's public update says the held amount covers the overpayment.",
+   "evidence": "chain reads of every event and lock wallet movement behind the surplus; roll-forward of the lock wallet",
+   "cause_established": "partly"
+  },
+  "ergo:AHT": {
+   "balance": 0,
+   "decimals": 4,
+   "text": "0.0000",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "ergo:SigRSV": {
+   "balance": 0,
+   "decimals": 0,
+   "text": "0",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "ergo:CYPX": {
+   "balance": 0,
+   "decimals": 4,
+   "text": "0.0000",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "bitcoin-runes:PUPS•WORLD•PEACE": {
+   "balance": -1000000000,
+   "decimals": 18,
+   "text": "-0.000000001000000000",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "One raw unit short. Dust. Pass.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens",
+   "cause_established": true
+  },
+  "cardano:O": {
+   "balance": 0,
+   "decimals": 6,
+   "text": "0.000000",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Custody equals what is owed, to the unit.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain",
+   "cause_established": true
+  },
+  "cardano:NIGHT": {
+   "balance": -1,
+   "decimals": 6,
+   "text": "-0.000001",
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "One raw unit short. Dust. Pass.",
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens",
+   "cause_established": true
+  }
+ },
+ "reviewed_unpaid_events": {
+  "4277": {
+   "in_custody": true,
+   "finding": "Rejected: amount below the fees. The transaction paid 0.00001 ETH to the lock wallet; nothing was paid out.",
+   "evidence": "own chain reads",
+   "reviewed": "2026-12-24"
+  },
+  "5452": {
+   "in_custody": false,
+   "finding": "Rejected: the source transaction has no output to the lock wallet, so nothing was taken in.",
+   "evidence": "own chain reads",
+   "reviewed": "2026-12-24"
+  },
+  "5453": {
+   "in_custody": false,
+   "finding": "Rejected: the source transaction has no output to the lock wallet, so nothing was taken in.",
+   "evidence": "own chain reads",
+   "reviewed": "2026-12-24"
+  },
+  "5454": {
+   "in_custody": false,
+   "finding": "Rejected: the source transaction has no output to the lock wallet, so nothing was taken in.",
+   "evidence": "own chain reads",
+   "reviewed": "2026-12-24"
+  },
+  "5565": {
+   "in_custody": true,
+   "finding": "Rejected: fee too low. The transaction paid 20 ERG to the lock wallet; no refund is recorded in the event list. Refund outside it not checked.",
+   "evidence": "own chain reads",
+   "reviewed": "2026-12-24"
+  },
+  "5875": {
+   "in_custody": true,
+   "finding": "Rejected: amount below the fees. 2,421 raw wrapped BTC reached the Ethereum lock wallet; nothing was paid out.",
+   "evidence": "own chain reads",
+   "reviewed": "2026-12-24"
+  },
+  "5968": {
+   "in_custody": true,
+   "finding": "Amount below the fees. The sender field holds an HTML tag, not an address.",
+   "evidence": "own chain reads",
+   "reviewed": "2026-12-24"
+  },
+  "6162": {
+   "in_custody": true,
+   "finding": "28,000 rsFIRO taken in on 2026-12-20, nothing paid out or refunded. Rosen marked it Seized on 2026-12-25.",
+   "evidence": "own chain reads",
+   "reviewed": "2026-12-24"
+  }
+ },
+ "history": [
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "handshake:HNS",
+   "from": null,
+   "to": -103287,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:Troll",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:SUNDAE",
+   "from": null,
+   "to": -1,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:IAG",
+   "from": null,
+   "to": -1,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:BTN",
+   "from": null,
+   "to": -1,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "bitcoin-runes:DOG•GO•TO•THE•MOON",
+   "from": null,
+   "to": -1,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:GIF",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:sOADA",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:LQ",
+   "from": null,
+   "to": -1,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:SNEK",
+   "from": null,
+   "to": -1,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:GluonW GAUC",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:OADA",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:INDY",
+   "from": null,
+   "to": -1,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:WALRUS",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:Bober",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "bitcoin:BTC",
+   "from": null,
+   "to": -212608,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:ERG",
+   "from": null,
+   "to": -92292929623,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "doge:DOGE",
+   "from": null,
+   "to": -733140,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:NIKEPIG",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:SigUSD",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:MNT",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "bitcoin-runes:GIZMO•IMAGINARY•KITTEN",
+   "from": null,
+   "to": -1,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:PALM",
+   "from": null,
+   "to": -1,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:SPF",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:SUGAR",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "bitcoin-runes:MAGIC•INTERNET•MONEY",
+   "from": null,
+   "to": -1,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:SOCKZ",
+   "from": null,
+   "to": -1,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:QUACKS",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:USE",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:BANA",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:MIN",
+   "from": null,
+   "to": -1,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:COS",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:DIS",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "bitcoin-runes:BILLION•DOLLAR•CAT",
+   "from": null,
+   "to": -1,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:HUNT",
+   "from": null,
+   "to": -1,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:MEW",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:VYFI",
+   "from": null,
+   "to": -1,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:ADA",
+   "from": null,
+   "to": -5595436622,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:COMET",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:ErgOne",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:EPOS",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:Paideia",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:SPLASH",
+   "from": null,
+   "to": -1,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:HOSKY",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "binance:BNB",
+   "from": null,
+   "to": 49082014800000000,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ethereum:ETH",
+   "from": null,
+   "to": 468221889803597890,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:GluonW GAU",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "bitcoin-runes:UNCOMMON•GOODS",
+   "from": null,
+   "to": -1,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "bitcoin-runes:LIQUIDIUM•TOKEN",
+   "from": null,
+   "to": -1,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:RSN",
+   "from": null,
+   "to": 31796229,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "firo:FIRO",
+   "from": null,
+   "to": 1197641690350,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:AHT",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:SigRSV",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:CYPX",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "bitcoin-runes:PUPS•WORLD•PEACE",
+   "from": null,
+   "to": -1000000000,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:O",
+   "from": null,
+   "to": 0,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:NIGHT",
+   "from": null,
+   "to": -1,
+   "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  }
+ ],
+ "about": "Baseline: custody less circulating less pending, per asset, with plus or minus sign. Changed only by --accept-baseline or by hand. A baseline is not a pardon: any fall below it by more than dust raises an alarm, unless measured running costs of payouts explain it.",
+ "reviewed_stuck_events": {}
+}

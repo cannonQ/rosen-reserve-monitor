@@ -1,0 +1,917 @@
+{
+ "assets": {
+  "handshake:HNS": {
+   "balance": -103287,
+   "decimals": 6,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Nine payouts: 0.094286 HNS chain fees plus 0.001 HNS each above the amount due (0.009), and 0.000001 of wrapped offset. Adds up to the last unit. The pending deposit 6187 (36,725.862991) is what made it look like a surplus.",
+   "cause_established": true,
+   "evidence": "roll-forward of the lock wallet over its whole history"
+  },
+  "ergo:Troll": {
+   "balance": 0,
+   "decimals": 0,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "cardano:SUNDAE": {
+   "balance": -1,
+   "decimals": 6,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens"
+  },
+  "cardano:IAG": {
+   "balance": -1,
+   "decimals": 6,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": false,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "cardano:BTN": {
+   "balance": -1,
+   "decimals": 6,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens"
+  },
+  "bitcoin-runes:DOG•GO•TO•THE•MOON": {
+   "balance": -1,
+   "decimals": 5,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": false,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "ergo:GIF": {
+   "balance": 0,
+   "decimals": 6,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "cardano:sOADA": {
+   "balance": 0,
+   "decimals": 6,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "cardano:LQ": {
+   "balance": -1,
+   "decimals": 6,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": false,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "cardano:SNEK": {
+   "balance": -1,
+   "decimals": 0,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": false,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "ergo:GluonW GAUC": {
+   "balance": 0,
+   "decimals": 9,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "cardano:OADA": {
+   "balance": 0,
+   "decimals": 6,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "cardano:INDY": {
+   "balance": -1,
+   "decimals": 6,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens"
+  },
+  "ergo:WALRUS": {
+   "balance": 0,
+   "decimals": 0,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "ergo:Bober": {
+   "balance": 0,
+   "decimals": 3,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "bitcoin:BTC": {
+   "balance": -212608,
+   "decimals": 8,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": "partly",
+   "evidence": "roll-forward of the Bitcoin lock wallet, 2026-12-24 (its figures, reproduced by the balance here); chain reads of event 5875"
+  },
+  "ergo:ERG": {
+   "balance": -92292929623,
+   "decimals": 9,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": false,
+   "evidence": "chain reads: a 14-day sample, and the three deposits"
+  },
+  "doge:DOGE": {
+   "balance": -733140,
+   "decimals": 8,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Two payouts, 0.0036652 DOGE chain fee each, plus 0.01 DOGE sent to each recipient above the amount due; offset by 0.02 DOGE net of receipts with no event (15.02 in, a 15.00 test spend out); and 0.000001 of wrapped offset. Adds up to the last unit.",
+   "cause_established": true,
+   "evidence": "roll-forward of the lock wallet over its whole history"
+  },
+  "cardano:NIKEPIG": {
+   "balance": 0,
+   "decimals": 0,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "ergo:SigUSD": {
+   "balance": 0,
+   "decimals": 2,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "cardano:MNT": {
+   "balance": 0,
+   "decimals": 6,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "bitcoin-runes:GIZMO•IMAGINARY•KITTEN": {
+   "balance": -1,
+   "decimals": 8,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": false,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "cardano:PALM": {
+   "balance": -1,
+   "decimals": 6,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": false,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "ergo:SPF": {
+   "balance": 0,
+   "decimals": 6,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "cardano:SUGAR": {
+   "balance": 0,
+   "decimals": 0,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "bitcoin-runes:MAGIC•INTERNET•MONEY": {
+   "balance": -1,
+   "decimals": 0,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": false,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "cardano:SOCKZ": {
+   "balance": -1,
+   "decimals": 0,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens"
+  },
+  "ergo:QUACKS": {
+   "balance": 0,
+   "decimals": 6,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "ergo:USE": {
+   "balance": 0,
+   "decimals": 6,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "cardano:BANA": {
+   "balance": 0,
+   "decimals": 4,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "cardano:MIN": {
+   "balance": -1,
+   "decimals": 6,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens"
+  },
+  "ergo:COS": {
+   "balance": 0,
+   "decimals": 0,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "cardano:DIS": {
+   "balance": 0,
+   "decimals": 8,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "bitcoin-runes:BILLION•DOLLAR•CAT": {
+   "balance": -1,
+   "decimals": 0,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens"
+  },
+  "cardano:HUNT": {
+   "balance": -1,
+   "decimals": 6,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens"
+  },
+  "ergo:MEW": {
+   "balance": 0,
+   "decimals": 2,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "cardano:VYFI": {
+   "balance": -1,
+   "decimals": 6,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens"
+  },
+  "cardano:ADA": {
+   "balance": -5595436622,
+   "decimals": 6,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "Explained to a residual of 0.000031 ADA. Every payout on Cardano takes 3.4 ADA from the reserve that no user is charged in ADA (3.0 sent to the recipient with the payout plus 0.4 Cardano transaction fee): 3,381 payouts took 11,495.400000 ADA. Fees on internal moves 8.029203 and 12.385078 paid out with no event add to it; ADA receipts of 5,920.377630 offset it (ADA arriving with token deposits, the token issuer wallet, and receipts with no event, two of them large and of unknown sender). Worked out in a separate count, which ties 903 of 903 ADA events; accepted by the operator on 2026-12-24. The payout check in this repo independently finds a 3 ADA minimum added on Cardano payouts.",
+   "cause_established": true,
+   "evidence": "a separate count of the ADA events; own chain reads"
+  },
+  "ergo:COMET": {
+   "balance": 0,
+   "decimals": 0,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "ergo:ErgOne": {
+   "balance": 0,
+   "decimals": 8,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "ergo:EPOS": {
+   "balance": 0,
+   "decimals": 4,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "ergo:Paideia": {
+   "balance": 0,
+   "decimals": 4,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "cardano:SPLASH": {
+   "balance": -1,
+   "decimals": 6,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens"
+  },
+  "cardano:HOSKY": {
+   "balance": 0,
+   "decimals": 0,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "binance:BNB": {
+   "balance": 49082014800000000,
+   "decimals": 18,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": false,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "ethereum:ETH": {
+   "balance": 468221889803597890,
+   "decimals": 18,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": "partly",
+   "evidence": "chain reads of the wallet's receipts and gas against the events"
+  },
+  "ergo:GluonW GAU": {
+   "balance": 0,
+   "decimals": 9,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "bitcoin-runes:UNCOMMON•GOODS": {
+   "balance": -1,
+   "decimals": 0,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens"
+  },
+  "bitcoin-runes:LIQUIDIUM•TOKEN": {
+   "balance": -1,
+   "decimals": 2,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens"
+  },
+  "ergo:RSN": {
+   "balance": 31796229,
+   "decimals": 3,
+   "accepted": "2026-12-24T18:25:41Z",
+   "rosen_differs": {
+    "custody": 0,
+    "circulating": -946600152177
+   },
+   "caveat": "Covered only if the retired Cardano wallet is the bridge's, which is not proven. If it is not, the balance is -946,568,355.948 RSN.",
+   "reason": "fixture",
+   "cause_established": false,
+   "evidence": "own chain reads"
+  },
+  "firo:FIRO": {
+   "balance": 1197641690350,
+   "decimals": 8,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": "partly",
+   "evidence": "chain reads of every event and lock wallet movement behind the surplus; roll-forward of the lock wallet"
+  },
+  "ergo:AHT": {
+   "balance": 0,
+   "decimals": 4,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "ergo:SigRSV": {
+   "balance": 0,
+   "decimals": 0,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "ergo:CYPX": {
+   "balance": 0,
+   "decimals": 4,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "bitcoin-runes:PUPS•WORLD•PEACE": {
+   "balance": -1000000000,
+   "decimals": 18,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens"
+  },
+  "cardano:O": {
+   "balance": 0,
+   "decimals": 6,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain"
+  },
+  "cardano:NIGHT": {
+   "balance": -1,
+   "decimals": 6,
+   "accepted": "2026-12-24T18:25:41Z",
+   "reason": "fixture",
+   "cause_established": true,
+   "evidence": "wrapped supply implied by the event list against the supply read from chain; holder lists of the wrapped tokens"
+  }
+ },
+ "reviewed_unpaid_events": {
+  "4277": {
+   "in_custody": true,
+   "finding": "Rejected: amount below the fees. The transaction paid 0.00001 ETH to the lock wallet; nothing was paid out.",
+   "evidence": "own chain reads",
+   "reviewed": "2026-12-24"
+  },
+  "5452": {
+   "in_custody": false,
+   "finding": "Rejected: the source transaction has no output to the lock wallet, so nothing was taken in.",
+   "evidence": "own chain reads",
+   "reviewed": "2026-12-24"
+  },
+  "5453": {
+   "in_custody": false,
+   "finding": "Rejected: the source transaction has no output to the lock wallet, so nothing was taken in.",
+   "evidence": "own chain reads",
+   "reviewed": "2026-12-24"
+  },
+  "5454": {
+   "in_custody": false,
+   "finding": "Rejected: the source transaction has no output to the lock wallet, so nothing was taken in.",
+   "evidence": "own chain reads",
+   "reviewed": "2026-12-24"
+  },
+  "5565": {
+   "in_custody": true,
+   "finding": "Rejected: fee too low. The transaction paid 20 ERG to the lock wallet; no refund is recorded in the event list. Refund outside it not checked.",
+   "evidence": "own chain reads",
+   "reviewed": "2026-12-24"
+  },
+  "5875": {
+   "in_custody": true,
+   "finding": "Rejected: amount below the fees. 2,421 raw wrapped BTC reached the Ethereum lock wallet; nothing was paid out.",
+   "evidence": "own chain reads",
+   "reviewed": "2026-12-24"
+  },
+  "5968": {
+   "in_custody": true,
+   "finding": "Amount below the fees. The transaction has two outputs of 0.002 ERG to the lock wallet; the event records one. The sender field holds an HTML script tag: a test by someone, treat as hostile text.",
+   "evidence": "own chain reads",
+   "reviewed": "2026-12-24"
+  },
+  "6162": {
+   "in_custody": true,
+   "finding": "28,000 rsFIRO reached the Ethereum lock wallet on 2026-12-20. Closed on Ergo 2026-12-22 23:22 UTC with no fee or reward hand-out, as rejected events are. No payout in the Firo lock wallet history, no refund from the Ethereum lock wallet. The same recipient was paid 16,575.55 FIRO twice on 2026-12-19 and 20. Whether the 28,000 is owed is not established.",
+   "evidence": "own chain reads",
+   "reviewed": "2026-12-24"
+  }
+ },
+ "reviewed_stuck_events": {},
+ "history": [
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "handshake:HNS",
+   "from": null,
+   "to": -103287,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:Troll",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:SUNDAE",
+   "from": null,
+   "to": -1,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:IAG",
+   "from": null,
+   "to": -1,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:BTN",
+   "from": null,
+   "to": -1,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "bitcoin-runes:DOG•GO•TO•THE•MOON",
+   "from": null,
+   "to": -1,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:GIF",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:sOADA",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:LQ",
+   "from": null,
+   "to": -1,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:SNEK",
+   "from": null,
+   "to": -1,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:GluonW GAUC",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:OADA",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:INDY",
+   "from": null,
+   "to": -1,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:WALRUS",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:Bober",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "bitcoin:BTC",
+   "from": null,
+   "to": -212608,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:ERG",
+   "from": null,
+   "to": -92292929623,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "doge:DOGE",
+   "from": null,
+   "to": -733140,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:NIKEPIG",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:SigUSD",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:MNT",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "bitcoin-runes:GIZMO•IMAGINARY•KITTEN",
+   "from": null,
+   "to": -1,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:PALM",
+   "from": null,
+   "to": -1,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:SPF",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:SUGAR",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "bitcoin-runes:MAGIC•INTERNET•MONEY",
+   "from": null,
+   "to": -1,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:SOCKZ",
+   "from": null,
+   "to": -1,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:QUACKS",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:USE",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:BANA",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:MIN",
+   "from": null,
+   "to": -1,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:COS",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:DIS",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "bitcoin-runes:BILLION•DOLLAR•CAT",
+   "from": null,
+   "to": -1,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:HUNT",
+   "from": null,
+   "to": -1,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:MEW",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:VYFI",
+   "from": null,
+   "to": -1,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:ADA",
+   "from": null,
+   "to": -5595436622,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:COMET",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:ErgOne",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:EPOS",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:Paideia",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:SPLASH",
+   "from": null,
+   "to": -1,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:HOSKY",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "binance:BNB",
+   "from": null,
+   "to": 49082014800000000,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ethereum:ETH",
+   "from": null,
+   "to": 468221889803597890,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:GluonW GAU",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "bitcoin-runes:UNCOMMON•GOODS",
+   "from": null,
+   "to": -1,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "bitcoin-runes:LIQUIDIUM•TOKEN",
+   "from": null,
+   "to": -1,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:RSN",
+   "from": null,
+   "to": 31796229,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "firo:FIRO",
+   "from": null,
+   "to": 1197641690350,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:AHT",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:SigRSV",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "ergo:CYPX",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "bitcoin-runes:PUPS•WORLD•PEACE",
+   "from": null,
+   "to": -1000000000,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:O",
+   "from": null,
+   "to": 0,
+   "reason": "fixture"
+  },
+  {
+   "accepted": "2026-12-24T18:25:41Z",
+   "asset": "cardano:NIGHT",
+   "from": null,
+   "to": -1,
+   "reason": "fixture"
+  }
+ ]
+}

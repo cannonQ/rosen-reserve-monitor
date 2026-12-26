@@ -1,0 +1,9 @@
+{
+ "id": "7a51950e5f548549ec1aa63ffdc38279505b11e7e803d01bcf8347e0123c88b0",
+ "boxId": "e2ed4d64393222db666f20e67803e9e6fbe6d64531e14ff52ddd95615b0cbf17",
+ "emissionAmount": 2100000000000000,
+ "name": "rsBTC",
+ "description": "{\"title\":\"rosen bridge wrapped BTC\",\"originNetwork\":\"Bitcoin\",\"originToken\":\"BTC\",\"isNativeToken\":true}",
+ "type": "EIP-004",
+ "decimals": 8
+}

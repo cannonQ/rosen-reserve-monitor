@@ -1,0 +1,349 @@
+{
+ "read": "2026-12-24",
+ "replies_read_between": [
+  "2026-12-24T16:40:15+00:00",
+  "2026-12-24T16:51:45+00:00"
+ ],
+ "tie_out_file": "wallets-tieout.json",
+ "generated_by": "tools/wallet_inventory.py",
+ "source_flags": {
+  "holder_evidence": "today the wallet holds a balance of at least one wrapped token of its chain; always false for fee wallets, whose balances are fee income in circulation",
+  "release_7_2_0": "lock or cold in reference/contracts-public-launch-7.2.0.json",
+  "rosen_api": "in lockedPerAddress of the live /assets reply",
+  "defillama": "in llama_addresses.json (registry as read 2026-12-24)"
+ },
+ "wallets": [
+  {
+   "chain": "ergo",
+   "address": "nB3L2PD3J4rMmyGk7nnNdESpPXxhPRQ4t1chF8LTXtceMQjKCEgL2pFjPY6cehGjyEFZyHEomBTFXZyqfonvxDozrTtK5JzatD8SdmcPeJNWPvdRb5UxEMXE4WQtpAFzt2veT8Z6bmoWN",
+   "role": "lock",
+   "bridge_held": true,
+   "sources": {
+    "holder_evidence": true,
+    "release_7_2_0": true,
+    "rosen_api": true,
+    "defillama": true
+   },
+   "evidence": "Run 2026-12-24: native balance 306213516140001 raw units (api.ergoplatform.com balance/confirmed); holds 36 of 36 wrapped tokens of this chain, 17 of them at 1% or more of supply. Rosen API lockedPerAddress lists it for 14 assets. Release file and DefiLlama flags were read from reference/ and llama_addresses.json.",
+   "notes": ""
+  },
+  {
+   "chain": "ergo",
+   "address": "HNJiaJVyw1qtkiuQYxDTjaA8rmogotVzADinCt5qqavoyoREWM27WAp6f9Y79meFcMoJLt3yr8nsWC5xU5474ojCxE7VweGpd9sLz79VrSiyu7zBjBXPjgGLFZdJAEJhsH8A4y924MVZa7D9te6t3FUiLcpyTbrvTBhD7SpnD6hUjbGszCEGf1fRX1SmWZikeXcJEkfej42dPRimT6Fw423XAc9Tbeih8ZW8x7f5Y7y8frF5kxEdw998JdLU6UzPSwhrDjfKhySqmssQeQxCFwb19PMCB8ZZtx2mGwczr2H12Yi3hnEWn9ArqRqKWip24pJgm6e4Ky7n7BzGRRTmDtcA2EGH3zEVzpRH6aNSHE1MJ51dbCZSNFnRJfk3vxenkSevCfvEMfn5KyQP9wPU5foZACuHX8TQXvVUe1va3HXJFwCm74gxRssBy61GcYdwVbtxykPrw3t6aDX7c46BejsXvEaz5Ydcu7U8MJCoYia9pZ6zkjAj8d7Su12DMK1aLkBxw4vY2zQYc",
+   "role": "cold",
+   "bridge_held": true,
+   "sources": {
+    "holder_evidence": true,
+    "release_7_2_0": true,
+    "rosen_api": true,
+    "defillama": true
+   },
+   "evidence": "Run 2026-12-24: native balance 2404302795021730 raw units (api.ergoplatform.com balance/confirmed); holds 36 of 36 wrapped tokens of this chain, 36 of them at 1% or more of supply. Rosen API lockedPerAddress lists it for 2 assets. Release file and DefiLlama flags were read from reference/ and llama_addresses.json.",
+   "notes": ""
+  },
+  {
+   "chain": "ergo",
+   "address": "9iHgXoqrq6mTqTeUUY6XQs1Ea6yjWsM8YdoipKDXzp5NJ6su3zM",
+   "role": "deployer",
+   "bridge_held": false,
+   "sources": {
+    "holder_evidence": false,
+    "release_7_2_0": false,
+    "rosen_api": false,
+    "defillama": false
+   },
+   "evidence": "Run 2026-12-24: native balance 3361868000 raw units (api.ergoplatform.com balance/confirmed); holds 0 of 36 wrapped tokens of this chain, 0 of them at 1% or more of supply. Rosen API lockedPerAddress does not list it. Release file and DefiLlama flags were read from reference/ and llama_addresses.json.",
+   "notes": "Deployer wallet, not a reserve wallet. Holds 91 units of the watcher repo NFT eedb8530...cfb6b and no wrapped token of release 7.2.0 (read 2026-12-24), so bridge_held is false."
+  },
+  {
+   "chain": "ergo",
+   "address": "HNJiaJVyw1qz5jgKrEemNwnJd2Mc5FJgsNTDMkMrx73pVyxcinng2m8cDyMktacXQjvBsvNoMxucxmme66RPeCAz9bV3fPFYPo4umKZVwkQosRktScyUvQ8o8PPe64K6fu5iFVCvMbjgi47q3CBQS42e9xDNa8xwVf35a6sL7sXMzDZVfgbo7S9F1ufKhDgC4nFuxucyJp1Q7TXQifbuorHEfACknKoXhyvS7ddHBXPFVdrDTWpi17HUsgZPZQGosjUjkHWHZRuBv8H73JwB3ifA2R8HSriN2xgNNZWE4sWYhvVdVQ6UiXxjD1yqKwABKg189v4chCgTFNd4qy6RVoMVJs17Fe1vxRN9eaMwAowi3ok1hLGjMSsinxKY8vHkRdXPTqLyUTDQVkZ8DrDfsbdoDYrqpybrUjsD6wBPGpqr13NqFbyW727FYwV8SoAnvDRbkcZ21EQ8u4HeYePgDdQMEMwqzqRUHgVY3evBtPfEELbQphjVTm1p5FkRcF5yuvREj72oG4xt3",
+   "role": "fee",
+   "bridge_held": false,
+   "sources": {
+    "holder_evidence": false,
+    "release_7_2_0": false,
+    "rosen_api": false,
+    "defillama": false
+   },
+   "evidence": "Run 2026-12-24: native balance 3931134216029 raw units (api.ergoplatform.com balance/confirmed); holds 8 of 36 wrapped tokens of this chain, 0 of them at 1% or more of supply. Rosen API lockedPerAddress does not list it. Release file and DefiLlama flags were read from reference/ and llama_addresses.json. Read on 2026-12-24: output 41 of transaction 21f6eefe0dd37203e0bd04fe3108823309044173de5dc1262f92cb96448a1d38 pays it. Role inferred from the output order of reward transaction 21f6eefe… against guard-service eventOrder.ts at b1f5ab6; no production guard config seen; ownership not proven.",
+   "notes": "Fee wallet, inferred to be the guards' bridgeFeeDefaultAddress. Not a reserve wallet; what it holds counts as circulating, so bridge_held is false."
+  },
+  {
+   "chain": "ergo",
+   "address": "HNJiaJVyw1z7GmWFmy7YmwutB3rDGSMsGc81obWpaStTYhmvW6rKkQfJg8MZxbVqnv5Y63z4Au3FNEeB69jpz4rqa8PyAVmjcPdD3tHWePSYTfzWNgXAoyxAMdZ8ETcPiATVNMKCZK75r8jusU7sr4q7zCCt9L9hrfddaR1HcA7NdGsTPFdNQ68wEF2nuHQPpkAbvMg5WYNYXSD9VZwKLa9KnqtnoS1JqMwXJj3PdTzbncA7TGEXw1Z2k3SdMXyE3S4yDJcn49yt18r1eB51JGjMznbY3vSPsuKw5tQMvnCjssGLzjLgs54ZMqv1Hm84TpiPVfmjyCcuxoNeckufito7Ks46EmigKhteMXYHUWNBGoCHLh3x3wuJ7QnnspX9HqEub6t9J1pP7HQfDg8Wgioais1pCMVVSRmbq7hRjXhgHEkLeiixxh3XSb8hXkwbdi5JyDDVJ94jXLdRpZfG4rWjrwm5PLCF9sCENPxFrMEqWmQoj3MpMUzkZDEqjrvTgWyshbgwbqPCA",
+   "role": "fee",
+   "bridge_held": false,
+   "sources": {
+    "holder_evidence": false,
+    "release_7_2_0": false,
+    "rosen_api": false,
+    "defillama": false
+   },
+   "evidence": "Run 2026-12-24: native balance 2173800000 raw units (api.ergoplatform.com balance/confirmed); holds 0 of 36 wrapped tokens of this chain, 0 of them at 1% or more of supply. Rosen API lockedPerAddress does not list it. Release file and DefiLlama flags were read from reference/ and llama_addresses.json. Read on 2026-12-24: output 44 of transaction 21f6eefe0dd37203e0bd04fe3108823309044173de5dc1262f92cb96448a1d38 pays it. Role inferred from the output order of reward transaction 21f6eefe… against guard-service eventOrder.ts at b1f5ab6; no production guard config seen; ownership not proven.",
+   "notes": "Fee wallet, inferred to be the guards' emissionAddress. Not a reserve wallet; what it holds counts as circulating, so bridge_held is false."
+  },
+  {
+   "chain": "ergo",
+   "address": "9hp3fH6LkT5tkKqrYUXX4J2D1TEYcBht62RhU6EXnSXCdrBH5jQ",
+   "role": "fee",
+   "bridge_held": false,
+   "sources": {
+    "holder_evidence": false,
+    "release_7_2_0": false,
+    "rosen_api": false,
+    "defillama": false
+   },
+   "evidence": "Run 2026-12-24: native balance 5910613571043 raw units (api.ergoplatform.com balance/confirmed); holds 24 of 36 wrapped tokens of this chain, 0 of them at 1% or more of supply. Rosen API lockedPerAddress does not list it. Release file and DefiLlama flags were read from reference/ and llama_addresses.json. Read on 2026-12-24: output 45 of transaction 21f6eefe0dd37203e0bd04fe3108823309044173de5dc1262f92cb96448a1d38 pays it. Role inferred from the output order of reward transaction 21f6eefe… against guard-service eventOrder.ts at b1f5ab6; no production guard config seen; ownership not proven.",
+   "notes": "Fee wallet, inferred to be the guards' networkFeeRepoAddress. Not a reserve wallet; what it holds counts as circulating, so bridge_held is false."
+  },
+  {
+   "chain": "cardano",
+   "address": "addr1v8kqhz5lkdxqm8qtkn4lgd9f4890v0j6advjfmk5k9amu4c535lsu",
+   "role": "lock",
+   "bridge_held": true,
+   "sources": {
+    "holder_evidence": true,
+    "release_7_2_0": true,
+    "rosen_api": true,
+    "defillama": true
+   },
+   "evidence": "Run 2026-12-24: native balance 116437485159 raw units (Koios address_info); holds 34 of 34 wrapped tokens of this chain, 19 of them at 1% or more of supply. Rosen API lockedPerAddress lists it for 18 assets. Release file and DefiLlama flags were read from reference/ and llama_addresses.json.",
+   "notes": ""
+  },
+  {
+   "chain": "cardano",
+   "address": "addr1x8x6ca648w25x085dg8xs6k5e69yemr5hakcnl0gshmal6gahwzvy33q3jhr74lurpr9p0n8derw58fh7snq2zwxe8zsdkcqrj",
+   "role": "cold",
+   "bridge_held": true,
+   "sources": {
+    "holder_evidence": true,
+    "release_7_2_0": true,
+    "rosen_api": true,
+    "defillama": true
+   },
+   "evidence": "Run 2026-12-24: native balance 49206759 raw units (Koios address_info); holds 26 of 34 wrapped tokens of this chain, 26 of them at 1% or more of supply. Rosen API lockedPerAddress lists it for 1 assets. Release file and DefiLlama flags were read from reference/ and llama_addresses.json.",
+   "notes": ""
+  },
+  {
+   "chain": "cardano",
+   "address": "addr1q9natawjmgt2h4rycrs52a60jdjcxp4e5efatmkqhz0qdyuswar59uaz2t4rus7uutr95kku39v2ccvlfgah5vt5l4msfczj5t",
+   "role": "retired",
+   "bridge_held": true,
+   "sources": {
+    "holder_evidence": true,
+    "release_7_2_0": false,
+    "rosen_api": false,
+    "defillama": false
+   },
+   "evidence": "Run 2026-12-24: native balance 88893132 raw units (Koios address_info); holds 1 of 34 wrapped tokens of this chain, 1 of them at 1% or more of supply. Rosen API lockedPerAddress does not list it. Release file and DefiLlama flags were read from reference/ and llama_addresses.json.",
+   "notes": "An old cold wallet of the bridge: DefiLlama's list named it as cold from 2025-01-26 to 2025-11-12 (DefiLlama-Adapters, projects/rosen-bridge/index.js). Not in release 7.2.0 or the Rosen API. Holds pre-minted wrapped RSN, so bridge_held is true. It also holds rsDOGE, rsUSE and rsNIGHT units under token ids that release 7.2.0 does not list."
+  },
+  {
+   "chain": "bitcoin",
+   "address": "bc1qs0852en99dfctv0egj2qxnmc79mhjgn9ap975t",
+   "role": "lock",
+   "bridge_held": true,
+   "sources": {
+    "holder_evidence": false,
+    "release_7_2_0": true,
+    "rosen_api": true,
+    "defillama": true
+   },
+   "evidence": "Run 2026-12-24: native balance 194606709 raw units (mempool.space confirmed sats); Rosen API lockedPerAddress lists it for 1 assets. Release file and DefiLlama flags were read from reference/ and llama_addresses.json.",
+   "notes": ""
+  },
+  {
+   "chain": "ethereum",
+   "address": "0x451698faa07fc68301af622a3ad42205f13c6e4b",
+   "role": "lock",
+   "bridge_held": true,
+   "sources": {
+    "holder_evidence": true,
+    "release_7_2_0": true,
+    "rosen_api": true,
+    "defillama": true
+   },
+   "evidence": "Run 2026-12-24: native balance 2267634005531180444 raw units (https://ethereum-rpc.publicnode.com eth_getBalance); holds 54 of 55 wrapped tokens of this chain, 27 of them at 1% or more of supply. eth_getCode: 0 bytes. Rosen API lockedPerAddress lists it for 1 assets. Release file and DefiLlama flags were read from reference/ and llama_addresses.json.",
+   "notes": ""
+  },
+  {
+   "chain": "ethereum",
+   "address": "0x5f64a7a5fdaa1cf64e4507e7ca5be164e59efbbf",
+   "role": "cold",
+   "bridge_held": true,
+   "sources": {
+    "holder_evidence": true,
+    "release_7_2_0": false,
+    "rosen_api": true,
+    "defillama": true
+   },
+   "evidence": "Run 2026-12-24: native balance 285168597272417446 raw units (https://ethereum-rpc.publicnode.com eth_getBalance); holds 55 of 55 wrapped tokens of this chain, 55 of them at 1% or more of supply. eth_getCode: 0 bytes. Rosen API lockedPerAddress lists it for 1 assets. Release file and DefiLlama flags were read from reference/ and llama_addresses.json.",
+   "notes": "Cold wallet in use: holds pre-minted wrapped supply. Named by the Rosen API and DefiLlama, not by release 7.2.0. No contract code (plain key wallet)."
+  },
+  {
+   "chain": "ethereum",
+   "address": "0xc7ffbc04430945a9a71b894b02faeedd1043aaec",
+   "role": "cold",
+   "bridge_held": true,
+   "sources": {
+    "holder_evidence": false,
+    "release_7_2_0": true,
+    "rosen_api": false,
+    "defillama": false
+   },
+   "evidence": "Run 2026-12-24: native balance 0 raw units (https://ethereum-rpc.publicnode.com eth_getBalance); holds 0 of 55 wrapped tokens of this chain, 0 of them at 1% or more of supply. eth_getCode: 171 bytes. Rosen API lockedPerAddress does not list it. Release file and DefiLlama flags were read from reference/ and llama_addresses.json.",
+   "notes": "Cold wallet named by release 7.2.0. A deployed contract (171 bytes) that held no coin and no wrapped token on 2026-12-24. Kept as bridge_held so that funds moved into it are counted."
+  },
+  {
+   "chain": "ethereum",
+   "address": "0x4f68032ebe64b353a22fe1d9b7a6af43dd38bacb",
+   "role": "retired",
+   "bridge_held": false,
+   "sources": {
+    "holder_evidence": false,
+    "release_7_2_0": false,
+    "rosen_api": false,
+    "defillama": false
+   },
+   "evidence": "Run 2026-12-24: native balance 0 raw units (https://ethereum-rpc.publicnode.com eth_getBalance); holds 0 of 55 wrapped tokens of this chain, 0 of them at 1% or more of supply. eth_getCode: 0 bytes. Rosen API lockedPerAddress does not list it. Release file and DefiLlama flags were read from reference/ and llama_addresses.json.",
+   "notes": "An old hot wallet of the bridge on Binance: DefiLlama's list named it from 2025-02-18 to 2025-11-12 (DefiLlama-Adapters, projects/rosen-bridge/index.js). Holds no wrapped token of release 7.2.0 on either EVM chain, so bridge_held is false."
+  },
+  {
+   "chain": "binance",
+   "address": "0x34c9f8a268df15fb38811800cb6e7f6a109cd0e7",
+   "role": "lock",
+   "bridge_held": true,
+   "sources": {
+    "holder_evidence": true,
+    "release_7_2_0": true,
+    "rosen_api": true,
+    "defillama": true
+   },
+   "evidence": "Run 2026-12-24: native balance 972410400700000000 raw units (https://bsc-rpc.publicnode.com eth_getBalance); holds 55 of 56 wrapped tokens of this chain, 31 of them at 1% or more of supply. eth_getCode: 0 bytes. Rosen API lockedPerAddress lists it for 1 assets. Release file and DefiLlama flags were read from reference/ and llama_addresses.json.",
+   "notes": ""
+  },
+  {
+   "chain": "binance",
+   "address": "0x5f64a7a5fdaa1cf64e4507e7ca5be164e59efbbf",
+   "role": "cold",
+   "bridge_held": true,
+   "sources": {
+    "holder_evidence": true,
+    "release_7_2_0": false,
+    "rosen_api": true,
+    "defillama": true
+   },
+   "evidence": "Run 2026-12-24: native balance 51584963100000000 raw units (https://bsc-rpc.publicnode.com eth_getBalance); holds 56 of 56 wrapped tokens of this chain, 56 of them at 1% or more of supply. eth_getCode: 0 bytes. Rosen API lockedPerAddress lists it for 1 assets. Release file and DefiLlama flags were read from reference/ and llama_addresses.json.",
+   "notes": "Cold wallet in use: holds pre-minted wrapped supply. Named by the Rosen API and DefiLlama, not by release 7.2.0. No contract code (plain key wallet)."
+  },
+  {
+   "chain": "binance",
+   "address": "0xc7ffbc04430945a9a71b894b02faeedd1043aaec",
+   "role": "cold",
+   "bridge_held": true,
+   "sources": {
+    "holder_evidence": false,
+    "release_7_2_0": true,
+    "rosen_api": false,
+    "defillama": false
+   },
+   "evidence": "Run 2026-12-24: native balance 0 raw units (https://bsc-rpc.publicnode.com eth_getBalance); holds 0 of 56 wrapped tokens of this chain, 0 of them at 1% or more of supply. eth_getCode: 171 bytes. Rosen API lockedPerAddress does not list it. Release file and DefiLlama flags were read from reference/ and llama_addresses.json.",
+   "notes": "Cold wallet named by release 7.2.0. A deployed contract (171 bytes) that held no coin and no wrapped token on 2026-12-24. It received and later sent 0.0099269732 BNB in 2025. Kept as bridge_held so that funds moved into it are counted."
+  },
+  {
+   "chain": "binance",
+   "address": "0x4f68032ebe64b353a22fe1d9b7a6af43dd38bacb",
+   "role": "retired",
+   "bridge_held": false,
+   "sources": {
+    "holder_evidence": false,
+    "release_7_2_0": false,
+    "rosen_api": false,
+    "defillama": false
+   },
+   "evidence": "Run 2026-12-24: native balance 48532488600000000 raw units (https://bsc-rpc.publicnode.com eth_getBalance); holds 0 of 56 wrapped tokens of this chain, 0 of them at 1% or more of supply. eth_getCode: 0 bytes. Rosen API lockedPerAddress does not list it. Release file and DefiLlama flags were read from reference/ and llama_addresses.json.",
+   "notes": "An old hot wallet of the bridge on Binance: DefiLlama's list named it from 2025-02-18 to 2025-11-12 (DefiLlama-Adapters, projects/rosen-bridge/index.js). Holds no wrapped token of release 7.2.0 on either EVM chain, so bridge_held is false."
+  },
+  {
+   "chain": "doge",
+   "address": "DBVxmQC82dCLh2WoGd4EBCPWS2VMLV13yd",
+   "role": "lock",
+   "bridge_held": true,
+   "sources": {
+    "holder_evidence": false,
+    "release_7_2_0": true,
+    "rosen_api": true,
+    "defillama": true
+   },
+   "evidence": "Run 2026-12-24: native balance 149505917660 raw units (api.blockcypher.com balance (confirmed)); Rosen API lockedPerAddress lists it for 1 assets. Release file and DefiLlama flags were read from reference/ and llama_addresses.json.",
+   "notes": ""
+  },
+  {
+   "chain": "firo",
+   "address": "aEF6fyd5jjCPcbiEBZJ2g8583caUme8T7Y",
+   "role": "lock",
+   "bridge_held": true,
+   "sources": {
+    "holder_evidence": false,
+    "release_7_2_0": true,
+    "rosen_api": true,
+    "defillama": false
+   },
+   "evidence": "Run 2026-12-24: native balance 26245132566290 raw units (explorer.firo.org balanceSat); Rosen API lockedPerAddress lists it for 1 assets. Release file and DefiLlama flags were read from reference/ and llama_addresses.json.",
+   "notes": ""
+  },
+  {
+   "chain": "handshake",
+   "address": "hs1qmkedeud3es5qhs45k7ft64gpddld599t7c79jf",
+   "role": "lock",
+   "bridge_held": true,
+   "sources": {
+    "holder_evidence": false,
+    "release_7_2_0": true,
+    "rosen_api": true,
+    "defillama": false
+   },
+   "evidence": "Run 2026-12-24: native balance 12195621387116 raw units (hsd.ergexplorer.com, 16 coins); Rosen API lockedPerAddress lists it for 1 assets. Release file and DefiLlama flags were read from reference/ and llama_addresses.json.",
+   "notes": ""
+  },
+  {
+   "chain": "bitcoin-runes",
+   "address": "bc1q77detc8daahhpndkdphq86zajccea63hc4aeak",
+   "role": "lock",
+   "bridge_held": true,
+   "sources": {
+    "holder_evidence": true,
+    "release_7_2_0": true,
+    "rosen_api": true,
+    "defillama": false
+   },
+   "evidence": "Run 2026-12-24: native balance 237863 raw units (mempool.space confirmed sats); holds 13 of 15 wrapped tokens of this chain, 6 of them at 1% or more of supply. Rosen API lockedPerAddress lists it for 4 assets. Release file and DefiLlama flags were read from reference/ and llama_addresses.json.",
+   "notes": ""
+  },
+  {
+   "chain": "bitcoin-runes",
+   "address": "bc1pzqctqtrxjqmcz4mflsn22taum324uc5caxtm5slg52mjqscue2aq7vq82n",
+   "role": "cold",
+   "bridge_held": true,
+   "sources": {
+    "holder_evidence": true,
+    "release_7_2_0": false,
+    "rosen_api": false,
+    "defillama": false
+   },
+   "evidence": "Run 2026-12-24: native balance 5962 raw units (mempool.space confirmed sats); holds 14 of 15 wrapped tokens of this chain, 14 of them at 1% or more of supply. Rosen API lockedPerAddress does not list it. Release file and DefiLlama flags were read from reference/ and llama_addresses.json.",
+   "notes": "In no list (release 7.2.0 has an empty cold field for bitcoin-runes). Found from the UniSat rune holder lists."
+  }
+ ],
+ "not_proven": [
+  "Whether bitcoin, doge, firo or handshake have a cold wallet that no source lists. There are no wrapped tokens on those chains, so the holder method cannot find one. A lock balance that covers circulating supply does not rule one out.",
+  "Ethereum and Binance holders were not listed (no keyless holder list). The check there is supply minus known wallets against the Rosen figure and against the locked amount.",
+  "Ergo HOSKY holders were not listed (about 45,000 boxes; the explorer times out on deep pages).",
+  "The Rosen figure may be computed from the same wallet list the bridge configures, so an exact tie does not by itself prove the list complete; the locked-against-circulating comparison is the independent part, and for locked amounts it uses the Rosen API.",
+  "Read on 2026-12-24: outputs 42 and 43 of reward transaction 21f6eefe0dd37203e0bd04fe3108823309044173de5dc1262f92cb96448a1d38 pay the plain key addresses 9hGN3Tgxtq7eHmyg77GAGoQqGBdLgZHXCkxaBamsjQBqkfTG4JH and 9gW1Pqk3B3YsiBo38peWLfYaRuCzWyphD7C2FydRVZBj6vQBx49, 181611145 raw rsFIRO (1.81611145) each. They sit where guard-service eventOrder.ts at b1f5ab6 puts the bridge-fee distribution receivers. They are not recorded as wallets, and who controls them is not established.",
+  "Two more fee receivers, measured by checks/flows.py from Ergo reward transactions on 2026-12-24: 9ftbNfjPDa7hVsrkb4r15PG84aFaTGYQDYR9bNkW4iYmiahBwzX received about 10% of the FIRO bridge fee on events 5551 to 5950 and was replaced by 9gW1Pqk3B3YsiBo38peWLfYaRuCzWyphD7C2FydRVZBj6vQBx49 from event 5954; 9fEXn4kGujJwqt3R2ZzPkv2SQ15tind34iHbEQuMA7dAnKUfZq1 receives about 10% of the HNS bridge fee (events 6027 to 6174). They are not recorded as wallets, and who controls them is not established.",
+  "Some Ergo and Cardano holder lists sum to less than the token supply (holder_list_minus_supply in the tie-out). Ergo offset paging repeats some boxes and so misses others: seen on 2026-12-24 for FIRO (689 rows, 619 distinct boxes) and ADA (1,169 rows, 1,166 distinct). Lists still incomplete after re-reading in this run: none. For the other lists, burned units were not told apart from other causes. Bridge holdings are read separately, so the tie-out does not depend on any holder list.",
+  "ADA: circulating wrapped exceeds locked by about 5,595 ADA; eight unlisted Ergo holders each hold more than the gap; none has been tied to the bridge, and none has been ruled out. The gap itself is explained by payout costs on Cardano (3.4 ADA per payout; accepted by the operator 2026-12-24), so it does not depend on these holders."
+ ]
+}

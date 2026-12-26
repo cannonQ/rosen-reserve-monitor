@@ -1,0 +1,26 @@
+{
+ "nanoErgs": 306213516140001,
+ "tokens": [
+  {
+   "tokenId": "48132396ebd00831e603c73cf01e01f248dd1966d2cc976caf52ef76f7ac6e36",
+   "amount": 1298504933493,
+   "decimals": 6,
+   "name": "rsDOGE",
+   "tokenType": "EIP-004"
+  },
+  {
+   "tokenId": "8b607006f2d9b9f4d6875b54026a191676ab23d2c8e49c2593bca87b26757579",
+   "amount": 249958750951,
+   "decimals": 6,
+   "name": "rsOADA",
+   "tokenType": "EIP-004"
+  },
+  {
+   "tokenId": "0cd8c9f416e5b1ca9f986a7f10a84191dfb85941619e49e53c0dc30ebf83324b",
+   "amount": 5767609563,
+   "decimals": 0,
+   "name": "COMET",
+   "tokenType": "EIP-004"
+  }
+ ]
+}

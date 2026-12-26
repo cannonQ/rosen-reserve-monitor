@@ -1,0 +1,48 @@
+[
+ {
+  "address": "addr1v8kqhz5lkdxqm8qtkn4lgd9f4890v0j6advjfmk5k9amu4c535lsu",
+  "balance": "2353260",
+  "stake_address": null,
+  "script_address": false,
+  "utxo_set": [
+   {
+    "value": "1176630",
+    "tx_hash": "75e746ae0479195a53ec56b10195184734d0a056d72da886efd9a74f7fe9583a",
+    "tx_index": 0,
+    "asset_list": [
+     {
+      "decimals": 9,
+      "quantity": "7411603683372",
+      "policy_id": "04b95368393c821f180deee8229fbd941baaf9bd748ebcdbf7adbb14",
+      "asset_name": "7273455247",
+      "fingerprint": "asset1a7ej28cdf078tndzcvswm5whk2jrpd0z98vlg4"
+     }
+    ],
+    "block_time": 1797871428,
+    "datum_hash": null,
+    "block_height": 14358673,
+    "inline_datum": null,
+    "reference_script": null
+   },
+   {
+    "value": "1176630",
+    "tx_hash": "b18caf973646d4e2701a7ba70f1a61f7650e1bfec13cd9a1eb63312aca20f03e",
+    "tx_index": 0,
+    "asset_list": [
+     {
+      "decimals": 9,
+      "quantity": "4101257017368",
+      "policy_id": "04b95368393c821f180deee8229fbd941baaf9bd748ebcdbf7adbb14",
+      "asset_name": "7273455247",
+      "fingerprint": "asset1a7ej28cdf078tndzcvswm5whk2jrpd0z98vlg4"
+     }
+    ],
+    "block_time": 1797876102,
+    "datum_hash": null,
+    "block_height": 14358897,
+    "inline_datum": null,
+    "reference_script": null
+   }
+  ]
+ }
+]

@@ -1,0 +1,121 @@
+{
+ "about": "The status of every event in the Rosen event list at the last run of checks.run, so that the next run can say what changed. completed: ranges of event ids, first and last. other: the events with another status that is a word. own: the events for which the API gives a status with a reason. changes: the newest 500 changes seen, of events that were completed or that have or had such a status.",
+ "read_from": "2026-12-26T23:19:17Z",
+ "read_to": "2026-12-26T23:20:18Z",
+ "completed": [
+  [
+   1,
+   283
+  ],
+  [
+   285,
+   1038
+  ],
+  [
+   1040,
+   2168
+  ],
+  [
+   2170,
+   2286
+  ],
+  [
+   2296,
+   3238
+  ],
+  [
+   3240,
+   3341
+  ],
+  [
+   3343,
+   4276
+  ],
+  [
+   4278,
+   4960
+  ],
+  [
+   4962,
+   5246
+  ],
+  [
+   5248,
+   5351
+  ],
+  [
+   5353,
+   5424
+  ],
+  [
+   5426,
+   5451
+  ],
+  [
+   5537,
+   5564
+  ],
+  [
+   5566,
+   5872
+  ],
+  [
+   5874,
+   5874
+  ],
+  [
+   5876,
+   5967
+  ],
+  [
+   5969,
+   6161
+  ],
+  [
+   6163,
+   6184
+  ],
+  [
+   6187,
+   6187
+  ],
+  [
+   6189,
+   6193
+  ]
+ ],
+ "other": {
+  "processing": [
+   6186,
+   6188
+  ]
+ },
+ "own": {
+  "Invalid": [
+   4277,
+   5452,
+   5453,
+   5454,
+   5565,
+   5875,
+   5968
+  ],
+  "Seized": [
+   6162,
+   6185
+  ]
+ },
+ "changes": [
+  {
+   "event": 6185,
+   "event_id": "39a33fa69bb9c03855727fce3caa684053b6874236753a17cc8ac928e37e60ce",
+   "from": "bitcoin",
+   "to": "ergo",
+   "was": "COMPLETED",
+   "now": "Seized",
+   "own": true,
+   "list_read": "2026-12-26T22:26:03Z",
+   "seen": "2026-12-26T22:48:08Z"
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "code": 0,
+ "data": {
+  "detail": [
+   {
+    "type": "burn",
+    "address": "",
+    "amount": "1000000000000000000",
+    "height": 925115,
+    "txidx": 3184,
+    "txid": "f831a71baed98ca9016f41cd62b8d1542d03661cfa0e1f0fb4040f9105e2192d",
+    "timestamp": 1764072191,
+    "runeId": "924747:1668",
+    "rune": "SHALGHAMHAVIJKALAM",
+    "spacedRune": "SHALGHAM\u2022HAVIJ\u2022KALAM",
+    "divisibility": 6,
+    "vout": 0,
+    "spentTxid": "",
+    "spentVout": 0
+   },
+   {
+    "type": "send",
+    "address": "bc1pzqctqtrxjqmcz4mflsn22taum324uc5caxtm5slg52mjqscue2aq7vq82n",
+    "amount": "1000000000000000000",
+    "height": 925115,
+    "txidx": 3184,
+    "txid": "f831a71baed98ca9016f41cd62b8d1542d03661cfa0e1f0fb4040f9105e2192d",
+    "timestamp": 1764072191,
+    "runeId": "924747:1668",
+    "rune": "SHALGHAMHAVIJKALAM",
+    "spacedRune": "SHALGHAM\u2022HAVIJ\u2022KALAM",
+    "divisibility": 6,
+    "vout": 0,
+    "spentTxid": "55b289cb44cebabfa94db67932aef6fd2a4318623e59b9124e1b5e37f0445169",
+    "spentVout": 1
+   }
+  ],
+  "height": 981448,
+  "start": 0,
+  "total": 2
+ }
+}

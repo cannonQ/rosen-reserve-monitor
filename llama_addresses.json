@@ -1,0 +1,28 @@
+{
+ "source": "DefiLlama/DefiLlama-Adapters registries/sumTokens.js (rosen-bridge) and projects/helper/bitcoin-book/index.js (rosenBridge)",
+ "read": "2026-12-24",
+ "owners": {
+  "ergo": [
+   "nB3L2PD3J4rMmyGk7nnNdESpPXxhPRQ4t1chF8LTXtceMQjKCEgL2pFjPY6cehGjyEFZyHEomBTFXZyqfonvxDozrTtK5JzatD8SdmcPeJNWPvdRb5UxEMXE4WQtpAFzt2veT8Z6bmoWN",
+   "HNJiaJVyw1qtkiuQYxDTjaA8rmogotVzADinCt5qqavoyoREWM27WAp6f9Y79meFcMoJLt3yr8nsWC5xU5474ojCxE7VweGpd9sLz79VrSiyu7zBjBXPjgGLFZdJAEJhsH8A4y924MVZa7D9te6t3FUiLcpyTbrvTBhD7SpnD6hUjbGszCEGf1fRX1SmWZikeXcJEkfej42dPRimT6Fw423XAc9Tbeih8ZW8x7f5Y7y8frF5kxEdw998JdLU6UzPSwhrDjfKhySqmssQeQxCFwb19PMCB8ZZtx2mGwczr2H12Yi3hnEWn9ArqRqKWip24pJgm6e4Ky7n7BzGRRTmDtcA2EGH3zEVzpRH6aNSHE1MJ51dbCZSNFnRJfk3vxenkSevCfvEMfn5KyQP9wPU5foZACuHX8TQXvVUe1va3HXJFwCm74gxRssBy61GcYdwVbtxykPrw3t6aDX7c46BejsXvEaz5Ydcu7U8MJCoYia9pZ6zkjAj8d7Su12DMK1aLkBxw4vY2zQYc"
+  ],
+  "cardano": [
+   "addr1v8kqhz5lkdxqm8qtkn4lgd9f4890v0j6advjfmk5k9amu4c535lsu",
+   "addr1x8x6ca648w25x085dg8xs6k5e69yemr5hakcnl0gshmal6gahwzvy33q3jhr74lurpr9p0n8derw58fh7snq2zwxe8zsdkcqrj"
+  ],
+  "bitcoin": [
+   "bc1qs0852en99dfctv0egj2qxnmc79mhjgn9ap975t"
+  ],
+  "ethereum": [
+   "0x451698faa07fc68301af622a3ad42205f13c6e4b",
+   "0x5f64a7a5FDAA1CF64e4507E7cA5Be164E59EfBbF"
+  ],
+  "bsc": [
+   "0x34c9f8a268df15fb38811800Cb6e7F6a109cd0E7",
+   "0x5f64a7a5FDAA1CF64e4507E7cA5Be164E59EfBbF"
+  ],
+  "doge": [
+   "DBVxmQC82dCLh2WoGd4EBCPWS2VMLV13yd"
+  ]
+ }
+}

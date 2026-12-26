@@ -1,0 +1,73 @@
+{
+ "pagesTotal": 1,
+ "txs": [
+  {
+   "txid": "6c69249b0c564331ca42adb5654cb8c0cd83817ee5a67ac924c30c81a4644834",
+   "version": 2,
+   "locktime": 0,
+   "vin": [
+    {
+     "txid": "0dfbed35c10dc7235833e3d6ed188a9e682f87697bbfdd9d5387c8d64a0c4e14",
+     "vout": 1,
+     "sequence": 4294967295,
+     "n": 0,
+     "addr": "aEF6fyd5jjCPcbiEBZJ2g8583caUme8T7Y",
+     "valueSat": 406129204949,
+     "value": 4061.29204949,
+     "doubleSpentTxID": null
+    },
+    {
+     "txid": "e9cce633f5461e88bac1b28dc57a97ae1434e1ae0e93614d08505770e59c6bf2",
+     "vout": 1,
+     "sequence": 4294967295,
+     "n": 1,
+     "addr": "aEF6fyd5jjCPcbiEBZJ2g8583caUme8T7Y",
+     "valueSat": 1940830000000,
+     "value": 19408.3,
+     "doubleSpentTxID": null
+    }
+   ],
+   "vout": [
+    {
+     "value": "4377.99999548",
+     "n": 0,
+     "scriptPubKey": {
+      "hex": "76a9141024d6a126d06519acb924d2164224f17e80d48788ac",
+      "asm": "OP_DUP OP_HASH160 1024d6a126d06519acb924d2164224f17e80d487 OP_EQUALVERIFY OP_CHECKSIG",
+      "addresses": [
+       "a2BpgYub841e8jyQV42dQv9nUCgvHKpX9g"
+      ],
+      "type": "pubkeyhash"
+     },
+     "spentTxId": "28e97b91c12f73072562cee098d3ae51f4944424a7dad2cb867750a4f47e3d7a",
+     "spentIndex": 0,
+     "spentHeight": 1434858
+    },
+    {
+     "value": "19091.59205027",
+     "n": 1,
+     "scriptPubKey": {
+      "hex": "76a9149464f18cd50e158209a1460a257f6da2c3aa5bd788ac",
+      "asm": "OP_DUP OP_HASH160 9464f18cd50e158209a1460a257f6da2c3aa5bd7 OP_EQUALVERIFY OP_CHECKSIG",
+      "addresses": [
+       "aEF6fyd5jjCPcbiEBZJ2g8583caUme8T7Y"
+      ],
+      "type": "pubkeyhash"
+     },
+     "spentTxId": null,
+     "spentIndex": null,
+     "spentHeight": null
+    }
+   ],
+   "blockhash": "1f47d4d7753c14b4434ae3c6b0ba33f30f3eaaceaa16e4250513636711df1894",
+   "blockheight": 1434107,
+   "confirmations": 1080,
+   "time": 1797971191,
+   "blocktime": 1797971191,
+   "valueOut": 23469.59204575,
+   "size": 372,
+   "valueIn": 23469.59204949,
+   "fees": 3.74e-06
+  }
+ ]
+}

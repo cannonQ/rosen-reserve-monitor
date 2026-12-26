@@ -1,0 +1,16 @@
+{
+"about": ["Made-up prices for tests/test_flows.py"],
+"assets": {
+"bitcoin:btc": {"name": "BTC", "source": "defillama", "id": "coingecko:bitcoin", "url": "", "first_read": "", "last_read": "", "max_seconds_from_midnight": 0},
+"doge:doge": {"name": "DOGE", "source": "defillama", "id": "coingecko:dogecoin", "url": "", "first_read": "", "last_read": "", "max_seconds_from_midnight": 0},
+"ethereum:eth": {"name": "ETH", "source": "defillama", "id": "coingecko:ethereum", "url": "", "first_read": "", "last_read": "", "max_seconds_from_midnight": 0},
+"ergo:8b08cdd5449a9592a9e79711d7d79249d7a03c535d17efaee83e216e80a44c4b": {"name": "RSN", "source": "defillama", "id": "ergo:8b08", "url": "", "first_read": "", "last_read": "", "max_seconds_from_midnight": 0}
+},
+"no_price": {"ergo:dede2cf5c1a2966453ffec198a9b97b53d281e548903a905519b3525d59cdc3c": {"name": "eRSN", "asked": "defillama ergo:dede", "read_at": "", "reason": "none"}},
+"prices": {
+"bitcoin:btc": {"2023-11-15": "50000.5", "2023-11-16": "60000", "2023-11-20": "0.1"},
+"doge:doge": {"2023-11-15": "2"},
+"ethereum:eth": {"2023-11-16": "1000"},
+"ergo:8b08cdd5449a9592a9e79711d7d79249d7a03c535d17efaee83e216e80a44c4b": {"2023-11-15": "0.1"}
+}
+}

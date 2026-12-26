@@ -1,0 +1,58 @@
+{
+ "code": 0,
+ "data": {
+  "detail": [
+   {
+    "type": "receive",
+    "address": "bc1q77detc8daahhpndkdphq86zajccea63hc4aeak",
+    "amount": "79979039189786",
+    "height": 978139,
+    "txidx": 2216,
+    "txid": "82bedea7fe7b7f1f372e358999cda14375b9b7503a2246cc2730bc39815bf53c",
+    "timestamp": 1796003251,
+    "runeId": "975972:1441",
+    "rune": "HNSROSENTECH",
+    "spacedRune": "HNS•ROSEN•TECH",
+    "divisibility": 6,
+    "vout": 0,
+    "spentTxid": "",
+    "spentVout": 0
+   },
+   {
+    "type": "receive",
+    "address": "bc1pauat5z46a8y8ejyyjqsrwtxfw6zq7js4s9gfcxjlray6gzxevwss8eeekz",
+    "amount": "20960810214",
+    "height": 978139,
+    "txidx": 2216,
+    "txid": "82bedea7fe7b7f1f372e358999cda14375b9b7503a2246cc2730bc39815bf53c",
+    "timestamp": 1796003251,
+    "runeId": "975972:1441",
+    "rune": "HNSROSENTECH",
+    "spacedRune": "HNS•ROSEN•TECH",
+    "divisibility": 6,
+    "vout": 2,
+    "spentTxid": "",
+    "spentVout": 0
+   },
+   {
+    "type": "send",
+    "address": "bc1q77detc8daahhpndkdphq86zajccea63hc4aeak",
+    "amount": "80000000000000",
+    "height": 978139,
+    "txidx": 2216,
+    "txid": "82bedea7fe7b7f1f372e358999cda14375b9b7503a2246cc2730bc39815bf53c",
+    "timestamp": 1796003251,
+    "runeId": "975972:1441",
+    "rune": "HNSROSENTECH",
+    "spacedRune": "HNS•ROSEN•TECH",
+    "divisibility": 6,
+    "vout": 0,
+    "spentTxid": "72ae0a6a64e1123a4037f6f20a4a9eb288862f74071846aa17fa77fc4c55b87c",
+    "spentVout": 1
+   }
+  ],
+  "height": 981447,
+  "start": 0,
+  "total": 3
+ }
+}

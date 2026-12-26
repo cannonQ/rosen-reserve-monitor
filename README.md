@@ -1,0 +1,193 @@
+# Rosen Reserve Monitor
+
+An independent, read-only monitor of Rosen Bridge, built from public chain data.
+
+This project is not part of Rosen Bridge and is not endorsed by its team.
+
+## Why this exists
+
+A bridge takes an asset on one chain and issues a wrapped token for it on another. People who use it rely on two promises:
+
+1. The bridge holds every asset it owes.
+2. Every transfer is paid out once, and only once.
+
+This project checks both promises from public data and raises an alarm when one of them stops being true. Anyone can run it. Nobody has to trust the person who runs it, because every figure can be read again from the chains.
+
+## Goals
+
+**1. Prove the reserves.** This is the goal that matters most. For each bridged asset, compare what the bridge wallets hold with the wrapped tokens in circulation, counting transfers still in flight. Show every difference, however small, with its cause where the cause is known. A difference with a known cause is labelled as explained. A difference without one is labelled as short.
+
+**2. Prove the payouts.** Match every spend from a bridge wallet to exactly one transfer. Flag a transfer that was paid twice, not paid, paid too much or paid too little. Flag a spend that belongs to no transfer.
+
+**3. Watch the bridge itself, not its own report.** The bridge records every transfer on the Ergo chain before it pays. The monitor keeps its own table of those records, read from Ergo, and compares it with the payouts on each chain and with the bridge's public list of transfers. A payout with no record behind it, a record that was closed without a payout, and a bridge that has stopped paying are all alarms.
+
+**4. Map the traffic and the fees.** Show what moved from which chain to which chain, the fees charged, and who earned them. Dollar values use the price on the day of each transfer.
+
+**5. Make it readable at a glance.** One page for the whole bridge with one card per chain. Each card shows the health of that chain and opens a full sheet for it, with its history.
+
+## Principles
+
+- **Read-only.** No wallet keys, no signing, no transactions. It is safe to run anywhere.
+- **Public data only.** Balances, supplies, spends and the bridge's records are read from the chains. The Rosen API supplies a list of transfers and serves as a second figure to compare against.
+- **Every number states its source.** A figure that could not be read is shown as "not read". It is never shown as zero.
+- **Nothing is accepted silently.** A difference is accepted only with a written reason, kept in a baseline file. An alarm is set aside only with a written reason, kept in a list. Both files are in this repository. A later change against either raises the alarm again.
+- **No dependencies.** Python standard library only.
+
+## What it covers
+
+Nine chains: Ergo, Cardano, Bitcoin, Bitcoin Runes, Ethereum, Binance, Dogecoin, Firo and Handshake. 57 bridged assets.
+
+| Part | Status |
+|---|---|
+| Wallet inventory, with the evidence for each wallet | Built |
+| Chain readers (balances, token supplies, spends) | Built |
+| Reserve check, with an allowance for the running costs of payouts | Built |
+| Payout check | Built for all nine chains |
+| The monitor's own table of the bridge's records on Ergo | Built. Every transfer since 2023-12-21, over 6,000 |
+| Traffic, fees and rewards | Built. A fresh copy first has to read about 6,100 reward transactions, see "The first run in a fresh copy" |
+| Daily price table | Built |
+| One command that runs every check and remembers its alarms | Built |
+| Page with one card per chain, and history | Built. Open `dashboard/index.html` from a local web server |
+| Scheduled runs, alerts and a hosted page | Not built |
+
+## How to run it
+
+Python 3 and nothing else.
+
+```
+python3 -B -m checks.run                         # every check, in order; takes some minutes
+python3 -B -m unittest discover -s tests -t .    # the offline tests
+```
+
+`checks.run` prints a short summary: alarms that are new, alarms that still stand, events whose status changed in the bridge's public list, transfers taken in and not yet paid, and anything it could not read. It ends with 0 when nothing is open, with 2 when an alarm is open that nobody has reviewed, and with 3 when there is no such alarm but something could not be read or checked. A chain that could not be read is one line under "not checked", not an alarm for each of its coins. Sometimes nobody can say whether a transfer in flight was already paid: the payout history of its chain could not be read, the payout was not yet confirmed, or one payout fits two transfers. A fall that came since the last run that could look, and that is no larger than what these transfers are due, is then also "not checked", not a fall. Alarms from before stay open until the chain is read again.
+
+It writes its results into `state/` and the page's two data files into `dashboard/`. To see the page:
+
+```
+cd dashboard && python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Then open `http://127.0.0.1:8000/`. The page loads nothing from outside its own folder.
+
+Each check also runs alone:
+
+```
+python3 -B -m checks.reserves                    # reserve check, reads the chains
+python3 -B -m checks.payouts --days 30           # payout check for the last 30 days
+python3 -B -m checks.triggers                    # the bridge's records on Ergo, and the checks on them
+python3 -B -m checks.flows --refresh-events      # traffic and fees
+python3 -B -m tools.price_history                # top up the daily price table
+```
+
+### Setting an alarm aside
+
+The summary shows a key under each open alarm that can be set aside. When you have looked at an alarm and want to set it aside, give the key and your reason:
+
+```
+python3 -B -m checks.run --review 'KEY' --reason 'TEXT'
+```
+
+This works for the alarms of every check, and it makes no request. It adds one entry to `state/trigger-reviewed.json`. The alarm still stands: the next run shows it under REVIEWED with your reason, and it no longer changes the exit code. Only an alarm that a saved run raises can be set aside. The same thing about another transaction or another event has another key, so it is new. What could not be read or checked can never be set aside. An entry for it that was written by hand does not count, and the summary says so.
+
+For four kinds the key does not hold the amount: BALANCE FELL, UNEXPLAINED RISE, SPEND NOT ALLOWED FOR and DIFFERS FROM ROSEN API. The command writes the amount into the entry. The review counts up to that amount. If the amount grows by more than dust, the alarm is open again. For BRIDGE HAS GONE QUIET and TRANSFERS WAITING UNPAID the entry holds the number of waiting transfers, and the review counts for up to twice that number. The summary shows both sizes, for example `reviewed 2026-12-25 at 0.0011 ERG, now 500 ERG`.
+
+An alarm that has grown beyond its reviewed size can be reviewed again with the same command. The new entry takes the place of the old one and keeps the old size, date and reason. No other entry can be replaced. To undo a review, remove the entry from the file.
+
+For an alarm in a saved file that you name, add for example `--replay --payouts state/payout-replay-TIME.json`.
+
+### Old run files
+
+Each run leaves about 18 MB: its reports, the replies it saved and two files in `state/`. A run of `checks.run` keeps all of them for 7 days, then the last run of each UTC day for 90 days, then none. It keeps an older file if a check still compares with it, if it is the source of an open alarm or of a reviewed alarm of the payout check or the reserve check, or if it is named in this repository. The summary says how many were removed. The page keeps its history of those runs, but they can no longer be replayed.
+
+```
+python3 -B -m checks.run --plan                  # list what the next run would remove, and why; removes nothing
+```
+
+The files in `state/` are part of this repository. If you commit that folder, git shows the removed ones as deleted. Older commits still have them.
+
+### The first run in a fresh copy
+
+What the checks read is kept in the folder `.cache/`, which is not in this repository. So a fresh copy starts without the Rosen event list.
+
+`checks.run` needs no command before it: its first step reads the list. Of the single checks, `checks.payouts` and `checks.reserves` read the list themselves. `checks.triggers` and `tools.price_history` need it on disk and stop without it, so run `checks.payouts` before them.
+
+The traffic step needs the reward transactions on Ergo, about 6,100 of them, which are not in this repository. Each run of `checks.run` reads up to about 200 of them, the newest first, in three to four minutes, and keeps them. So a fresh copy has them all after about 31 runs. Until then the run reports traffic as not checked and says how many it has read. `state/traffic-by-chain.json` stays as it is until all are read, and the cards on the page show no traffic figures. No other step waits for it.
+
+One command reads them all at once:
+
+```
+python3 -B -m checks.flows --refresh-events --fetch 7000 --backfill
+```
+
+It takes about one hour and 45 minutes. That is calculated from a trial of 82 transactions at one per second, not measured over the whole. If it stops early, run it again: it goes on where it stopped.
+
+The first run compares the status of each transfer in the public list with `state/event-status.json` in this repository, and reports what changed since that file was written. A transfer that went from in flight to completed is the usual way and is not reported.
+
+The step also needs prices. If the price table ends more than three days before the newest transfer, the step writes nothing and says so. `python3 -B -m tools.price_history` adds the missing days.
+
+### The Binance key
+
+Binance's spend history needs a free key from NodeReal (`dashboard.nodereal.io`). Put it in a file named `.env` in this folder as `NODEREAL_API_KEY=` followed by the key. The file is git-ignored and the key is never printed or saved anywhere else. Without it everything else runs, and Binance payouts are reported as not covered.
+
+### An Ergo node of your own
+
+Everything works from public sources. With an indexed Ergo node on the same machine, the parts that read Ergo's history are faster and rest on nobody else:
+
+```
+python3 -B -m checks.run --node http://127.0.0.1:9053
+```
+
+Requests to public services carry the client name `rosen-reserve-monitor/0` and no personal details. The NodeReal request also carries your key, as part of its address.
+
+### Transfers the bridge has stopped
+
+The bridge's public list gives some transfers a status with a reason, such as Invalid or Seized. The monitor counts these on their own, never as completed and never as in flight. The traffic report shows each one with the reason in full, in quotation marks, as the words of the Rosen API. They are not the monitor's words, and the monitor does not check them. A status it does not know gets its own line and is named as unknown. If the payout of a stopped transfer is confirmed on chain, the reserve check counts it as paid.
+
+If a transfer that the traffic file counted is missing now and the public list does not say why, the run keeps the old file, names the transfer and gives the command that accepts the change: `python3 -B -m checks.flows --allow-fewer`.
+
+## Trusting the data in this repository
+
+This repository holds the monitor's table of the bridge's records (`state/ergo-scan/`), so a first run does not have to read three years of Ergo's history. You can take that table, check it, or build it yourself.
+
+```
+python3 -B -m checks.seed --sample 500           # look up 500 random rows on two public Ergo nodes
+python3 -B -m checks.seed                        # every row, about four and a half hours
+python3 -B -m checks.seed --node URL             # every row against your own node, about half an hour
+python3 -B -m checks.triggers --full --node URL  # build the table fresh from your own node
+```
+
+`checks.seed` shows that each row it looked up is a real record on the chain with the same contents. It cannot show that no record is missing. Only building the table fresh shows that. Its output says what was proved and what was not.
+
+The accepted baseline (`state/reserve-baseline.json`) and the list of reviewed alarms (`state/trigger-reviewed.json`) hold the written reason for every difference and alarm that was set aside. If you disagree with a reason, remove the entry and the alarm stands again. The second list holds alarms of every check, not only those of the trigger check.
+
+The operator, in the texts of this project, is whoever runs the monitor and keeps the baseline and the list of reviewed alarms.
+
+## Other files
+
+Some saved texts name older run files and notes. Those are not in this repository. A saved run file keeps the reasons as they stood when it ran. The current ones are in `state/reserve-baseline.json` and `state/trigger-reviewed.json`.
+
+- `reference/ada-tchart.md`: the T-chart behind the ADA reason in the baseline: every ADA movement of the bridge's Cardano wallets against the transfers, at 2026-12-24.
+- `reference/eth-tchart.md`: the same for ETH: every ETH movement of the bridge's Ethereum wallets against the transfers, at 2026-12-25.
+- `reference/tokensMap-public-launch-7.2.0.json` and `reference/contracts-public-launch-7.2.0.json`: copies from the Rosen Bridge `contract` repository, release `public-launch-7.2.0`. MIT licence, Copyright (c) 2025 Rosen Bridge, see `reference/LICENSE-rosen-bridge-contract.txt`. `reference/tokensMap-earlier-releases.json` holds entries of earlier releases of the same repository, under the same licence.
+- `llama_addresses.json`: public wallet addresses of the bridge from the DefiLlama registry, read on 2026-12-24.
+- `tools/wallet_inventory.py`: gathers the evidence for each wallet and writes `wallets.json` and `wallets-tieout.json`.
+- `tests/readers_vs_rosen.py`: a live comparison of the chain readers with the Rosen API and with figures recorded on 2026-12-24. It is not one of the offline tests.
+- `dashboard/check.js`: the offline checks of the page. It needs Node.js: `node dashboard/check.js`.
+- `dashboard/sample-status.json`: invented figures for the page design and its checks.
+- `monitor.py` and `state/reserves.json`: the first, simpler version and its saved figures. It checks payouts on Bitcoin only, and for the reserves it compares the bridge's own figures with each other. It is kept for reference and is not part of the run.
+
+## Limits
+
+- The regular run checks the payouts of the last 30 days. Of the saved files, only two go back further: `state/payout-replay-20261225T044334Z.json` and `state/payout-replay-20261225T051418Z.json` cover 700 days, for Binance alone.
+- The second of those files holds six alarms: five spends that match no event, and one move to a retired wallet. Three of the spends and the move are not on the page.
+- A wallet the bridge uses but that appears in no public list cannot be seen.
+- The table of the bridge's records is read from public Ergo nodes and the public explorer unless you use your own node. The proof of work of the blocks is not checked.
+- Deposits on the other chains are looked up for the newest transfers of each chain, not for all of them.
+- One Ethereum cold wallet is a contract, and its internal transfers are not read. It is reported as not checked.
+- Prices: DefiLlama, including CoinGecko data.
+- Prices come from public price feeds. Some small tokens have no price and are left out of dollar totals, which are then stated as minimums.
+- This is a monitor. It reports what the chains show. It does not explain intent, and it gives no assurance about the future.
+
+## Licence
+
+GNU Affero General Public License, version 3. See `LICENSE`.

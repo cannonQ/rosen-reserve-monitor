@@ -1,0 +1,107 @@
+{
+ "reviewed": [
+  {
+   "key": "trigger-spent-no-payout-named/dddab439a578d701b9add93ad165cb309d0bb5168a027c720bcbdc5e4f77cd2b/44a8340b960ad101adc9d6a2c2a8eb21",
+   "reviewed": "2026-12-25",
+   "reason": "Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
+   "alarm": "TRIGGER SPENT, NO PAYOUT NAMED: event 5452 (dddab439a578d701b9add93ad165cb309d0bb5168a027c720bcbdc5e4f77cd2b) cardano to bitcoin, trigger 71cf82dbd2a1031d85b138507bae4cc4661c7dce7c52caf07ae6c422538eed12 of 2026-07-21 10:50, API status Invalid: This event is invalid because the on-chain lock transaction failed; as a result, ...: the reward transaction e4336a9d219fd43ae802229fccbf0216ebd8e8093e0451050066d91e72ae68a3 of 2026-07-27 18:05 names no payment"
+  },
+  {
+   "key": "trigger-spent-no-payout-named/509724978257463d2a065e4b7eb7b4b88b19db3aa60cf96f4e69c2bf2eb446bf/5ce26d9bbe6068d71be08a599048b6b1",
+   "reviewed": "2026-12-25",
+   "reason": "Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
+   "alarm": "TRIGGER SPENT, NO PAYOUT NAMED: event 5453 (509724978257463d2a065e4b7eb7b4b88b19db3aa60cf96f4e69c2bf2eb446bf) cardano to bitcoin, trigger 139279bc21cd71f398710a695df821788f2cd065899c788e54a281f44b88536e of 2026-07-21 11:05, API status Invalid: This event is invalid because the on-chain lock transaction failed; as a result, ...: the reward transaction f6c9881886715649ceb58e917fcb9f866b0377cd564e7a1ae6cab1712ee66fe5 of 2026-07-27 18:05 names no payment"
+  },
+  {
+   "key": "trigger-spent-no-payout-named/f8af47791a59faaf132f732466f7f42234d3a149bd6d98c187056b2e1e8ec499/400e2fd1f0891a57d34a6e2556b02962",
+   "reviewed": "2026-12-25",
+   "reason": "Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
+   "alarm": "TRIGGER SPENT, NO PAYOUT NAMED: event 5454 (f8af47791a59faaf132f732466f7f42234d3a149bd6d98c187056b2e1e8ec499) cardano to bitcoin, trigger 61bb1b16e50ccdb87c439b065ad43d2a0ef77f411deb8d1b19dd93c587f857b3 of 2026-07-21 13:51, API status Invalid: This event is invalid because the on-chain lock transaction failed; as a result, ...: the reward transaction 6cd10554cc264081a2fb7ba3d5fcae8c23a8b193acb3455900c3e540ad62d156 of 2026-07-27 18:05 names no payment"
+  },
+  {
+   "key": "trigger-spent-no-payout-named/c6afc5429031dcf13f1d7f07145fc314eccb569f32a37e60f71ef716aee208ae/233f82e7cd2d64671687886a9d01633d",
+   "reviewed": "2026-12-25",
+   "reason": "Rosen marked it Seized on 2026-12-25. 28,000 rsFIRO taken in, nothing paid out.",
+   "alarm": "TRIGGER SPENT, NO PAYOUT NAMED: event 6162 (c6afc5429031dcf13f1d7f07145fc314eccb569f32a37e60f71ef716aee208ae) ethereum to firo, trigger 990332449a7bfe024f89fa6fa50cd9ae6548149bd8c32736f13a114c43a24dd0 of 2026-12-20 10:00: the reward transaction 109cbae7cc3a8925d340bd638615108244c7d37969ee11ac6a07e31d9f0be660 of 2026-12-22 23:22 names no payment"
+  },
+  {
+   "key": "payout-with-no-trigger/533f4ea1aaf4a85f2b71ac5bc5d38d6106a2fdc995c8024e14237f5a771557a5/d5086a7dbee91f808d9e2ffcd93eb382",
+   "reviewed": "2026-12-25",
+   "reason": "The payout names a transfer that is not in Rosen's list. Cause not found.",
+   "alarm": "PAYOUT WITH NO TRIGGER: binance 0x262283f672ce12a073dc83973b08bae7499a9b29ca6da04035895de441684449 of 2026-09-27 21:48 names event 533f4ea1aaf4a85f2b71ac5bc5d38d6106a2fdc995c8024e14237f5a771557a5, which has no trigger box on Ergo"
+  },
+  {
+   "key": "payout-with-no-trigger/7de86c5a433f2acbd448d427077fdf9ce051becf93d92f4c4c54c715ea6a45ec/3e3b477b944d9fce982afcc3cdaaf37f",
+   "reviewed": "2026-12-25",
+   "reason": "The payout names a transfer that is not in Rosen's list. Cause not found.",
+   "alarm": "PAYOUT WITH NO TRIGGER: binance 0x4704355e56ff6a5f9707d24d6648f5256b8b330a220480eb285b43cd8dac1afe of 2026-10-01 14:29 names event 7de86c5a433f2acbd448d427077fdf9ce051becf93d92f4c4c54c715ea6a45ec, which has no trigger box on Ergo"
+  },
+  {
+   "key": "trigger-spent-payout-not-found/c6afc5429031dcf13f1d7f07145fc314eccb569f32a37e60f71ef716aee208ae/aef9664059064f29860a5040901f60f7",
+   "reviewed": "2026-12-25",
+   "reason": "Rosen marked it Seized on 2026-12-25. 28,000 rsFIRO taken in, nothing paid out.",
+   "alarm": "TRIGGER SPENT, PAYOUT NOT FOUND: event 6162 (c6afc5429031dcf13f1d7f07145fc314eccb569f32a37e60f71ef716aee208ae) ethereum to firo, trigger 990332449a7bfe024f89fa6fa50cd9ae6548149bd8c32736f13a114c43a24dd0 of 2026-12-20 10:00: spent by reward transaction 109cbae7cc3a8925d340bd638615108244c7d37969ee11ac6a07e31d9f0be660 of 2026-12-22 23:22, and no payout on firo is matched to it; payment named on Ergo: none"
+  },
+  {
+   "key": "deposit-not-to-a-lock-wallet/f8af47791a59faaf132f732466f7f42234d3a149bd6d98c187056b2e1e8ec499/bf667886f82399c6f52aaba88850aa3f",
+   "reviewed": "2026-12-25",
+   "reason": "Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
+   "alarm": "DEPOSIT NOT TO A LOCK WALLET: event 5454 (f8af47791a59faaf132f732466f7f42234d3a149bd6d98c187056b2e1e8ec499) cardano to bitcoin, trigger 61bb1b16e50ccdb87c439b065ad43d2a0ef77f411deb8d1b19dd93c587f857b3 of 2026-07-21 13:51, API status Invalid: This event is invalid because the on-chain lock transaction failed; as a result, ...: source transaction 40111edeb538fe0e957ab048a0952f0ea21d472e8cb34bc536eb5768a57b2a0b: none of its outputs goes to the bridge's lock wallet"
+  },
+  {
+   "key": "deposit-not-to-a-lock-wallet/509724978257463d2a065e4b7eb7b4b88b19db3aa60cf96f4e69c2bf2eb446bf/033f4f37f101c2fe25b0308ac2119ce5",
+   "reviewed": "2026-12-25",
+   "reason": "Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
+   "alarm": "DEPOSIT NOT TO A LOCK WALLET: event 5453 (509724978257463d2a065e4b7eb7b4b88b19db3aa60cf96f4e69c2bf2eb446bf) cardano to bitcoin, trigger 139279bc21cd71f398710a695df821788f2cd065899c788e54a281f44b88536e of 2026-07-21 11:05, API status Invalid: This event is invalid because the on-chain lock transaction failed; as a result, ...: source transaction 89d631b2ccf0c74f3574159590e60320a1ec048122e3be1ada93eed21cc333cd: none of its outputs goes to the bridge's lock wallet"
+  },
+  {
+   "key": "deposit-not-to-a-lock-wallet/dddab439a578d701b9add93ad165cb309d0bb5168a027c720bcbdc5e4f77cd2b/67a8e1ce6ad3ecd94d63159c4a9aecdc",
+   "reviewed": "2026-12-25",
+   "reason": "Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
+   "alarm": "DEPOSIT NOT TO A LOCK WALLET: event 5452 (dddab439a578d701b9add93ad165cb309d0bb5168a027c720bcbdc5e4f77cd2b) cardano to bitcoin, trigger 71cf82dbd2a1031d85b138507bae4cc4661c7dce7c52caf07ae6c422538eed12 of 2026-07-21 10:50, API status Invalid: This event is invalid because the on-chain lock transaction failed; as a result, ...: source transaction df215b3c56ce7044d51dfafdf3a45631e08207b2b5278edc97697430b3f6eb1f: none of its outputs goes to the bridge's lock wallet"
+  },
+  {
+   "key": "payouts/duplicate-payout/firo/867241842662c690281d438eeaaa763fd5a2cf5657cc4f894a81685d6f441f84/6148",
+   "reviewed": "2026-12-26",
+   "reason": "Duplicate payout. Rosen's public update (official Discord) says Firo was paid twice.",
+   "alarm": "DUPLICATE PAYOUT firo 2026-12-19 12:57:21 867241842662c690281d438eeaaa763fd5a2cf5657cc4f894a81685d6f441f84 event 6148 (1317a75c3da6bf14de997ee7fa5a43fa042018369f3aec7d6af94f51ab47f135): paid 81.83888096 FIRO to aANGjWAZ421yv6v4aZx3mEk1FuFv8cUgwr again; the event's recorded payment is 6cf4c024a60a2fb7783866235bdbb513fe7da85173da96903a8fd4da7dbc5c4a at 2026-12-19 12:57:21; this one is not recorded"
+  },
+  {
+   "key": "payouts/duplicate-payout/firo/0cb237748c778fc64fe5e55e6079d4b21e5e32e197c435104856d340eca08b69/6155",
+   "reviewed": "2026-12-26",
+   "reason": "Duplicate payout. Rosen's public update (official Discord) says Firo was paid twice.",
+   "alarm": "DUPLICATE PAYOUT firo 2026-12-19 23:27:35 0cb237748c778fc64fe5e55e6079d4b21e5e32e197c435104856d340eca08b69 event 6155 (fb4a21f7d8f8f425490bb634ec575ea7a0446d4b4842bccbc8d4a6e6f6401b9b): paid 16,493.71242047 FIRO to aANGjWAZ421yv6v4aZx3mEk1FuFv8cUgwr; the event's recorded payment is 1f71843cfea38fa830f83ef03acfadc0973fc64ac554e85402c6a9f0f37ce709 at 2026-12-20 02:43:55; this one is not recorded and came first"
+  },
+  {
+   "key": "payouts/duplicate-payout/bitcoin/9bcc6dd72692d3e1ff1810244749fa3d387bd298f5522cdc5e3529e7b5b51f87/6176",
+   "reviewed": "2026-12-26",
+   "reason": "Duplicate payout. Rosen's own status text on transfer 6185 says the bridge paid Bitcoin double on this transfer.",
+   "alarm": "DUPLICATE PAYOUT bitcoin 2026-12-23 14:28:47 9bcc6dd72692d3e1ff1810244749fa3d387bd298f5522cdc5e3529e7b5b51f87 event 6176 (0d15d87811fd13a8daf8c7ea142089aa8b21c0e5260d129e323670c598e83628): paid 0.00100546 BTC to bc1qza9df6nslp6346860x0x24gd2w78rq04zeuf4s again; the event's recorded payment is aac88311cc012f8bdbca8fa654750f02392dce54fd7fe220975cac9ce67debe6 at 2026-12-23 14:28:47; this one is not recorded"
+  },
+  {
+   "key": "reserves/stuck/ergo:ERG/6164",
+   "reviewed": "2026-12-26",
+   "reason": "Waited from 2026-12-20, paid on 2026-12-26 13:52 UTC. Cause of the wait not found.",
+   "alarm": "STUCK ergo:ERG: event 6164, 1,000.000000000 ergo to cardano, in flight since 2026-12-20T15:18:40Z, more than 72 hours"
+  },
+  {
+   "key": "reserves/stuck/ergo:ERG/6165",
+   "reviewed": "2026-12-26",
+   "reason": "Waited from 2026-12-20, paid on 2026-12-26 09:50 UTC. Cause of the wait not found.",
+   "alarm": "STUCK ergo:ERG: event 6165, 1,000.000000000 ergo to cardano, in flight since 2026-12-20T15:25:28Z, more than 72 hours"
+  },
+  {
+   "key": "reserves/stuck/ergo:ERG/6166",
+   "reviewed": "2026-12-26",
+   "reason": "Waited from 2026-12-20, paid on 2026-12-26 10:32 UTC. Cause of the wait not found.",
+   "alarm": "STUCK ergo:ERG: event 6166, 1,000.000000000 ergo to cardano, in flight since 2026-12-20T15:46:43Z, more than 72 hours"
+  },
+  {
+   "key": "transfers-waiting-unpaid/ergo/0868436a19d0ae9fd43a241bc45b1781",
+   "reviewed": "2026-12-26",
+   "reason": "Rosen halted the guards (its public Discord update). No payout from 2026-12-24 05:29 UTC until one on 2026-12-25 19:45 UTC.",
+   "alarm": "TRANSFERS WAITING UNPAID: 6 transfers have a trigger on Ergo that is still not spent after 12 hours or more; the oldest has waited since 2026-12-20 15:56 UTC, 127.8 hours up to the last block read, 2026-12-25 23:47 UTC. This alarm stands from 3 such transfers on. Its newest group was complete at 2026-12-25 04:20 UTC. Waiting: event 6164, ergo to cardano, trigger of 2026-12-20 15:56; event 6165, ergo to cardano, trigger of 2026-12-20 15:59; event 6166, ergo to cardano, trigger of 2026-12-20 16:20; event 6186, ethereum to firo, trigger of 2026-12-24 09:19; event 6187, binance to handshake, trigger of 2026-12-24 16:20; event 6188, ethereum to ergo, trigger of 2026-12-25 01:08",
+   "waiting": 6
+  }
+ ]
+}

@@ -1,0 +1,986 @@
+{
+ "about": "figures read from the chains 2026-12-24T18:11:04Z to 2026-12-24T18:12:50Z, trimmed to six assets",
+ "tokens": [
+  {
+   "ergo": {
+    "tokenId": "7a51950e5f548549ec1aa63ffdc38279505b11e7e803d01bcf8347e0123c88b0",
+    "name": "rsBTC",
+    "decimals": 8,
+    "type": "EIP-004",
+    "residency": "wrapped",
+    "extra": {}
+   },
+   "cardano": {
+    "tokenId": "2dbc49f682ad21f6d18705cf446f9f7a277731ab70ae21a454f888b2.7273425443",
+    "name": "rsBTC",
+    "decimals": 8,
+    "type": "CIP26",
+    "residency": "wrapped",
+    "extra": {
+     "policyId": "2dbc49f682ad21f6d18705cf446f9f7a277731ab70ae21a454f888b2",
+     "assetName": "7273425443"
+    }
+   },
+   "bitcoin": {
+    "tokenId": "btc",
+    "name": "BTC",
+    "decimals": 8,
+    "type": "native",
+    "residency": "native",
+    "extra": {}
+   },
+   "ethereum": {
+    "tokenId": "0xd753cd1f5cb336aec4836dc7269bc45ea8607fbc",
+    "name": "rsBTC",
+    "decimals": 8,
+    "type": "ERC-20",
+    "residency": "wrapped",
+    "extra": {}
+   },
+   "binance": {
+    "tokenId": "0xd6416c1b66484ea7d1b3fb20a4d49b73d25a65d2",
+    "name": "rsBTC",
+    "decimals": 8,
+    "type": "ERC-20",
+    "residency": "wrapped",
+    "extra": {}
+   }
+  },
+  {
+   "doge": {
+    "tokenId": "doge",
+    "name": "DOGE",
+    "decimals": 8,
+    "type": "native",
+    "residency": "native",
+    "extra": {}
+   },
+   "ergo": {
+    "tokenId": "48132396ebd00831e603c73cf01e01f248dd1966d2cc976caf52ef76f7ac6e36",
+    "name": "rsDOGE",
+    "decimals": 6,
+    "type": "EIP-004",
+    "residency": "wrapped",
+    "extra": {}
+   },
+   "cardano": {
+    "tokenId": "14e81567e5650354ad7c0ea6a705b53d4fd3a61da873b8c20379ca6e.7273444f4745",
+    "name": "rsDOGE",
+    "decimals": 6,
+    "type": "CIP26",
+    "residency": "wrapped",
+    "extra": {
+     "policyId": "14e81567e5650354ad7c0ea6a705b53d4fd3a61da873b8c20379ca6e",
+     "assetName": "7273444f4745"
+    }
+   },
+   "ethereum": {
+    "tokenId": "0xcd7d30d224c940ca93c9943661c25533d9d420b1",
+    "name": "rsDOGE",
+    "decimals": 6,
+    "type": "ERC-20",
+    "residency": "wrapped",
+    "extra": {}
+   },
+   "binance": {
+    "tokenId": "0xd101ebe047b99e227474de6d4d0753dc0c40b45d",
+    "name": "rsDOGE",
+    "decimals": 6,
+    "type": "ERC-20",
+    "residency": "wrapped",
+    "extra": {}
+   },
+   "bitcoin-runes": {
+    "tokenId": "923462:1756",
+    "name": "DOGE•ROSEN•TECH",
+    "decimals": 6,
+    "type": "Runes",
+    "residency": "wrapped",
+    "extra": {
+     "uniqueName": "DOGEROSENTECH"
+    }
+   }
+  },
+  {
+   "ergo": {
+    "tokenId": "e023c5f382b6e96fbd878f6811aac73345489032157ad5affb84aefd4956c297",
+    "name": "rsADA",
+    "decimals": 6,
+    "type": "EIP-004",
+    "residency": "wrapped",
+    "extra": {}
+   },
+   "cardano": {
+    "tokenId": "ada",
+    "name": "ADA",
+    "decimals": 6,
+    "type": "native",
+    "residency": "native",
+    "extra": {
+     "policyId": "",
+     "assetName": "414441"
+    }
+   },
+   "ethereum": {
+    "tokenId": "0x00ea2a20351793c754f1d3f33ef6459642fd78d7",
+    "name": "rsADA",
+    "decimals": 6,
+    "type": "ERC-20",
+    "residency": "wrapped",
+    "extra": {}
+   },
+   "binance": {
+    "tokenId": "0xc8c652bcc20048f27c0fa8d96324e8bab8be5599",
+    "name": "rsADA",
+    "decimals": 6,
+    "type": "ERC-20",
+    "residency": "wrapped",
+    "extra": {}
+   },
+   "bitcoin-runes": {
+    "tokenId": "923462:1745",
+    "name": "ADA•ROSEN•TECH",
+    "decimals": 6,
+    "type": "Runes",
+    "residency": "wrapped",
+    "extra": {
+     "uniqueName": "ADAROSENTECH"
+    }
+   }
+  },
+  {
+   "ethereum": {
+    "tokenId": "eth",
+    "name": "ETH",
+    "decimals": 18,
+    "type": "native",
+    "residency": "native",
+    "extra": {}
+   },
+   "cardano": {
+    "tokenId": "77a846ea2b33ad1711cdb957f84688403acb61e87cb861ef25cda7d6.7273455448",
+    "name": "rsETH",
+    "decimals": 9,
+    "type": "CIP26",
+    "residency": "wrapped",
+    "extra": {
+     "policyId": "77a846ea2b33ad1711cdb957f84688403acb61e87cb861ef25cda7d6",
+     "assetName": "7273455448"
+    }
+   },
+   "ergo": {
+    "tokenId": "203ef3066a912f35c488487cc2cb94bdb0d30680dab22551c7e6fdbc70dfcc8e",
+    "name": "rsETH",
+    "decimals": 9,
+    "type": "EIP-004",
+    "residency": "wrapped",
+    "extra": {}
+   },
+   "binance": {
+    "tokenId": "0x35811ea62e8e738ebe34bf084f062d79b31d5a96",
+    "name": "rsETH",
+    "decimals": 18,
+    "type": "ERC-20",
+    "residency": "wrapped",
+    "extra": {}
+   },
+   "bitcoin-runes": {
+    "tokenId": "923462:1750",
+    "name": "ETH•ROSEN•TECH",
+    "decimals": 9,
+    "type": "Runes",
+    "residency": "wrapped",
+    "extra": {
+     "uniqueName": "ETHROSENTECH"
+    }
+   }
+  },
+  {
+   "ergo": {
+    "tokenId": "8b08cdd5449a9592a9e79711d7d79249d7a03c535d17efaee83e216e80a44c4b",
+    "name": "RSN",
+    "decimals": 3,
+    "type": "EIP-004",
+    "residency": "native",
+    "extra": {}
+   },
+   "cardano": {
+    "tokenId": "4191c1e574abf439c79d86648e4199e44c82dead7db49a13c5303fc1.52534e",
+    "name": "RSN",
+    "decimals": 3,
+    "type": "CIP26",
+    "residency": "wrapped",
+    "extra": {
+     "policyId": "4191c1e574abf439c79d86648e4199e44c82dead7db49a13c5303fc1",
+     "assetName": "52534e"
+    }
+   },
+   "ethereum": {
+    "tokenId": "0xeafe171bffb77547c05952c5b9bf314268328fda",
+    "name": "RSN",
+    "decimals": 3,
+    "type": "ERC-20",
+    "residency": "wrapped",
+    "extra": {}
+   },
+   "binance": {
+    "tokenId": "0x1172f88512304442634153978391d1757dec05d1",
+    "name": "RSN",
+    "decimals": 3,
+    "type": "ERC-20",
+    "residency": "wrapped",
+    "extra": {}
+   },
+   "bitcoin-runes": {
+    "tokenId": "923489:1220",
+    "name": "ROSEN•TECH",
+    "decimals": 3,
+    "type": "Runes",
+    "residency": "wrapped",
+    "extra": {
+     "uniqueName": "ROSENTECH"
+    }
+   }
+  },
+  {
+   "firo": {
+    "tokenId": "firo",
+    "name": "FIRO",
+    "decimals": 8,
+    "type": "native",
+    "residency": "native",
+    "extra": {}
+   },
+   "ergo": {
+    "tokenId": "581d7df25808881b2b8b9b4e03e2f637c46a94f74a69a5da36434125bacb4e08",
+    "name": "rsFIRO",
+    "decimals": 8,
+    "type": "EIP-004",
+    "residency": "wrapped",
+    "extra": {}
+   },
+   "cardano": {
+    "tokenId": "368e0faaeb80678dcc21649a15419ac3e569c428084f150d63be0e93.72734649524f",
+    "name": "rsFIRO",
+    "decimals": 8,
+    "type": "CIP26",
+    "residency": "wrapped",
+    "extra": {
+     "policyId": "368e0faaeb80678dcc21649a15419ac3e569c428084f150d63be0e93",
+     "assetName": "72734649524f"
+    }
+   },
+   "ethereum": {
+    "tokenId": "0x2744ea5ac9b11cb5e3cd63d3a88e858336aeddc2",
+    "name": "rsFIRO",
+    "decimals": 8,
+    "type": "ERC-20",
+    "residency": "wrapped",
+    "extra": {}
+   },
+   "binance": {
+    "tokenId": "0x13cdb5f7f398f6af2cc3b34eb04476af3488853f",
+    "name": "rsFIRO",
+    "decimals": 8,
+    "type": "ERC-20",
+    "residency": "wrapped",
+    "extra": {}
+   },
+   "bitcoin-runes": {
+    "tokenId": "958568:3167",
+    "name": "FIRO•ROSEN•TECH",
+    "decimals": 8,
+    "type": "Runes",
+    "residency": "wrapped",
+    "extra": {
+     "uniqueName": "FIROROSENTECH"
+    }
+   }
+  }
+ ],
+ "snapshot": {
+  "chains": {
+   "ergo": {
+    "native": {
+     "nB3L2PD3J4rMmyGk7nnNdESpPXxhPRQ4t1chF8LTXtceMQjKCEgL2pFjPY6cehGjyEFZyHEomBTFXZyqfonvxDozrTtK5JzatD8SdmcPeJNWPvdRb5UxEMXE4WQtpAFzt2veT8Z6bmoWN": 306213516140001,
+     "HNJiaJVyw1qtkiuQYxDTjaA8rmogotVzADinCt5qqavoyoREWM27WAp6f9Y79meFcMoJLt3yr8nsWC5xU5474ojCxE7VweGpd9sLz79VrSiyu7zBjBXPjgGLFZdJAEJhsH8A4y924MVZa7D9te6t3FUiLcpyTbrvTBhD7SpnD6hUjbGszCEGf1fRX1SmWZikeXcJEkfej42dPRimT6Fw423XAc9Tbeih8ZW8x7f5Y7y8frF5kxEdw998JdLU6UzPSwhrDjfKhySqmssQeQxCFwb19PMCB8ZZtx2mGwczr2H12Yi3hnEWn9ArqRqKWip24pJgm6e4Ky7n7BzGRRTmDtcA2EGH3zEVzpRH6aNSHE1MJ51dbCZSNFnRJfk3vxenkSevCfvEMfn5KyQP9wPU5foZACuHX8TQXvVUe1va3HXJFwCm74gxRssBy61GcYdwVbtxykPrw3t6aDX7c46BejsXvEaz5Ydcu7U8MJCoYia9pZ6zkjAj8d7Su12DMK1aLkBxw4vY2zQYc": 2404302795021730,
+     "9iHgXoqrq6mTqTeUUY6XQs1Ea6yjWsM8YdoipKDXzp5NJ6su3zM": 3361868000,
+     "HNJiaJVyw1qz5jgKrEemNwnJd2Mc5FJgsNTDMkMrx73pVyxcinng2m8cDyMktacXQjvBsvNoMxucxmme66RPeCAz9bV3fPFYPo4umKZVwkQosRktScyUvQ8o8PPe64K6fu5iFVCvMbjgi47q3CBQS42e9xDNa8xwVf35a6sL7sXMzDZVfgbo7S9F1ufKhDgC4nFuxucyJp1Q7TXQifbuorHEfACknKoXhyvS7ddHBXPFVdrDTWpi17HUsgZPZQGosjUjkHWHZRuBv8H73JwB3ifA2R8HSriN2xgNNZWE4sWYhvVdVQ6UiXxjD1yqKwABKg189v4chCgTFNd4qy6RVoMVJs17Fe1vxRN9eaMwAowi3ok1hLGjMSsinxKY8vHkRdXPTqLyUTDQVkZ8DrDfsbdoDYrqpybrUjsD6wBPGpqr13NqFbyW727FYwV8SoAnvDRbkcZ21EQ8u4HeYePgDdQMEMwqzqRUHgVY3evBtPfEELbQphjVTm1p5FkRcF5yuvREj72oG4xt3": 3931134216029,
+     "HNJiaJVyw1z7GmWFmy7YmwutB3rDGSMsGc81obWpaStTYhmvW6rKkQfJg8MZxbVqnv5Y63z4Au3FNEeB69jpz4rqa8PyAVmjcPdD3tHWePSYTfzWNgXAoyxAMdZ8ETcPiATVNMKCZK75r8jusU7sr4q7zCCt9L9hrfddaR1HcA7NdGsTPFdNQ68wEF2nuHQPpkAbvMg5WYNYXSD9VZwKLa9KnqtnoS1JqMwXJj3PdTzbncA7TGEXw1Z2k3SdMXyE3S4yDJcn49yt18r1eB51JGjMznbY3vSPsuKw5tQMvnCjssGLzjLgs54ZMqv1Hm84TpiPVfmjyCcuxoNeckufito7Ks46EmigKhteMXYHUWNBGoCHLh3x3wuJ7QnnspX9HqEub6t9J1pP7HQfDg8Wgioais1pCMVVSRmbq7hRjXhgHEkLeiixxh3XSb8hXkwbdi5JyDDVJ94jXLdRpZfG4rWjrwm5PLCF9sCENPxFrMEqWmQoj3MpMUzkZDEqjrvTgWyshbgwbqPCA": 2173800000,
+     "9hp3fH6LkT5tkKqrYUXX4J2D1TEYcBht62RhU6EXnSXCdrBH5jQ": 5910613571043
+    },
+    "tokens": {
+     "nB3L2PD3J4rMmyGk7nnNdESpPXxhPRQ4t1chF8LTXtceMQjKCEgL2pFjPY6cehGjyEFZyHEomBTFXZyqfonvxDozrTtK5JzatD8SdmcPeJNWPvdRb5UxEMXE4WQtpAFzt2veT8Z6bmoWN": {
+      "7a51950e5f548549ec1aa63ffdc38279505b11e7e803d01bcf8347e0123c88b0": 148733957,
+      "48132396ebd00831e603c73cf01e01f248dd1966d2cc976caf52ef76f7ac6e36": 1298504933493,
+      "e023c5f382b6e96fbd878f6811aac73345489032157ad5affb84aefd4956c297": 399856323686,
+      "203ef3066a912f35c488487cc2cb94bdb0d30680dab22551c7e6fdbc70dfcc8e": 43748232526,
+      "8b08cdd5449a9592a9e79711d7d79249d7a03c535d17efaee83e216e80a44c4b": 2337313060,
+      "581d7df25808881b2b8b9b4e03e2f637c46a94f74a69a5da36434125bacb4e08": 27793404925318
+     },
+     "HNJiaJVyw1qtkiuQYxDTjaA8rmogotVzADinCt5qqavoyoREWM27WAp6f9Y79meFcMoJLt3yr8nsWC5xU5474ojCxE7VweGpd9sLz79VrSiyu7zBjBXPjgGLFZdJAEJhsH8A4y924MVZa7D9te6t3FUiLcpyTbrvTBhD7SpnD6hUjbGszCEGf1fRX1SmWZikeXcJEkfej42dPRimT6Fw423XAc9Tbeih8ZW8x7f5Y7y8frF5kxEdw998JdLU6UzPSwhrDjfKhySqmssQeQxCFwb19PMCB8ZZtx2mGwczr2H12Yi3hnEWn9ArqRqKWip24pJgm6e4Ky7n7BzGRRTmDtcA2EGH3zEVzpRH6aNSHE1MJ51dbCZSNFnRJfk3vxenkSevCfvEMfn5KyQP9wPU5foZACuHX8TQXvVUe1va3HXJFwCm74gxRssBy61GcYdwVbtxykPrw3t6aDX7c46BejsXvEaz5Ydcu7U8MJCoYia9pZ6zkjAj8d7Su12DMK1aLkBxw4vY2zQYc": {
+      "7a51950e5f548549ec1aa63ffdc38279505b11e7e803d01bcf8347e0123c88b0": 2099999713663049,
+      "48132396ebd00831e603c73cf01e01f248dd1966d2cc976caf52ef76f7ac6e36": 149747906382999999,
+      "e023c5f382b6e96fbd878f6811aac73345489032157ad5affb84aefd4956c297": 44999483329825700,
+      "203ef3066a912f35c488487cc2cb94bdb0d30680dab22551c7e6fdbc70dfcc8e": 120382954208225420,
+      "8b08cdd5449a9592a9e79711d7d79249d7a03c535d17efaee83e216e80a44c4b": 48958674958,
+      "581d7df25808881b2b8b9b4e03e2f637c46a94f74a69a5da36434125bacb4e08": 2109999999999999
+     },
+     "9iHgXoqrq6mTqTeUUY6XQs1Ea6yjWsM8YdoipKDXzp5NJ6su3zM": {
+      "7a51950e5f548549ec1aa63ffdc38279505b11e7e803d01bcf8347e0123c88b0": 0,
+      "48132396ebd00831e603c73cf01e01f248dd1966d2cc976caf52ef76f7ac6e36": 0,
+      "e023c5f382b6e96fbd878f6811aac73345489032157ad5affb84aefd4956c297": 0,
+      "203ef3066a912f35c488487cc2cb94bdb0d30680dab22551c7e6fdbc70dfcc8e": 0,
+      "8b08cdd5449a9592a9e79711d7d79249d7a03c535d17efaee83e216e80a44c4b": 2986,
+      "581d7df25808881b2b8b9b4e03e2f637c46a94f74a69a5da36434125bacb4e08": 0
+     },
+     "HNJiaJVyw1qz5jgKrEemNwnJd2Mc5FJgsNTDMkMrx73pVyxcinng2m8cDyMktacXQjvBsvNoMxucxmme66RPeCAz9bV3fPFYPo4umKZVwkQosRktScyUvQ8o8PPe64K6fu5iFVCvMbjgi47q3CBQS42e9xDNa8xwVf35a6sL7sXMzDZVfgbo7S9F1ufKhDgC4nFuxucyJp1Q7TXQifbuorHEfACknKoXhyvS7ddHBXPFVdrDTWpi17HUsgZPZQGosjUjkHWHZRuBv8H73JwB3ifA2R8HSriN2xgNNZWE4sWYhvVdVQ6UiXxjD1yqKwABKg189v4chCgTFNd4qy6RVoMVJs17Fe1vxRN9eaMwAowi3ok1hLGjMSsinxKY8vHkRdXPTqLyUTDQVkZ8DrDfsbdoDYrqpybrUjsD6wBPGpqr13NqFbyW727FYwV8SoAnvDRbkcZ21EQ8u4HeYePgDdQMEMwqzqRUHgVY3evBtPfEELbQphjVTm1p5FkRcF5yuvREj72oG4xt3": {
+      "7a51950e5f548549ec1aa63ffdc38279505b11e7e803d01bcf8347e0123c88b0": 298800,
+      "48132396ebd00831e603c73cf01e01f248dd1966d2cc976caf52ef76f7ac6e36": 0,
+      "e023c5f382b6e96fbd878f6811aac73345489032157ad5affb84aefd4956c297": 317503989,
+      "203ef3066a912f35c488487cc2cb94bdb0d30680dab22551c7e6fdbc70dfcc8e": 6838543,
+      "8b08cdd5449a9592a9e79711d7d79249d7a03c535d17efaee83e216e80a44c4b": 0,
+      "581d7df25808881b2b8b9b4e03e2f637c46a94f74a69a5da36434125bacb4e08": 479974256506
+     },
+     "HNJiaJVyw1z7GmWFmy7YmwutB3rDGSMsGc81obWpaStTYhmvW6rKkQfJg8MZxbVqnv5Y63z4Au3FNEeB69jpz4rqa8PyAVmjcPdD3tHWePSYTfzWNgXAoyxAMdZ8ETcPiATVNMKCZK75r8jusU7sr4q7zCCt9L9hrfddaR1HcA7NdGsTPFdNQ68wEF2nuHQPpkAbvMg5WYNYXSD9VZwKLa9KnqtnoS1JqMwXJj3PdTzbncA7TGEXw1Z2k3SdMXyE3S4yDJcn49yt18r1eB51JGjMznbY3vSPsuKw5tQMvnCjssGLzjLgs54ZMqv1Hm84TpiPVfmjyCcuxoNeckufito7Ks46EmigKhteMXYHUWNBGoCHLh3x3wuJ7QnnspX9HqEub6t9J1pP7HQfDg8Wgioais1pCMVVSRmbq7hRjXhgHEkLeiixxh3XSb8hXkwbdi5JyDDVJ94jXLdRpZfG4rWjrwm5PLCF9sCENPxFrMEqWmQoj3MpMUzkZDEqjrvTgWyshbgwbqPCA": {
+      "7a51950e5f548549ec1aa63ffdc38279505b11e7e803d01bcf8347e0123c88b0": 0,
+      "48132396ebd00831e603c73cf01e01f248dd1966d2cc976caf52ef76f7ac6e36": 0,
+      "e023c5f382b6e96fbd878f6811aac73345489032157ad5affb84aefd4956c297": 0,
+      "203ef3066a912f35c488487cc2cb94bdb0d30680dab22551c7e6fdbc70dfcc8e": 0,
+      "8b08cdd5449a9592a9e79711d7d79249d7a03c535d17efaee83e216e80a44c4b": 135032501,
+      "581d7df25808881b2b8b9b4e03e2f637c46a94f74a69a5da36434125bacb4e08": 0
+     },
+     "9hp3fH6LkT5tkKqrYUXX4J2D1TEYcBht62RhU6EXnSXCdrBH5jQ": {
+      "7a51950e5f548549ec1aa63ffdc38279505b11e7e803d01bcf8347e0123c88b0": 311157,
+      "48132396ebd00831e603c73cf01e01f248dd1966d2cc976caf52ef76f7ac6e36": 48339597,
+      "e023c5f382b6e96fbd878f6811aac73345489032157ad5affb84aefd4956c297": 1868541580,
+      "203ef3066a912f35c488487cc2cb94bdb0d30680dab22551c7e6fdbc70dfcc8e": 19917118,
+      "8b08cdd5449a9592a9e79711d7d79249d7a03c535d17efaee83e216e80a44c4b": 5032652,
+      "581d7df25808881b2b8b9b4e03e2f637c46a94f74a69a5da36434125bacb4e08": 780165633
+     }
+    },
+    "at": {},
+    "supply": {
+     "7a51950e5f548549ec1aa63ffdc38279505b11e7e803d01bcf8347e0123c88b0": 2100000000000000,
+     "48132396ebd00831e603c73cf01e01f248dd1966d2cc976caf52ef76f7ac6e36": 149749206383000000,
+     "e023c5f382b6e96fbd878f6811aac73345489032157ad5affb84aefd4956c297": 45000000000000000,
+     "203ef3066a912f35c488487cc2cb94bdb0d30680dab22551c7e6fdbc70dfcc8e": 120383000000000000,
+     "581d7df25808881b2b8b9b4e03e2f637c46a94f74a69a5da36434125bacb4e08": 2140000000000000
+    },
+    "error": null,
+    "read_from": "2026-12-24T18:11:04Z",
+    "read_to": "2026-12-24T18:11:46Z"
+   },
+   "cardano": {
+    "native": {
+     "addr1v8kqhz5lkdxqm8qtkn4lgd9f4890v0j6advjfmk5k9amu4c535lsu": 116437485159,
+     "addr1x8x6ca648w25x085dg8xs6k5e69yemr5hakcnl0gshmal6gahwzvy33q3jhr74lurpr9p0n8derw58fh7snq2zwxe8zsdkcqrj": 49206759,
+     "addr1q9natawjmgt2h4rycrs52a60jdjcxp4e5efatmkqhz0qdyuswar59uaz2t4rus7uutr95kku39v2ccvlfgah5vt5l4msfczj5t": 88893132
+    },
+    "tokens": {
+     "addr1v8kqhz5lkdxqm8qtkn4lgd9f4890v0j6advjfmk5k9amu4c535lsu": {
+      "2dbc49f682ad21f6d18705cf446f9f7a277731ab70ae21a454f888b2.7273425443": 490667000,
+      "14e81567e5650354ad7c0ea6a705b53d4fd3a61da873b8c20379ca6e.7273444f4745": 1300000000000,
+      "77a846ea2b33ad1711cdb957f84688403acb61e87cb861ef25cda7d6.7273455448": 84959587777,
+      "4191c1e574abf439c79d86648e4199e44c82dead7db49a13c5303fc1.52534e": 2141935881,
+      "368e0faaeb80678dcc21649a15419ac3e569c428084f150d63be0e93.72734649524f": 30000000000000
+     },
+     "addr1x8x6ca648w25x085dg8xs6k5e69yemr5hakcnl0gshmal6gahwzvy33q3jhr74lurpr9p0n8derw58fh7snq2zwxe8zsdkcqrj": {
+      "2dbc49f682ad21f6d18705cf446f9f7a277731ab70ae21a454f888b2.7273425443": 2099999453224898,
+      "14e81567e5650354ad7c0ea6a705b53d4fd3a61da873b8c20379ca6e.7273444f4745": 149747906383000000,
+      "77a846ea2b33ad1711cdb957f84688403acb61e87cb861ef25cda7d6.7273455448": 120382914999373564,
+      "4191c1e574abf439c79d86648e4199e44c82dead7db49a13c5303fc1.52534e": 0,
+      "368e0faaeb80678dcc21649a15419ac3e569c428084f150d63be0e93.72734649524f": 2110000000000000
+     },
+     "addr1q9natawjmgt2h4rycrs52a60jdjcxp4e5efatmkqhz0qdyuswar59uaz2t4rus7uutr95kku39v2ccvlfgah5vt5l4msfczj5t": {
+      "2dbc49f682ad21f6d18705cf446f9f7a277731ab70ae21a454f888b2.7273425443": 0,
+      "14e81567e5650354ad7c0ea6a705b53d4fd3a61da873b8c20379ca6e.7273444f4745": 0,
+      "77a846ea2b33ad1711cdb957f84688403acb61e87cb861ef25cda7d6.7273455448": 0,
+      "4191c1e574abf439c79d86648e4199e44c82dead7db49a13c5303fc1.52534e": 946600152177,
+      "368e0faaeb80678dcc21649a15419ac3e569c428084f150d63be0e93.72734649524f": 0
+     }
+    },
+    "at": {},
+    "supply": {
+     "2dbc49f682ad21f6d18705cf446f9f7a277731ab70ae21a454f888b2.7273425443": 2100000000000000,
+     "77a846ea2b33ad1711cdb957f84688403acb61e87cb861ef25cda7d6.7273455448": 120383000000000000,
+     "14e81567e5650354ad7c0ea6a705b53d4fd3a61da873b8c20379ca6e.7273444f4745": 149749206383000000,
+     "368e0faaeb80678dcc21649a15419ac3e569c428084f150d63be0e93.72734649524f": 2140000000000000,
+     "4191c1e574abf439c79d86648e4199e44c82dead7db49a13c5303fc1.52534e": 1000000000000
+    },
+    "error": null,
+    "read_from": "2026-12-24T18:11:46Z",
+    "read_to": "2026-12-24T18:11:51Z"
+   },
+   "bitcoin": {
+    "native": {
+     "bc1qs0852en99dfctv0egj2qxnmc79mhjgn9ap975t": 194606709
+    },
+    "tokens": {
+     "bc1qs0852en99dfctv0egj2qxnmc79mhjgn9ap975t": {}
+    },
+    "at": {},
+    "supply": {},
+    "error": null,
+    "read_from": "2026-12-24T18:11:51Z",
+    "read_to": "2026-12-24T18:11:52Z"
+   },
+   "bitcoin-runes": {
+    "native": {
+     "bc1q77detc8daahhpndkdphq86zajccea63hc4aeak": 237863,
+     "bc1pzqctqtrxjqmcz4mflsn22taum324uc5caxtm5slg52mjqscue2aq7vq82n": 5962
+    },
+    "tokens": {
+     "bc1q77detc8daahhpndkdphq86zajccea63hc4aeak": {
+      "923462:1756": 2100000000000,
+      "923462:1745": 749837303200,
+      "923462:1750": 110000000000,
+      "923489:1220": 15000000000,
+      "958568:3167": 30000000000000
+     },
+     "bc1pzqctqtrxjqmcz4mflsn22taum324uc5caxtm5slg52mjqscue2aq7vq82n": {
+      "923462:1756": 149747106383000000,
+      "923462:1745": 44999250000000000,
+      "923462:1750": 120382890000000000,
+      "923489:1220": 985000000000,
+      "958568:3167": 2110000000000000
+     }
+    },
+    "at": {},
+    "supply": {
+     "923462:1756": 149749206383000000,
+     "923462:1745": 45000000000000000,
+     "923462:1750": 120383000000000000,
+     "923489:1220": 1000000000000,
+     "958568:3167": 2140000000000000
+    },
+    "error": null,
+    "read_from": "2026-12-24T18:11:52Z",
+    "read_to": "2026-12-24T18:12:24Z"
+   },
+   "ethereum": {
+    "native": {
+     "0x451698faa07fc68301af622a3ad42205f13c6e4b": 2267634005531180444,
+     "0x5f64a7a5fdaa1cf64e4507e7ca5be164e59efbbf": 285168597272417446,
+     "0xc7ffbc04430945a9a71b894b02faeedd1043aaec": 0,
+     "0x4f68032ebe64b353a22fe1d9b7a6af43dd38bacb": 0
+    },
+    "tokens": {
+     "0x451698faa07fc68301af622a3ad42205f13c6e4b": {
+      "0xd753cd1f5cb336aec4836dc7269bc45ea8607fbc": 599999999,
+      "0xcd7d30d224c940ca93c9943661c25533d9d420b1": 1300000000000,
+      "0x00ea2a20351793c754f1d3f33ef6459642fd78d7": 851480378975,
+      "0xeafe171bffb77547c05952c5b9bf314268328fda": 5993720153,
+      "0x2744ea5ac9b11cb5e3cd63d3a88e858336aeddc2": 14525271416307
+     },
+     "0x5f64a7a5fdaa1cf64e4507e7ca5be164e59efbbf": {
+      "0xd753cd1f5cb336aec4836dc7269bc45ea8607fbc": 2099999400000000,
+      "0xcd7d30d224c940ca93c9943661c25533d9d420b1": 149747906383000000,
+      "0x00ea2a20351793c754f1d3f33ef6459642fd78d7": 44999148000000000,
+      "0xeafe171bffb77547c05952c5b9bf314268328fda": 994000000000,
+      "0x2744ea5ac9b11cb5e3cd63d3a88e858336aeddc2": 2110000000000000
+     },
+     "0xc7ffbc04430945a9a71b894b02faeedd1043aaec": {
+      "0xd753cd1f5cb336aec4836dc7269bc45ea8607fbc": 0,
+      "0xcd7d30d224c940ca93c9943661c25533d9d420b1": 0,
+      "0x00ea2a20351793c754f1d3f33ef6459642fd78d7": 0,
+      "0xeafe171bffb77547c05952c5b9bf314268328fda": 0,
+      "0x2744ea5ac9b11cb5e3cd63d3a88e858336aeddc2": 0
+     },
+     "0x4f68032ebe64b353a22fe1d9b7a6af43dd38bacb": {
+      "0xd753cd1f5cb336aec4836dc7269bc45ea8607fbc": 0,
+      "0xcd7d30d224c940ca93c9943661c25533d9d420b1": 0,
+      "0x00ea2a20351793c754f1d3f33ef6459642fd78d7": 0,
+      "0xeafe171bffb77547c05952c5b9bf314268328fda": 0,
+      "0x2744ea5ac9b11cb5e3cd63d3a88e858336aeddc2": 0
+     }
+    },
+    "at": {
+     "block": 26701937
+    },
+    "supply": {
+     "0xd753cd1f5cb336aec4836dc7269bc45ea8607fbc": 2100000000000000,
+     "0xcd7d30d224c940ca93c9943661c25533d9d420b1": 149749206383000000,
+     "0x00ea2a20351793c754f1d3f33ef6459642fd78d7": 45000000000000000,
+     "0xeafe171bffb77547c05952c5b9bf314268328fda": 1000000000000,
+     "0x2744ea5ac9b11cb5e3cd63d3a88e858336aeddc2": 2140000000000000
+    },
+    "error": null,
+    "read_from": "2026-12-24T18:12:24Z",
+    "read_to": "2026-12-24T18:12:32Z"
+   },
+   "binance": {
+    "native": {
+     "0x34c9f8a268df15fb38811800cb6e7f6a109cd0e7": 972410400700000000,
+     "0x5f64a7a5fdaa1cf64e4507e7ca5be164e59efbbf": 51584963100000000,
+     "0xc7ffbc04430945a9a71b894b02faeedd1043aaec": 0,
+     "0x4f68032ebe64b353a22fe1d9b7a6af43dd38bacb": 48532488600000000
+    },
+    "tokens": {
+     "0x34c9f8a268df15fb38811800cb6e7f6a109cd0e7": {
+      "0xd6416c1b66484ea7d1b3fb20a4d49b73d25a65d2": 300000000,
+      "0xd101ebe047b99e227474de6d4d0753dc0c40b45d": 1300000000000,
+      "0xc8c652bcc20048f27c0fa8d96324e8bab8be5599": 395414039899,
+      "0x35811ea62e8e738ebe34bf084f062d79b31d5a96": 45000000000000000000,
+      "0x1172f88512304442634153978391d1757dec05d1": 6000000000,
+      "0x13cdb5f7f398f6af2cc3b34eb04476af3488853f": 23673832782436
+     },
+     "0x5f64a7a5fdaa1cf64e4507e7ca5be164e59efbbf": {
+      "0xd6416c1b66484ea7d1b3fb20a4d49b73d25a65d2": 2099999700000000,
+      "0xd101ebe047b99e227474de6d4d0753dc0c40b45d": 149747906383000000,
+      "0xc8c652bcc20048f27c0fa8d96324e8bab8be5599": 44999600000000000,
+      "0x35811ea62e8e738ebe34bf084f062d79b31d5a96": 120382955000000001990197248,
+      "0x1172f88512304442634153978391d1757dec05d1": 994000000000,
+      "0x13cdb5f7f398f6af2cc3b34eb04476af3488853f": 2110000000000000
+     },
+     "0xc7ffbc04430945a9a71b894b02faeedd1043aaec": {
+      "0xd6416c1b66484ea7d1b3fb20a4d49b73d25a65d2": 0,
+      "0xd101ebe047b99e227474de6d4d0753dc0c40b45d": 0,
+      "0xc8c652bcc20048f27c0fa8d96324e8bab8be5599": 0,
+      "0x35811ea62e8e738ebe34bf084f062d79b31d5a96": 0,
+      "0x1172f88512304442634153978391d1757dec05d1": 0,
+      "0x13cdb5f7f398f6af2cc3b34eb04476af3488853f": 0
+     },
+     "0x4f68032ebe64b353a22fe1d9b7a6af43dd38bacb": {
+      "0xd6416c1b66484ea7d1b3fb20a4d49b73d25a65d2": 0,
+      "0xd101ebe047b99e227474de6d4d0753dc0c40b45d": 0,
+      "0xc8c652bcc20048f27c0fa8d96324e8bab8be5599": 0,
+      "0x35811ea62e8e738ebe34bf084f062d79b31d5a96": 0,
+      "0x1172f88512304442634153978391d1757dec05d1": 0,
+      "0x13cdb5f7f398f6af2cc3b34eb04476af3488853f": 0
+     }
+    },
+    "at": {
+     "block": 141262511
+    },
+    "supply": {
+     "0xd6416c1b66484ea7d1b3fb20a4d49b73d25a65d2": 2100000000000000,
+     "0xd101ebe047b99e227474de6d4d0753dc0c40b45d": 149749206383000000,
+     "0xc8c652bcc20048f27c0fa8d96324e8bab8be5599": 45000000000000000,
+     "0x35811ea62e8e738ebe34bf084f062d79b31d5a96": 120383000000000001990197248,
+     "0x1172f88512304442634153978391d1757dec05d1": 1000000000000,
+     "0x13cdb5f7f398f6af2cc3b34eb04476af3488853f": 2140000000000000
+    },
+    "error": null,
+    "read_from": "2026-12-24T18:12:32Z",
+    "read_to": "2026-12-24T18:12:39Z"
+   },
+   "doge": {
+    "native": {
+     "DBVxmQC82dCLh2WoGd4EBCPWS2VMLV13yd": 149505917660
+    },
+    "tokens": {
+     "DBVxmQC82dCLh2WoGd4EBCPWS2VMLV13yd": {}
+    },
+    "at": {},
+    "supply": {},
+    "error": null,
+    "read_from": "2026-12-24T18:12:39Z",
+    "read_to": "2026-12-24T18:12:39Z"
+   },
+   "firo": {
+    "native": {
+     "aEF6fyd5jjCPcbiEBZJ2g8583caUme8T7Y": 26245132566290
+    },
+    "tokens": {
+     "aEF6fyd5jjCPcbiEBZJ2g8583caUme8T7Y": {}
+    },
+    "at": {},
+    "supply": {},
+    "error": null,
+    "read_from": "2026-12-24T18:12:39Z",
+    "read_to": "2026-12-24T18:12:40Z"
+   },
+   "handshake": {
+    "native": {
+     "hs1qmkedeud3es5qhs45k7ft64gpddld599t7c79jf": 12195621387116
+    },
+    "tokens": {
+     "hs1qmkedeud3es5qhs45k7ft64gpddld599t7c79jf": {}
+    },
+    "at": {},
+    "supply": {},
+    "error": null,
+    "read_from": "2026-12-24T18:12:40Z",
+    "read_to": "2026-12-24T18:12:44Z"
+   }
+  },
+  "events": [
+   {
+    "id": 4277,
+    "fromChain": "ethereum",
+    "toChain": "binance",
+    "fromAddress": "0x2f17dc686b490ec700811231c770c19b5532678f",
+    "toAddress": "0x2f17dc686b490ec700811231c770c19b5532678f",
+    "height": 22791523,
+    "amount": "10000",
+    "networkFee": "25588",
+    "bridgeFee": "3968380",
+    "sourceTxId": "0x9486f1964b90b7e47280354783e54345f44a9683cc2fde893a884abcca699619",
+    "eventId": "5d183bc5c78dcbd30ec979ea7005a9b0b3cdfdc2fc9c90127da4452324c74eb8",
+    "timestamp": 1750975991,
+    "reports": 0,
+    "paymentTxId": null,
+    "spendTxId": null,
+    "triggerTxId": null,
+    "lockToken": {
+     "id": "eth",
+     "name": "ETH",
+     "chain": "ethereum",
+     "decimal": 18,
+     "isNative": true,
+     "isResident": true,
+     "ergoSideTokenId": "203ef3066a912f35c488487cc2cb94bdb0d30680dab22551c7e6fdbc70dfcc8e",
+     "significantDecimal": 9
+    },
+    "originalToken": {
+     "id": "eth",
+     "name": "ETH",
+     "chain": "ethereum",
+     "decimal": 18,
+     "isNative": true,
+     "isResident": true,
+     "ergoSideTokenId": "203ef3066a912f35c488487cc2cb94bdb0d30680dab22551c7e6fdbc70dfcc8e",
+     "significantDecimal": 9
+    },
+    "status": {
+     "reason": "This event is invalid because the locked amount is less than the combined bridge fee and network fee, making the transfer invalid.",
+     "status": "Invalid",
+     "severity": "error"
+    },
+    "flows": "0",
+    "statuses": [
+     "processing"
+    ]
+   },
+   {
+    "id": 5452,
+    "fromChain": "cardano",
+    "toChain": "bitcoin",
+    "fromAddress": "addr1v8388sk5tmz8ah5dz97as7fdlmrgmtugjwy9cl398hm6evs6y8lf9",
+    "toAddress": "bc1qfq727q3c907u0ph5ua3nhh2lq90rmtawuwzy9r",
+    "height": 13706178,
+    "amount": "2398197",
+    "networkFee": "0",
+    "bridgeFee": "0",
+    "sourceTxId": "df215b3c56ce7044d51dfafdf3a45631e08207b2b5278edc97697430b3f6eb1f",
+    "eventId": "dddab439a578d701b9add93ad165cb309d0bb5168a027c720bcbdc5e4f77cd2b",
+    "timestamp": 1784629404,
+    "reports": 36,
+    "paymentTxId": "",
+    "spendTxId": "e4336a9d219fd43ae802229fccbf0216ebd8e8093e0451050066d91e72ae68a3",
+    "triggerTxId": "7a4d0c49074b0193c729b2e6dbf3db70542c6e14d17e1d8e1102000eccdfc771",
+    "lockToken": {
+     "id": "2dbc49f682ad21f6d18705cf446f9f7a277731ab70ae21a454f888b2.7273425443",
+     "name": "rsBTC",
+     "chain": "cardano",
+     "decimal": 8,
+     "isNative": false,
+     "isResident": false,
+     "ergoSideTokenId": "7a51950e5f548549ec1aa63ffdc38279505b11e7e803d01bcf8347e0123c88b0",
+     "significantDecimal": 8
+    },
+    "originalToken": {
+     "id": "btc",
+     "name": "BTC",
+     "chain": "bitcoin",
+     "decimal": 8,
+     "isNative": true,
+     "isResident": true,
+     "ergoSideTokenId": "7a51950e5f548549ec1aa63ffdc38279505b11e7e803d01bcf8347e0123c88b0",
+     "significantDecimal": 8
+    },
+    "status": {
+     "reason": "This event is invalid because the on-chain lock transaction failed; as a result, no assets were transferred to the bridge. A bug in the Rosen watcher and guard service—triggered when processing data from specific APIs—caused certain watchers and guards to misinterpret the failed transaction and initiate the commitment process.<br/>Ultimately, the event was rejected because the necessary guard quorum was not met. Because guards are using various API integrations, the issue affected only a subset of them, preventing them from achieving quorum. To resolve this, the guards manually spent the trigger box to return the affected watcher permits. <b>The issue has been fully mitigated, and no funds were compromised or transferred</b>.",
+     "status": "Invalid",
+     "severity": "error"
+    },
+    "flows": "1",
+    "statuses": [
+     "successful"
+    ]
+   },
+   {
+    "id": 5453,
+    "fromChain": "cardano",
+    "toChain": "bitcoin",
+    "fromAddress": "addr1v8388sk5tmz8ah5dz97as7fdlmrgmtugjwy9cl398hm6evs6y8lf9",
+    "toAddress": "bc1qfq727q3c907u0ph5ua3nhh2lq90rmtawuwzy9r",
+    "height": 13706185,
+    "amount": "2398197",
+    "networkFee": "0",
+    "bridgeFee": "0",
+    "sourceTxId": "89d631b2ccf0c74f3574159590e60320a1ec048122e3be1ada93eed21cc333cd",
+    "eventId": "509724978257463d2a065e4b7eb7b4b88b19db3aa60cf96f4e69c2bf2eb446bf",
+    "timestamp": 1784629534,
+    "reports": 41,
+    "paymentTxId": "",
+    "spendTxId": "f6c9881886715649ceb58e917fcb9f866b0377cd564e7a1ae6cab1712ee66fe5",
+    "triggerTxId": "bba829fbfae0b923df4fb6a0982fa7853f9ce0699550a8f7c76f6fb23f25bb79",
+    "lockToken": {
+     "id": "2dbc49f682ad21f6d18705cf446f9f7a277731ab70ae21a454f888b2.7273425443",
+     "name": "rsBTC",
+     "chain": "cardano",
+     "decimal": 8,
+     "isNative": false,
+     "isResident": false,
+     "ergoSideTokenId": "7a51950e5f548549ec1aa63ffdc38279505b11e7e803d01bcf8347e0123c88b0",
+     "significantDecimal": 8
+    },
+    "originalToken": {
+     "id": "btc",
+     "name": "BTC",
+     "chain": "bitcoin",
+     "decimal": 8,
+     "isNative": true,
+     "isResident": true,
+     "ergoSideTokenId": "7a51950e5f548549ec1aa63ffdc38279505b11e7e803d01bcf8347e0123c88b0",
+     "significantDecimal": 8
+    },
+    "status": {
+     "reason": "This event is invalid because the on-chain lock transaction failed; as a result, no assets were transferred to the bridge. A bug in the Rosen watcher and guard service—triggered when processing data from specific APIs—caused certain watchers and guards to misinterpret the failed transaction and initiate the commitment process.<br/>Ultimately, the event was rejected because the necessary guard quorum was not met. Because guards are using various API integrations, the issue affected only a subset of them, preventing them from achieving quorum. To resolve this, the guards manually spent the trigger box to return the affected watcher permits. <b>The issue has been fully mitigated, and no funds were compromised or transferred</b>.",
+     "status": "Invalid",
+     "severity": "error"
+    },
+    "flows": "1",
+    "statuses": [
+     "successful"
+    ]
+   },
+   {
+    "id": 5454,
+    "fromChain": "cardano",
+    "toChain": "bitcoin",
+    "fromAddress": "addr1v8388sk5tmz8ah5dz97as7fdlmrgmtugjwy9cl398hm6evs6y8lf9",
+    "toAddress": "bc1qfq727q3c907u0ph5ua3nhh2lq90rmtawuwzy9r",
+    "height": 13706193,
+    "amount": "2398197",
+    "networkFee": "0",
+    "bridgeFee": "0",
+    "sourceTxId": "40111edeb538fe0e957ab048a0952f0ea21d472e8cb34bc536eb5768a57b2a0b",
+    "eventId": "f8af47791a59faaf132f732466f7f42234d3a149bd6d98c187056b2e1e8ec499",
+    "timestamp": 1784629632,
+    "reports": 33,
+    "paymentTxId": "",
+    "spendTxId": "6cd10554cc264081a2fb7ba3d5fcae8c23a8b193acb3455900c3e540ad62d156",
+    "triggerTxId": "0040687caa3ebf6d8987b2231f0441c30284fa9b25c5d074de24018867c3b8c5",
+    "lockToken": {
+     "id": "2dbc49f682ad21f6d18705cf446f9f7a277731ab70ae21a454f888b2.7273425443",
+     "name": "rsBTC",
+     "chain": "cardano",
+     "decimal": 8,
+     "isNative": false,
+     "isResident": false,
+     "ergoSideTokenId": "7a51950e5f548549ec1aa63ffdc38279505b11e7e803d01bcf8347e0123c88b0",
+     "significantDecimal": 8
+    },
+    "originalToken": {
+     "id": "btc",
+     "name": "BTC",
+     "chain": "bitcoin",
+     "decimal": 8,
+     "isNative": true,
+     "isResident": true,
+     "ergoSideTokenId": "7a51950e5f548549ec1aa63ffdc38279505b11e7e803d01bcf8347e0123c88b0",
+     "significantDecimal": 8
+    },
+    "status": {
+     "reason": "This event is invalid because the on-chain lock transaction failed; as a result, no assets were transferred to the bridge. A bug in the Rosen watcher and guard service—triggered when processing data from specific APIs—caused certain watchers and guards to misinterpret the failed transaction and initiate the commitment process.<br/>Ultimately, the event was rejected because the necessary guard quorum was not met. Because guards are using various API integrations, the issue affected only a subset of them, preventing them from achieving quorum. To resolve this, the guards manually spent the trigger box to return the affected watcher permits. <b>The issue has been fully mitigated, and no funds were compromised or transferred</b>.",
+     "status": "Invalid",
+     "severity": "error"
+    },
+    "flows": "1",
+    "statuses": [
+     "successful"
+    ]
+   },
+   {
+    "id": 5875,
+    "fromChain": "ethereum",
+    "toChain": "bitcoin",
+    "fromAddress": "0x9673793fb1f40320d8a3c6dc26eb417c103781f2",
+    "toAddress": "bc1qcmg76wgq6dgtn8xcr2a8v0vpmkkkhz3dmd08wp",
+    "height": 26332866,
+    "amount": "2421",
+    "networkFee": "582",
+    "bridgeFee": "12568",
+    "sourceTxId": "0x97b6ec663c3b6b63fbfb52d849cb11b812ea10856ab42a43294b2bd2c09fe80a",
+    "eventId": "2d03b36a0669c9ff0c447eaa7a72ec491f5659ac0a9e38faee53adfc072e6b01",
+    "timestamp": 1793691959,
+    "reports": 0,
+    "paymentTxId": null,
+    "spendTxId": null,
+    "triggerTxId": null,
+    "lockToken": {
+     "id": "0xd753cd1f5cb336aec4836dc7269bc45ea8607fbc",
+     "name": "rsBTC",
+     "chain": "ethereum",
+     "decimal": 8,
+     "isNative": false,
+     "isResident": false,
+     "ergoSideTokenId": "7a51950e5f548549ec1aa63ffdc38279505b11e7e803d01bcf8347e0123c88b0",
+     "significantDecimal": 8
+    },
+    "originalToken": {
+     "id": "btc",
+     "name": "BTC",
+     "chain": "bitcoin",
+     "decimal": 8,
+     "isNative": true,
+     "isResident": true,
+     "ergoSideTokenId": "7a51950e5f548549ec1aa63ffdc38279505b11e7e803d01bcf8347e0123c88b0",
+     "significantDecimal": 8
+    },
+    "status": {
+     "reason": "This event is invalid because the locked amount is less than the combined bridge fee and network fee, making the transfer invalid.",
+     "status": "Invalid",
+     "severity": "error"
+    },
+    "flows": "0",
+    "statuses": [
+     "processing"
+    ]
+   },
+   {
+    "id": 6162,
+    "fromChain": "ethereum",
+    "toChain": "firo",
+    "fromAddress": "0x2a859f4398527f30fe71e5a2667da56ab081b6e2",
+    "toAddress": "aANGjWAZ421yv6v4aZx3mEk1FuFv8cUgwr",
+    "height": 26670772,
+    "amount": "2800000000000",
+    "networkFee": "500452",
+    "bridgeFee": "14000000000",
+    "sourceTxId": "0xc62e88e98905e3f28175ab487c80712ed586e763bcb1514c871eba2c14aeff1b",
+    "eventId": "c6afc5429031dcf13f1d7f07145fc314eccb569f32a37e60f71ef716aee208ae",
+    "timestamp": 1797759839,
+    "reports": 20,
+    "paymentTxId": "",
+    "spendTxId": "109cbae7cc3a8925d340bd638615108244c7d37969ee11ac6a07e31d9f0be660",
+    "triggerTxId": "3af86f730653489c29a5be8fe8eb2c8bb8e34bb1bbcc02fee0f648b197244fa1",
+    "lockToken": {
+     "id": "0x2744ea5ac9b11cb5e3cd63d3a88e858336aeddc2",
+     "name": "rsFIRO",
+     "chain": "ethereum",
+     "decimal": 8,
+     "isNative": false,
+     "isResident": false,
+     "ergoSideTokenId": "581d7df25808881b2b8b9b4e03e2f637c46a94f74a69a5da36434125bacb4e08",
+     "significantDecimal": 8
+    },
+    "originalToken": {
+     "id": "firo",
+     "name": "FIRO",
+     "chain": "firo",
+     "decimal": 8,
+     "isNative": true,
+     "isResident": true,
+     "ergoSideTokenId": "581d7df25808881b2b8b9b4e03e2f637c46a94f74a69a5da36434125bacb4e08",
+     "significantDecimal": 8
+    },
+    "status": "COMPLETED",
+    "flows": "1",
+    "statuses": [
+     "successful"
+    ]
+   },
+   {
+    "id": 6185,
+    "fromChain": "bitcoin",
+    "toChain": "ergo",
+    "fromAddress": "box:81db5c34970ff5b8d544018b25ba6426f484fbc9e7953061e063fa52cbef2eed.0",
+    "toAddress": "9fR6955vFzeahng4j8jjG1ZfiWVMFpQvyprvAGJPAdcjRssDcrZ",
+    "height": 981406,
+    "amount": "1108220",
+    "networkFee": "72",
+    "bridgeFee": "21008",
+    "sourceTxId": "fff80504bcb41d8efddd6871f14f1e0a0fb74c7a0ec7ad443e55e9fe635ac635",
+    "eventId": "39a33fa69bb9c03855727fce3caa684053b6874236753a17cc8ac928e37e60ce",
+    "timestamp": 1798096191,
+    "reports": 10,
+    "paymentTxId": null,
+    "spendTxId": null,
+    "triggerTxId": "4fd8c97d29ac4768f8652ab0c4ea48611d02a575759b02fb505c1d34eba06dc6",
+    "lockToken": {
+     "id": "btc",
+     "name": "BTC",
+     "chain": "bitcoin",
+     "decimal": 8,
+     "isNative": true,
+     "isResident": true,
+     "ergoSideTokenId": "7a51950e5f548549ec1aa63ffdc38279505b11e7e803d01bcf8347e0123c88b0",
+     "significantDecimal": 8
+    },
+    "originalToken": {
+     "id": "btc",
+     "name": "BTC",
+     "chain": "bitcoin",
+     "decimal": 8,
+     "isNative": true,
+     "isResident": true,
+     "ergoSideTokenId": "7a51950e5f548549ec1aa63ffdc38279505b11e7e803d01bcf8347e0123c88b0",
+     "significantDecimal": 8
+    },
+    "status": "processing",
+    "flows": "1",
+    "statuses": [
+     "processing"
+    ]
+   },
+   {
+    "id": 6186,
+    "fromChain": "ethereum",
+    "toChain": "firo",
+    "fromAddress": "0x56fa9181b1e73d3fa296a23bce9e2fead7b04a4e",
+    "toAddress": "a2BpgYub841e8jyQV42dQv9nUCgvHKpX9g",
+    "height": 26699220,
+    "amount": "1040000000000",
+    "networkFee": "500452",
+    "bridgeFee": "5200000000",
+    "sourceTxId": "0xfdf91f555338c668d0b658f7f35cab575bf1e456762ad361f4e61d50f268b39f",
+    "eventId": "75bfbd9f2cc92c02e7642942713044449a508744eace5767c4d856c1dde631b4",
+    "timestamp": 1798103039,
+    "reports": 22,
+    "paymentTxId": null,
+    "spendTxId": null,
+    "triggerTxId": "4be29ee3949f38e6545c2346f2cd80f892db384b9b6368170328fcdaf656bfcb",
+    "lockToken": {
+     "id": "0x2744ea5ac9b11cb5e3cd63d3a88e858336aeddc2",
+     "name": "rsFIRO",
+     "chain": "ethereum",
+     "decimal": 8,
+     "isNative": false,
+     "isResident": false,
+     "ergoSideTokenId": "581d7df25808881b2b8b9b4e03e2f637c46a94f74a69a5da36434125bacb4e08",
+     "significantDecimal": 8
+    },
+    "originalToken": {
+     "id": "firo",
+     "name": "FIRO",
+     "chain": "firo",
+     "decimal": 8,
+     "isNative": true,
+     "isResident": true,
+     "ergoSideTokenId": "581d7df25808881b2b8b9b4e03e2f637c46a94f74a69a5da36434125bacb4e08",
+     "significantDecimal": 8
+    },
+    "status": "processing",
+    "flows": "1",
+    "statuses": [
+     "processing"
+    ]
+   }
+  ],
+  "events_window": {
+   "read_from": "2026-12-24T18:12:44Z",
+   "read_to": "2026-12-24T18:12:49Z"
+  },
+  "events_stable": true,
+  "event_reads": 1,
+  "payout_seen": {},
+  "rosen": {},
+  "rosen_error": "not part of the fixture",
+  "read_from": "2026-12-24T18:11:04Z",
+  "read_to": "2026-12-24T18:12:50Z"
+ }
+}

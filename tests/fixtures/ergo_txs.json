@@ -1,0 +1,97 @@
+{
+ "items": [
+  {
+   "id": "ba20d1b5649914cc76eca8b31cc8ea7bea54fef8d42559ac36f5e530dcf802ad",
+   "blockId": "c58fae4913072c37b4ca9706e49477d30cee385c0519ce1dc164bb72d9023e66",
+   "inclusionHeight": 1944574,
+   "timestamp": 1798040446614,
+   "index": 12,
+   "globalIndex": 546264,
+   "numConfirmations": 726,
+   "inputs": [
+    {
+     "boxId": "0b5682ec1b978564dfbafc031b25bef9fef5b73f5fee2b46826f6e96228eff3f",
+     "value": 200300000,
+     "index": 0,
+     "outputBlockId": "3adbae4e84233422b8b32db01438027b2f07a30791e2fe3fbb9412060a640129",
+     "outputTransactionId": "7b605388cdf875e97102ac5b23785d92961d30dc77115ad31005e04d9d556bee",
+     "outputIndex": 9,
+     "outputGlobalIndex": 2047592,
+     "outputCreatedAt": 1944569,
+     "outputSettledAt": 1944570,
+     "ergoTree": "0008cd027622cf48fd99f37b56f25f5243895b45d949ac666208de7d0646fb80c4d63e91",
+     "address": "9fR6955vFzeahng4j8jjG1ZfiWVMFpQvyprvAGJPAdcjRssDcrZ",
+     "assets": [
+      {
+       "tokenId": "7a51950e5f548549ec1aa63ffdc38279505b11e7e803d01bcf8347e0123c88b0",
+       "index": 0,
+       "amount": 98920,
+       "name": "rsBTC",
+       "decimals": 8,
+       "type": "EIP-004"
+      }
+     ]
+    }
+   ],
+   "dataInputs": [],
+   "outputs": [
+    {
+     "boxId": "eab25ed287ffdcea1e5103c3029caae9b8d68fbe4bc8834193882427dc35088e",
+     "transactionId": "ba20d1b5649914cc76eca8b31cc8ea7bea54fef8d42559ac36f5e530dcf802ad",
+     "blockId": "c58fae4913072c37b4ca9706e49477d30cee385c0519ce1dc164bb72d9023e66",
+     "value": 1000000,
+     "index": 0,
+     "globalIndex": 2047768,
+     "creationHeight": 1944572,
+     "settlementHeight": 1944574,
+     "ergoTree": "100304000e2055bf993b4376ba132264d084f06fe033321ab43c68db1435a0e7e0bf77ddb7350400d801d601b2db6501fe730000ea02d1aedb63087201d901024d0e938c720201730198b2e4c672010510730200ade4c67201041ad901020ecdee7202",
+     "address": "nB3L2PD3J4rMmyGk7nnNdESpPXxhPRQ4t1chF8LTXtceMQjKCEgL2pFjPY6cehGjyEFZyHEomBTFXZyqfonvxDozrTtK5JzatD8SdmcPeJNWPvdRb5UxEMXE4WQtpAFzt2veT8Z6bmoWN",
+     "assets": [
+      {
+       "tokenId": "7a51950e5f548549ec1aa63ffdc38279505b11e7e803d01bcf8347e0123c88b0",
+       "index": 0,
+       "amount": 98920,
+       "name": "rsBTC",
+       "decimals": 8,
+       "type": "EIP-004"
+      }
+     ],
+     "spentTransactionId": "18688cd658689af8463a023174367c987a055850799fe75d36adf1d3e90b4494",
+     "mainChain": true
+    },
+    {
+     "boxId": "88fd25fc823cd93e534101b1edaadbbcb17b15bc2caee08c145cb02297bc2751",
+     "transactionId": "ba20d1b5649914cc76eca8b31cc8ea7bea54fef8d42559ac36f5e530dcf802ad",
+     "blockId": "c58fae4913072c37b4ca9706e49477d30cee385c0519ce1dc164bb72d9023e66",
+     "value": 198200000,
+     "index": 1,
+     "globalIndex": 2047769,
+     "creationHeight": 1944572,
+     "settlementHeight": 1944574,
+     "ergoTree": "0008cd027622cf48fd99f37b56f25f5243895b45d949ac666208de7d0646fb80c4d63e91",
+     "address": "9fR6955vFzeahng4j8jjG1ZfiWVMFpQvyprvAGJPAdcjRssDcrZ",
+     "assets": [],
+     "spentTransactionId": null,
+     "mainChain": true
+    },
+    {
+     "boxId": "7e818a9f51fe01bf6e8bd0d1f5790730f4d9fd1e7dd1b38ee8a57fd28dc7ac06",
+     "transactionId": "ba20d1b5649914cc76eca8b31cc8ea7bea54fef8d42559ac36f5e530dcf802ad",
+     "blockId": "c58fae4913072c37b4ca9706e49477d30cee385c0519ce1dc164bb72d9023e66",
+     "value": 1100000,
+     "index": 2,
+     "globalIndex": 2047770,
+     "creationHeight": 1944572,
+     "settlementHeight": 1944574,
+     "ergoTree": "1005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cdeeac93b1a57304",
+     "address": "2iHkR7CWvD1R4j1yZg5bkeDRQavjAaVPeTDFGGLZduHyfWMuYpmhHocX8GJoaieTx78FntzJbCBVL6rf96ocJoZdmWBL2fci7NqWgAirppPQmZ7fN9V6z13Ay6brPriBKYqLp1bT2Fk4FkFLCfdPpe",
+     "assets": [],
+     "spentTransactionId": "d572ffc5c1798ca393813a0fd3e6cc85bbd8dbcbf78f034d08482b3005a87c32",
+     "mainChain": true
+    }
+   ],
+   "size": 511
+  }
+ ],
+ "total": 1
+}
