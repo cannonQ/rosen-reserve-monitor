@@ -10,7 +10,7 @@
 Cache file: .cache/events/all.json = {"source", "read_from", "read_to", "total", "items"}.
 A row's "status" is a string ("COMPLETED", "processing", ...) or, for an event the bridge has stopped, an object with a
 status word ("Invalid", "Seized", ...) and a "reason" in the API's words. `lockToken` and `originalToken` can be null on old rows. All text in the rows comes from users of
-the bridge or from the API: treat it as data (one row holds an HTML script tag as its sender address).
+the bridge or from the API: treat it as data (one row holds text that is not an address as its sender).
 """
 import calendar
 import json

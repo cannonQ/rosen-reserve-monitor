@@ -31,6 +31,8 @@ The alarm log keeps every open alarm and the CLEARED_KEPT cleared ones that clea
 
 States are the verdict words of checks/reserves.py. null means the reading has no state that can be compared: a kept file shows
 that its run was made before the rules of today for dust and for "short, explained" (`judged_today`). Its amounts are used. "not_read" has no amounts.
+A coin with unpaid deposits above dust keeps the state its run gave it. Run files made before the rule for such deposits changed on 2026-12-27
+judged them more strictly ("short").
 A coin with a fall that was not checked, because it may be a payout in flight, is "not_read" too: its difference may be too low.
 `read_to` of the reserves is the last run that read at least one coin. If a later run read none, `missed` holds its time.
 
@@ -89,7 +91,9 @@ def before(day, n):
 def older_rule(a):
     """Does the file itself show that an older rule gave this coin its state? Either it knows no dust, or it calls a coin short that is short
     by dust only, or it calls a coin short whose cause the baseline in the same file has as established, where today's rule says "short,
-    explained". As in reserves.settle, an unexplained rise is taken off the balance first."""
+    explained". As in reserves.settle, an unexplained rise is taken off the balance first.
+    A coin with unpaid deposits above dust keeps the state its run gave it: run files made before the rule for such deposits changed on 2026-12-27
+    judged them more strictly ("short"), and that is not looked for here."""
     if "within_dust" not in a:
         return True
     if a["status"] not in (SHORT, SHORT_EXPLAINED):

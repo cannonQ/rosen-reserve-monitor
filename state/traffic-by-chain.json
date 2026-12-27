@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-26T23:31:50Z",
+ "generated_at": "2026-12-27T19:30:09Z",
  "read_me": [
   "deposits = events with fromChain equal to this chain (the user locks or returns there); withdrawals = events with toChain equal to it (the bridge pays there).",
   "Every event is one deposit and one withdrawal. Adding figures over chains counts each event twice; use `total.traffic` and `total.earned`, which hold each event once.",
@@ -35,15 +35,15 @@
  "sources": {
   "events": {
    "source": "https://app.rosen.tech/api/v1/events?offset=N&limit=100",
-   "read_from": "2026-12-26T23:19:17Z",
-   "read_to": "2026-12-26T23:20:18Z",
-   "events": 6092
+   "read_from": "2026-12-27T19:23:55Z",
+   "read_to": "2026-12-27T19:24:58Z",
+   "events": 6096
   },
   "rewards": {
    "source": "https://api.ergoplatform.com/api/v1/transactions/{spendTxId} and an indexed Ergo node, /blockchain/transaction/byId/{spendTxId}",
-   "transactions_cached": 6086,
+   "transactions_cached": 6090,
    "by_source": {
-    "explorer": 714,
+    "explorer": 718,
     "node": 5372
    },
    "node_reads": [
@@ -55,13 +55,13 @@
     }
    ],
    "read_from": "2026-12-24T18:07:59Z",
-   "read_to": "2026-12-26T23:31:46Z",
+   "read_to": "2026-12-27T15:48:50Z",
    "without_read_time": 0,
    "note": "records without a read time come from an earlier read of the explorer, on 2026-12-24"
   }
  },
  "event_counts": {
-  "completed": 6081,
+  "completed": 6085,
   "invalid": 7,
   "seized": 2,
   "in_flight": 2
@@ -277,12 +277,8 @@
    6184
   ],
   [
-   6187,
-   6187
-  ],
-  [
-   6189,
-   6193
+   6186,
+   6195
   ]
  ],
  "assets": {
@@ -806,9 +802,9 @@
    "ergo_id": "erg",
    "in_release": true,
    "unit_proof": {
-    "events": 3484,
-    "fees_equal": 3405,
-    "user_payouts": 995,
+    "events": 3487,
+    "fees_equal": 3408,
+    "user_payouts": 997,
     "user_payouts_equal": null,
     "user_payouts_short": 18
    },
@@ -870,8 +866,8 @@
    "ergo_id": "581d7df25808881b2b8b9b4e03e2f637c46a94f74a69a5da36434125bacb4e08",
    "in_release": true,
    "unit_proof": {
-    "events": 333,
-    "fees_equal": 316,
+    "events": 334,
+    "fees_equal": 317,
     "user_payouts": 14,
     "user_payouts_equal": 14,
     "user_payouts_short": 0
@@ -899,16 +895,16 @@
   "ergo": {
    "deposits": {
     "count": {
-     "completed": 3333,
-     "in_flight": 0,
+     "completed": 3334,
+     "in_flight": 1,
      "invalid": 2,
      "seized": 0
     },
     "value_completed": {
-     "usd_cents": 1946743427,
+     "usd_cents": 1946775217,
      "basis": "at the price on the day of each transfer",
      "events_exact": 3290,
-     "events_carried": 5,
+     "events_carried": 6,
      "events_unpriced": 38,
      "unpriced_events_by_asset": {
       "COS": 1,
@@ -921,10 +917,10 @@
      "is_minimum": true
     },
     "bridge_fee_value_completed": {
-     "usd_cents": 10836712,
+     "usd_cents": 10837654,
      "basis": "at the price on the day of each transfer",
      "events_exact": 3289,
-     "events_carried": 5,
+     "events_carried": 6,
      "events_unpriced": 38,
      "unpriced_events_by_asset": {
       "COS": 1,
@@ -937,10 +933,10 @@
      "is_minimum": true
     },
     "network_fee_value_completed": {
-     "usd_cents": 879055,
+     "usd_cents": 879056,
      "basis": "at the price on the day of each transfer",
      "events_exact": 3289,
-     "events_carried": 5,
+     "events_carried": 6,
      "events_unpriced": 38,
      "unpriced_events_by_asset": {
       "COS": 1,
@@ -2842,16 +2838,16 @@
       "decimals": 9,
       "home": true,
       "completed": {
-       "count": 2438,
-       "amount": 10099748257930862,
-       "bridge_fee": 58759709112013,
-       "network_fee": 5552902761684
+       "count": 2439,
+       "amount": 10101809397930862,
+       "bridge_fee": 58820794228014,
+       "network_fee": 5552957622227
       },
       "in_flight": {
-       "count": 0,
-       "amount": 0,
-       "bridge_fee": 0,
-       "network_fee": 0
+       "count": 1,
+       "amount": 3700000000000,
+       "bridge_fee": 61085116001,
+       "network_fee": 3071139727
       },
       "invalid": {
        "count": 2,
@@ -2888,28 +2884,28 @@
        }
       },
       "first": "2023-12-21",
-      "last": "2026-12-25",
+      "last": "2026-12-27",
       "value_completed": {
-       "usd_cents": 1224798372,
+       "usd_cents": 1224830162,
        "basis": "at the price on the day of each transfer",
        "events_exact": 2433,
-       "events_carried": 5,
+       "events_carried": 6,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
       },
       "bridge_fee_value_completed": {
-       "usd_cents": 6780300,
+       "usd_cents": 6781242,
        "basis": "at the price on the day of each transfer",
        "events_exact": 2433,
-       "events_carried": 5,
+       "events_carried": 6,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
       },
       "network_fee_value_completed": {
-       "usd_cents": 659581,
+       "usd_cents": 659582,
        "basis": "at the price on the day of each transfer",
        "events_exact": 2433,
-       "events_carried": 5,
+       "events_carried": 6,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
       }
@@ -3321,16 +3317,16 @@
    },
    "withdrawals": {
     "count": {
-     "completed": 1856,
-     "in_flight": 1,
+     "completed": 1858,
+     "in_flight": 0,
      "invalid": 0,
      "seized": 1
     },
     "value_completed": {
-     "usd_cents": 938090985,
+     "usd_cents": 938109687,
      "basis": "at the price on the day of each transfer",
      "events_exact": 1830,
-     "events_carried": 5,
+     "events_carried": 7,
      "events_unpriced": 21,
      "unpriced_events_by_asset": {
       "COS": 2,
@@ -3343,10 +3339,10 @@
      "is_minimum": true
     },
     "bridge_fee_value_completed": {
-     "usd_cents": 5539482,
+     "usd_cents": 5541367,
      "basis": "at the price on the day of each transfer",
      "events_exact": 1830,
-     "events_carried": 5,
+     "events_carried": 7,
      "events_unpriced": 21,
      "unpriced_events_by_asset": {
       "COS": 2,
@@ -3359,10 +3355,10 @@
      "is_minimum": true
     },
     "network_fee_value_completed": {
-     "usd_cents": 34021,
+     "usd_cents": 34027,
      "basis": "at the price on the day of each transfer",
      "events_exact": 1830,
-     "events_carried": 5,
+     "events_carried": 7,
      "events_unpriced": 21,
      "unpriced_events_by_asset": {
       "COS": 2,
@@ -5264,16 +5260,16 @@
       "decimals": 9,
       "home": true,
       "completed": {
-       "count": 995,
-       "amount": 7323815455439433,
-       "bridge_fee": 42224834980062,
-       "network_fee": 188765000029
+       "count": 997,
+       "amount": 7325027996353193,
+       "bridge_fee": 42347005212064,
+       "network_fee": 189179000029
       },
       "in_flight": {
-       "count": 1,
-       "amount": 326390169215,
-       "bridge_fee": 61085116001,
-       "network_fee": 207000000
+       "count": 0,
+       "amount": 0,
+       "bridge_fee": 0,
+       "network_fee": 0
       },
       "invalid": {
        "count": 0,
@@ -5312,26 +5308,26 @@
       "first": "2023-12-24",
       "last": "2026-12-26",
       "value_completed": {
-       "usd_cents": 786436250,
+       "usd_cents": 786454951,
        "basis": "at the price on the day of each transfer",
        "events_exact": 992,
-       "events_carried": 3,
+       "events_carried": 5,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
       },
       "bridge_fee_value_completed": {
-       "usd_cents": 4288611,
+       "usd_cents": 4290496,
        "basis": "at the price on the day of each transfer",
        "events_exact": 992,
-       "events_carried": 3,
+       "events_carried": 5,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
       },
       "network_fee_value_completed": {
-       "usd_cents": 18266,
+       "usd_cents": 18272,
        "basis": "at the price on the day of each transfer",
        "events_exact": 992,
-       "events_carried": 3,
+       "events_carried": 5,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
       }
@@ -5742,9 +5738,9 @@
     }
    },
    "earned_on_deposits": {
-    "events_measured": 3333,
+    "events_measured": 3334,
     "events_not_read": 0,
-    "events_without_reward_tx": 0,
+    "events_without_reward_tx": 1,
     "events_invalid": 2,
     "invalid_not_read": 0,
     "events_seized": 0,
@@ -5752,7 +5748,7 @@
     "events_other_status": {},
     "events_shared_tx": 0,
     "events_with_unplaced": 1,
-    "trigger_checked": 3333,
+    "trigger_checked": 3334,
     "trigger_failed": 0,
     "trigger_not_checked": 0,
     "rewards": {
@@ -5780,18 +5776,18 @@
       }
      },
      "eRSN": {
-      "events": 2323,
-      "watchers": 1299168202,
-      "guards": 556938961,
+      "events": 2324,
+      "watchers": 1300148184,
+      "guards": 557358976,
       "value": {
        "watchers": {
         "usd_cents": null,
         "basis": "at the price on the day of each transfer",
         "events_exact": 0,
         "events_carried": 0,
-        "events_unpriced": 2323,
+        "events_unpriced": 2324,
         "unpriced_events_by_asset": {
-         "eRSN": 2323
+         "eRSN": 2324
         },
         "is_minimum": true
        },
@@ -5800,9 +5796,9 @@
         "basis": "at the price on the day of each transfer",
         "events_exact": 0,
         "events_carried": 0,
-        "events_unpriced": 2323,
+        "events_unpriced": 2324,
         "unpriced_events_by_asset": {
-         "eRSN": 2323
+         "eRSN": 2324
         },
         "is_minimum": true
        }
@@ -5817,36 +5813,36 @@
     },
     "fees": {
      "ergo:erg": {
-      "events": 2438,
+      "events": 2439,
       "events_not_read": 0,
-      "bridge_fee_charged": 58759709112013,
-      "network_fee_charged": 5552902761684,
-      "bridge_fee_wallet": 58817587383732,
+      "bridge_fee_charged": 58820794228014,
+      "network_fee_charged": 5552957622227,
+      "bridge_fee_wallet": 58878672499733,
       "fee_receivers": 0,
       "watchers": 0,
-      "network_fee_wallet": 5566894452985,
+      "network_fee_wallet": 5566949313528,
       "value": {
        "bridge_fee_charged": {
-        "usd_cents": 6780300,
+        "usd_cents": 6781242,
         "basis": "at the price on the day of each transfer",
         "events_exact": 2433,
-        "events_carried": 5,
+        "events_carried": 6,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
        },
        "network_fee_charged": {
-        "usd_cents": 659581,
+        "usd_cents": 659582,
         "basis": "at the price on the day of each transfer",
         "events_exact": 2433,
-        "events_carried": 5,
+        "events_carried": 6,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
        },
        "bridge_fee_wallet": {
-        "usd_cents": 6784602,
+        "usd_cents": 6785544,
         "basis": "at the price on the day of each transfer",
         "events_exact": 2433,
-        "events_carried": 5,
+        "events_carried": 6,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
        },
@@ -5867,10 +5863,10 @@
         "unpriced_events_by_asset": {}
        },
        "network_fee_wallet": {
-        "usd_cents": 661690,
+        "usd_cents": 661691,
         "basis": "at the price on the day of each transfer",
         "events_exact": 2433,
-        "events_carried": 5,
+        "events_carried": 6,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
        }
@@ -7691,9 +7687,9 @@
     },
     "split_patterns": {
      "100/0/0": {
-      "events": 3332,
+      "events": 3333,
       "first": "2023-12-21",
-      "last": "2026-12-25"
+      "last": "2026-12-27"
      }
     },
     "value": {
@@ -7702,9 +7698,9 @@
       "basis": "at the price on the day of each transfer",
       "events_exact": 1010,
       "events_carried": 0,
-      "events_unpriced": 2323,
+      "events_unpriced": 2324,
       "unpriced_events_by_asset": {
-       "eRSN": 2323
+       "eRSN": 2324
       },
       "is_minimum": true
      },
@@ -7713,17 +7709,17 @@
       "basis": "at the price on the day of each transfer",
       "events_exact": 1010,
       "events_carried": 0,
-      "events_unpriced": 2323,
+      "events_unpriced": 2324,
       "unpriced_events_by_asset": {
-       "eRSN": 2323
+       "eRSN": 2324
       },
       "is_minimum": true
      },
      "bridge_fee_charged": {
-      "usd_cents": 10836712,
+      "usd_cents": 10837654,
       "basis": "at the price on the day of each transfer",
       "events_exact": 3289,
-      "events_carried": 5,
+      "events_carried": 6,
       "events_unpriced": 38,
       "unpriced_events_by_asset": {
        "COS": 1,
@@ -7736,10 +7732,10 @@
       "is_minimum": true
      },
      "network_fee_charged": {
-      "usd_cents": 879055,
+      "usd_cents": 879056,
       "basis": "at the price on the day of each transfer",
       "events_exact": 3289,
-      "events_carried": 5,
+      "events_carried": 6,
       "events_unpriced": 38,
       "unpriced_events_by_asset": {
        "COS": 1,
@@ -7752,10 +7748,10 @@
       "is_minimum": true
      },
      "bridge_fee_wallet": {
-      "usd_cents": 10841583,
+      "usd_cents": 10842526,
       "basis": "at the price on the day of each transfer",
       "events_exact": 3289,
-      "events_carried": 5,
+      "events_carried": 6,
       "events_unpriced": 38,
       "unpriced_events_by_asset": {
        "COS": 1,
@@ -7784,10 +7780,10 @@
       "unpriced_events_by_asset": {}
      },
      "network_fee_wallet": {
-      "usd_cents": 881164,
+      "usd_cents": 881165,
       "basis": "at the price on the day of each transfer",
       "events_exact": 3289,
-      "events_carried": 5,
+      "events_carried": 6,
       "events_unpriced": 38,
       "unpriced_events_by_asset": {
        "COS": 1,
@@ -7802,9 +7798,9 @@
     }
    },
    "earned_on_withdrawals": {
-    "events_measured": 1856,
+    "events_measured": 1858,
     "events_not_read": 0,
-    "events_without_reward_tx": 1,
+    "events_without_reward_tx": 0,
     "events_invalid": 0,
     "invalid_not_read": 0,
     "events_seized": 1,
@@ -7812,7 +7808,7 @@
     "events_other_status": {},
     "events_shared_tx": 0,
     "events_with_unplaced": 0,
-    "trigger_checked": 1856,
+    "trigger_checked": 1858,
     "trigger_failed": 0,
     "trigger_not_checked": 0,
     "rewards": {
@@ -7840,18 +7836,18 @@
       }
      },
      "eRSN": {
-      "events": 1175,
-      "watchers": 747539623,
-      "guards": 320419242,
+      "events": 1177,
+      "watchers": 749499589,
+      "guards": 321259270,
       "value": {
        "watchers": {
         "usd_cents": null,
         "basis": "at the price on the day of each transfer",
         "events_exact": 0,
         "events_carried": 0,
-        "events_unpriced": 1175,
+        "events_unpriced": 1177,
         "unpriced_events_by_asset": {
-         "eRSN": 1175
+         "eRSN": 1177
         },
         "is_minimum": true
        },
@@ -7860,9 +7856,9 @@
         "basis": "at the price on the day of each transfer",
         "events_exact": 0,
         "events_carried": 0,
-        "events_unpriced": 1175,
+        "events_unpriced": 1177,
         "unpriced_events_by_asset": {
-         "eRSN": 1175
+         "eRSN": 1177
         },
         "is_minimum": true
        }
@@ -7997,36 +7993,36 @@
       }
      },
      "ergo:erg": {
-      "events": 995,
+      "events": 997,
       "events_not_read": 0,
-      "bridge_fee_charged": 42224834980062,
-      "network_fee_charged": 188765000029,
-      "bridge_fee_wallet": 42238105244279,
+      "bridge_fee_charged": 42347005212064,
+      "network_fee_charged": 189179000029,
+      "bridge_fee_wallet": 42360275476281,
       "fee_receivers": 0,
       "watchers": 0,
-      "network_fee_wallet": 188765000032,
+      "network_fee_wallet": 189179000032,
       "value": {
        "bridge_fee_charged": {
-        "usd_cents": 4288611,
+        "usd_cents": 4290496,
         "basis": "at the price on the day of each transfer",
         "events_exact": 992,
-        "events_carried": 3,
+        "events_carried": 5,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
        },
        "network_fee_charged": {
-        "usd_cents": 18266,
+        "usd_cents": 18272,
         "basis": "at the price on the day of each transfer",
         "events_exact": 992,
-        "events_carried": 3,
+        "events_carried": 5,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
        },
        "bridge_fee_wallet": {
-        "usd_cents": 4290835,
+        "usd_cents": 4292719,
         "basis": "at the price on the day of each transfer",
         "events_exact": 992,
-        "events_carried": 3,
+        "events_carried": 5,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
        },
@@ -8047,10 +8043,10 @@
         "unpriced_events_by_asset": {}
        },
        "network_fee_wallet": {
-        "usd_cents": 18266,
+        "usd_cents": 18272,
         "basis": "at the price on the day of each transfer",
         "events_exact": 992,
-        "events_carried": 3,
+        "events_carried": 5,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
        }
@@ -9754,7 +9750,7 @@
     },
     "split_patterns": {
      "100/0/0": {
-      "events": 1846,
+      "events": 1848,
       "first": "2023-12-21",
       "last": "2026-12-26"
      },
@@ -9770,9 +9766,9 @@
       "basis": "at the price on the day of each transfer",
       "events_exact": 681,
       "events_carried": 0,
-      "events_unpriced": 1175,
+      "events_unpriced": 1177,
       "unpriced_events_by_asset": {
-       "eRSN": 1175
+       "eRSN": 1177
       },
       "is_minimum": true
      },
@@ -9781,17 +9777,17 @@
       "basis": "at the price on the day of each transfer",
       "events_exact": 681,
       "events_carried": 0,
-      "events_unpriced": 1175,
+      "events_unpriced": 1177,
       "unpriced_events_by_asset": {
-       "eRSN": 1175
+       "eRSN": 1177
       },
       "is_minimum": true
      },
      "bridge_fee_charged": {
-      "usd_cents": 5539482,
+      "usd_cents": 5541367,
       "basis": "at the price on the day of each transfer",
       "events_exact": 1830,
-      "events_carried": 5,
+      "events_carried": 7,
       "events_unpriced": 21,
       "unpriced_events_by_asset": {
        "COS": 2,
@@ -9804,10 +9800,10 @@
       "is_minimum": true
      },
      "network_fee_charged": {
-      "usd_cents": 34021,
+      "usd_cents": 34027,
       "basis": "at the price on the day of each transfer",
       "events_exact": 1830,
-      "events_carried": 5,
+      "events_carried": 7,
       "events_unpriced": 21,
       "unpriced_events_by_asset": {
        "COS": 2,
@@ -9820,10 +9816,10 @@
       "is_minimum": true
      },
      "bridge_fee_wallet": {
-      "usd_cents": 5542181,
+      "usd_cents": 5544065,
       "basis": "at the price on the day of each transfer",
       "events_exact": 1830,
-      "events_carried": 5,
+      "events_carried": 7,
       "events_unpriced": 21,
       "unpriced_events_by_asset": {
        "COS": 2,
@@ -9855,10 +9851,10 @@
       "unpriced_events_by_asset": {}
      },
      "network_fee_wallet": {
-      "usd_cents": 34029,
+      "usd_cents": 34035,
       "basis": "at the price on the day of each transfer",
       "events_exact": 1830,
-      "events_carried": 5,
+      "events_carried": 7,
       "events_unpriced": 21,
       "unpriced_events_by_asset": {
        "COS": 2,
@@ -12773,7 +12769,7 @@
    "withdrawals": {
     "count": {
      "completed": 3384,
-     "in_flight": 0,
+     "in_flight": 1,
      "invalid": 2,
      "seized": 0
     },
@@ -14807,10 +14803,10 @@
        "network_fee": 5364903130713
       },
       "in_flight": {
-       "count": 0,
-       "amount": 0,
-       "bridge_fee": 0,
-       "network_fee": 0
+       "count": 1,
+       "amount": 3700000000000,
+       "bridge_fee": 61085116001,
+       "network_fee": 3071139727
       },
       "invalid": {
        "count": 2,
@@ -14847,7 +14843,7 @@
        }
       },
       "first": "2023-12-21",
-      "last": "2026-12-20",
+      "last": "2026-12-27",
       "value_completed": {
        "usd_cents": 1220455820,
        "basis": "at the price on the day of each transfer",
@@ -17708,7 +17704,7 @@
    "earned_on_withdrawals": {
     "events_measured": 3384,
     "events_not_read": 0,
-    "events_without_reward_tx": 0,
+    "events_without_reward_tx": 1,
     "events_invalid": 2,
     "invalid_not_read": 0,
     "events_seized": 0,
@@ -22653,16 +22649,16 @@
   "ethereum": {
    "deposits": {
     "count": {
-     "completed": 235,
-     "in_flight": 2,
+     "completed": 237,
+     "in_flight": 1,
      "invalid": 2,
      "seized": 1
     },
     "value_completed": {
-     "usd_cents": 57877758,
+     "usd_cents": 58535342,
      "basis": "at the price on the day of each transfer",
-     "events_exact": 231,
-     "events_carried": 2,
+     "events_exact": 232,
+     "events_carried": 3,
      "events_unpriced": 2,
      "unpriced_events_by_asset": {
       "DIS": 1,
@@ -22671,10 +22667,10 @@
      "is_minimum": true
     },
     "bridge_fee_value_completed": {
-     "usd_cents": 358191,
+     "usd_cents": 362396,
      "basis": "at the price on the day of each transfer",
-     "events_exact": 231,
-     "events_carried": 2,
+     "events_exact": 232,
+     "events_carried": 3,
      "events_unpriced": 2,
      "unpriced_events_by_asset": {
       "DIS": 1,
@@ -22683,10 +22679,10 @@
      "is_minimum": true
     },
     "network_fee_value_completed": {
-     "usd_cents": 15863,
+     "usd_cents": 15867,
      "basis": "at the price on the day of each transfer",
-     "events_exact": 231,
-     "events_carried": 2,
+     "events_exact": 232,
+     "events_carried": 3,
      "events_unpriced": 2,
      "unpriced_events_by_asset": {
       "DIS": 1,
@@ -23479,16 +23475,16 @@
       "decimals": 9,
       "home": false,
       "completed": {
-       "count": 44,
-       "amount": 77623454211724,
-       "bridge_fee": 652197796940,
-       "network_fee": 65823720505
+       "count": 45,
+       "amount": 77949844380939,
+       "bridge_fee": 713282912941,
+       "network_fee": 66030720505
       },
       "in_flight": {
-       "count": 1,
-       "amount": 326390169215,
-       "bridge_fee": 61085116001,
-       "network_fee": 207000000
+       "count": 0,
+       "amount": 0,
+       "bridge_fee": 0,
+       "network_fee": 0
       },
       "invalid": {
        "count": 0,
@@ -23527,26 +23523,26 @@
       "first": "2024-10-30",
       "last": "2026-12-26",
       "value_completed": {
-       "usd_cents": 8426172,
+       "usd_cents": 8431206,
        "basis": "at the price on the day of each transfer",
        "events_exact": 43,
-       "events_carried": 1,
+       "events_carried": 2,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
       },
       "bridge_fee_value_completed": {
-       "usd_cents": 60733,
+       "usd_cents": 61675,
        "basis": "at the price on the day of each transfer",
        "events_exact": 43,
-       "events_carried": 1,
+       "events_carried": 2,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
       },
       "network_fee_value_completed": {
-       "usd_cents": 7299,
+       "usd_cents": 7303,
        "basis": "at the price on the day of each transfer",
        "events_exact": 43,
-       "events_carried": 1,
+       "events_carried": 2,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
       }
@@ -23633,15 +23629,15 @@
       "decimals": 8,
       "home": false,
       "completed": {
-       "count": 139,
-       "amount": 56999162267231,
-       "bridge_fee": 304670554396,
-       "network_fee": 174982286
+       "count": 140,
+       "amount": 58039162267231,
+       "bridge_fee": 309870554396,
+       "network_fee": 175482738
       },
       "in_flight": {
        "count": 1,
-       "amount": 1040000000000,
-       "bridge_fee": 5200000000,
+       "amount": 400000000000,
+       "bridge_fee": 2000000000,
        "network_fee": 500452
       },
       "invalid": {
@@ -23679,19 +23675,19 @@
        }
       },
       "first": "2026-08-04",
-      "last": "2026-12-24",
+      "last": "2026-12-27",
       "value_completed": {
-       "usd_cents": 42926363,
+       "usd_cents": 43578913,
        "basis": "at the price on the day of each transfer",
-       "events_exact": 139,
+       "events_exact": 140,
        "events_carried": 0,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
       },
       "bridge_fee_value_completed": {
-       "usd_cents": 229396,
+       "usd_cents": 232659,
        "basis": "at the price on the day of each transfer",
-       "events_exact": 139,
+       "events_exact": 140,
        "events_carried": 0,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
@@ -23699,7 +23695,7 @@
       "network_fee_value_completed": {
        "usd_cents": 135,
        "basis": "at the price on the day of each transfer",
-       "events_exact": 139,
+       "events_exact": 140,
        "events_carried": 0,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
@@ -25653,9 +25649,9 @@
     }
    },
    "earned_on_deposits": {
-    "events_measured": 235,
+    "events_measured": 237,
     "events_not_read": 0,
-    "events_without_reward_tx": 2,
+    "events_without_reward_tx": 1,
     "events_invalid": 2,
     "invalid_not_read": 0,
     "events_seized": 1,
@@ -25663,7 +25659,7 @@
     "events_other_status": {},
     "events_shared_tx": 0,
     "events_with_unplaced": 0,
-    "trigger_checked": 235,
+    "trigger_checked": 237,
     "trigger_failed": 0,
     "trigger_not_checked": 0,
     "rewards": {
@@ -25691,18 +25687,18 @@
       }
      },
      "eRSN": {
-      "events": 235,
-      "watchers": 214228881,
-      "guards": 91815957,
+      "events": 237,
+      "watchers": 218014855,
+      "guards": 93438545,
       "value": {
        "watchers": {
         "usd_cents": null,
         "basis": "at the price on the day of each transfer",
         "events_exact": 0,
         "events_carried": 0,
-        "events_unpriced": 235,
+        "events_unpriced": 237,
         "unpriced_events_by_asset": {
-         "eRSN": 235
+         "eRSN": 237
         },
         "is_minimum": true
        },
@@ -25711,9 +25707,9 @@
         "basis": "at the price on the day of each transfer",
         "events_exact": 0,
         "events_carried": 0,
-        "events_unpriced": 235,
+        "events_unpriced": 237,
         "unpriced_events_by_asset": {
-         "eRSN": 235
+         "eRSN": 237
         },
         "is_minimum": true
        }
@@ -25848,36 +25844,36 @@
       }
      },
      "ergo:erg": {
-      "events": 44,
+      "events": 45,
       "events_not_read": 0,
-      "bridge_fee_charged": 652197796940,
-      "network_fee_charged": 65823720505,
-      "bridge_fee_wallet": 652197796940,
+      "bridge_fee_charged": 713282912941,
+      "network_fee_charged": 66030720505,
+      "bridge_fee_wallet": 713282912941,
       "fee_receivers": 0,
       "watchers": 0,
-      "network_fee_wallet": 65823720505,
+      "network_fee_wallet": 66030720505,
       "value": {
        "bridge_fee_charged": {
-        "usd_cents": 60733,
+        "usd_cents": 61675,
         "basis": "at the price on the day of each transfer",
         "events_exact": 43,
-        "events_carried": 1,
+        "events_carried": 2,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
        },
        "network_fee_charged": {
-        "usd_cents": 7299,
+        "usd_cents": 7303,
         "basis": "at the price on the day of each transfer",
         "events_exact": 43,
-        "events_carried": 1,
+        "events_carried": 2,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
        },
        "bridge_fee_wallet": {
-        "usd_cents": 60733,
+        "usd_cents": 61675,
         "basis": "at the price on the day of each transfer",
         "events_exact": 43,
-        "events_carried": 1,
+        "events_carried": 2,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
        },
@@ -25898,10 +25894,10 @@
         "unpriced_events_by_asset": {}
        },
        "network_fee_wallet": {
-        "usd_cents": 7299,
+        "usd_cents": 7303,
         "basis": "at the price on the day of each transfer",
         "events_exact": 43,
-        "events_carried": 1,
+        "events_carried": 2,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
        }
@@ -26460,19 +26456,19 @@
       }
      },
      "firo:firo": {
-      "events": 139,
+      "events": 140,
       "events_not_read": 0,
-      "bridge_fee_charged": 304670554396,
-      "network_fee_charged": 174982286,
-      "bridge_fee_wallet": 305432792461,
+      "bridge_fee_charged": 309870554396,
+      "network_fee_charged": 175482738,
+      "bridge_fee_wallet": 310632792461,
       "fee_receivers": 0,
       "watchers": 0,
-      "network_fee_wallet": 174986806,
+      "network_fee_wallet": 175487258,
       "value": {
        "bridge_fee_charged": {
-        "usd_cents": 229396,
+        "usd_cents": 232659,
         "basis": "at the price on the day of each transfer",
-        "events_exact": 139,
+        "events_exact": 140,
         "events_carried": 0,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
@@ -26480,15 +26476,15 @@
        "network_fee_charged": {
         "usd_cents": 135,
         "basis": "at the price on the day of each transfer",
-        "events_exact": 139,
+        "events_exact": 140,
         "events_carried": 0,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
        },
        "bridge_fee_wallet": {
-        "usd_cents": 229997,
+        "usd_cents": 233260,
         "basis": "at the price on the day of each transfer",
-        "events_exact": 139,
+        "events_exact": 140,
         "events_carried": 0,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
@@ -26512,7 +26508,7 @@
        "network_fee_wallet": {
         "usd_cents": 135,
         "basis": "at the price on the day of each transfer",
-        "events_exact": 139,
+        "events_exact": 140,
         "events_carried": 0,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
@@ -26594,7 +26590,7 @@
     },
     "split_patterns": {
      "100/0/0": {
-      "events": 235,
+      "events": 237,
       "first": "2024-10-17",
       "last": "2026-12-26"
      }
@@ -26605,9 +26601,9 @@
       "basis": "at the price on the day of each transfer",
       "events_exact": 0,
       "events_carried": 0,
-      "events_unpriced": 235,
+      "events_unpriced": 237,
       "unpriced_events_by_asset": {
-       "eRSN": 235
+       "eRSN": 237
       },
       "is_minimum": true
      },
@@ -26616,17 +26612,17 @@
       "basis": "at the price on the day of each transfer",
       "events_exact": 0,
       "events_carried": 0,
-      "events_unpriced": 235,
+      "events_unpriced": 237,
       "unpriced_events_by_asset": {
-       "eRSN": 235
+       "eRSN": 237
       },
       "is_minimum": true
      },
      "bridge_fee_charged": {
-      "usd_cents": 358191,
+      "usd_cents": 362396,
       "basis": "at the price on the day of each transfer",
-      "events_exact": 231,
-      "events_carried": 2,
+      "events_exact": 232,
+      "events_carried": 3,
       "events_unpriced": 2,
       "unpriced_events_by_asset": {
        "DIS": 1,
@@ -26635,10 +26631,10 @@
       "is_minimum": true
      },
      "network_fee_charged": {
-      "usd_cents": 15863,
+      "usd_cents": 15867,
       "basis": "at the price on the day of each transfer",
-      "events_exact": 231,
-      "events_carried": 2,
+      "events_exact": 232,
+      "events_carried": 3,
       "events_unpriced": 2,
       "unpriced_events_by_asset": {
        "DIS": 1,
@@ -26647,10 +26643,10 @@
       "is_minimum": true
      },
      "bridge_fee_wallet": {
-      "usd_cents": 358792,
+      "usd_cents": 362997,
       "basis": "at the price on the day of each transfer",
-      "events_exact": 231,
-      "events_carried": 2,
+      "events_exact": 232,
+      "events_carried": 3,
       "events_unpriced": 2,
       "unpriced_events_by_asset": {
        "DIS": 1,
@@ -26675,10 +26671,10 @@
       "unpriced_events_by_asset": {}
      },
      "network_fee_wallet": {
-      "usd_cents": 15863,
+      "usd_cents": 15867,
       "basis": "at the price on the day of each transfer",
-      "events_exact": 231,
-      "events_carried": 2,
+      "events_exact": 232,
+      "events_carried": 3,
       "events_unpriced": 2,
       "unpriced_events_by_asset": {
        "DIS": 1,
@@ -28311,16 +28307,16 @@
   "binance": {
    "deposits": {
     "count": {
-     "completed": 247,
+     "completed": 248,
      "in_flight": 0,
      "invalid": 0,
      "seized": 0
     },
     "value_completed": {
-     "usd_cents": 40664116,
+     "usd_cents": 40677784,
      "basis": "at the price on the day of each transfer",
      "events_exact": 218,
-     "events_carried": 7,
+     "events_carried": 8,
      "events_unpriced": 22,
      "unpriced_events_by_asset": {
       "HNS": 9,
@@ -28330,10 +28326,10 @@
      "is_minimum": true
     },
     "bridge_fee_value_completed": {
-     "usd_cents": 295487,
+     "usd_cents": 296429,
      "basis": "at the price on the day of each transfer",
      "events_exact": 218,
-     "events_carried": 7,
+     "events_carried": 8,
      "events_unpriced": 22,
      "unpriced_events_by_asset": {
       "HNS": 9,
@@ -28343,10 +28339,10 @@
      "is_minimum": true
     },
     "network_fee_value_completed": {
-     "usd_cents": 38196,
+     "usd_cents": 38199,
      "basis": "at the price on the day of each transfer",
      "events_exact": 218,
-     "events_carried": 7,
+     "events_carried": 8,
      "events_unpriced": 22,
      "unpriced_events_by_asset": {
       "HNS": 9,
@@ -28764,10 +28760,10 @@
       "decimals": 9,
       "home": false,
       "completed": {
-       "count": 14,
-       "amount": 9088088592222,
-       "bridge_fee": 427323443983,
-       "network_fee": 12456459174
+       "count": 15,
+       "amount": 9974239336767,
+       "bridge_fee": 488408559984,
+       "network_fee": 12663459174
       },
       "in_flight": {
        "count": 0,
@@ -28810,28 +28806,28 @@
        }
       },
       "first": "2025-03-02",
-      "last": "2026-12-25",
+      "last": "2026-12-26",
       "value_completed": {
-       "usd_cents": 462378,
+       "usd_cents": 476045,
        "basis": "at the price on the day of each transfer",
        "events_exact": 13,
-       "events_carried": 1,
+       "events_carried": 2,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
       },
       "bridge_fee_value_completed": {
-       "usd_cents": 13840,
+       "usd_cents": 14782,
        "basis": "at the price on the day of each transfer",
        "events_exact": 13,
-       "events_carried": 1,
+       "events_carried": 2,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
       },
       "network_fee_value_completed": {
-       "usd_cents": 640,
+       "usd_cents": 644,
        "basis": "at the price on the day of each transfer",
        "events_exact": 13,
-       "events_carried": 1,
+       "events_carried": 2,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
       }
@@ -29003,16 +28999,16 @@
    },
    "withdrawals": {
     "count": {
-     "completed": 277,
+     "completed": 278,
      "in_flight": 0,
      "invalid": 1,
      "seized": 0
     },
     "value_completed": {
-     "usd_cents": 53207292,
+     "usd_cents": 53239082,
      "basis": "at the price on the day of each transfer",
      "events_exact": 240,
-     "events_carried": 2,
+     "events_carried": 3,
      "events_unpriced": 35,
      "unpriced_events_by_asset": {
       "HNS": 10,
@@ -29022,10 +29018,10 @@
      "is_minimum": true
     },
     "bridge_fee_value_completed": {
-     "usd_cents": 352983,
+     "usd_cents": 353925,
      "basis": "at the price on the day of each transfer",
      "events_exact": 240,
-     "events_carried": 2,
+     "events_carried": 3,
      "events_unpriced": 35,
      "unpriced_events_by_asset": {
       "HNS": 10,
@@ -29035,10 +29031,10 @@
      "is_minimum": true
     },
     "network_fee_value_completed": {
-     "usd_cents": 1106,
+     "usd_cents": 1107,
      "basis": "at the price on the day of each transfer",
      "events_exact": 240,
-     "events_carried": 2,
+     "events_carried": 3,
      "events_unpriced": 35,
      "unpriced_events_by_asset": {
       "HNS": 10,
@@ -29533,10 +29529,10 @@
       "decimals": 9,
       "home": false,
       "completed": {
-       "count": 33,
-       "amount": 42044931868235,
-       "bridge_fee": 676557362882,
-       "network_fee": 3341686283
+       "count": 34,
+       "amount": 44106071868235,
+       "bridge_fee": 737642478883,
+       "network_fee": 3396546826
       },
       "in_flight": {
        "count": 0,
@@ -29579,28 +29575,28 @@
        }
       },
       "first": "2025-02-24",
-      "last": "2026-11-06",
+      "last": "2026-12-27",
       "value_completed": {
-       "usd_cents": 1982055,
+       "usd_cents": 2013845,
        "basis": "at the price on the day of each transfer",
        "events_exact": 33,
-       "events_carried": 0,
+       "events_carried": 1,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
       },
       "bridge_fee_value_completed": {
-       "usd_cents": 32231,
+       "usd_cents": 33173,
        "basis": "at the price on the day of each transfer",
        "events_exact": 33,
-       "events_carried": 0,
+       "events_carried": 1,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
       },
       "network_fee_value_completed": {
-       "usd_cents": 214,
+       "usd_cents": 215,
        "basis": "at the price on the day of each transfer",
        "events_exact": 33,
-       "events_carried": 0,
+       "events_carried": 1,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
       }
@@ -29925,7 +29921,7 @@
     }
    },
    "earned_on_deposits": {
-    "events_measured": 247,
+    "events_measured": 248,
     "events_not_read": 0,
     "events_without_reward_tx": 0,
     "events_invalid": 0,
@@ -29935,7 +29931,7 @@
     "events_other_status": {},
     "events_shared_tx": 0,
     "events_with_unplaced": 0,
-    "trigger_checked": 247,
+    "trigger_checked": 248,
     "trigger_failed": 0,
     "trigger_not_checked": 0,
     "rewards": {
@@ -29963,18 +29959,18 @@
       }
      },
      "eRSN": {
-      "events": 247,
-      "watchers": 137392815,
-      "guards": 58885898,
+      "events": 248,
+      "watchers": 138372797,
+      "guards": 59305913,
       "value": {
        "watchers": {
         "usd_cents": null,
         "basis": "at the price on the day of each transfer",
         "events_exact": 0,
         "events_carried": 0,
-        "events_unpriced": 247,
+        "events_unpriced": 248,
         "unpriced_events_by_asset": {
-         "eRSN": 247
+         "eRSN": 248
         },
         "is_minimum": true
        },
@@ -29983,9 +29979,9 @@
         "basis": "at the price on the day of each transfer",
         "events_exact": 0,
         "events_carried": 0,
-        "events_unpriced": 247,
+        "events_unpriced": 248,
         "unpriced_events_by_asset": {
-         "eRSN": 247
+         "eRSN": 248
         },
         "is_minimum": true
        }
@@ -30060,36 +30056,36 @@
       }
      },
      "ergo:erg": {
-      "events": 14,
+      "events": 15,
       "events_not_read": 0,
-      "bridge_fee_charged": 427323443983,
-      "network_fee_charged": 12456459174,
-      "bridge_fee_wallet": 427323443983,
+      "bridge_fee_charged": 488408559984,
+      "network_fee_charged": 12663459174,
+      "bridge_fee_wallet": 488408559984,
       "fee_receivers": 0,
       "watchers": 0,
-      "network_fee_wallet": 12456459174,
+      "network_fee_wallet": 12663459174,
       "value": {
        "bridge_fee_charged": {
-        "usd_cents": 13840,
+        "usd_cents": 14782,
         "basis": "at the price on the day of each transfer",
         "events_exact": 13,
-        "events_carried": 1,
+        "events_carried": 2,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
        },
        "network_fee_charged": {
-        "usd_cents": 640,
+        "usd_cents": 644,
         "basis": "at the price on the day of each transfer",
         "events_exact": 13,
-        "events_carried": 1,
+        "events_carried": 2,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
        },
        "bridge_fee_wallet": {
-        "usd_cents": 13840,
+        "usd_cents": 14782,
         "basis": "at the price on the day of each transfer",
         "events_exact": 13,
-        "events_carried": 1,
+        "events_carried": 2,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
        },
@@ -30110,10 +30106,10 @@
         "unpriced_events_by_asset": {}
        },
        "network_fee_wallet": {
-        "usd_cents": 640,
+        "usd_cents": 644,
         "basis": "at the price on the day of each transfer",
         "events_exact": 13,
-        "events_carried": 1,
+        "events_carried": 2,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
        }
@@ -30518,9 +30514,9 @@
     },
     "split_patterns": {
      "100/0/0": {
-      "events": 247,
+      "events": 248,
       "first": "2025-02-20",
-      "last": "2026-12-25"
+      "last": "2026-12-26"
      }
     },
     "value": {
@@ -30529,9 +30525,9 @@
       "basis": "at the price on the day of each transfer",
       "events_exact": 0,
       "events_carried": 0,
-      "events_unpriced": 247,
+      "events_unpriced": 248,
       "unpriced_events_by_asset": {
-       "eRSN": 247
+       "eRSN": 248
       },
       "is_minimum": true
      },
@@ -30540,17 +30536,17 @@
       "basis": "at the price on the day of each transfer",
       "events_exact": 0,
       "events_carried": 0,
-      "events_unpriced": 247,
+      "events_unpriced": 248,
       "unpriced_events_by_asset": {
-       "eRSN": 247
+       "eRSN": 248
       },
       "is_minimum": true
      },
      "bridge_fee_charged": {
-      "usd_cents": 295487,
+      "usd_cents": 296429,
       "basis": "at the price on the day of each transfer",
       "events_exact": 218,
-      "events_carried": 7,
+      "events_carried": 8,
       "events_unpriced": 22,
       "unpriced_events_by_asset": {
        "HNS": 9,
@@ -30560,10 +30556,10 @@
       "is_minimum": true
      },
      "network_fee_charged": {
-      "usd_cents": 38196,
+      "usd_cents": 38199,
       "basis": "at the price on the day of each transfer",
       "events_exact": 218,
-      "events_carried": 7,
+      "events_carried": 8,
       "events_unpriced": 22,
       "unpriced_events_by_asset": {
        "HNS": 9,
@@ -30573,10 +30569,10 @@
       "is_minimum": true
      },
      "bridge_fee_wallet": {
-      "usd_cents": 295557,
+      "usd_cents": 296499,
       "basis": "at the price on the day of each transfer",
       "events_exact": 218,
-      "events_carried": 7,
+      "events_carried": 8,
       "events_unpriced": 22,
       "unpriced_events_by_asset": {
        "HNS": 9,
@@ -30602,10 +30598,10 @@
       "unpriced_events_by_asset": {}
      },
      "network_fee_wallet": {
-      "usd_cents": 38196,
+      "usd_cents": 38199,
       "basis": "at the price on the day of each transfer",
       "events_exact": 218,
-      "events_carried": 7,
+      "events_carried": 8,
       "events_unpriced": 22,
       "unpriced_events_by_asset": {
        "HNS": 9,
@@ -30617,7 +30613,7 @@
     }
    },
    "earned_on_withdrawals": {
-    "events_measured": 277,
+    "events_measured": 278,
     "events_not_read": 0,
     "events_without_reward_tx": 0,
     "events_invalid": 1,
@@ -30627,7 +30623,7 @@
     "events_other_status": {},
     "events_shared_tx": 0,
     "events_with_unplaced": 0,
-    "trigger_checked": 277,
+    "trigger_checked": 278,
     "trigger_failed": 0,
     "trigger_not_checked": 0,
     "rewards": {
@@ -30655,18 +30651,18 @@
       }
      },
      "eRSN": {
-      "events": 277,
-      "watchers": 185025028,
-      "guards": 79307513,
+      "events": 278,
+      "watchers": 186005010,
+      "guards": 79727528,
       "value": {
        "watchers": {
         "usd_cents": null,
         "basis": "at the price on the day of each transfer",
         "events_exact": 0,
         "events_carried": 0,
-        "events_unpriced": 277,
+        "events_unpriced": 278,
         "unpriced_events_by_asset": {
-         "eRSN": 277
+         "eRSN": 278
         },
         "is_minimum": true
        },
@@ -30675,9 +30671,9 @@
         "basis": "at the price on the day of each transfer",
         "events_exact": 0,
         "events_carried": 0,
-        "events_unpriced": 277,
+        "events_unpriced": 278,
         "unpriced_events_by_asset": {
-         "eRSN": 277
+         "eRSN": 278
         },
         "is_minimum": true
        }
@@ -30752,36 +30748,36 @@
       }
      },
      "ergo:erg": {
-      "events": 33,
+      "events": 34,
       "events_not_read": 0,
-      "bridge_fee_charged": 676557362882,
-      "network_fee_charged": 3341686283,
-      "bridge_fee_wallet": 676557362882,
+      "bridge_fee_charged": 737642478883,
+      "network_fee_charged": 3396546826,
+      "bridge_fee_wallet": 737642478883,
       "fee_receivers": 0,
       "watchers": 0,
-      "network_fee_wallet": 3341686283,
+      "network_fee_wallet": 3396546826,
       "value": {
        "bridge_fee_charged": {
-        "usd_cents": 32231,
+        "usd_cents": 33173,
         "basis": "at the price on the day of each transfer",
         "events_exact": 33,
-        "events_carried": 0,
+        "events_carried": 1,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
        },
        "network_fee_charged": {
-        "usd_cents": 214,
+        "usd_cents": 215,
         "basis": "at the price on the day of each transfer",
         "events_exact": 33,
-        "events_carried": 0,
+        "events_carried": 1,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
        },
        "bridge_fee_wallet": {
-        "usd_cents": 32231,
+        "usd_cents": 33173,
         "basis": "at the price on the day of each transfer",
         "events_exact": 33,
-        "events_carried": 0,
+        "events_carried": 1,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
        },
@@ -30802,10 +30798,10 @@
         "unpriced_events_by_asset": {}
        },
        "network_fee_wallet": {
-        "usd_cents": 214,
+        "usd_cents": 215,
         "basis": "at the price on the day of each transfer",
         "events_exact": 33,
-        "events_carried": 0,
+        "events_carried": 1,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
        }
@@ -31333,9 +31329,9 @@
     },
     "split_patterns": {
      "100/0/0": {
-      "events": 215,
+      "events": 216,
       "first": "2025-02-23",
-      "last": "2026-12-19"
+      "last": "2026-12-27"
      },
      "80/20/0": {
       "events": 62,
@@ -31349,9 +31345,9 @@
       "basis": "at the price on the day of each transfer",
       "events_exact": 0,
       "events_carried": 0,
-      "events_unpriced": 277,
+      "events_unpriced": 278,
       "unpriced_events_by_asset": {
-       "eRSN": 277
+       "eRSN": 278
       },
       "is_minimum": true
      },
@@ -31360,17 +31356,17 @@
       "basis": "at the price on the day of each transfer",
       "events_exact": 0,
       "events_carried": 0,
-      "events_unpriced": 277,
+      "events_unpriced": 278,
       "unpriced_events_by_asset": {
-       "eRSN": 277
+       "eRSN": 278
       },
       "is_minimum": true
      },
      "bridge_fee_charged": {
-      "usd_cents": 352983,
+      "usd_cents": 353925,
       "basis": "at the price on the day of each transfer",
       "events_exact": 240,
-      "events_carried": 2,
+      "events_carried": 3,
       "events_unpriced": 35,
       "unpriced_events_by_asset": {
        "HNS": 10,
@@ -31380,10 +31376,10 @@
       "is_minimum": true
      },
      "network_fee_charged": {
-      "usd_cents": 1106,
+      "usd_cents": 1107,
       "basis": "at the price on the day of each transfer",
       "events_exact": 240,
-      "events_carried": 2,
+      "events_carried": 3,
       "events_unpriced": 35,
       "unpriced_events_by_asset": {
        "HNS": 10,
@@ -31393,10 +31389,10 @@
       "is_minimum": true
      },
      "bridge_fee_wallet": {
-      "usd_cents": 342344,
+      "usd_cents": 343286,
       "basis": "at the price on the day of each transfer",
       "events_exact": 240,
-      "events_carried": 2,
+      "events_carried": 3,
       "events_unpriced": 35,
       "unpriced_events_by_asset": {
        "HNS": 10,
@@ -31425,10 +31421,10 @@
       "unpriced_events_by_asset": {}
      },
      "network_fee_wallet": {
-      "usd_cents": 1106,
+      "usd_cents": 1107,
       "basis": "at the price on the day of each transfer",
       "events_exact": 240,
-      "events_carried": 2,
+      "events_carried": 3,
       "events_unpriced": 35,
       "unpriced_events_by_asset": {
        "HNS": 10,
@@ -32210,23 +32206,23 @@
    },
    "withdrawals": {
     "count": {
-     "completed": 136,
+     "completed": 137,
      "in_flight": 1,
      "invalid": 0,
      "seized": 1
     },
     "value_completed": {
-     "usd_cents": 43087318,
+     "usd_cents": 43739868,
      "basis": "at the price on the day of each transfer",
-     "events_exact": 136,
+     "events_exact": 137,
      "events_carried": 0,
      "events_unpriced": 0,
      "unpriced_events_by_asset": {}
     },
     "bridge_fee_value_completed": {
-     "usd_cents": 230369,
+     "usd_cents": 233632,
      "basis": "at the price on the day of each transfer",
-     "events_exact": 136,
+     "events_exact": 137,
      "events_carried": 0,
      "events_unpriced": 0,
      "unpriced_events_by_asset": {}
@@ -32234,7 +32230,7 @@
     "network_fee_value_completed": {
      "usd_cents": 55,
      "basis": "at the price on the day of each transfer",
-     "events_exact": 136,
+     "events_exact": 137,
      "events_carried": 0,
      "events_unpriced": 0,
      "unpriced_events_by_asset": {}
@@ -32245,15 +32241,15 @@
       "decimals": 8,
       "home": true,
       "completed": {
-       "count": 136,
-       "amount": 57409299016419,
-       "bridge_fee": 306926991283,
-       "network_fee": 69562828
+       "count": 137,
+       "amount": 58449299016419,
+       "bridge_fee": 312126991283,
+       "network_fee": 70063280
       },
       "in_flight": {
        "count": 1,
-       "amount": 1040000000000,
-       "bridge_fee": 5200000000,
+       "amount": 400000000000,
+       "bridge_fee": 2000000000,
        "network_fee": 500452
       },
       "invalid": {
@@ -32291,19 +32287,19 @@
        }
       },
       "first": "2026-08-05",
-      "last": "2026-12-24",
+      "last": "2026-12-27",
       "value_completed": {
-       "usd_cents": 43087318,
+       "usd_cents": 43739868,
        "basis": "at the price on the day of each transfer",
-       "events_exact": 136,
+       "events_exact": 137,
        "events_carried": 0,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
       },
       "bridge_fee_value_completed": {
-       "usd_cents": 230369,
+       "usd_cents": 233632,
        "basis": "at the price on the day of each transfer",
-       "events_exact": 136,
+       "events_exact": 137,
        "events_carried": 0,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
@@ -32311,7 +32307,7 @@
       "network_fee_value_completed": {
        "usd_cents": 55,
        "basis": "at the price on the day of each transfer",
-       "events_exact": 136,
+       "events_exact": 137,
        "events_carried": 0,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
@@ -32536,7 +32532,7 @@
     }
    },
    "earned_on_withdrawals": {
-    "events_measured": 136,
+    "events_measured": 137,
     "events_not_read": 0,
     "events_without_reward_tx": 1,
     "events_invalid": 0,
@@ -32546,7 +32542,7 @@
     "events_other_status": {},
     "events_shared_tx": 0,
     "events_with_unplaced": 0,
-    "trigger_checked": 136,
+    "trigger_checked": 137,
     "trigger_failed": 0,
     "trigger_not_checked": 0,
     "rewards": {
@@ -32574,18 +32570,18 @@
       }
      },
      "eRSN": {
-      "events": 136,
-      "watchers": 193730669,
-      "guards": 83029287,
+      "events": 137,
+      "watchers": 196536659,
+      "guards": 84231862,
       "value": {
        "watchers": {
         "usd_cents": null,
         "basis": "at the price on the day of each transfer",
         "events_exact": 0,
         "events_carried": 0,
-        "events_unpriced": 136,
+        "events_unpriced": 137,
         "unpriced_events_by_asset": {
-         "eRSN": 136
+         "eRSN": 137
         },
         "is_minimum": true
        },
@@ -32594,9 +32590,9 @@
         "basis": "at the price on the day of each transfer",
         "events_exact": 0,
         "events_carried": 0,
-        "events_unpriced": 136,
+        "events_unpriced": 137,
         "unpriced_events_by_asset": {
-         "eRSN": 136
+         "eRSN": 137
         },
         "is_minimum": true
        }
@@ -32611,19 +32607,19 @@
     },
     "fees": {
      "firo:firo": {
-      "events": 136,
+      "events": 137,
       "events_not_read": 0,
-      "bridge_fee_charged": 306926991283,
-      "network_fee_charged": 69562828,
-      "bridge_fee_wallet": 307614562222,
+      "bridge_fee_charged": 312126991283,
+      "network_fee_charged": 70063280,
+      "bridge_fee_wallet": 312814562222,
       "fee_receivers": 0,
       "watchers": 0,
-      "network_fee_wallet": 69567348,
+      "network_fee_wallet": 70067800,
       "value": {
        "bridge_fee_charged": {
-        "usd_cents": 230369,
+        "usd_cents": 233632,
         "basis": "at the price on the day of each transfer",
-        "events_exact": 136,
+        "events_exact": 137,
         "events_carried": 0,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
@@ -32631,15 +32627,15 @@
        "network_fee_charged": {
         "usd_cents": 55,
         "basis": "at the price on the day of each transfer",
-        "events_exact": 136,
+        "events_exact": 137,
         "events_carried": 0,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
        },
        "bridge_fee_wallet": {
-        "usd_cents": 230922,
+        "usd_cents": 234185,
         "basis": "at the price on the day of each transfer",
-        "events_exact": 136,
+        "events_exact": 137,
         "events_carried": 0,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
@@ -32663,7 +32659,7 @@
        "network_fee_wallet": {
         "usd_cents": 55,
         "basis": "at the price on the day of each transfer",
-        "events_exact": 136,
+        "events_exact": 137,
         "events_carried": 0,
         "events_unpriced": 0,
         "unpriced_events_by_asset": {}
@@ -32673,9 +32669,9 @@
     },
     "split_patterns": {
      "100/0/0": {
-      "events": 136,
+      "events": 137,
       "first": "2026-08-05",
-      "last": "2026-12-21"
+      "last": "2026-12-24"
      }
     },
     "value": {
@@ -32684,9 +32680,9 @@
       "basis": "at the price on the day of each transfer",
       "events_exact": 0,
       "events_carried": 0,
-      "events_unpriced": 136,
+      "events_unpriced": 137,
       "unpriced_events_by_asset": {
-       "eRSN": 136
+       "eRSN": 137
       },
       "is_minimum": true
      },
@@ -32695,16 +32691,16 @@
       "basis": "at the price on the day of each transfer",
       "events_exact": 0,
       "events_carried": 0,
-      "events_unpriced": 136,
+      "events_unpriced": 137,
       "unpriced_events_by_asset": {
-       "eRSN": 136
+       "eRSN": 137
       },
       "is_minimum": true
      },
      "bridge_fee_charged": {
-      "usd_cents": 230369,
+      "usd_cents": 233632,
       "basis": "at the price on the day of each transfer",
-      "events_exact": 136,
+      "events_exact": 137,
       "events_carried": 0,
       "events_unpriced": 0,
       "unpriced_events_by_asset": {}
@@ -32712,15 +32708,15 @@
      "network_fee_charged": {
       "usd_cents": 55,
       "basis": "at the price on the day of each transfer",
-      "events_exact": 136,
+      "events_exact": 137,
       "events_carried": 0,
       "events_unpriced": 0,
       "unpriced_events_by_asset": {}
      },
      "bridge_fee_wallet": {
-      "usd_cents": 230922,
+      "usd_cents": 234185,
       "basis": "at the price on the day of each transfer",
-      "events_exact": 136,
+      "events_exact": 137,
       "events_carried": 0,
       "events_unpriced": 0,
       "unpriced_events_by_asset": {}
@@ -32744,7 +32740,7 @@
      "network_fee_wallet": {
       "usd_cents": 55,
       "basis": "at the price on the day of each transfer",
-      "events_exact": 136,
+      "events_exact": 137,
       "events_carried": 0,
       "events_unpriced": 0,
       "unpriced_events_by_asset": {}
@@ -33513,10 +33509,10 @@
     "network_fee": 5299235492786
    },
    "in_flight": {
-    "count": 0,
-    "amount": 0,
-    "bridge_fee": 0,
-    "network_fee": 0
+    "count": 1,
+    "amount": 3700000000000,
+    "bridge_fee": 61085116001,
+    "network_fee": 3071139727
    },
    "invalid": {
     "count": 2,
@@ -33553,7 +33549,7 @@
     }
    },
    "first": "2023-12-21",
-   "last": "2026-12-20",
+   "last": "2026-12-27",
    "value_completed": {
     "usd_cents": 1215667060,
     "basis": "at the price on the day of each transfer",
@@ -34078,15 +34074,15 @@
    "from": "ethereum",
    "to": "firo",
    "completed": {
-    "count": 104,
-    "amount": 48867153387085,
-    "bridge_fee": 254000889967,
-    "network_fee": 53545426
+    "count": 105,
+    "amount": 49907153387085,
+    "bridge_fee": 259200889967,
+    "network_fee": 54045878
    },
    "in_flight": {
     "count": 1,
-    "amount": 1040000000000,
-    "bridge_fee": 5200000000,
+    "amount": 400000000000,
+    "bridge_fee": 2000000000,
     "network_fee": 500452
    },
    "invalid": {
@@ -34124,19 +34120,19 @@
     }
    },
    "first": "2026-09-05",
-   "last": "2026-12-24",
+   "last": "2026-12-27",
    "value_completed": {
-    "usd_cents": 36473527,
+    "usd_cents": 37126078,
     "basis": "at the price on the day of each transfer",
-    "events_exact": 104,
+    "events_exact": 105,
     "events_carried": 0,
     "events_unpriced": 0,
     "unpriced_events_by_asset": {}
    },
    "bridge_fee_value_completed": {
-    "usd_cents": 189436,
+    "usd_cents": 192699,
     "basis": "at the price on the day of each transfer",
-    "events_exact": 104,
+    "events_exact": 105,
     "events_carried": 0,
     "events_unpriced": 0,
     "unpriced_events_by_asset": {}
@@ -34144,7 +34140,7 @@
    "network_fee_value_completed": {
     "usd_cents": 42,
     "basis": "at the price on the day of each transfer",
-    "events_exact": 104,
+    "events_exact": 105,
     "events_carried": 0,
     "events_unpriced": 0,
     "unpriced_events_by_asset": {}
@@ -35187,6 +35183,85 @@
    }
   },
   {
+   "asset": "ergo:erg",
+   "name": "ERG",
+   "decimals": 9,
+   "from": "ergo",
+   "to": "binance",
+   "completed": {
+    "count": 28,
+    "amount": 35813566578345,
+    "bridge_fee": 581769865365,
+    "network_fee": 2780290402
+   },
+   "in_flight": {
+    "count": 0,
+    "amount": 0,
+    "bridge_fee": 0,
+    "network_fee": 0
+   },
+   "invalid": {
+    "count": 0,
+    "amount": 0,
+    "bridge_fee": 0,
+    "network_fee": 0
+   },
+   "seized": {
+    "count": 0,
+    "amount": 0,
+    "bridge_fee": 0,
+    "network_fee": 0
+   },
+   "fees_over_amount": {
+    "completed": {
+     "count": 0,
+     "bridge_fee": 0,
+     "network_fee": 0
+    },
+    "in_flight": {
+     "count": 0,
+     "bridge_fee": 0,
+     "network_fee": 0
+    },
+    "invalid": {
+     "count": 0,
+     "bridge_fee": 0,
+     "network_fee": 0
+    },
+    "seized": {
+     "count": 0,
+     "bridge_fee": 0,
+     "network_fee": 0
+    }
+   },
+   "first": "2025-02-24",
+   "last": "2026-12-27",
+   "value_completed": {
+    "usd_cents": 1666580,
+    "basis": "at the price on the day of each transfer",
+    "events_exact": 27,
+    "events_carried": 1,
+    "events_unpriced": 0,
+    "unpriced_events_by_asset": {}
+   },
+   "bridge_fee_value_completed": {
+    "usd_cents": 27182,
+    "basis": "at the price on the day of each transfer",
+    "events_exact": 27,
+    "events_carried": 1,
+    "events_unpriced": 0,
+    "unpriced_events_by_asset": {}
+   },
+   "network_fee_value_completed": {
+    "usd_cents": 186,
+    "basis": "at the price on the day of each transfer",
+    "events_exact": 27,
+    "events_carried": 1,
+    "events_unpriced": 0,
+    "unpriced_events_by_asset": {}
+   }
+  },
+  {
    "asset": "firo:firo",
    "name": "FIRO",
    "decimals": 8,
@@ -35260,85 +35335,6 @@
     "usd_cents": 60,
     "basis": "at the price on the day of each transfer",
     "events_exact": 28,
-    "events_carried": 0,
-    "events_unpriced": 0,
-    "unpriced_events_by_asset": {}
-   }
-  },
-  {
-   "asset": "ergo:erg",
-   "name": "ERG",
-   "decimals": 9,
-   "from": "ergo",
-   "to": "binance",
-   "completed": {
-    "count": 27,
-    "amount": 33752426578345,
-    "bridge_fee": 520684749364,
-    "network_fee": 2725429859
-   },
-   "in_flight": {
-    "count": 0,
-    "amount": 0,
-    "bridge_fee": 0,
-    "network_fee": 0
-   },
-   "invalid": {
-    "count": 0,
-    "amount": 0,
-    "bridge_fee": 0,
-    "network_fee": 0
-   },
-   "seized": {
-    "count": 0,
-    "amount": 0,
-    "bridge_fee": 0,
-    "network_fee": 0
-   },
-   "fees_over_amount": {
-    "completed": {
-     "count": 0,
-     "bridge_fee": 0,
-     "network_fee": 0
-    },
-    "in_flight": {
-     "count": 0,
-     "bridge_fee": 0,
-     "network_fee": 0
-    },
-    "invalid": {
-     "count": 0,
-     "bridge_fee": 0,
-     "network_fee": 0
-    },
-    "seized": {
-     "count": 0,
-     "bridge_fee": 0,
-     "network_fee": 0
-    }
-   },
-   "first": "2025-02-24",
-   "last": "2026-11-06",
-   "value_completed": {
-    "usd_cents": 1634790,
-    "basis": "at the price on the day of each transfer",
-    "events_exact": 27,
-    "events_carried": 0,
-    "events_unpriced": 0,
-    "unpriced_events_by_asset": {}
-   },
-   "bridge_fee_value_completed": {
-    "usd_cents": 26239,
-    "basis": "at the price on the day of each transfer",
-    "events_exact": 27,
-    "events_carried": 0,
-    "events_unpriced": 0,
-    "unpriced_events_by_asset": {}
-   },
-   "network_fee_value_completed": {
-    "usd_cents": 185,
-    "basis": "at the price on the day of each transfer",
-    "events_exact": 27,
     "events_carried": 0,
     "events_unpriced": 0,
     "unpriced_events_by_asset": {}
@@ -35582,6 +35578,85 @@
    }
   },
   {
+   "asset": "ergo:erg",
+   "name": "ERG",
+   "decimals": 9,
+   "from": "ethereum",
+   "to": "ergo",
+   "completed": {
+    "count": 19,
+    "amount": 32988959907336,
+    "bridge_fee": 351745637819,
+    "network_fee": 3933000000
+   },
+   "in_flight": {
+    "count": 0,
+    "amount": 0,
+    "bridge_fee": 0,
+    "network_fee": 0
+   },
+   "invalid": {
+    "count": 0,
+    "amount": 0,
+    "bridge_fee": 0,
+    "network_fee": 0
+   },
+   "seized": {
+    "count": 0,
+    "amount": 0,
+    "bridge_fee": 0,
+    "network_fee": 0
+   },
+   "fees_over_amount": {
+    "completed": {
+     "count": 0,
+     "bridge_fee": 0,
+     "network_fee": 0
+    },
+    "in_flight": {
+     "count": 0,
+     "bridge_fee": 0,
+     "network_fee": 0
+    },
+    "invalid": {
+     "count": 0,
+     "bridge_fee": 0,
+     "network_fee": 0
+    },
+    "seized": {
+     "count": 0,
+     "bridge_fee": 0,
+     "network_fee": 0
+    }
+   },
+   "first": "2024-10-30",
+   "last": "2026-12-26",
+   "value_completed": {
+    "usd_cents": 3634156,
+    "basis": "at the price on the day of each transfer",
+    "events_exact": 17,
+    "events_carried": 2,
+    "events_unpriced": 0,
+    "unpriced_events_by_asset": {}
+   },
+   "bridge_fee_value_completed": {
+    "usd_cents": 27254,
+    "basis": "at the price on the day of each transfer",
+    "events_exact": 17,
+    "events_carried": 2,
+    "events_unpriced": 0,
+    "unpriced_events_by_asset": {}
+   },
+   "network_fee_value_completed": {
+    "usd_cents": 444,
+    "basis": "at the price on the day of each transfer",
+    "events_exact": 17,
+    "events_carried": 2,
+    "events_unpriced": 0,
+    "unpriced_events_by_asset": {}
+   }
+  },
+  {
    "asset": "ergo:843b5a2a0658550339c38f29827861fe459ce5206edaf17163113cccafc77af1",
    "name": "GIF",
    "decimals": 6,
@@ -35744,85 +35819,6 @@
     "basis": "at the price on the day of each transfer",
     "events_exact": 18,
     "events_carried": 0,
-    "events_unpriced": 0,
-    "unpriced_events_by_asset": {}
-   }
-  },
-  {
-   "asset": "ergo:erg",
-   "name": "ERG",
-   "decimals": 9,
-   "from": "ethereum",
-   "to": "ergo",
-   "completed": {
-    "count": 18,
-    "amount": 32662569738121,
-    "bridge_fee": 290660521818,
-    "network_fee": 3726000000
-   },
-   "in_flight": {
-    "count": 1,
-    "amount": 326390169215,
-    "bridge_fee": 61085116001,
-    "network_fee": 207000000
-   },
-   "invalid": {
-    "count": 0,
-    "amount": 0,
-    "bridge_fee": 0,
-    "network_fee": 0
-   },
-   "seized": {
-    "count": 0,
-    "amount": 0,
-    "bridge_fee": 0,
-    "network_fee": 0
-   },
-   "fees_over_amount": {
-    "completed": {
-     "count": 0,
-     "bridge_fee": 0,
-     "network_fee": 0
-    },
-    "in_flight": {
-     "count": 0,
-     "bridge_fee": 0,
-     "network_fee": 0
-    },
-    "invalid": {
-     "count": 0,
-     "bridge_fee": 0,
-     "network_fee": 0
-    },
-    "seized": {
-     "count": 0,
-     "bridge_fee": 0,
-     "network_fee": 0
-    }
-   },
-   "first": "2024-10-30",
-   "last": "2026-12-26",
-   "value_completed": {
-    "usd_cents": 3629122,
-    "basis": "at the price on the day of each transfer",
-    "events_exact": 17,
-    "events_carried": 1,
-    "events_unpriced": 0,
-    "unpriced_events_by_asset": {}
-   },
-   "bridge_fee_value_completed": {
-    "usd_cents": 26312,
-    "basis": "at the price on the day of each transfer",
-    "events_exact": 17,
-    "events_carried": 1,
-    "events_unpriced": 0,
-    "unpriced_events_by_asset": {}
-   },
-   "network_fee_value_completed": {
-    "usd_cents": 440,
-    "basis": "at the price on the day of each transfer",
-    "events_exact": 17,
-    "events_carried": 1,
     "events_unpriced": 0,
     "unpriced_events_by_asset": {}
    }
@@ -36071,10 +36067,10 @@
    "from": "binance",
    "to": "ergo",
    "completed": {
-    "count": 12,
-    "amount": 8003938224960,
-    "bridge_fee": 378394785923,
-    "network_fee": 2484000002
+    "count": 13,
+    "amount": 8890088969505,
+    "bridge_fee": 439479901924,
+    "network_fee": 2691000002
    },
    "in_flight": {
     "count": 0,
@@ -36117,28 +36113,28 @@
     }
    },
    "first": "2025-03-02",
-   "last": "2026-12-25",
+   "last": "2026-12-26",
    "value_completed": {
-    "usd_cents": 418810,
+    "usd_cents": 432477,
     "basis": "at the price on the day of each transfer",
     "events_exact": 11,
-    "events_carried": 1,
+    "events_carried": 2,
     "events_unpriced": 0,
     "unpriced_events_by_asset": {}
    },
    "bridge_fee_value_completed": {
-    "usd_cents": 11884,
+    "usd_cents": 12826,
     "basis": "at the price on the day of each transfer",
     "events_exact": 11,
-    "events_carried": 1,
+    "events_carried": 2,
     "events_unpriced": 0,
     "unpriced_events_by_asset": {}
    },
    "network_fee_value_completed": {
-    "usd_cents": 105,
+    "usd_cents": 108,
     "basis": "at the price on the day of each transfer",
     "events_exact": 11,
-    "events_carried": 1,
+    "events_carried": 2,
     "events_unpriced": 0,
     "unpriced_events_by_asset": {}
    }
@@ -46378,16 +46374,16 @@
  "total": {
   "traffic": {
    "count": {
-    "completed": 6081,
+    "completed": 6085,
     "in_flight": 2,
     "invalid": 7,
     "seized": 2
    },
    "value_completed": {
-    "usd_cents": 3235915931,
+    "usd_cents": 3236618974,
     "basis": "at the price on the day of each transfer",
-    "events_exact": 5959,
-    "events_carried": 21,
+    "events_exact": 5960,
+    "events_carried": 24,
     "events_unpriced": 101,
     "unpriced_events_by_asset": {
      "COS": 3,
@@ -46402,10 +46398,10 @@
     "is_minimum": true
    },
    "bridge_fee_value_completed": {
-    "usd_cents": 18414673,
+    "usd_cents": 18420763,
     "basis": "at the price on the day of each transfer",
-    "events_exact": 5958,
-    "events_carried": 21,
+    "events_exact": 5959,
+    "events_carried": 24,
     "events_unpriced": 101,
     "unpriced_events_by_asset": {
      "COS": 3,
@@ -46420,10 +46416,10 @@
     "is_minimum": true
    },
    "network_fee_value_completed": {
-    "usd_cents": 1001654,
+    "usd_cents": 1001662,
     "basis": "at the price on the day of each transfer",
-    "events_exact": 5958,
-    "events_carried": 21,
+    "events_exact": 5959,
+    "events_carried": 24,
     "events_unpriced": 101,
     "unpriced_events_by_asset": {
      "COS": 3,
@@ -48961,16 +48957,16 @@
      "decimals": 9,
      "home_chain": "ergo",
      "completed": {
-      "count": 3484,
-      "amount": 17493294353587850,
-      "bridge_fee": 101823497335341,
-      "network_fee": 5861605756915
+      "count": 3487,
+      "amount": 17496568034501610,
+      "bridge_fee": 102006752683344,
+      "network_fee": 5862074617458
      },
      "in_flight": {
       "count": 1,
-      "amount": 326390169215,
+      "amount": 3700000000000,
       "bridge_fee": 61085116001,
-      "network_fee": 207000000
+      "network_fee": 3071139727
      },
      "invalid": {
       "count": 2,
@@ -49007,28 +49003,28 @@
       }
      },
      "first": "2023-12-21",
-     "last": "2026-12-26",
+     "last": "2026-12-27",
      "value_completed": {
-      "usd_cents": 2017825313,
+      "usd_cents": 2017875805,
       "basis": "at the price on the day of each transfer",
       "events_exact": 3476,
-      "events_carried": 8,
+      "events_carried": 11,
       "events_unpriced": 0,
       "unpriced_events_by_asset": {}
      },
      "bridge_fee_value_completed": {
-      "usd_cents": 11129541,
+      "usd_cents": 11132368,
       "basis": "at the price on the day of each transfer",
       "events_exact": 3476,
-      "events_carried": 8,
+      "events_carried": 11,
       "events_unpriced": 0,
       "unpriced_events_by_asset": {}
      },
      "network_fee_value_completed": {
-      "usd_cents": 689847,
+      "usd_cents": 689854,
       "basis": "at the price on the day of each transfer",
       "events_exact": 3476,
-      "events_carried": 8,
+      "events_carried": 11,
       "events_unpriced": 0,
       "unpriced_events_by_asset": {}
      }
@@ -49278,15 +49274,15 @@
      "decimals": 8,
      "home_chain": "firo",
      "completed": {
-      "count": 333,
-      "amount": 152825081302403,
-      "bridge_fee": 830233518712,
-      "network_fee": 756330402
+      "count": 334,
+      "amount": 153865081302403,
+      "bridge_fee": 835433518712,
+      "network_fee": 756830854
      },
      "in_flight": {
       "count": 1,
-      "amount": 1040000000000,
-      "bridge_fee": 5200000000,
+      "amount": 400000000000,
+      "bridge_fee": 2000000000,
       "network_fee": 500452
      },
      "invalid": {
@@ -49324,19 +49320,19 @@
       }
      },
      "first": "2026-08-04",
-     "last": "2026-12-24",
+     "last": "2026-12-27",
      "value_completed": {
-      "usd_cents": 120095882,
+      "usd_cents": 120748432,
       "basis": "at the price on the day of each transfer",
-      "events_exact": 333,
+      "events_exact": 334,
       "events_carried": 0,
       "events_unpriced": 0,
       "unpriced_events_by_asset": {}
      },
      "bridge_fee_value_completed": {
-      "usd_cents": 647648,
+      "usd_cents": 650911,
       "basis": "at the price on the day of each transfer",
-      "events_exact": 333,
+      "events_exact": 334,
       "events_carried": 0,
       "events_unpriced": 0,
       "unpriced_events_by_asset": {}
@@ -49344,7 +49340,7 @@
      "network_fee_value_completed": {
       "usd_cents": 595,
       "basis": "at the price on the day of each transfer",
-      "events_exact": 333,
+      "events_exact": 334,
       "events_carried": 0,
       "events_unpriced": 0,
       "unpriced_events_by_asset": {}
@@ -49445,7 +49441,7 @@
      "asset": "RSN",
      "amount": "13,500,000.000",
      "usd_cents": 124962014,
-     "share_percent": "3.862",
+     "share_percent": "3.861",
      "price_basis": "exact",
      "price_source": "DefiLlama token-id prices"
     },
@@ -49456,7 +49452,7 @@
      "asset": "RSN",
      "amount": "13,500,000.000",
      "usd_cents": 124962014,
-     "share_percent": "3.862",
+     "share_percent": "3.861",
      "price_basis": "exact",
      "price_source": "DefiLlama token-id prices"
     },
@@ -49467,7 +49463,7 @@
      "asset": "RSN",
      "amount": "10,000,000.000",
      "usd_cents": 92564455,
-     "share_percent": "2.861",
+     "share_percent": "2.860",
      "price_basis": "exact",
      "price_source": "DefiLlama token-id prices"
     },
@@ -49478,7 +49474,7 @@
      "asset": "RSN",
      "amount": "10,000,000.000",
      "usd_cents": 92564455,
-     "share_percent": "2.861",
+     "share_percent": "2.860",
      "price_basis": "exact",
      "price_source": "DefiLlama token-id prices"
     },
@@ -49489,7 +49485,7 @@
      "asset": "MEW",
      "amount": "778,687,462.06",
      "usd_cents": 88727084,
-     "share_percent": "2.742",
+     "share_percent": "2.741",
      "price_basis": "exact",
      "price_source": "DefiLlama token-id prices"
     },
@@ -49500,7 +49496,7 @@
      "asset": "ERG",
      "amount": "329,720.788705666",
      "usd_cents": 67592762,
-     "share_percent": "2.089",
+     "share_percent": "2.088",
      "price_basis": "exact",
      "price_source": "ERG"
     },
@@ -49511,7 +49507,7 @@
      "asset": "ERG",
      "amount": "460,376.244360290",
      "usd_cents": 66294179,
-     "share_percent": "2.049",
+     "share_percent": "2.048",
      "price_basis": "exact",
      "price_source": "ERG"
     },
@@ -49550,14 +49546,14 @@
     }
    ],
    "usd_cents_by_price_source": {
-    "ERG": 2017825313,
-    "large coins (ADA, BTC, FIRO, ETH, BNB, DOGE)": 479935569,
+    "ERG": 2017875805,
+    "large coins (ADA, BTC, FIRO, ETH, BNB, DOGE)": 480588119,
     "small coins with a CoinGecko id": 28590131,
     "DefiLlama token-id prices": 709564918
    }
   },
   "earned": {
-   "events_measured": 6081,
+   "events_measured": 6085,
    "events_not_read": 0,
    "events_without_reward_tx": 2,
    "events_invalid": 7,
@@ -49567,7 +49563,7 @@
    "events_other_status": {},
    "events_shared_tx": 0,
    "events_with_unplaced": 1,
-   "trigger_checked": 6081,
+   "trigger_checked": 6085,
    "trigger_failed": 0,
    "trigger_not_checked": 0,
    "rewards": {
@@ -49595,18 +49591,18 @@
      }
     },
     "eRSN": {
-     "events": 4362,
-     "watchers": 2855281101,
-     "guards": 1223911967,
+     "events": 4366,
+     "watchers": 2861027039,
+     "guards": 1226374585,
      "value": {
       "watchers": {
        "usd_cents": null,
        "basis": "at the price on the day of each transfer",
        "events_exact": 0,
        "events_carried": 0,
-       "events_unpriced": 4362,
+       "events_unpriced": 4366,
        "unpriced_events_by_asset": {
-        "eRSN": 4362
+        "eRSN": 4366
        },
        "is_minimum": true
       },
@@ -49615,9 +49611,9 @@
        "basis": "at the price on the day of each transfer",
        "events_exact": 0,
        "events_carried": 0,
-       "events_unpriced": 4362,
+       "events_unpriced": 4366,
        "unpriced_events_by_asset": {
-        "eRSN": 4362
+        "eRSN": 4366
        },
        "is_minimum": true
       }
@@ -49692,36 +49688,36 @@
      }
     },
     "ergo:erg": {
-     "events": 3484,
+     "events": 3487,
      "events_not_read": 0,
-     "bridge_fee_charged": 101823497335341,
-     "network_fee_charged": 5861605756915,
-     "bridge_fee_wallet": 101894645871277,
+     "bridge_fee_charged": 102006752683344,
+     "network_fee_charged": 5862074617458,
+     "bridge_fee_wallet": 102077901219280,
      "fee_receivers": 0,
      "watchers": 0,
-     "network_fee_wallet": 5875597448219,
+     "network_fee_wallet": 5876066308762,
      "value": {
       "bridge_fee_charged": {
-       "usd_cents": 11129541,
+       "usd_cents": 11132368,
        "basis": "at the price on the day of each transfer",
        "events_exact": 3476,
-       "events_carried": 8,
+       "events_carried": 11,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
       },
       "network_fee_charged": {
-       "usd_cents": 689847,
+       "usd_cents": 689854,
        "basis": "at the price on the day of each transfer",
        "events_exact": 3476,
-       "events_carried": 8,
+       "events_carried": 11,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
       },
       "bridge_fee_wallet": {
-       "usd_cents": 11136067,
+       "usd_cents": 11138893,
        "basis": "at the price on the day of each transfer",
        "events_exact": 3476,
-       "events_carried": 8,
+       "events_carried": 11,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
       },
@@ -49742,10 +49738,10 @@
        "unpriced_events_by_asset": {}
       },
       "network_fee_wallet": {
-       "usd_cents": 691956,
+       "usd_cents": 691963,
        "basis": "at the price on the day of each transfer",
        "events_exact": 3476,
-       "events_carried": 8,
+       "events_carried": 11,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
       }
@@ -51876,19 +51872,19 @@
      }
     },
     "firo:firo": {
-     "events": 333,
+     "events": 334,
      "events_not_read": 0,
-     "bridge_fee_charged": 830233518712,
-     "network_fee_charged": 756330402,
-     "bridge_fee_wallet": 761250649285,
+     "bridge_fee_charged": 835433518712,
+     "network_fee_charged": 756830854,
+     "bridge_fee_wallet": 766450649285,
      "fee_receivers": 95112546350,
      "watchers": 0,
-     "network_fee_wallet": 780165633,
+     "network_fee_wallet": 780666085,
      "value": {
       "bridge_fee_charged": {
-       "usd_cents": 647648,
+       "usd_cents": 650911,
        "basis": "at the price on the day of each transfer",
-       "events_exact": 333,
+       "events_exact": 334,
        "events_carried": 0,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
@@ -51896,15 +51892,15 @@
       "network_fee_charged": {
        "usd_cents": 595,
        "basis": "at the price on the day of each transfer",
-       "events_exact": 333,
+       "events_exact": 334,
        "events_carried": 0,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
       },
       "bridge_fee_wallet": {
-       "usd_cents": 598112,
+       "usd_cents": 601375,
        "basis": "at the price on the day of each transfer",
-       "events_exact": 333,
+       "events_exact": 334,
        "events_carried": 0,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
@@ -51928,7 +51924,7 @@
       "network_fee_wallet": {
        "usd_cents": 610,
        "basis": "at the price on the day of each transfer",
-       "events_exact": 333,
+       "events_exact": 334,
        "events_carried": 0,
        "events_unpriced": 0,
        "unpriced_events_by_asset": {}
@@ -52013,9 +52009,9 @@
    },
    "split_patterns": {
     "100/0/0": {
-     "events": 5916,
+     "events": 5920,
      "first": "2023-12-21",
-     "last": "2026-12-26"
+     "last": "2026-12-27"
     },
     "80/20/0": {
      "events": 164,
@@ -52029,9 +52025,9 @@
      "basis": "at the price on the day of each transfer",
      "events_exact": 1719,
      "events_carried": 0,
-     "events_unpriced": 4362,
+     "events_unpriced": 4366,
      "unpriced_events_by_asset": {
-      "eRSN": 4362
+      "eRSN": 4366
      },
      "is_minimum": true
     },
@@ -52040,17 +52036,17 @@
      "basis": "at the price on the day of each transfer",
      "events_exact": 1719,
      "events_carried": 0,
-     "events_unpriced": 4362,
+     "events_unpriced": 4366,
      "unpriced_events_by_asset": {
-      "eRSN": 4362
+      "eRSN": 4366
      },
      "is_minimum": true
     },
     "bridge_fee_charged": {
-     "usd_cents": 18414673,
+     "usd_cents": 18420763,
      "basis": "at the price on the day of each transfer",
-     "events_exact": 5958,
-     "events_carried": 21,
+     "events_exact": 5959,
+     "events_carried": 24,
      "events_unpriced": 101,
      "unpriced_events_by_asset": {
       "COS": 3,
@@ -52065,10 +52061,10 @@
      "is_minimum": true
     },
     "network_fee_charged": {
-     "usd_cents": 1001654,
+     "usd_cents": 1001662,
      "basis": "at the price on the day of each transfer",
-     "events_exact": 5958,
-     "events_carried": 21,
+     "events_exact": 5959,
+     "events_carried": 24,
      "events_unpriced": 101,
      "unpriced_events_by_asset": {
       "COS": 3,
@@ -52083,10 +52079,10 @@
      "is_minimum": true
     },
     "bridge_fee_wallet": {
-     "usd_cents": 18376853,
+     "usd_cents": 18382942,
      "basis": "at the price on the day of each transfer",
-     "events_exact": 5958,
-     "events_carried": 21,
+     "events_exact": 5959,
+     "events_carried": 24,
      "events_unpriced": 101,
      "unpriced_events_by_asset": {
       "COS": 3,
@@ -52120,10 +52116,10 @@
      "unpriced_events_by_asset": {}
     },
     "network_fee_wallet": {
-     "usd_cents": 1004285,
+     "usd_cents": 1004293,
      "basis": "at the price on the day of each transfer",
-     "events_exact": 5958,
-     "events_carried": 21,
+     "events_exact": 5959,
+     "events_carried": 24,
      "events_unpriced": 101,
      "unpriced_events_by_asset": {
       "COS": 3,
@@ -52225,13 +52221,13 @@
  },
  "observations": {
   "erg_payouts": {
-   "compared": 995,
+   "compared": 997,
    "short": 18,
    "not_compared": 0,
    "box_less_due": [
     {
      "nanoerg": 200300000,
-     "events": 887
+     "events": 889
     },
     {
      "nanoerg": 300000,
@@ -52274,9 +52270,9 @@
   "timestamp_used": "the event's `timestamp` in the Rosen event list: the time of the source-chain block that holds the user's deposit (equal to the block time on all 16 events, on ergo, bitcoin and firo, whose block time was in the caches on 2026-12-24; not checked for the other chains). The payout can be on a later day.",
   "carry_days": 3,
   "table_last_day": "2026-12-24",
-  "newest_event_day": "2026-12-26",
+  "newest_event_day": "2026-12-27",
   "table_behind": true,
-  "days_behind": 2,
+  "days_behind": 3,
   "feeds_ended": [
    {
     "asset": "cardano:43b07d4037f0d75ee10f9863097463fc02ff3c0b8b705ae61d9c75bf.4d796e746820546f6b656e",
@@ -55760,29 +55756,29 @@
   },
   {
    "kind": "NO REWARD TRANSACTION",
-   "id": 6186,
-   "event": "75bfbd9f2cc92c02e7642942713044449a508744eace5767c4d856c1dde631b4",
+   "id": 6196,
+   "event": "1fb97a568d71cfbbc69eff894a3b03e3caad11150f6901687a1014f629f8e6f9",
    "from": "ethereum",
    "to": "firo",
    "asset": "FIRO",
    "decimals": 8,
-   "date": "2026-12-24",
+   "date": "2026-12-27",
    "reward_tx": null,
-   "detail": "status in_flight, event of 2026-12-24T09:03:59Z",
-   "amount": 1040000000000
+   "detail": "status in_flight, event of 2026-12-27T16:55:47Z",
+   "amount": 400000000000
   },
   {
    "kind": "NO REWARD TRANSACTION",
-   "id": 6188,
-   "event": "d13caa392461f631ed2d5b02c98f71885058df4bf6a13f7470a6220e3e1316a1",
-   "from": "ethereum",
-   "to": "ergo",
+   "id": 6197,
+   "event": "fd2c812dd4b0e68b0db1b9f995da27300e4396f573c7bfa45a6ce97c598e58cb",
+   "from": "ergo",
+   "to": "cardano",
    "asset": "ERG",
    "decimals": 9,
-   "date": "2026-12-25",
+   "date": "2026-12-27",
    "reward_tx": null,
-   "detail": "status in_flight, event of 2026-12-25T00:51:35Z",
-   "amount": 326390169215
+   "detail": "status in_flight, event of 2026-12-27T18:29:40Z",
+   "amount": 3700000000000
   }
  ]
 }

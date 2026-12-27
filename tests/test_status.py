@@ -48,7 +48,10 @@ def traffic(read="2026-12-24T18:20:00Z", **change):
 
 
 AT = R.seconds("2026-12-24T18:40:00Z")
-ALARM = {"kind": "STUCK", "chain": "ergo", "asset": "ERG", "since": "2026-12-24T18:00:00Z", "text": "STUCK ergo:ERG"}
+NONE_HELD = {"dust": {"raw": 10}, "taken_in_not_paid_out": {"amount": {"raw": 0, "text": "0"}, "events": []}}
+ALARM = {"kind": "STUCK", "chain": "ergo", "asset": "ERG", "since": "2026-12-24T18:00:00Z", "text": "STUCK ergo:ERG",
+         "plain": "Transfer 5 (Ergo to Cardano) has not been finished.", "event": 5, "route": {"from": "ergo", "to": "cardano"},
+         "txs": [{"label": "A", "chain": "ergo", "txid": "ab" * 32, "role": "the deposit"}], "reviewed": None}
 
 
 def unread(chain):
@@ -146,15 +149,383 @@ class Shape(unittest.TestCase):
         self.assertEqual(ada["status"], "short")
         for known, says in ((None, "not established"), (False, "not established"), ("partly", "partly established")):
             ada["baseline"].update(cause_established=known, reason="why")
-            self.assertEqual(status.asset(ada)["cause"], {"established": known or False, "text": "why"})
+            self.assertEqual(status.asset(ada)["cause"], {"established": known or False, "text": "why", "chart": None})
             self.assertIn(f"ADA is short by {ada['balance']['text'][1:]}. The cause is {says}.", status.verdict_line(c["chains"]["cardano"]))
+        ada["baseline"].update(cause_established=True)      # fallen below the baseline, or a deposit that it does not count
+        line = status.verdict_line(c["chains"]["cardano"])
+        self.assertIn(f"ADA is short by {ada['balance']['text'][1:]}. The cause on file may not explain all of it.", line)
+        self.assertNotIn("established", line)
+        self.assertEqual(status.asset(ada)["cause"]["established"], True)
+        self.assertEqual(status.faults(status.build(c, None, [], AT)), [])
         ada.update(status="short, explained")
-        self.assertIn("The cause is established.", status.verdict_line(c["chains"]["cardano"]))
+        self.assertIn(f"ADA is balanced once tx fees of {ada['balance']['text'][1:]} are counted.", status.verdict_line(c["chains"]["cardano"]))
+        self.assertNotIn("short", status.verdict_line(c["chains"]["cardano"]).lower())
         ada.update(unexplained_rise={"raw": 1}, balance={"raw": 9, "text": "9"})
         ada["baseline"]["balance"] = {"raw": -4, "text": "-4"}
-        self.assertIn("ADA is short by 4.", status.verdict_line(c["chains"]["cardano"]))
+        self.assertIn("ADA is balanced once tx fees of 4 are counted.", status.verdict_line(c["chains"]["cardano"]))
         covered = next(a for a in c["chains"]["ergo"]["native_assets"] if a["status"] == "covered")
         self.assertIsNone(status.asset(covered)["cause"])
+
+    def test_the_chart_is_the_one_that_the_evidence_names(self):
+        c = custody()
+        ada = next(a for a in c["chains"]["cardano"]["native_assets"] if a["asset"] == "ADA")
+        one, other = "reference/ada-tchart.md", "reference/eth-tchart.md"
+        for evidence, want in (
+                (f"roll-forward of the wallets, 2026-12-24 ({one}); own chain reads", one), (f"See {one}.", one), (f"{one}, and again {one}", one),
+                ("roll-forward of the wallets", None), (None, None), ("", None), (f"{one} and {other}", None), (f"{one} and https://example.org/{other}", None),
+                (f"https://example.org/{one}", None), (f"../{one}", None), (f"old-{one}", None), (f"{one}x", None), (f"{one}.html", None), (f"{one}/x", None),
+                ("reference/../ada-tchart.md", None), ("reference/ADA-tchart.md", None), ("reference/ada-tchart", None), ("ada-tchart.md", None),
+                ("reference/ada-tchartxmd", None), ("reference/payout-formula.md", None)):
+            with self.subTest(evidence):
+                ada["baseline"].update(evidence=evidence, reason=f"why, see {other}")
+                self.assertEqual(status.asset(ada)["cause"], {"established": False, "text": f"why, see {other}", "chart": want})
+                self.assertEqual(status.faults(status.build(c, None, [], AT)), [])
+
+    def test_the_words_of_the_verdict_line(self):
+        """The whole line, for every state of a coin whose books agree."""
+        amount = lambda text: {"text": text}
+
+        def line(*coins, small=0):
+            """coins: (name, status, balance)."""
+            c = R.rollup_chain({name: state for name, state, _ in coins}, None, [name for name, _, _ in coins][:small])
+            return status.verdict_line(c | {"read_error": None, "native_assets": [
+                {"asset": name, "status": state, "balance": amount(balance), "unexplained_rise": None, "baseline": {"cause_established": state == R.SHORT_EXPLAINED},
+                 "unresolved": amount("short 3 if event 7 is owed"), **NONE_HELD} for name, state, balance in coins]})
+        a, b, fees = ("A", R.COVERED, "0"), ("B", R.COVERED, "0"), ("ADA", R.SHORT_EXPLAINED, "-5,605.636622")
+        flying, tokens = [(name, R.IN_FLIGHT, "0") for name in "BC"], [(f"T{n:02}", R.COVERED, "0") for n in range(22)]
+        for got, want in (
+                (line(a), "Balanced."),
+                (line(a, small=1), "Balanced. The 1 asset is balanced once tx fees are counted."),
+                (line(a, b), "All 2 assets are balanced."),
+                (line(a, b, small=1), "All 2 assets are balanced. Balanced once tx fees are counted: 1."),
+                (line(a, b, fees, small=2), "ADA is balanced once tx fees of 5,605.636622 are counted. All 3 assets are balanced. "
+                                            "Balanced once tx fees are counted: 3."),
+                # Cardano, Bitcoin Runes and Doge as they were on 2026-12-27
+                (line(*tokens, fees, small=13), "ADA is balanced once tx fees of 5,605.636622 are counted. All 23 assets are balanced. "
+                                                "Balanced once tx fees are counted: 14."),
+                (line(*tokens[:7], small=7), "All 7 assets are balanced. Balanced once tx fees are counted: 7."),
+                (line(("DOGE", R.SHORT_EXPLAINED, "-0.00733140")), "DOGE is balanced once tx fees of 0.00733140 are counted."),
+                # coins in flight are within dust, and not in the count of the balanced ones
+                (line(*flying, a, small=2), "Balanced, with transfers in flight: B, C. 1 of 3 assets are balanced. Balanced once tx fees are counted: 2."),
+                (line(flying[0], ("A", R.SHORT, "-9"), small=1), "A is short by 9. The cause is not established. Balanced, with transfers in flight: B. "
+                                                                 "Balanced once tx fees are counted: 1."),
+                (line(a, ("C", R.IN_FLIGHT, "0"), ("D", R.NOTHING, "0")), "Balanced, with transfers in flight: C. 1 of 3 assets are balanced. Nothing bridged: 1."),
+                (line(("E", R.UNRESOLVED, "0")), "E is balanced on today's figures. E is short 3 if event 7 is owed."),
+                (line(("E", R.UNRESOLVED, "0"), ("F", R.UNRESOLVED, "0"), ("B", R.NOT_READ, "0")),
+                 "E, F are balanced on today's figures. E is short 3 if event 7 is owed. F is short 3 if event 7 is owed. Not read: B.")):
+            self.assertEqual(got, want)
+
+    def test_the_verdict_line_after_a_rise_that_is_not_explained(self):
+        """The status and its figure come from the baseline while the rise stands, so the line says where the balance is today."""
+        amount = lambda text: {"text": text}
+
+        def line(state, was, now, rise, cause):
+            c = R.rollup_chain({"BTC": state}, None, [])
+            return status.verdict_line(c | {"read_error": None, "native_assets": [
+                {"asset": "BTC", "status": state, "balance": amount(now), "unexplained_rise": rise and amount(rise),
+                 "baseline": {"balance": amount(was), "cause_established": cause}, **NONE_HELD}]})
+        for got, want in (
+                # Bitcoin as it was on 2026-12-27
+                (line(R.SHORT, "-0.00212608", "0.00895612", "0.01108220", "partly"),
+                 "BTC is short by 0.00212608. The cause is partly established. That is the figure of the baseline. "
+                 "Today BTC is 0.00895612 above what is owed, after a rise that is not explained."),
+                (line(R.SHORT, "-0.00212608", "-0.00100000", "0.00112608", False),
+                 "BTC is short by 0.00212608. The cause is not established. That is the figure of the baseline. "
+                 "Today BTC is 0.00100000 below what is owed, after a rise that is not explained."),
+                (line(R.SHORT_EXPLAINED, "-0.00212608", "0.00895612", "0.01108220", True),
+                 "BTC is balanced once tx fees of 0.00212608 are counted. That is the figure of the baseline. "
+                 "Today BTC is 0.00895612 above what is owed, after a rise that is not explained."),
+                # exactly what is owed today: no "above", and no long zero
+                (line(R.SHORT, "-0.00212608", "0.00000000", "0.00212608", "partly"),
+                 "BTC is short by 0.00212608. The cause is partly established. That is the figure of the baseline. "
+                 "Today BTC is balanced, after a rise that is not explained."),
+                (line(R.SHORT, "-0.00212608", "-0.00212608", None, "partly"), "BTC is short by 0.00212608. The cause is partly established.")):
+            self.assertEqual(got, want)
+
+    # what ERG had on 2026-12-27: (event, in_custody)
+    ERG_HELD = ((5968, True), (5565, True))
+
+    def erg(self, events=ERG_HELD, raw=20_002_000_000, state=R.SHORT_EXPLAINED, **change):
+        """(field balance_if_owed of the page, line of the chain) of an ERG with these deposits, 93.171029582 below zero, dust 10."""
+        c = custody()["chains"]["ergo"]
+        a = next(a for a in c["native_assets"] if a["asset"] == "RSN")  # the fixture has no ERG
+        a.update(asset="ERG", key="ergo:ERG", status=state, balance=R.amount(-93_171_029_582, 9), dust=R.amount(10, 9), unexplained_rise=None, fall_not_checked=None, unresolved=None)
+        a["baseline"].update(cause_established=True, reason="why")
+        a["taken_in_not_paid_out"] = {"amount": R.amount(raw, 9), "balance_if_owed": R.amount(-93_171_029_582 - raw, 9),
+                                      "events": [{"id": i, "in_custody": there} for i, there in events]}
+        a.update(change)
+        alone = R.rollup_chain({"ERG": state}) | {"read_error": None, "native_assets": [a]}
+        return status.asset(a)["balance_if_owed"], status.verdict_line(alone)
+
+    def test_a_coin_balanced_once_fees_are_counted_says_what_it_is_short_if_deposits_are_owed(self):
+        fees, owed = "ERG is balanced once tx fees of 93.171029582 are counted.", "ERG is 113.173029582 below what is owed: 20.002000000 beyond the tx fees."
+        self.assertEqual(self.erg(), ({"text": "-113.173029582"}, f"{fees} If events 5565, 5968 are owed, {owed}"))
+        for events in (((5565, True),), ((5565, None),), ((5968, False), (5565, True))):  # one, not reviewed, and beside one that never arrived
+            self.assertEqual(self.erg(events), ({"text": "-113.173029582"}, f"{fees} If event 5565 is owed, {owed}"), events)
+        self.assertEqual(self.erg(((10000, True), (9999, True)))[1], f"{fees} If events 9999, 10000 are owed, {owed}")
+
+    def test_after_an_unexplained_rise_only_a_total_below_zero_is_said(self):
+        """The baseline is -0.02, deposit 9 of 0.05 is counted by it, and the balance rose."""
+        def risen(now, events=((9, True),)):
+            return self.erg(events, balance=R.amount(now, 8), dust=R.amount(1_000, 8), unexplained_rise=R.amount(now + 2_000_000, 8),
+                            baseline={"balance": R.amount(-2_000_000, 8), "cause_established": True, "reason": "why", "evidence": None},
+                            taken_in_not_paid_out={"amount": R.amount(5_000_000, 8), "balance_if_owed": R.amount(now - 5_000_000, 8),
+                                                   "events": [{"id": i, "in_custody": there} for i, there in events]})
+        start = "ERG is balanced once tx fees of 0.02000000 are counted. That is the figure of the baseline. Today ERG is "
+        rise = ", after a rise that is not explained."
+        for now, today, field, more in (
+                (3_000_000, "0.03000000 above what is owed", "-0.02000000", " If event 9 is owed, ERG is 0.02000000 below what is owed."),
+                (0, "balanced", "-0.05000000", " If event 9 is owed, ERG is 0.05000000 below what is owed."),
+                (4_999_999, "0.04999999 above what is owed", "-0.00000001", " If event 9 is owed, ERG is 0.00000001 below what is owed."),
+                # the balance covers the deposit too: nothing to say, and the sheet keeps its figure
+                (5_000_000, "0.05000000 above what is owed", "0.00000000", ""), (6_000_000, "0.06000000 above what is owed", "0.01000000", "")):
+            self.assertEqual(risen(now), ({"text": field}, start + today + rise + more), now)
+        self.assertEqual(risen(3_000_000, ((10, None), (9, True), (8, False)))[1],
+                         f"{start}0.03000000 above what is owed{rise} If events 9, 10 are owed, ERG is 0.02000000 below what is owed.")
+
+    def test_deposits_within_dust_or_of_another_status_add_nothing(self):
+        fees = "ERG is balanced once tx fees of 93.171029582 are counted."
+        self.assertEqual([self.erg(raw=raw) for raw in (0, 10)], [(None, fees)] * 2)
+        self.assertEqual(self.erg(raw=11), ({"text": "-93.171029593"}, f"{fees} If events 5565, 5968 are owed, ERG is 93.171029593 below what is owed: 0.000000011 beyond the tx fees."))
+        self.assertEqual(self.erg(state=R.SHORT), (None, "ERG is short by 93.171029582. The cause on file may not explain all of it."))
+        for state in (R.COVERED, R.IN_FLIGHT, R.NOTHING):
+            field, line = self.erg(state=state)
+            self.assertIsNone(field, state)
+            self.assertNotIn("owed", line, state)
+        # the unresolved status has its own block and its own sentence
+        own = {"text": "short 7 if event 5565 is owed", "balance_if_owed": R.amount(-7, 0)}
+        self.assertEqual(self.erg(state=R.UNRESOLVED, unresolved=own),
+                         ({"text": "-7"}, "ERG is balanced on today's figures. ERG is short 7 if event 5565 is owed."))
+
+    def test_a_file_with_the_balance_if_owed_of_an_explained_coin_fits_the_contract(self):
+        """From the reserve check itself: a deposit that the baseline counts."""
+        c = custody()
+        coin = lambda doc: next(a for a in doc["chains"]["cardano"]["native_assets"] if a["asset"] == "ADA")
+        balance = coin(c)["balance"]["raw"]
+        ada = next(t["cardano"]["tokenId"] for t in SNAPSHOT["tokens"] if t.get("cardano", {}).get("name") == "ADA")
+        event = {"id": 50, "eventId": "50" * 32, "fromChain": "cardano", "toChain": "ergo", "amount": "50000000", "bridgeFee": "1000000", "networkFee": "500000",
+                 "sourceTxId": "s", "paymentTxId": None, "spendTxId": None, "triggerTxId": "t", "timestamp": R.seconds("2026-12-24T17:00:00Z"),
+                 "status": {"status": "Seized", "reason": "x"}, "toAddress": "x", "lockToken": {"id": ada, "chain": "cardano", "significantDecimal": 6}}
+        base = EMPTY | {"assets": {"cardano:ADA": {"balance": balance, "decimals": 6, "reason": "fees", "accepted": "2026-12-24T18:00:00Z", "held_counted": [50],
+                                                   "cause_established": True, "evidence": "file"}},
+                        "reviewed_unpaid_events": {"50": {"in_custody": True, "finding": "f", "reviewed": "2026-12-24"}}}
+        doc = custody(lambda s: s.update(events=[event]), base)
+        built = status.build(doc, None, [], AT)
+        page = next(x for x in built["chains"] if x["key"] == "cardano")
+        mine = next(a for a in page["assets"] if a["name"] == "ADA")
+        self.assertEqual((mine["status"], mine["balance_if_owed"]), (R.SHORT_EXPLAINED, {"text": R.text(balance - 50_000_000, 6)}))
+        self.assertIn(f" are counted. If event 50 is owed, ADA is {R.text(50_000_000 - balance, 6)} below what is owed: 50.000000 beyond the tx fees.", page["verdict_line"])
+        self.assertEqual([a["key"] for x in built["chains"] for a in x["assets"] if a["balance_if_owed"]], ["cardano:ADA"])
+        self.assertEqual(status.faults(built), [])
+
+
+def priced(c, **usd):
+    """The document with these prices by asset name, and no other asset priced."""
+    for chain in c["chains"].values():
+        for a in chain["native_assets"]:
+            if a["status"] != R.NOT_READ:
+                a["price"] = {"usd": usd.get(a["asset"]), "text": "x", "price_time": "2026-12-24T18:00:00Z"}
+    return c
+
+
+def wrapped(c, key, **on):
+    """The document with these amounts (raw units) of one asset on the chains named, and none elsewhere."""
+    a = next(a for chain in c["chains"].values() for a in chain["native_assets"] if a["key"] == key)
+    a["circulating"]["by_chain"] = {chain: {"raw": raw, "decimals": 2, "text": "x"} for chain, raw in on.items()}
+    a["circulating"]["ours"] = {"raw": sum(on.values()), "decimals": 2, "text": "x"}
+    return c
+
+
+def bare(change=None):
+    """The document with nothing issued and no price, to put known figures into. Ergo gets two more assets, copies of RSN."""
+    c = priced(custody(change))
+    ergo = c["chains"]["ergo"]
+    for name in ("ERG", "SigUSD"):
+        ergo["native_assets"].append(copy.deepcopy(ergo["native_assets"][0]) | {"asset": name, "key": f"ergo:{name}", "token_id": name})
+        for x in (ergo, c["bridge"]):
+            x["assets_total"] += 1
+            x["assets_covered"] += 1
+    for chain in c["chains"].values():
+        for a in chain["native_assets"]:
+            if a["status"] != R.NOT_READ:
+                wrapped(c, a["key"])
+    return c
+
+
+def known():
+    """ERG: 300.00 on Cardano and 100.00 on Binance at $2. RSN: 50.00 on Cardano at $0.5. ADA: 25.00 on Ergo at $1. DOGE: no price."""
+    c = priced(bare(), ERG="2", RSN="0.5", ADA="1")
+    wrapped(c, "ergo:ERG", cardano=30000, binance=10000)
+    wrapped(c, "ergo:RSN", cardano=5000, ethereum=0)
+    wrapped(c, "cardano:ADA", ergo=2500)
+    return wrapped(c, "doge:DOGE", ergo=700)
+
+
+def dollars(usd, text=None, complete=True, unpriced=0):
+    return {"usd": usd, "text": text or f"${usd}", "complete": complete, "assets_unpriced": unpriced}
+
+
+def part(chain, usd, percent, **more):
+    """more: `complete`, which only the entries of the bridge have."""
+    return {"chain": chain, "value": {"usd": usd, "text": f"${usd}"}, "percent": percent} | more
+
+
+class Sitting(unittest.TestCase):
+    """Where the wrapped coins are, in dollars."""
+    def build(self, c):
+        doc = status.build(c, None, [], AT)
+        self.assertEqual(status.faults(doc), [])
+        return doc["bridge"]["sitting"], {c["key"]: c["sitting"] for c in doc["chains"]}
+
+    def test_each_chain_is_split_by_where_its_coins_are(self):
+        _, chains = self.build(known())
+        self.assertEqual(chains["ergo"], {"value": dollars("825.00"), "by_chain": [part("cardano", "625.00", "75.76"), part("binance", "200.00", "24.24")]})
+        self.assertEqual(chains["cardano"], {"value": dollars("25.00"), "by_chain": [part("ergo", "25.00", "100.00")]})
+
+    def test_the_bridge_adds_the_chains_up_and_lists_every_one(self):
+        whole, _ = self.build(known())
+        self.assertEqual(whole["value"], dollars("850.00", complete=False, unpriced=1))
+        there = {"ergo": ("25.00", "2.94"), "cardano": ("625.00", "73.53"), "binance": ("200.00", "23.53")}
+        # wrapped DOGE is on Ergo and has no price, so only the figure of Ergo is not the whole
+        self.assertEqual(whole["by_chain"], [part(k, *there.get(k, ("0.00", "0.00")), complete=k != "ergo") for k in status.CHAINS])
+
+    def test_a_figure_of_the_bridge_says_whether_it_is_the_whole(self):
+        complete = lambda c: {x["chain"] for x in self.build(c)[0]["by_chain"] if x["complete"]}
+        every = set(status.CHAINS)
+        self.assertEqual(complete(bare()), every)
+        # no price at all: only the chains with wrapped coins on them are not known
+        self.assertEqual(complete(priced(known())), every - {"ergo", "cardano", "binance"})
+        # one asset that was not read could be on any chain
+        self.assertEqual(complete(custody(unread("doge"))), set())
+        # a chain that was not read, and no asset of the list needs it
+        c = bare()
+        c["chains"]["handshake"]["read_error"] = "down"
+        self.assertEqual(complete(c), every - {"handshake"})
+
+    def test_an_asset_without_a_price_is_left_out_and_counted(self):
+        c = wrapped(known(), "ergo:SigUSD", cardano=999)
+        _, chains = self.build(c)
+        self.assertEqual(chains["ergo"]["value"], dollars("825.00", complete=False, unpriced=1))
+        # nothing of it has a price: an amount of zero that says it is not the whole
+        self.assertEqual(chains["doge"], {"value": dollars("0.00", complete=False, unpriced=1), "by_chain": []})
+
+    def test_a_chain_with_nothing_issued(self):
+        _, chains = self.build(known())
+        self.assertEqual(chains["firo"], {"value": dollars("0.00"), "by_chain": []})        # FIRO is in the list, none of it is wrapped
+        self.assertEqual(chains["handshake"], {"value": dollars("0.00"), "by_chain": []})   # no asset of this chain is in the fixture
+        whole, _ = self.build(bare())
+        self.assertEqual((whole["value"], {x["percent"] for x in whole["by_chain"]}, len(whole["by_chain"])), (dollars("0.00"), {"0.00"}, 9))
+
+    def test_a_chain_that_was_not_read_is_null(self):
+        whole, chains = self.build(custody(unread("doge")))
+        self.assertIsNone(chains["doge"])
+        self.assertFalse(whole["value"]["complete"])
+        # nothing without a price is left, so the chain that was not read is all that is missing
+        c = bare(unread("firo"))
+        whole, chains = self.build(c)
+        self.assertIsNone(chains["firo"])
+        self.assertEqual(whole["value"], dollars("0.00", complete=False))
+        self.assertEqual(chains["bitcoin"]["value"], dollars("0.00"))
+        assets, _ = R.load_assets(SNAPSHOT["tokens"])
+        whole, chains = self.build(json.loads(json.dumps(R.failure_doc(assets, "down", "2026-12-24T18:40:00Z", None))))
+        self.assertEqual((whole, set(chains.values())), (None, {None}))
+
+    def test_a_chain_read_in_part_is_not_complete(self):
+        c = known()
+        a = next(a for a in c["chains"]["ergo"]["native_assets"] if a["asset"] == "RSN")
+        a["status"] = R.NOT_READ
+        found = status.sitting([status.wrapped_worth(c["chains"]["ergo"])])
+        self.assertEqual(found["value"], dollars("800.00", complete=False))
+
+    def test_the_sum_is_exact_and_rounded_once(self):
+        c = wrapped(priced(bare(), ERG="0.4"), "ergo:ERG", cardano=1, ethereum=1, binance=1)
+        _, chains = self.build(c)
+        tiny = lambda k: {"chain": k, "value": {"usd": "0.00", "text": "less than $0.01"}, "percent": "33.33"}
+        self.assertEqual(chains["ergo"], {"value": dollars("0.01"), "by_chain": [tiny("cardano"), tiny("ethereum"), tiny("binance")]})
+
+    def test_a_file_from_before_the_fields_is_valid(self):
+        doc = status.build(known(), traffic(), [ALARM], AT)
+        for x in (doc["bridge"], *doc["chains"]):
+            del x["sitting"]
+        self.assertEqual(status.faults(doc), [])
+        doc["bridge"]["sitting"] = None
+        self.assertEqual(status.faults(doc), ["sitting: in some blocks of the file and not in others"])
+
+    def test_every_rule_finds_its_fault(self):
+        good = status.build(known(), traffic(), [], AT)
+        ergo, bridge = lambda d: d["chains"][0]["sitting"], lambda d: d["bridge"]["sitting"]
+        fields, money, chain, adds, share, over = (
+            "not the fields of the contract", "not a dollar amount", "a chain that is not in the file, or is there twice or out of order",
+            "the chains do not add up to the value", "a percent that does not fit its figures", "not the sum over the chains")
+
+        def both(d):    # the chain stays sound, so only the comparison with the bridge can see it
+            ergo(d)["by_chain"][0]["chain"] = "bitcoin"
+
+        def five_dollars(d):
+            for x in (bridge(d)["value"], bridge(d)["by_chain"][0]["value"]):
+                x.update(usd=f"{status.Decimal(x['usd']) + 5}", text=f"${status.Decimal(x['usd']) + 5}")
+
+        def nothing_left_out(d):    # wrapped DOGE has no price, and no block says so
+            for s in (d["chains"][6]["sitting"], bridge(d)):
+                s["value"].update(complete=True, assets_unpriced=0)
+
+        def one_too_many(d):    # not complete, as before, and the count is wrong in both blocks
+            for s in (d["chains"][6]["sitting"], bridge(d)):
+                s["value"].update(assets_unpriced=2)
+
+        def one_not_read(d):
+            d["chains"][0]["assets"][2].update(status=R.NOT_READ, circulating=None, price=None)
+
+        def another_chain(d):
+            d["chains"][0]["assets"][0]["circulating"]["by_chain"][0]["chain"] = "firo"
+        left_out, there, on_chain = ("what is left out does not fit the assets", "not the chains that its assets with a price are on",
+                                     "bridge.sitting: complete does not fit the assets on a chain")
+        cases = [
+            (nothing_left_out, f"doge.sitting: {left_out}"),
+            (one_too_many, f"doge.sitting: {left_out}"),
+            (one_not_read, f"ergo.sitting: {left_out}"),
+            (lambda d: ergo(d)["value"].update(complete=False), f"ergo.sitting: {left_out}"),
+            (another_chain, f"ergo.sitting: {there}"),
+            (lambda d: d["chains"][6]["assets"][0].update(price={"usd": "1", "text": "$1", "price_time": "x"}), f"doge.sitting: {there}"),
+            (lambda d: bridge(d)["by_chain"][0].update(complete=True), on_chain),
+            (lambda d: bridge(d)["by_chain"][1].update(complete=False), on_chain),
+            (lambda d: bridge(d)["by_chain"][1].update(complete=1), on_chain),
+            (one_not_read, on_chain),
+            (lambda d: d["chains"][7].update(read_error="down"), on_chain),
+            (lambda d: bridge(d)["by_chain"][1].pop("complete"), f"bridge.sitting: {fields}"),
+            (lambda d: ergo(d)["by_chain"][0].update(complete=True), f"ergo.sitting: {fields}"),
+            (lambda d: ergo(d).update(more=1), f"ergo.sitting: {fields}"),
+            (lambda d: ergo(d)["by_chain"][0].pop("percent"), f"ergo.sitting: {fields}"),
+            (lambda d: ergo(d)["value"].pop("complete"), f"ergo.sitting: {fields}"),
+            (lambda d: ergo(d)["value"].update(usd="825.0"), f"ergo.sitting: {money}"),
+            (lambda d: ergo(d)["value"].update(usd="-825.00"), f"ergo.sitting: {money}"),
+            (lambda d: ergo(d)["by_chain"][0]["value"].update(text="$1.00"), f"ergo.sitting: {money}"),
+            (lambda d: ergo(d)["value"].update(assets_unpriced="0"), f"ergo.sitting: {money}"),
+            (lambda d: ergo(d)["value"].update(assets_unpriced=1), "ergo.sitting: complete, and assets are left out"),
+            (lambda d: ergo(d)["by_chain"][0].update(chain="birch"), f"ergo.sitting: {chain}"),
+            (lambda d: ergo(d)["by_chain"][1].update(chain="cardano"), f"ergo.sitting: {chain}"),
+            (lambda d: ergo(d)["by_chain"].reverse(), f"ergo.sitting: {chain}"),
+            (lambda d: ergo(d)["value"].update(usd="825.02", text="$825.02"), f"ergo.sitting: {adds}"),
+            (lambda d: ergo(d)["by_chain"].pop(), f"ergo.sitting: {adds}"),
+            (lambda d: ergo(d)["by_chain"][0].update(percent="75.8"), f"ergo.sitting: {share}"),
+            (lambda d: ergo(d)["by_chain"][0].update(percent=75.76), f"ergo.sitting: {share}"),
+            (lambda d: ergo(d)["by_chain"][0].update(percent="75.77"), f"ergo.sitting: {share}"),
+            (lambda d: ergo(d)["by_chain"][0].update(percent="75.75"), f"ergo.sitting: {share}"),
+            (lambda d: ergo(d)["by_chain"].insert(1, part("ethereum", "0.00", "0.00")), "ergo.sitting: a chain with nothing on it"),
+            (lambda d: d["chains"][0].update(sitting=None), "ergo.sitting: null and the reading of the assets do not fit"),
+            (lambda d: d["bridge"].update(sitting=None), "bridge.sitting: null and the chains do not fit"),
+            (lambda d: bridge(d)["by_chain"].pop(), "bridge.sitting: not every chain of the file"),
+            (lambda d: bridge(d)["by_chain"][8].update(percent="0.01"), f"bridge.sitting: {share}"),
+            (both, f"bridge.sitting: {over}"),
+            (five_dollars, f"bridge.sitting: {over}"),
+            (lambda d: bridge(d)["value"].update(assets_unpriced=2), "bridge.sitting: what is left out does not fit the chains"),
+            (lambda d: bridge(d)["value"].update(complete=True, assets_unpriced=0), "bridge.sitting: what is left out does not fit the chains"),
+            (lambda d: d["chains"][2].pop("sitting"), "sitting: in some blocks of the file and not in others")]
+        for n, (change, says) in enumerate(cases):
+            with self.subTest(n, says=says):
+                d = copy.deepcopy(good)
+                change(d)
+                self.assertIn(says, status.faults(d))
 
 
 class NotRead(unittest.TestCase):
@@ -215,7 +586,10 @@ class Faults(unittest.TestCase):
             next(a for c in d["chains"] for a in c["assets"] if a["status"] == "covered")["custody"] = None
         cases = [lambda d: d.pop("read_from"), lambda d: d["bridge"].pop("alarms_count"), lambda d: d["bridge"].update(verdict="covered"),
                  lambda d: d["bridge"].update(chains_covered=9), lambda d: d["bridge"].update(assets_covered=1), lambda d: d["alarms"].clear(),
-                 lambda d: d["alarms"][0].update(chain="birch"), lambda d: d["alarms"][0].update(more=1), lambda d: d["chains"].reverse(),
+                 lambda d: d["alarms"][0].update(chain="birch"), lambda d: d["alarms"][0].update(more=1), lambda d: d["alarms"][0].update(plain=""),
+                 lambda d: d["alarms"][0].update(event="5"), lambda d: d["alarms"][0].update(route={"from": "ergo", "to": "birch"}), lambda d: d["alarms"][0].update(reviewed={"on": "2026-12-25"}),
+                 lambda d: d["alarms"][0]["txs"][0].pop("role"), lambda d: d["alarms"][0]["txs"].append(d["alarms"][0]["txs"][0] | {"txid": "cd" * 32}),
+                 lambda d: d["alarms"][0]["txs"].append(d["alarms"][0]["txs"][0] | {"label": "B"}), lambda d: d["chains"][1]["custody_coin"].update(text="1"), lambda d: d["chains"].reverse(),
                  lambda d: d["chains"][0].update(badge="ADA"), lambda d: d["chains"][0]["assets"].pop(), lambda d: d["chains"][1].update(verdict="covered"),
                  lambda d: d["chains"][0]["assets"][0].pop("price"), lambda d: d["chains"][0]["traffic"].update(value_completed={"usd": 1}),
                  lambda d: d.update(valid_until="2026-12-26T18:25:41Z"), lambda d: d.update(generated="today"), lambda d: d["bridge"].update(custody_value={"usd": 0}), covered]
@@ -224,6 +598,22 @@ class Faults(unittest.TestCase):
                 d = copy.deepcopy(good)
                 change(d)
                 self.assertNotEqual(status.faults(d), [])
+
+    def test_the_chart_of_a_cause_is_a_path_of_this_repository_or_null(self):
+        d = status.build(custody(), traffic(), [], AT)
+        ada = next(a for a in d["chains"][1]["assets"] if a["name"] == "ADA")
+        self.assertIn("chart", ada["cause"])
+        for good in (None, "reference/ada-tchart.md", "reference/a-2-tchart.md"):
+            ada["cause"]["chart"] = good
+            self.assertEqual(status.faults(d), [], good)
+        for wrong in (5, 0, False, True, "", ["reference/ada-tchart.md"], {}, "state/ada-tchart.md", "ada-tchart.md", "/reference/ada-tchart.md",
+                      "https://example.org/reference/ada-tchart.md", "javascript:reference/ada-tchart.md", "reference/../ada-tchart.md", "../reference/ada-tchart.md",
+                      "reference/x/ada-tchart.md", "reference/ada-tchart.md\n", "reference/ada-tchart.md#x", "reference/ADA-tchart.md", "reference/payout-formula.md"):
+            with self.subTest(wrong):
+                ada["cause"]["chart"] = wrong
+                self.assertEqual(status.faults(d), ["cardano:ADA.cause.chart: not a T-chart of this repository"])
+        del ada["cause"]["chart"]
+        self.assertEqual(status.faults(d), [])
 
     def test_a_verdict_and_an_empty_coin_that_only_their_own_rule_finds(self):
         d = status.build(custody(), traffic(), [], AT)

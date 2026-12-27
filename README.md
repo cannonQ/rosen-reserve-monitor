@@ -15,7 +15,7 @@ This project checks both promises from public data and raises an alarm when one 
 
 ## Goals
 
-**1. Prove the reserves.** This is the goal that matters most. For each bridged asset, compare what the bridge wallets hold with the wrapped tokens in circulation, counting transfers still in flight. Show every difference, however small, with its cause where the cause is known. A difference with a known cause is labelled as explained. A difference without one is labelled as short.
+**1. Prove the reserves.** This is the goal that matters most. For each bridged asset, compare what the bridge wallets hold with the wrapped tokens in circulation, counting transfers still in flight. Show every difference, however small, with its cause where the cause is known. An asset that holds what is owed is labelled "balanced". One that is below it by no more than dust, or by an amount with an established cause, is labelled "balanced, tx fees". One that is further below it is labelled "short". One that is balanced only if a deposit that was never paid out is not owed is labelled "short if unpaid deposits are owed", and its chain "unresolved". A coin that is "balanced, tx fees" by an established cause keeps its label when that cause was recorded with the deposit already in custody and confirmed by a review, and its sheet shows what it would be short if the deposit is owed. "Balanced, transfers in flight" means that transfers are still on their way. "Nothing bridged" means that nothing is held and nothing is owed. If a balance rises and nobody has explained why, the label stays as it was at the baseline until the rise is explained. So a coin can be labelled "short" on a day when it holds more than it owes.
 
 **2. Prove the payouts.** Match every spend from a bridge wallet to exactly one transfer. Flag a transfer that was paid twice, not paid, paid too much or paid too little. Flag a spend that belongs to no transfer.
 
@@ -23,7 +23,7 @@ This project checks both promises from public data and raises an alarm when one 
 
 **4. Map the traffic and the fees.** Show what moved from which chain to which chain, the fees charged, and who earned them. Dollar values use the price on the day of each transfer.
 
-**5. Make it readable at a glance.** One page for the whole bridge with one card per chain. Each card shows the health of that chain and opens a full sheet for it, with its history.
+**5. Make it readable at a glance.** One page for the whole bridge with one card per chain. Each card shows the health of that chain and opens a full sheet for it, with its history. Where the cause shown for a coin has a T-chart, the sheet links to it in this repository on GitHub. The first page also has a table of the open alarms. Each row says in plain words what was found, with the transfer, the transactions and the review. Three bars show dollar values by chain: what the bridge holds, where the wrapped coins of each chain sit now, and what sits on each chain. A table under them gives the figures. Coins without a price are left out.
 
 ## Principles
 
@@ -55,7 +55,7 @@ Nine chains: Ergo, Cardano, Bitcoin, Bitcoin Runes, Ethereum, Binance, Dogecoin,
 Python 3 and nothing else.
 
 ```
-python3 -B -m checks.run                         # every check, in order; takes some minutes
+python3 -B -m checks.run                         # every check, in order; about 20 minutes
 python3 -B -m unittest discover -s tests -t .    # the offline tests
 ```
 
@@ -67,7 +67,7 @@ It writes its results into `state/` and the page's two data files into `dashboar
 cd dashboard && python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Then open `http://127.0.0.1:8000/`. The page loads nothing from outside its own folder.
+Then open `http://127.0.0.1:8000/`. The page loads nothing from outside its own folder. A reading counts for two hours. After that the page says that its data is stale and shows every chain as "not read". So a fresh copy shows no balances until you run `checks.run`. The alarms of the last reading and the history are still shown.
 
 Each check also runs alone:
 
@@ -97,7 +97,7 @@ For an alarm in a saved file that you name, add for example `--replay --payouts 
 
 ### Old run files
 
-Each run leaves about 18 MB: its reports, the replies it saved and two files in `state/`. A run of `checks.run` keeps all of them for 7 days, then the last run of each UTC day for 90 days, then none. It keeps an older file if a check still compares with it, if it is the source of an open alarm or of a reviewed alarm of the payout check or the reserve check, or if it is named in this repository. The summary says how many were removed. The page keeps its history of those runs, but they can no longer be replayed.
+Each run leaves about 45 MB: its reports, the replies it saved and two files in `state/`. A run of `checks.run` keeps all of them for 7 days, then the last run of each UTC day for 90 days, then none. It keeps an older file if a check still compares with it, if it is the source of an open alarm or of a reviewed alarm of the payout check or the reserve check, or if it is named in this repository. The summary says how many were removed. The page keeps its history of those runs, but they can no longer be replayed.
 
 ```
 python3 -B -m checks.run --plan                  # list what the next run would remove, and why; removes nothing
@@ -168,6 +168,8 @@ Some saved texts name older run files and notes. Those are not in this repositor
 
 - `reference/ada-tchart.md`: the T-chart behind the ADA reason in the baseline: every ADA movement of the bridge's Cardano wallets against the transfers, at 2026-12-24.
 - `reference/eth-tchart.md`: the same for ETH: every ETH movement of the bridge's Ethereum wallets against the transfers, at 2026-12-25.
+- `reference/erg-tchart.md`: the same for ERG: every ERG movement of the bridge's two Ergo wallets against the transfers, at 2026-12-27.
+- `reference/bnb-tchart.md`: the same for BNB: every BNB movement of the bridge's three BNB Chain wallets against the transfers, at 2026-12-27.
 - `reference/tokensMap-public-launch-7.2.0.json` and `reference/contracts-public-launch-7.2.0.json`: copies from the Rosen Bridge `contract` repository, release `public-launch-7.2.0`. MIT licence, Copyright (c) 2025 Rosen Bridge, see `reference/LICENSE-rosen-bridge-contract.txt`. `reference/tokensMap-earlier-releases.json` holds entries of earlier releases of the same repository, under the same licence.
 - `llama_addresses.json`: public wallet addresses of the bridge from the DefiLlama registry, read on 2026-12-24.
 - `tools/wallet_inventory.py`: gathers the evidence for each wallet and writes `wallets.json` and `wallets-tieout.json`.

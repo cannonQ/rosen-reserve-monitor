@@ -114,7 +114,7 @@ import sys
 import time
 
 from checks import events as event_list
-from checks import flows, history, payouts, reserves, retention, status, triggers
+from checks import flows, history, payouts, plain, reserves, retention, status, triggers
 from checks.reserves import stamp, write_json
 from checks.triggers import age, seconds, when
 
@@ -187,6 +187,7 @@ class Alarm:
     txid: str = None
     whole: bool = True      # False: a payout of the coin could not be looked for, so the figure may be too low
     size: dict = None       # for a review: how large it is, as in triggers.SIZES, with the dust in raw units. None when it has none or it is not known
+    said: plain.Said = None     # the short sentence for the page. It is not in the alarm memory
 
 
 def clean(text):
@@ -209,7 +210,16 @@ def slug(kind):
 
 def problem(name, text):
     """Something this run could not do."""
-    return Alarm("run", "NOT CHECKED", clean(text), f"run/{name}", level=UNREAD)
+    return Alarm("run", "NOT CHECKED", clean(text), f"run/{name}", level=UNREAD, said=in_words(plain.of_run, name) or plain.no_sentence())
+
+
+def in_words(make, *args):
+    """The short sentence for the page, or None: then `for_status` makes it from the alarm memory, which says less. A fault in the wording must
+    never cost an alarm."""
+    try:
+        return make(*args)
+    except Exception:
+        return None
 
 
 # ---------------------------------------------------------------- the alarms of each check, with a key
@@ -254,13 +264,18 @@ def not_read_by_chain(doc, coin):
     return chains, rest
 
 
-def reserve_alarms(doc):
+def reserve_alarms(doc, known=plain.Known()):
     """[Alarm] from the document of the reserve check. A chain that could not be read is one line, "not checked", and not an alarm for each coin."""
     coins = {a["key"]: a for c in doc["chains"].values() for a in c["native_assets"]}
     lost = {}       # {chain: ([why], [coins that could not be checked because of it])}
 
     def coin_at(text):
         return max((k for k in coins if text.startswith(k) and text[len(k):len(k) + 1] in (":", ",", " ", "")), key=len, default=None)
+
+    def words(kind, coin=None, n=None, other=None, **facts):
+        """The short sentence. n: the number of the transfer the line is about."""
+        a = coins.get(coin)
+        return in_words(lambda: plain.of_reserve(kind, (plain.event_facts(n, a, known) if n else plain.coin_facts(kind, a) if a else {}) | facts, other))
 
     def one(text):
         make = lambda kind, about, chain=None, asset=None, bound=None, **more: Alarm(
@@ -301,20 +316,23 @@ def reserve_alarms(doc):
                     # every alarm of this kind is one run later. It has no `about`: the next one is another event and replaces nothing
                     run = re.search(r" in the run read ([^\s,]+), now ", text)
                     bound = f"{bound}/{clean(run[1]) if run else hashlib.sha256(text.encode()).hexdigest()[:32]}"
-                    return [dataclasses.replace(make(kind, coin, a["home_chain"], a["asset"], bound), about=None)]
-                return [make(kind, coin, a["home_chain"], a["asset"], bound, **more)]
+                    return [dataclasses.replace(make(kind, coin, a["home_chain"], a["asset"], bound, said=words(kind, coin)), about=None)]
+                return [make(kind, coin, a["home_chain"], a["asset"], bound, **more, said=words(kind, coin))]
         if m := re.match(r"STUCK (.+?): event (\d+),", text):
             coin = coins.get(m[1])
-            return [make("STUCK", f"{m[1]}/{m[2]}", m[1].split(":")[0], coin and coin["asset"])]
+            return [make("STUCK", f"{m[1]}/{m[2]}", m[1].split(":")[0], coin and coin["asset"], said=words("STUCK", m[1], int(m[2])))]
         if m := re.match(r"UNATTRIBUTED EVENT (\d+) (\S+) to (\S+): ", text):     # about two chains, so it is of neither; the text names both
-            return [make("UNATTRIBUTED EVENT", m[1], m[2] if m[2] == m[3] else None)]
+            return [make("UNATTRIBUTED EVENT", m[1], m[2] if m[2] == m[3] else None,
+                         said=words("UNATTRIBUTED EVENT", None, int(m[1]), **{"from": m[2], "to": m[3]}))]
         if m := re.match(r"UNPAID EVENT, NOT REVIEWED: (\d+) ", text):
             coin = coin_at(text[m.end():])
-            return [make("UNPAID EVENT, NOT REVIEWED", m[1], coin and coin.split(":")[0], coin and coins[coin]["asset"])]
+            return [make("UNPAID EVENT, NOT REVIEWED", m[1], coin and coin.split(":")[0], coin and coins[coin]["asset"],
+                         said=words("UNPAID EVENT, NOT REVIEWED", coin, int(m[1])))]
         if m := re.match(r"NOT IN TOKEN MAP (.+?); it is in no figure", text):
-            return [make("NOT IN TOKEN MAP", m[1], re.split("[ :]", m[1])[0])]
+            chain = re.split("[ :]", m[1])[0]
+            return [make("NOT IN TOKEN MAP", m[1], chain, said=words("NOT IN TOKEN MAP", chain=chain))]
         if m := re.match(r"EARLIER RUN NOT USED (\S+?): ", text):
-            return [make("EARLIER RUN NOT USED", m[1])]
+            return [make("EARLIER RUN NOT USED", m[1], said=words("EARLIER RUN NOT USED"))]
         if text.startswith(COSTS + " "):
             rest, found = text[len(COSTS) + 1:], []
             while coin := coin_at(rest):
@@ -326,17 +344,19 @@ def reserve_alarms(doc):
             if found and rest.startswith(": "):
                 # the history of the coin's own chain was not read: that is "not checked" too
                 level = lambda k: UNREAD if (coins[k].get("running_costs") or {}).get("chain_not_read") else ALARM
-                return [dataclasses.replace(make(COSTS, k, coins[k]["home_chain"], coins[k]["asset"]), text=clean(f"{COSTS} {k}{rest}"), level=level(k)) for k in found]
+                return [dataclasses.replace(make(COSTS, k, coins[k]["home_chain"], coins[k]["asset"]), text=clean(f"{COSTS} {k}{rest}"), level=level(k),
+                                            said=words(COSTS, k)) for k in found]
         if text.startswith("NOT READ: the Rosen API asset list"):
-            return [dataclasses.replace(make("NOT READ", "-"), key=NO_LIST)]
+            return [dataclasses.replace(make("NOT READ", "-"), key=NO_LIST, said=words("NOT READ", other="not-read/the-rosen-asset-list"))]
         if doc.get("error") and text.startswith("NOT READ: "):
-            return [make("NOT READ", "the-whole-check")]
+            return [make("NOT READ", "the-whole-check", said=words("NOT READ", other="not-read/the-whole-check"))]
         if text.startswith("PREVIOUS RUN NOT READ: "):
-            return [make("PREVIOUS RUN NOT READ", "-")]
-        return [make(text.split(":")[0][:60], hashlib.sha256(text.encode()).hexdigest()[:32])]
+            return [make("PREVIOUS RUN NOT READ", "-", said=words("PREVIOUS RUN NOT READ"))]
+        return [make(text.split(":")[0][:60], hashlib.sha256(text.encode()).hexdigest()[:32], said=words(plain.reserve_kind(text)))]
     out = [a for text in doc["alarms"] for a in one(text)]
     return out + [Alarm("reserves", "NOT READ", clean(f"NOT READ {c}: {'; '.join(reasons)}. Not checked because of it: "
-                                                      + (", ".join(names) if len(names) < 4 else f"{len(names)} coins")), f"reserves/chain-not-read/{clean(c)}", chain=c, level=UNREAD)
+                                                      + (", ".join(names) if len(names) < 4 else f"{len(names)} coins")), f"reserves/chain-not-read/{clean(c)}", chain=c, level=UNREAD,
+                        said=words("NOT READ", other="chain-not-read", chain=c, count=len(names)))
                   for c, (reasons, names) in lost.items()]
 
 
@@ -346,7 +366,7 @@ def rewards_unread(doc):
     return ergo is not None and not (ergo["covered"] and ergo.get("payouts_checked"))
 
 
-def payout_alarms(doc):
+def payout_alarms(doc, known=plain.Known()):
     out, waiting = [], collections.Counter()
     for chain, c in doc["chains"].items():
         for a in c["alarms"]:
@@ -354,13 +374,14 @@ def payout_alarms(doc):
                 waiting[chain] += 1
                 continue
             thing = "/".join(str(x) for x in (a["txid"], a["event"]) if x is not None)
-            out.append(Alarm("payouts", a["kind"], clean(a["line"]), f"payouts/{slug(a['kind'])}/{chain}/{clean(thing)}", chain=chain, time=a["time"], txid=a["txid"]))
+            out.append(Alarm("payouts", a["kind"], clean(a["line"]), f"payouts/{slug(a['kind'])}/{chain}/{clean(thing)}", chain=chain, time=a["time"], txid=a["txid"],
+                             said=in_words(plain.of_payout, a, chain, c.get("rows", ()), known)))
         for role, address, why in c["not_covered"]:
             out.append(Alarm("payouts", "NOT READ", clean(f"payouts on {chain}: {role} wallet {address}: {why}"), f"payouts/not-covered/{chain}/{role}/{clean(address)}",
-                             chain=chain, level=UNREAD))
+                             chain=chain, level=UNREAD, said=in_words(plain.of_wallet, chain, role, why)))
     if waiting:
         out.append(Alarm("payouts", "NOT READ", clean(f"payouts below what was due, not checked against the fees because Ergo could not be read: {', '.join(f'{n} on {c}' for c, n in waiting.items())}"),
-                         "payouts/fees-not-read/ergo", chain="ergo", level=UNREAD))
+                         "payouts/fees-not-read/ergo", chain="ergo", level=UNREAD, said=in_words(plain.of_unread_fees, sum(waiting.values()))))
     return out
 
 
@@ -375,20 +396,22 @@ def one_line_for_a_chain(alarms, found):
         else:
             kept.append(a)
     more = lambda a: f". Nor were the payouts from it, {reserves.plural(wallets[a.chain], 'wallet')}" if a is lines.get(a.chain) and wallets[a.chain] else ""
-    return [dataclasses.replace(a, text=a.text + more(a)) for a in kept]
+    also = lambda a: a.said and dataclasses.replace(a.said, text=a.said.text + " Nor were the payouts from it read.") if more(a) else a.said
+    return [dataclasses.replace(a, text=a.text + more(a), said=also(a)) for a in kept]
 
 
-def trigger_alarms(found, unread):
+def trigger_alarms(found, unread, known=plain.Known()):
     out = []
     for a in found:
         kind = a.split(":")[0]
         key = a.key or f"triggers/{slug(kind)}/{hashlib.sha256(a.encode()).hexdigest()[:32]}"
         # a key that does not show all of what the alarm is about does not say that another alarm is about the same thing
         about = a.key.rpartition("/")[0] if a.key and getattr(a, "whole", False) else None
-        out.append(Alarm("triggers", kind, clean(a), key, about, a.chains[0] if len(a.chains) == 1 else None, size=getattr(a, "size", None)))
+        out.append(Alarm("triggers", kind, clean(a), key, about, a.chains[0] if len(a.chains) == 1 else None, size=getattr(a, "size", None),
+                         said=in_words(plain.of_trigger, a, known)))
     if unread:
         out.append(Alarm("triggers", "NOT READ", clean(f"the trigger check could not read {len(unread)} thing{'s' * (len(unread) > 1)}: " + "; ".join(unread)),
-                         "triggers/could-not-read", level=UNREAD))
+                         "triggers/could-not-read", level=UNREAD, said=in_words(plain.say, plain.TRIGGERS, "NOT READ", {"count": len(unread)})))
     return out
 
 
@@ -915,12 +938,16 @@ def coin_lines(custody):
         return ["Coins: NOT READ"]
     b, coins = custody["bridge"], [a for c in custody["chains"].values() for a in c["native_assets"]]
     names = lambda s: ", ".join(a["key"] for a in coins if a["status"] == s)
-    L = [f"Coins: {b['assets_total']}, worst state \"{b['verdict'].replace('_', ' ')}\". {b['assets_covered']} covered, "
-         f"{b['assets_nothing_bridged']} nothing bridged, {b['assets_in_flight']} covered with transfers in flight; {b['assets_within_dust']} of these short by dust"]
+    small = b["assets_within_dust"]
+    state = {"covered": reserves.COVERED, "in_flight": reserves.IN_FLIGHT, "short_explained": reserves.SHORT_EXPLAINED}.get(b["verdict"])
+    worst = reserves.shown(state, state == reserves.COVERED and small > 0) if state else b["verdict"].replace("_", " ")
+    L = [f"Coins: {b['assets_total']}, worst state \"{worst}\". {b['assets_covered']} balanced, "
+         f"{b['assets_nothing_bridged']} nothing bridged, {b['assets_in_flight']} balanced with transfers in flight; {small} of these \"{reserves.TX_FEES}\""]
     for n, state in ((b["assets_short"], reserves.SHORT), (b["assets_unresolved"], reserves.UNRESOLVED), (b["assets_not_read"], reserves.NOT_READ),
                      (b["assets_short_explained"], reserves.SHORT_EXPLAINED)):
         if n:
-            L.append(f"  {n} {state}" + (f": {cut(names(state))}" if names(state) else ""))
+            word = f"{'other' if n == 1 else 'others'} \"{reserves.TX_FEES}\"" if state == reserves.SHORT_EXPLAINED else state
+            L.append(f"  {n} {word}" + (f": {cut(names(state))}" if names(state) else ""))
     return L
 
 
@@ -1150,9 +1177,30 @@ def review(args):
 
 # ---------------------------------------------------------------- the end of a run, live or replayed
 
-def for_status(groups, entries=None, listed=None):
-    """The open alarms as the data file wants them. entries: the alarm memory, for the keys. listed: the list of reviewed alarms, for the reasons."""
-    out, keys = [], {id(e): k for k, e in (entries or {}).items()}
+def sentences(alarms):
+    """{key: the short sentence} of the alarms of this run."""
+    same = {}
+    for a in alarms:
+        same.setdefault(a.key, []).append(a.said)
+    return {key: in_words(plain.together, said) for key, said in same.items() if None not in said}
+
+
+def for_status(groups, entries=None, listed=None, said=None, known=plain.Known()):
+    """The open alarms as the data file wants them. entries: the alarm memory, for the keys. listed: the list of reviewed alarms, for the reasons.
+    said: the short sentences, by key. known: the event list, for an alarm that has none because this run did not raise it."""
+    out, keys, letters = [], {id(e): k for k, e in (entries or {}).items()}, plain.Letters()
+
+    def in_short(e):
+        key = keys.get(id(e))
+        words = (said or {}).get(key) or key and in_words(plain.of_memory, key, e, known) or plain.no_sentence()
+        return dataclasses.replace(words, text=words.text + " It was not looked at again in the last run.") if e["not_looked_at"] else words
+
+    def on_the_page(e):
+        return in_words(lambda: letters.fill(in_short(e))) or {"plain": plain.no_sentence().text, "event": None, "route": None, "txs": []}
+
+    def reviewed(e):
+        item = (listed or {}).get(keys.get(id(e)))
+        return {"on": e["reviewed"], "reason": clean(item["reason"]) if item else ""} if e["reviewed"] else None
 
     def review(e):
         if not e["reviewed"]:
@@ -1165,7 +1213,8 @@ def for_status(groups, entries=None, listed=None):
     for e in groups.new + groups.standing + groups.reviewed + groups.unread:
         text = e["text"].removeprefix(e["kind"]).lstrip(": ") + review(e) + (
             f". Not looked at in the last run: {e['not_looked_at']}" if e["not_looked_at"] else "")
-        out.append({"kind": e["kind"], "chain": e["chain"] if e["chain"] in status.CHAINS else None, "asset": e["asset"], "since": e["first_seen"], "text": text})
+        out.append({"kind": e["kind"], "chain": e["chain"] if e["chain"] in status.CHAINS else None, "asset": e["asset"], "since": e["first_seen"], "text": text}
+                   | on_the_page(e) | {"reviewed": reviewed(e)})
     return out
 
 
@@ -1177,11 +1226,13 @@ def finish(found, reviewed_text, at, memory_path, status_path, how="", keep=prin
     if reviewed_text is not False:
         listed, wrong = triggers.reviewed_list(reviewed_text)
         reviewed = listed
-        alarms += [Alarm("triggers", BAD_LIST, clean(f"{BAD_LIST}: {why}"), f"triggers/list-not-usable/{hashlib.sha256(why.encode()).hexdigest()[:32]}") for why in wrong]
+        alarms += [Alarm("triggers", BAD_LIST, clean(f"{BAD_LIST}: {why}"), f"triggers/list-not-usable/{hashlib.sha256(why.encode()).hexdigest()[:32]}",
+                         said=in_words(plain.say, plain.TRIGGERS, BAD_LIST, {}) or plain.no_sentence()) for why in wrong]
     # what is wrong with the list is said by the list in use, not by the one the saved run had
     own = lambda: [a for a in found.scan_alarms if reviewed_text is False or not a.startswith(BAD_LIST)]
-    for name, there, make in (("triggers", found.scan, lambda: trigger_alarms(own(), found.scan_unread)), ("payouts", found.payouts, lambda: payout_alarms(found.payouts)),
-                              ("reserves", found.custody, lambda: reserve_alarms(found.custody))):
+    known = in_words(plain.Known, found.scan, found.payouts) or in_words(plain.Known, found.scan) or plain.Known()
+    for name, there, make in (("triggers", found.scan, lambda: trigger_alarms(own(), found.scan_unread, known)), ("payouts", found.payouts, lambda: payout_alarms(found.payouts, known)),
+                              ("reserves", found.custody, lambda: reserve_alarms(found.custody, known))):
         if there is not None:
             try:
                 alarms += make()
@@ -1217,6 +1268,9 @@ def finish(found, reviewed_text, at, memory_path, status_path, how="", keep=prin
 
     def judged():
         return remember(old, alarms + found.problems, reviewed, found, at)
+
+    def open_alarms():
+        return for_status(groups, entries, listed, sentences(alarms + found.problems), known)
     entries, groups = judged()
     if keep_memory:
         try:
@@ -1227,14 +1281,14 @@ def finish(found, reviewed_text, at, memory_path, status_path, how="", keep=prin
             entries, groups = judged()
         try:
             try:
-                doc = status.build(found.custody or nothing_read("the reserve check gave no result", at), found.traffic, for_status(groups, entries, listed), at)
+                doc = status.build(found.custody or nothing_read("the reserve check gave no result", at), found.traffic, open_alarms(), at)
                 wrong = status.faults(doc)
             except Exception as e:
                 doc, wrong = None, [f"it could not be built, {type(e).__name__}: {e}"]
             if wrong:
                 found.failed("status-file", f"status.json shows every coin as not read, because it would not fit its contract: {'; '.join(wrong[:3])}")
                 entries, groups = judged()
-                doc = status.build(nothing_read("the figures of this run did not fit the data contract", at), None, for_status(groups, entries, listed), at)
+                doc = status.build(nothing_read("the figures of this run did not fit the data contract", at), None, open_alarms(), at)
             write_json(status_path, doc)
         except Exception as e:
             found.failed("status-file", f"status.json was not written, {type(e).__name__}: {e}. The page still has the file before")

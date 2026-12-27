@@ -471,6 +471,7 @@ class Baseline(unittest.TestCase):
                baseline(5) | {"reviewed_stuck_events": {"9": {"reason": "pause"}}}]
         bad += [baseline(5, cause_established=v, evidence="file") for v in ("true", "yes", "Partly", 1, 0, "", [])]
         bad += [baseline(5, cause_established=True, **kw) for kw in ({}, {"evidence": None}, {"evidence": " "})]
+        bad += [baseline(5, held_counted=v) for v in (None, 9, "9", {"9": 9}, ["9"], [9, "10"], [True], [9.0], [None])]
         bad.append(copy.deepcopy(good))
         del bad[-1]["assets"]["doge:COIN"]["accepted"]
         with tempfile.TemporaryDirectory() as d:
@@ -485,8 +486,12 @@ class Baseline(unittest.TestCase):
                        {"cause_established": None}, {}):
                 p.write_text(json.dumps(baseline(5, **kw)))
                 self.assertEqual(R.load_baseline(p)["assets"]["doge:COIN"].get("cause_established"), kw.get("cause_established"))
+            for ids in ([], [9], [9, 10]):
+                p.write_text(json.dumps(baseline(5, held_counted=ids)))
+                self.assertEqual(R.load_baseline(p)["assets"]["doge:COIN"]["held_counted"], ids)
             for kw, words in (({"cause_established": "yes"}, "baseline of doge:COIN: cause_established is 'yes'"),
-                              ({"cause_established": True}, "baseline of doge:COIN: cause_established is true, that needs written evidence")):
+                              ({"cause_established": True}, "baseline of doge:COIN: cause_established is true, that needs written evidence"),
+                              ({"held_counted": ["9"]}, r"baseline of doge:COIN: held_counted is \['9'\]; it needs a list of event numbers")):
                 p.write_text(json.dumps(baseline(5, **kw)))
                 with self.assertRaisesRegex(ValueError, words):
                     R.load_baseline(p)
@@ -504,20 +509,32 @@ class Dust(unittest.TestCase):
     def test_short_by_dust_is_said(self):
         s = snap(custody=10_000_000 - 201)
         r, unknown, result = small(s)
-        self.assertEqual((r["status"], r["within_dust"], R.label(r)), (R.COVERED, True, "covered, short by dust: 3 units"))
-        self.assertIn("[covered, short by dust: 3 units]", "\n".join(R.report_lines(result, EMPTY, s, [], [], {})))
+        self.assertEqual((r["status"], r["within_dust"], R.label(r)), (R.COVERED, True, "balanced, tx fees: 3 units"))
+        self.assertIn("[balanced, tx fees: 3 units]", "\n".join(R.report_lines(result, EMPTY, s, [], [], {})))
         d = document(s)
         a = d["chains"]["doge"]["native_assets"][0]
         self.assertEqual((a["within_dust"], a["dust"]["raw"], a["dust"]["text"]), (True, 1_000, "0.00001000"))
         self.assertEqual([d[k]["assets_within_dust"] for k in ("bridge",)] + [d["chains"]["doge"]["assets_within_dust"]], [1, 1])
-        self.assertEqual(R.label(small(snap())[0]), "covered")
-        self.assertEqual(R.label(small(snap(custody=9_999_900))[0]), "covered, short by dust: 1 unit")
+        self.assertEqual(R.label(small(snap())[0]), "balanced")
+        self.assertEqual(R.label(small(snap(custody=9_999_900))[0]), "balanced, tx fees: 1 unit")
+
+    def test_the_words_shown_for_each_status(self):
+        for state, words, with_dust in ((R.COVERED, "balanced", "balanced, tx fees"), (R.SHORT_EXPLAINED, "balanced, tx fees", None),
+                                        (R.IN_FLIGHT, "balanced, transfers in flight", "balanced, transfers in flight"),
+                                        (R.SHORT, "short", None), (R.UNRESOLVED, "short if unpaid deposits are owed", None),
+                                        (R.NOTHING, "nothing bridged", None), (R.NOT_READ, "not read", None)):
+            self.assertEqual(R.shown(state), words)
+            if with_dust:
+                self.assertEqual(R.shown(state, True), with_dust)
+        # no number of units: it would read as the amount in flight
+        self.assertEqual(R.label({"status": R.IN_FLIGHT, "within_dust": True, "status_balance": -201, "D": 8, "S": 6}), "balanced, transfers in flight")
+        self.assertEqual((R.COVERED, R.IN_FLIGHT, R.SHORT_EXPLAINED), ("covered", "covered, pending in flight", "short, explained"))
 
     def test_no_custody_and_dust_owed_follows_the_operators_switch(self):
         """The operator turned the switch off on 2026-12-24: with nothing in custody, dust owed reads as dust."""
         self.assertIs(R.NO_CUSTODY_IS_SHORT, False)
         r, _, _ = small(snap(custody=0, ergo_out=1, cardano_out=0))
-        self.assertEqual((r["balance"], r["status"], r["within_dust"], R.label(r)), (-100, R.COVERED, True, "covered, short by dust: 1 unit"))
+        self.assertEqual((r["balance"], r["status"], r["within_dust"], R.label(r)), (-100, R.COVERED, True, "balanced, tx fees: 1 unit"))
         r, _, _ = small(snap(custody=0, ergo_out=11, cardano_out=0))  # more than dust is short, switch or no switch
         self.assertEqual((r["status"], r["within_dust"]), (R.SHORT, False))
         with mock.patch.object(R, "NO_CUSTODY_IS_SHORT", True):
@@ -581,7 +598,7 @@ class Explained(unittest.TestCase):
 
     def test_only_true_explains(self):
         self.assertEqual(self.look(), ("short, explained", []))
-        self.assertEqual(R.label(self.r), "short, explained")
+        self.assertEqual(R.label(self.r), "balanced, tx fees")
         for value in ("partly", False, None, "true", 1):
             self.assertEqual(self.look(base=baseline(-2_000_000, cause_established=value)), (R.SHORT, []), value)
         self.assertEqual(self.look(base=baseline(-2_000_000)), (R.SHORT, []))  # the field is missing
@@ -620,6 +637,141 @@ class Explained(unittest.TestCase):
             self.assertEqual(self.look(base=reviewed(False), events=events)[0], R.SHORT_EXPLAINED)  # nothing arrived
         for amt, want in ((10, R.SHORT_EXPLAINED), (11, R.SHORT)):  # dust is ten units
             self.assertEqual(self.look(base=reviewed(True), events=[event(9, "ergo", "doge", amt, "COMPLETED", paymentTxId="")])[0], want)
+
+    # event(9) was taken in at 2026-12-24T07:09:51Z; a deposit of the size of 5,000,000 that its own fees have eaten
+    TAKEN_IN = event(9, "doge", "ergo", 50_000, bridgeFee="50000", networkFee="0", triggerTxId=None)
+
+    def counted(self, accepted="2026-12-26T10:00:00Z", recorded=-2_000_000, more=None, entry=None, **review):
+        """A baseline accepted at that time, with a review of event 9. entry: more fields of the baseline entry; without held_counted it is an older one."""
+        return baseline(recorded, cause_established=True, accepted=accepted, **(entry or {})) | {"reviewed_unpaid_events": {
+            "9": {"in_custody": True, "finding": "f", "reviewed": "2026-12-24"} | review} | (more or {})}
+
+    def test_an_unpaid_deposit_that_the_baseline_counts_hides_nothing(self):
+        deposit = [self.TAKEN_IN]
+        self.assertEqual((self.look(base=self.counted(), events=deposit), self.r["if_owed"]), ((R.SHORT_EXPLAINED, []), -7_000_000))
+        self.assertEqual(R.held_not_in_baseline(self.r, self.counted()), 0)
+        # a loss after the baseline is a fall, whatever waits
+        self.assertEqual(self.look(8_000_000 - 1_000, self.counted(), events=deposit), (R.SHORT_EXPLAINED, []))
+        self.assertEqual(self.look(8_000_000 - 1_001, self.counted(), events=deposit), (R.SHORT, ["BALANCE FELL"]))
+
+    def test_an_unpaid_deposit_reviewed_too_late_or_not_at_all_is_not_in_the_baseline(self):
+        deposit = [self.TAKEN_IN]
+        self.assertEqual(self.look(base=self.counted() | {"reviewed_unpaid_events": {}}, events=deposit)[0], R.SHORT)
+        # one full day must lie between the review and the day of the acceptance, 2026-12-26
+        for day, want in (("2026-12-24", R.SHORT_EXPLAINED), ("2026-12-25", R.SHORT), ("2026-12-26", R.SHORT), ("2026-12-27", R.SHORT),
+                          # no day that can be compared
+                          (None, R.SHORT), ("", R.SHORT), (20261224, R.SHORT), ("2026-12-4", R.SHORT), ("2026-02-31", R.SHORT), ("2026-12-24T00:00:00Z", R.SHORT)):
+            self.assertEqual(self.look(base=self.counted(reviewed=day), events=deposit)[0], want, day)
+        for there, want in ((True, R.SHORT_EXPLAINED), (None, R.SHORT), (1, R.SHORT), ("true", R.SHORT)):
+            self.assertEqual(self.look(base=self.counted(in_custody=there), events=deposit)[0], want, there)
+        # nothing arrived: the status is the one without the deposit, also when that review is later than the baseline
+        for day in ("2026-12-24", "2026-12-27"):
+            self.assertEqual((self.look(base=self.counted(in_custody=False, reviewed=day), events=deposit), self.r["if_owed"]),
+                             (self.look(base=self.counted()), -2_000_000))
+
+    def test_an_unpaid_deposit_taken_in_after_the_baseline_is_not_in_it(self):
+        at = R.seconds("2026-12-26T10:00:00Z")
+        for when, want in ((at - 1, R.SHORT_EXPLAINED), (at, R.SHORT), (at + 1, R.SHORT)):
+            self.assertEqual(self.look(base=self.counted(), events=[self.TAKEN_IN | {"timestamp": when}])[0], want, when)
+        # the chain was read before the acceptance: what came between the two is not in the balance
+        read = {"counted_from": {"time": "2026-12-26T09:50:00Z", "block": None}}
+        for when, want in ((at - 601, R.SHORT_EXPLAINED), (at - 600, R.SHORT), (at - 1, R.SHORT)):
+            self.assertEqual(self.look(base=self.counted(entry=read), events=[self.TAKEN_IN | {"timestamp": when}])[0], want, when)
+        self.look(base=self.counted(), events=[self.TAKEN_IN])
+        for since in (None, "", "2026-12-24"):
+            r = self.r | {"held_back": [self.r["held_back"][0] | {"since": since}]}
+            self.assertEqual(R.held_not_in_baseline(r, self.counted()), 5_000_000, since)
+        r = self.r | {"held_back": [{k: v for k, v in self.r["held_back"][0].items() if k != "since"}]}
+        self.assertEqual(R.held_not_in_baseline(r, self.counted()), 5_000_000)
+
+    def test_only_a_baseline_of_the_asset_in_its_decimals_counts_a_deposit(self):
+        self.look(base=self.counted(), events=[self.TAKEN_IN])
+        other = self.counted()
+        other["assets"]["doge:COIN"]["decimals"] = 9
+        for base in (other, self.counted() | {"assets": {}}):
+            self.assertEqual(R.held_not_in_baseline(self.r, base), 5_000_000)
+
+    def test_one_counted_deposit_does_not_cover_for_another(self):
+        for amt, want in ((10, R.SHORT_EXPLAINED), (11, R.SHORT)):  # dust is ten units
+            events = [self.TAKEN_IN, event(10, "ergo", "doge", amt, "COMPLETED", paymentTxId="")]
+            self.assertEqual((self.look(base=self.counted(), events=events), self.r["if_owed"]), ((want, []), -7_000_000 - amt * 100))
+        both = self.counted(more={"10": {"in_custody": True, "finding": "f", "reviewed": "2026-12-24"}})
+        self.assertEqual(self.look(base=both, events=events)[0], R.SHORT_EXPLAINED)
+
+    def test_a_baseline_that_names_the_deposits_it_counts_needs_no_date(self):
+        look = lambda ids, when=self.TAKEN_IN["timestamp"], **review: self.look(
+            base=self.counted(entry={"held_counted": ids}, **review), events=[self.TAKEN_IN | {"timestamp": when}])[0]
+        for day in ("2026-12-20", "2026-12-26", "2026-12-28", None):  # the day of the review plays no part
+            self.assertEqual((look([9], reviewed=day), look([8, 9, 10], reviewed=day)), (R.SHORT_EXPLAINED, R.SHORT_EXPLAINED), day)
+            self.assertEqual((look([], reviewed=day), look([8, 90], reviewed=day)), (R.SHORT, R.SHORT), day)
+        for ids in (None, 9, "9", {"9": 9}, {9}, ["9"], [9.0]):  # no list of numbers: nothing is counted, and the older rule does not step in
+            self.assertEqual(look(ids), R.SHORT, ids)
+        for there in (None, 1, "true"):
+            self.assertEqual(look([9], in_custody=there), R.SHORT, there)
+        base = self.counted(entry={"held_counted": [9]})
+        self.assertEqual(self.look(base=base | {"reviewed_unpaid_events": {}}, events=[self.TAKEN_IN])[0], R.SHORT)
+        # nothing arrived: not counted by the baseline, and not held either
+        self.assertEqual((look([9], in_custody=False), self.r["if_owed"]), (R.SHORT_EXPLAINED, -2_000_000))
+        self.look(base=base, events=[self.TAKEN_IN])
+        self.assertEqual(R.held_not_in_baseline(self.r, base), 0)
+        base["assets"]["doge:COIN"]["decimals"] = 9
+        self.assertEqual(R.held_not_in_baseline(self.r, base), 5_000_000)
+        # named, but taken in after the time the baseline counts from: the balance cannot hold it, and it hides a loss of 0.05
+        at = R.seconds("2026-12-26T10:00:00Z")
+        for when, want in ((at - 1, R.SHORT_EXPLAINED), (at, R.SHORT), (R.seconds("2026-12-26T12:00:00Z"), R.SHORT)):
+            self.assertEqual((look([9], when=when), self.r["balance"]), (want, -2_000_000), when)
+        read = {"held_counted": [9], "counted_from": {"time": "2026-12-26T09:50:00Z", "block": None}}  # the chain was read before the acceptance
+        for when, want in ((at - 601, R.SHORT_EXPLAINED), (at - 600, R.SHORT)):
+            self.assertEqual(self.look(base=self.counted(entry=read), events=[self.TAKEN_IN | {"timestamp": when}])[0], want, when)
+        self.look(base=self.counted(), events=[self.TAKEN_IN])
+        for x in ({"since": None}, {"since": ""}, {"since": "2026-12-24"}, {"since": "none"}):
+            r = self.r | {"held_back": [self.r["held_back"][0] | x]}
+            self.assertEqual(R.held_not_in_baseline(r, self.counted(entry={"held_counted": [9]})), 5_000_000, x)
+        r = self.r | {"held_back": [{k: v for k, v in self.r["held_back"][0].items() if k != "since"}]}
+        self.assertEqual(R.held_not_in_baseline(r, self.counted(entry={"held_counted": [9]})), 5_000_000)
+        # event 1 is not the value true
+        one = self.counted(entry={"held_counted": [True]}, more={"1": {"in_custody": True, "finding": "f", "reviewed": "2026-12-24"}})
+        self.assertEqual(self.look(base=one, events=[self.TAKEN_IN | {"id": 1}])[0], R.SHORT)
+
+    def accepted(self, base, **kw):
+        """The baseline file after today's balance was accepted, read back."""
+        s = snap(**kw)
+        s["histories"]["ergo"] = s["histories"]["doge"]  # nothing was paid there either
+        _, _, result = small(s, base=base)
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "b.json"
+            R.accept_baseline(p, result, base, ["doge:COIN"], "why", s, accept_shortfall=True)
+            return R.load_baseline(p)
+
+    def test_accepting_writes_the_deposits_that_the_balance_counts(self):
+        stopped = lambda i: event(i, "ergo", "doge", 5_000, "COMPLETED", paymentTxId="")
+        base = baseline(-2_000_000, held_counted=[77]) | {"reviewed_unpaid_events": {
+            "9": {"in_custody": True, "finding": "f"}, "11": {"in_custody": False, "finding": "nothing arrived"}}}
+        # 10 and 100 were not reviewed yet, 11 never arrived, 12 is in flight
+        b = self.accepted(base, events=[stopped(100), stopped(11), stopped(10), stopped(9), event(12, "ergo", "doge", 5_000)])
+        self.assertEqual(b["assets"]["doge:COIN"]["held_counted"], [9, 10, 100])
+        self.assertFalse(any("held_counted" in x for h in b["history"] for x in (h, h.get("replaced", {}))))
+        self.assertEqual(self.accepted(b)["assets"]["doge:COIN"]["held_counted"], [])
+
+    def test_a_deposit_in_flight_at_the_baseline_and_stopped_after_it_hides_nothing(self):
+        """The baseline took it off the balance. Stopped, it lifts the balance by 5,000,000, and then a loss of 5,000,000 brings back the old balance."""
+        there = {"reviewed_unpaid_events": {"9": {"in_custody": True, "finding": "f", "reviewed": "2026-12-22"}}}  # before the acceptance
+        b = self.accepted(EMPTY | {"assets": {}, "history": []}, custody=13_000_000, events=[event(9, "doge", "ergo", 50_000)]) | there
+        entry = b["assets"]["doge:COIN"]
+        self.assertEqual((entry["balance"], entry["held_counted"]), (-2_000_000, []))
+        entry.update(cause_established=True, evidence="file")
+        seized = [event(9, "doge", "ergo", 50_000, {"status": "Seized", "reason": "x"})]
+        self.assertEqual((self.look(13_000_000, b, events=seized), self.r["balance"]), ((R.SHORT, ["UNEXPLAINED "]), 3_000_000))
+        self.assertEqual((self.look(8_000_000, b, events=seized), self.r["balance"]), ((R.SHORT, []), -2_000_000))
+        self.assertEqual(R.held_not_in_baseline(self.r, b), 5_000_000)
+
+    def test_a_counted_deposit_is_still_owed_if_it_is_owed(self):
+        """A coin at or above zero: the baseline counts the deposit, and the coin is short all the same if it is owed."""
+        for custody in (10_000_000, 11_000_000):
+            base = self.counted(recorded=custody - 10_000_000)
+            self.assertEqual((self.look(custody, base, events=[self.TAKEN_IN]), self.r["if_owed"]), ((R.UNRESOLVED, []), custody - 15_000_000))
+            self.assertEqual(R.held_not_in_baseline(self.r, base), 0)
+            self.assertEqual(R.if_owed_line(self.r, base), f"short {R.text(15_000_000 - custody, 8)} if event 9 is owed")
 
     def test_accepting_a_fall_clears_the_cause(self):
         s = snap(custody=7_000_000)
@@ -681,7 +833,7 @@ class Explained(unittest.TestCase):
         self.look(9_000_000)
         self.assertEqual(self.r["balance"], -1_000_000)
         self.assertTrue(R.explained_line("doge:COIN", self.r, self.BASE["assets"]["doge:COIN"]).startswith(
-            "SHORT, EXPLAINED doge:COIN: 0.02000000, cause: tie (from "))
+            "BALANCED, TX FEES doge:COIN: 0.02000000, cause: tie (from "))
 
     def test_the_whole_reason_is_printed(self):
         self.look()
@@ -695,7 +847,8 @@ class Explained(unittest.TestCase):
         self.look()
         for prices, short in ((priced(doge__COIN="100"), "$2.00"), (priced(), "not priced")):
             line = R.value_line("doge", R.total_values([self.r], prices))
-            self.assertIn(f"short {short}, of which with the cause established {short}", line)
+            self.assertEqual(line.split("owed ", 1)[1].split(", ", 1)[1], f'below what is owed: {short}, of which "balanced, tx fees" {short}'
+                             + ("" if short != "not priced" else "; left out, no price: COIN"))
 
     def test_the_poster_has_the_reason_and_the_split(self):
         s = snap(custody=8_000_000) | {"prices": priced(doge__COIN="100")}
@@ -718,8 +871,8 @@ class Explained(unittest.TestCase):
                          ["$2.00", "$2.00", "not priced"])
         self.assertEqual((t["shortfall_explained_value"]["assets_unpriced_names"], t["shortfall_explained_value"]["complete"]), (["LOST"], False))
         lines = R.value_lines({r["asset"]: r for r in (known, lost, plain)}, priced(doge__COIN="100"))
-        self.assertIn("of which with the cause established: $2.00; 1 short asset has no price and is not in it", lines)
-        self.assertIn("of which without: not priced; 1 short asset has no price and is not in it", lines)
+        self.assertIn('of which "balanced, tx fees" (more than dust): $2.00; 1 such asset has no price and is not in it', lines)
+        self.assertIn("of which short: not priced; 1 such asset has no price and is not in it", lines)
         t = R.total_values([known, lost | {"status": R.NOT_READ}], priced(doge__COIN="100"))
         self.assertEqual([t[k]["text"] for k in ("shortfall_explained_value", "shortfall_unexplained_value")], ["$2.00", "not read"])
 
@@ -833,7 +986,7 @@ class RunningCosts(CostCase):
         self.assertIn("    mark         rest 0.000000 (baseline balance less balance less allowed); this run was saved without a mark", lines)
         self.assertIn(f"\nrunning costs: an event earns only if its trigger is in our own table, read from Ergo to height 1000, {R.stamp(self.AT + 86400)}; "
                       "no payout was allowed ahead of the trigger table\n", lines)
-        self.assertIn("SHORT, EXPLAINED cardano:ADA: 5,598.836622", lines)
+        self.assertIn("BALANCED, TX FEES cardano:ADA: 5,598.836622", lines)
         self.assertIn(f"Of it, 3.400000 is measured running cost of payouts since the baseline of {self.ACCEPTED}.",
                       " ".join(R.explained_line("cardano:ADA", self.r, self.base()["assets"]["cardano:ADA"]).split()))
         self.assertEqual(self.look(34_000_000, [self.pay(n) for n in range(1, 11)], [self.event(n) for n in range(1, 11)]), (R.SHORT_EXPLAINED, []))
@@ -970,7 +1123,7 @@ class RunningCosts(CostCase):
     def test_costs_that_take_an_asset_from_covered_to_short_alarm(self):
         """Every unit is measured cost, and still the asset is worse than the baseline: that is not a clean run."""
         self.assertEqual(self.look(-self.SHORT_BY + 3_400_000, [self.pay(1)], [self.event(1)], self.base(balance=0)), (R.SHORT, ["BALANCE FELL"]))
-        self.assertIn('the asset was "covered" at the baseline and is "short" now', self.alarms[0])
+        self.assertIn('the asset was "balanced" at the baseline and is "short" now', self.alarms[0])
 
     def test_a_rise_is_not_touched(self):
         self.assertEqual(self.look(-10_000_000, [self.pay(1)], [self.event(1)]), (R.SHORT_EXPLAINED, ["UNEXPLAINED RISE"]))
@@ -2457,7 +2610,7 @@ class InFlight(unittest.TestCase):
         self.r["costs"]["allowed"] = 2_000
         alarms, _ = R.judge(self.result, [], self.base, self.s, self.s["events"])
         line, = (a for a in alarms if a.startswith("BALANCE FELL " + self.KEY))
-        self.assertTrue(line.endswith('. The asset was "covered, pending in flight" at the baseline and is "short" now'), line)
+        self.assertTrue(line.endswith('. The asset was "balanced, transfers in flight" at the baseline and is "short" now'), line)
         self.assertNotIn("Running costs explain", line)
 
     def test_a_payout_that_fits_an_earlier_transfer_too_is_not_checked(self):
@@ -3126,7 +3279,7 @@ class Values(unittest.TestCase):
             self.assertEqual((x["shortfall_value"]["usd"], x["unresolved_balance_if_owed_value"]["usd"]), ("0.00", "-0.50"))
         self.assertEqual(d["chains"]["doge"]["unresolved"][0]["balance_if_owed_value"]["text"], "-$0.50")
         _, _, result = small(snap(events=Unresolved.HELD))
-        self.assertIn("not in the shortfall: doge:COIN, balance not priced if unpaid deposits are owed", R.value_lines(result, priced()))
+        self.assertIn("not in the total below what is owed: doge:COIN, balance not priced if unpaid deposits are owed", R.value_lines(result, priced()))
 
     def test_a_shortfall_hidden_by_a_rise_is_valued_as_the_verdict_has_it(self):
         d = document(snap(custody=11_000_000) | {"prices": priced(doge__COIN="100")}, baseline(-2_000_000))
@@ -3676,17 +3829,18 @@ class Replay(unittest.TestCase):
         self.assertEqual({s: len(v) for s, v in by.items()}, {R.COVERED: 44, R.NOTHING: 7, R.SHORT: 2, R.SHORT_EXPLAINED: 3, R.UNRESOLVED: 1})
         self.assertEqual(sorted(by[R.SHORT]), ["bitcoin:BTC", "ergo:ERG"])  # cause "partly" established, and not at all
         self.assertEqual(sorted(by[R.SHORT_EXPLAINED]), ["cardano:ADA", "doge:DOGE", "handshake:HNS"])
-        self.assertIn("cardano:ADA  [short, explained]", out)
+        self.assertIn("cardano:ADA  [balanced, tx fees]", out)
         self.assertIn("firo:FIRO  [short if unpaid deposits are owed]", out)
-        self.assertIn(" 2 short, 3 short with the cause established, 1 short if unpaid", out)
-        last = [x for x in out.splitlines() if x.startswith("SHORT")]
+        self.assertIn('\n57 assets: 44 balanced, 0 balanced with transfers in flight, 20 of these "balanced, tx fees"; 7 with nothing bridged, 2 short, '
+                      '3 others "balanced, tx fees", 1 short if unpaid deposits are owed, 0 not read\n', out)
+        last = [x for x in out.splitlines() if x.startswith(("SHORT", "BALANCED"))]
         self.assertEqual([x.split(", cause: ")[0] for x in last],
-                         ["SHORT bitcoin:BTC: 0.00212608", "SHORT ergo:ERG: 92.292929623", "SHORT, EXPLAINED cardano:ADA: 5,595.436622",
-                          "SHORT, EXPLAINED doge:DOGE: 0.00733140", "SHORT, EXPLAINED handshake:HNS: 0.103287"])
-        ada = " ".join(x.strip() for x in out[out.index("SHORT, EXPLAINED cardano:ADA"):out.index("SHORT, EXPLAINED doge:DOGE")].splitlines())
+                         ["SHORT bitcoin:BTC: 0.00212608", "SHORT ergo:ERG: 92.292929623", "BALANCED, TX FEES cardano:ADA: 5,595.436622",
+                          "BALANCED, TX FEES doge:DOGE: 0.00733140", "BALANCED, TX FEES handshake:HNS: 0.103287"])
+        ada = " ".join(x.strip() for x in out[out.index("BALANCED, TX FEES cardano:ADA"):out.index("BALANCED, TX FEES doge:DOGE")].splitlines())
         reason = json.loads((RUN / "reserve-baseline.json").read_text())["assets"]["cardano:ADA"]["reason"]
         self.assertIn("two of them large and of unknown sender", reason)
-        self.assertEqual(ada, f"SHORT, EXPLAINED cardano:ADA: 5,595.436622, cause: {reason} (from reserve-baseline.json)")
+        self.assertEqual(ada, f"BALANCED, TX FEES cardano:ADA: 5,595.436622, cause: {reason} (from reserve-baseline.json)")
         self.assertEqual(by[R.UNRESOLVED], ["firo:FIRO"])
         self.assertEqual({k: result[k]["balance"] for k in ("bitcoin:BTC", "cardano:ADA", "doge:DOGE", "ergo:ERG", "handshake:HNS", "firo:FIRO")},
                          {"bitcoin:BTC": -212608, "cardano:ADA": -5595436622, "doge:DOGE": -733140, "ergo:ERG": -92292929623,
@@ -3715,19 +3869,19 @@ class Replay(unittest.TestCase):
         by = collections.Counter(r["status"] for r in result.values())
         self.assertEqual(dict(by), {R.COVERED: 36, R.NOTHING: 7, R.SHORT: 2, R.SHORT_EXPLAINED: 11, R.UNRESOLVED: 1})
         self.assertEqual(sum(r["within_dust"] for r in result.values()), 12)
-        self.assertIn("8 short assets have no price and are not in it", out)
+        self.assertIn("8 such assets have no price and are not in it", out)
 
     def test_the_saved_price_reply_gives_dollars(self):
         """The price reply of the fixture holds round test prices, not prices anybody quoted."""
         code, out, _ = self.play()
         self.assertEqual(code, 2)
         for line in ("= -$746.43", "= -$170.09", "= -$23.07", "value firo           in custody $", "balance -$8,011.79 if unpaid deposits are owed",
-                     "price        not priced: price stale", "51 of 57 assets are in no dollar total: 0 not read, 51 unpriced;", "total shortfall value: $939.59, short assets only"):
+                     "price        not priced: price stale", "51 of 57 assets are in no dollar total: 0 not read, 51 unpriced;", "total below what is owed: $939.59, only assets below it by more than dust, no surplus set against it"):
             self.assertIn(line, out)
-        self.assertNotIn("short assets have no price", out)  # the five short assets are all priced
-        self.assertRegex(out, r"\nvalue cardano        in custody .*, short \$746\.43, of which with the cause established \$746\.43(;.*)?\n")
-        for line in ("of which with the cause established: $746.43", "of which without: $193.16",
-                     "not in the shortfall: firo:FIRO, balance -$8,011.79 if unpaid deposits are owed",
+        self.assertNotIn("such assets have no price", out)  # the five assets below what is owed are all priced
+        self.assertRegex(out, r'\nvalue cardano        in custody .*, below what is owed: \$746\.43, of which "balanced, tx fees" \$746\.43(;.*)?\n')
+        for line in ('of which "balanced, tx fees" (more than dust): $746.43', "of which short: $193.16",
+                     "not in the total below what is owed: firo:FIRO, balance -$8,011.79 if unpaid deposits are owed",
                      "    price        $0.5, the source's price of 2026-12-24T18:27:33Z, coingecko:zcoin",
                      "dollar values at the price read at 2026-12-24T18:28:33Z (oldest price from 2026-12-24T18:27:33Z)",
                      "of which in the fee wallets (ownership inferred): $3,876.27",
@@ -3752,7 +3906,7 @@ class Replay(unittest.TestCase):
                      "total value in custody: $873,394.52; 1 asset not read and not in it: firo:FIRO",
                      "total owed: $874,334.11; 1 asset not read and not in it: firo:FIRO"):
             self.assertIn(line, out.splitlines())
-        self.assertRegex(out, r"total shortfall value: \$939.59, .*; 1 asset not read and not in it: firo:FIRO\n")
+        self.assertRegex(out, r"total below what is owed: \$939.59, .*; 1 asset not read and not in it: firo:FIRO\n")
         self.assertIn("52 of 57 assets are in no dollar total: 1 not read, 51 unpriced;", out)
 
     def live(self, table=True, state=None, triggers=True):
@@ -3836,7 +3990,7 @@ class Replay(unittest.TestCase):
             code, out, files = self.live()
         alarms = out.split("\nALARMS: ")[1]
         self.assertEqual((code, alarms.splitlines()[0], alarms.count("STUCK ergo:ERG"), "BALANCE FELL" in out), (2, "3", 3, False))
-        self.assertIn("cardano:ADA  [short, explained]", out)
+        self.assertIn("cardano:ADA  [balanced, tx fees]", out)
         self.assertIn("since then   fall 3.400000; running cost measured 3.400000: 1 payout 3.400000", out)
         ada = next(a for a in json.loads(files[0])["chains"]["cardano"]["native_assets"] if a["asset"] == "ADA")
         self.assertEqual((ada["running_costs"]["used"]["text"], ada["running_costs"]["payouts"]), ("3.400000", 1))

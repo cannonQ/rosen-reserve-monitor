@@ -249,9 +249,10 @@ class Findings:
         self.deposit_alarms, self.passed = {}, {}       # what judge_deposits raised, and which faults it ruled out, by trigger box
         self.not_in_full = {}       # the deposits it could not judge in full, as entries of the list of unread deposits
 
-    def alarm(self, kind, about, facts, text, *triggers, chain=None, size=None):
+    def alarm(self, kind, about, facts, text, *triggers, chain=None, size=None, more=None):
         """about: the id of the thing. facts: what the alarm rests on besides its triggers, whose own facts and payouts always go into the key.
-        size: how large it is, for an alarm whose key does not say it (see `SIZES`)."""
+        size: how large it is, for an alarm whose key does not say it (see `SIZES`).
+        more: figures for the short sentence on the page (checks/plain.py) that are in no fact. They are not in the key."""
         for event in dict.fromkeys(t["event"] for t in triggers if self.payouts.get(t["event"])):
             text += (f"; payouts found for {'this event' if len({t['event'] for t in triggers}) == 1 else f'event {event}'}: "
                      + ", ".join(f"{shown(on, 20)} {shown(txid)}" for on, txid in self.payouts[event]))
@@ -259,6 +260,7 @@ class Findings:
         a.key = key_of(kind, about, {"triggers": in_order(pinned(t) | {"payouts": self.payouts.get(t["event"], [])} for t in triggers), **facts})
         a.whole = a.key.split("/")[1] == str(about)      # else the key does not show all of what the alarm is about
         a.size = size
+        a.about, a.facts, a.triggers, a.more = about, facts, triggers, more
         a.no_facts = False      # True: what it rests on was not read this run, so its key says nothing about the review
         self.alarms.append(a)
         self.flagged.update((t["box"], t) for t in triggers)
@@ -431,7 +433,8 @@ def gone_quiet(triggers, api, meta, at, F):
             f"{len(waiting)} transfers have a trigger on Ergo that is not spent, and no trigger was spent since "
             f"{when(last['time']) + ' UTC (transaction ' + last['tx'] + ')' if last else 'the table begins'}; the oldest has waited "
             f"{(seen - waiting[0]['time']) / 3600:.1f} hours up to {ends_with}, {when(seen)} UTC. This alarm stands from {QUIET_TRIGGERS} such transfers and {QUIET_HOURS} hours on. "
-            f"Waiting: {first_of([waiting_line(t, api) for t in waiting])}", size={"waiting": len(waiting)})
+            f"Waiting: {first_of([waiting_line(t, api) for t in waiting])}", size={"waiting": len(waiting)},
+            more={"waiting": len(waiting), "last": last and last["tx"], "since": last and when(last["time"]), "hours": f"{(seen - waiting[0]['time']) / 3600:.1f}"})
 
 
 def long_unspent(triggers, seen):
@@ -488,7 +491,8 @@ def waiting_unpaid(triggers, api, meta, at, F):
             f"{f'; for {paid} of them a payout was already found' if paid else ''}; the oldest has waited since "
             f"{when(waiting[0]['time'])} UTC, {(seen - waiting[0]['time']) / 3600:.1f} hours up to {ends_with}, {when(seen)} UTC. "
             f"This alarm stands from {UNPAID_TRIGGERS} such transfers on. Its newest group was complete at {when(complete)} UTC. "
-            f"Waiting: {first_of([row(t) for t in waiting])}", size={"waiting": len(waiting)})
+            f"Waiting: {first_of([row(t) for t in waiting])}", size={"waiting": len(waiting)},
+            more={"waiting": len(waiting), "paid": paid, "hours": f"{(seen - waiting[0]['time']) / 3600:.1f}"})
 
 
 def ergo_amounts(triggers, api, book, F):
@@ -573,7 +577,7 @@ def against_payouts(triggers, by_event, api, payouts, F):
             if i not in by_event:
                 counts["no trigger"] += 1
                 F.alarm("PAYOUT WITH NO TRIGGER", i, {"chain": r["chain"], "payout": r["txid"], "matched": bool(r["event"])}, f"{r['chain']} {r['txid']} of {when(r['time'])} "
-                        f"{'is matched to' if r['event'] else 'names'} event {i}, which has no trigger box on Ergo", chain=r["chain"])
+                        f"{'is matched to' if r['event'] else 'names'} event {i}, which has no trigger box on Ergo", chain=r["chain"], more={"paid": r["class"] == "matched"})
                 continue
             counts["with a trigger"] += 1
             if r["class"] == "matched":
@@ -913,10 +917,12 @@ def of_earlier_runs(inputs, triggers, api, F):
             if box in by_box:
                 F.alarm(kind, x["event"], x["facts"], f"{name(mine[0], api)}: source transaction {shown(x['source_tx'])}: {stands(mine)}, "
                         f"{since}: {shown(x['why'], 400)}", mine[0])
+                F.alarms[-1].earlier = True
             else:       # its key cannot be made again without the trigger
                 a = alarm(f"{kind}: event {shown(x['event'])}, {shown(x['from'], 20)} to {shown(x['to'], 20)}: source transaction {shown(x['source_tx'])}: not read this run, "
                           f"raised before, {since}: {shown(x['why'], 400)}; its trigger {shown(box)} is no longer in the table", x["to"])
                 a.key, a.whole, a.no_facts = x["key"], True, False
+                a.about, a.facts, a.triggers, a.earlier = x["event"], x["facts"], (x,), True
                 F.alarms.append(a)
     # an alarm that was reviewed before the file had it
     for key, x in reviewed_list(inputs.get("reviewed"))[0].items():
@@ -925,7 +931,7 @@ def of_earlier_runs(inputs, triggers, api, F):
         for t in by_event.get(event, ()) if kind else ():
             if (t["box"], kind) not in after and kind not in F.passed.get(t["box"], ()):
                 F.alarm(kind, event, {}, f"{name(t, api)}: source transaction {shown(t['source_tx'])}: {stands([t])}, reviewed {x['reviewed']}", t)
-                F.alarms[-1].no_facts = kind in HAS_FACTS
+                F.alarms[-1].no_facts, F.alarms[-1].earlier = kind in HAS_FACTS, True
     # the deposits not read in full. One with an alarm in the file is looked up for that, and stands there only
     unread = dict(F.not_in_full)
     for k, x in entries.items():

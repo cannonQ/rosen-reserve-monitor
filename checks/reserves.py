@@ -47,19 +47,25 @@ payout our own readers looked for and did not find confirmed on chain (if they d
 pending; if the history of its chain could not be read, the asset is not read), one
 whose amount does not cover its fees, or one marked COMPLETED with no payout transaction. The money is in custody.
 Whether it is owed to the sender is not something the chain says, so it is not taken off the balance: it has its own line, with the balance as it would be if owed.
-An asset that is covered only while such money is not owed is never called covered: it is "short if unpaid deposits
-are owed".
+An asset at or above zero that is balanced only while such money is not owed is never called balanced: it is "short if
+unpaid deposits are owed". An asset that is "short, explained" keeps that status when its baseline already counts the
+deposit; what it is short if the deposit is owed is shown beside it.
 
-Statuses, worst first (verdict word of the roll-ups in brackets):
+Statuses, worst first (verdict word of the roll-ups in brackets). These are the values in the files. Where the words shown to a reader
+differ, they are given after "shown as":
     short [short]
     short if unpaid deposits are owed [unresolved]
     not read [not_read]
-    short, explained [short_explained]: short, and a person has recorded the cause as established in the baseline
-        (cause_established is true, not "partly"), and that baseline is itself short by more than dust, and the balance has not
-        fallen below it by more than dust. It is still a shortfall. An asset with deposits taken in and not paid out above dust
-        is never "explained": it stays "short", because such a deposit can hide a new loss
-    covered, pending in flight [in_flight]
-    covered [covered], and nothing bridged [covered, counted on its own]: custody 0 and nothing owed
+    short, explained [short_explained], shown as "balanced, tx fees": the balance is below zero by more than dust, and a person has
+        recorded the cause as established in the baseline (cause_established is true, not "partly"), and that baseline is itself below
+        zero by more than dust, and the balance has not fallen below it by more than dust. The amount is always shown. An asset with
+        deposits taken in and not paid out above dust that its baseline does not already count is not "explained": it stays "short",
+        because such a deposit can hide a new loss. The baseline counts a deposit taken in before the baseline counts from that its entry
+        names in held_counted, or, in an entry from before that field, that was reviewed at least one full day before the day of the
+        acceptance; a review must have found it in custody
+    covered, pending in flight [in_flight], shown as "balanced, transfers in flight"
+    covered [covered], shown as "balanced", or as "balanced, tx fees" when the balance is below zero by no more than dust (within_dust)
+    nothing bridged [covered, counted on its own]: custody 0 and nothing owed
 Dust is 10 units of the coarsest decimal scale the asset has on any chain.
 
 Baseline: a fall beyond dust alarms (BALANCE FELL). A rise beyond dust that nobody has explained alarms too
@@ -126,7 +132,7 @@ refused payouts of dust and allowed events without a trigger, so its rest cannot
 The mark is only as strong as the saved files: with files missing it can be higher, and a loss before the first of them is not seen.
 A file that cannot be used is named and alarms. A live run saves the mark it used beside its replies, and a replay takes it from there.
 The allowance keeps a fall from alarming, and "short, explained" from becoming "short". It changes no other status, it is not
-used when the balance is worse than at the baseline by a whole status (covered then, short now), and it never meets a surplus or a
+used when the balance is worse than at the baseline by a whole status (balanced then, short now), and it never meets a surplus or a
 rise. It is zero, and the report says why, if the lock wallet's history cannot be read, or that of a cold wallet that holds coin
 or held some in an earlier run file with the same baseline. The histories are read before the balances,
 so a payout that is counted is always in the balance; one that confirms in between shows as a fall, and is read again.
@@ -173,13 +179,14 @@ RUNS = ROOT / ".cache/ws3/runs"
 TOKEN_MAP = "reference/tokensMap-public-launch-7.2.0.json"
 ROSEN_ASSETS = "https://app.rosen.tech/api/v1/assets"
 DUST_UNITS = 10
-# True: an asset with no custody at all is not "covered" because the amount owed is small; dust is then not applied
-# and it is short by that amount. False: dust applies there too and it reads "covered, short by dust".
+# True: an asset with no custody at all is not "balanced" because the amount owed is small; dust is then not applied
+# and it is short by that amount. False: dust applies there too and it reads "balanced, tx fees".
 # The operator's decision; set to False on 2026-12-24 (eight assets, one raw unit each, nothing in custody).
 NO_CUSTODY_IS_SHORT = False
 COVERED, IN_FLIGHT, SHORT, NOT_READ = "covered", "covered, pending in flight", "short", "not read"
 UNRESOLVED, NOTHING = "short if unpaid deposits are owed", "nothing bridged"
 SHORT_EXPLAINED = "short, explained"
+TX_FEES = "balanced, tx fees"  # the words shown for SHORT_EXPLAINED, and for a balance below zero by no more than dust
 REASON_WIDTH = 120  # line width of a baseline reason in the closing list of the report; it is wrapped, never cut
 STUCK_AFTER_H = 72
 VALID_H = 24
@@ -1150,7 +1157,7 @@ def refused_beyond_dust(r):
 
 def settle(r, base, mark=None):
     """The status of an asset whose figures were all read, from its balance, the baseline and the deposits not paid out.
-    With such deposits above dust in custody a shortfall is never "explained": they can hide a new loss.
+    With such deposits above dust in custody that the baseline does not already count, a shortfall is not "explained": they can hide a new loss.
     mark: the lowest rest of the earlier runs with this baseline, from read_marks(). A shortfall above it is not "explained"."""
     r["mark"] = mark
     b, d, held = base["assets"].get(r["asset"]), r["dust"], held_back_in_custody(r, base)
@@ -1164,18 +1171,26 @@ def settle(r, base, mark=None):
     # a fall that takes the asset to a worse status is no ordinary running cost, whatever it is made of
     r["status_worse"] = bool(r["fall"]) and WORST_FIRST.index(VERDICTS[r["status"]]) < WORST_FIRST.index(
         VERDICTS[status_at(r, b["balance"], held)[0]])
-    if r["status"] == SHORT and held <= r["dust"] and r["gap"] - r["not_checked"] <= r["dust"] and explained(r, b, d):
+    if r["status"] == SHORT and held_not_in_baseline(r, base) <= r["dust"] and r["gap"] - r["not_checked"] <= r["dust"] and explained(r, b, d):
         r["status"] = SHORT_EXPLAINED
     r["within_dust"] = r["status"] in (COVERED, IN_FLIGHT) and r["status_balance"] < 0
 
 
 def dust_units(r):
-    """How many units of the asset's coarsest scale it is short, rounded up."""
+    """How many units of the asset's coarsest scale its balance is below zero, rounded up."""
     return -(r["status_balance"] // 10 ** (r["D"] - r["S"]))
 
 
+def shown(status, within_dust=False):
+    """The words a reader sees for a status. The statuses themselves are values in the files and do not change."""
+    if status == IN_FLIGHT:
+        return "balanced, transfers in flight"
+    return TX_FEES if status == SHORT_EXPLAINED or within_dust else "balanced" if status == COVERED else status
+
+
 def label(r):
-    return r["status"] + (f", short by dust: {plural(dust_units(r), 'unit')}" if r.get("within_dust") else "")
+    # no units for a coin in flight: they would read as the amount in flight
+    return shown(r["status"], r.get("within_dust")) + (f": {plural(dust_units(r), 'unit')}" if r.get("within_dust") and r["status"] == COVERED else "")
 
 
 def if_owed_line(r, base):
@@ -1523,8 +1538,10 @@ def prices_doc(rows, prices):
 # ---------------------------------------------------------------- baseline and alarms
 
 class Alarm(str):
-    """The text of an alarm, with the chains it is counted under. JSON writes it as plain text."""
+    """The text of an alarm, with the chains it is counted under. JSON writes it as plain text.
+    The others are what the trigger check made it from, for the short sentence on the page (checks/plain.py)."""
     chains = ()
+    about, facts, triggers, more, earlier = None, {}, (), None, False
 
 
 def alarm(line, *chains):
@@ -1563,6 +1580,9 @@ def load_baseline(path):
             good = False
         if not good:
             raise ValueError(f"baseline of {key}: counted_from needs a time not after the acceptance, and a block number or null")
+        held = x.get("held_counted", [])
+        if type(held) is not list or any(type(i) is not int for i in held):
+            raise ValueError(f"baseline of {key}: held_counted is {held!r}; it needs a list of event numbers")
         if key not in last or last[key] != x["balance"]:
             raise ValueError(f"baseline of {key}: the balance {x['balance']} is not the last one in its history "
                              f"({last.get(key)}); it was changed outside --accept-baseline")
@@ -1896,8 +1916,9 @@ def judge(result, unknown, base, snap, rows, previous=None):
                 if r["costs"]:
                     line += f". Since then: {cost_text(r)}"
                 if not fell(r):
-                    line += (f". {'The' if part else 'Running costs explain the fall, but the'} asset was \"{status_at(r, b['balance'], held_back_in_custody(r, base))[0]}\" "
-                             f"at the baseline and is \"{r['status']}\" now")
+                    then = status_at(r, b["balance"], held_back_in_custody(r, base))[0]
+                    line += (f". {'The' if part else 'Running costs explain the fall, but the'} asset was \"{shown(then, then in (COVERED, IN_FLIGHT) and b['balance'] < 0)}\" "
+                             f"at the baseline and is \"{shown(r['status'], r['within_dust'])}\" now")
                 if -change > r["custody"]:
                     line += ". The fall is larger than all custody: look for a bridge wallet missing from wallets.json first"
                 add(line, r["home"])
@@ -1946,6 +1967,33 @@ def held_back_in_custody(r, base):
     return sum(x["amount"] for x in r["held_back"] if deposit_in_custody(x, base) is not False)
 
 
+def held_not_in_baseline(r, base):
+    """The part of held_back_in_custody() that the baseline of the asset does not already count. A loss of what the baseline counts shows as a
+    fall. Any other deposit raises the balance after the baseline and can hide a loss. Which deposits it counts:
+    An entry with "held_counted", which accept_baseline() writes, says so itself: those in that list that a review found in custody, if they
+    were taken in before the time the baseline counts from. The date of the review plays no part.
+    An entry from before that field: a deposit that was taken in before the time the baseline counts from, and that a review found in custody
+    at least one full day before the day of the acceptance. This rule cannot see a deposit that was in flight when the baseline was accepted
+    and was reviewed before it: the baseline took it off the balance, and it is counted here all the same.
+    Whatever is missing or cannot be read counts nothing."""
+    b = base["assets"].get(r["asset"])
+
+    def counted(x):
+        review = base["reviewed_unpaid_events"].get(str(x["id"]), {})
+        try:
+            if b["decimals"] != r["D"] or review["in_custody"] is not True:
+                return False
+            if "held_counted" in b:
+                return type(b["held_counted"]) is list and any(type(i) is int and i == x["id"] for i in b["held_counted"]) and (
+                    seconds(x["since"]) < counted_from(b)[0])
+            return (bool(re.fullmatch(r"\d{4}-\d\d-\d\d", review["reviewed"]))
+                    and seconds(review["reviewed"] + "T00:00:00Z") + 2 * 86400 <= seconds(b["accepted"][:10] + "T00:00:00Z")
+                    and seconds(x["since"]) < counted_from(b)[0])
+        except (AttributeError, KeyError, TypeError, ValueError):  # no baseline, or a part is missing or cannot be read
+            return False
+    return held_back_in_custody(r | {"held_back": [x for x in r["held_back"] if not counted(x)]}, base)
+
+
 def suspects(result, base):
     """Assets worth a second read before their figures are called a difference."""
     out = []
@@ -1978,7 +2026,7 @@ def accept_baseline(path, result, base, keys, reason, snap, accept_shortfall=Fal
         refused = bool(old) and refused_beyond_dust(r)
         if (down or refused or r["balance"] < -r["dust"]) and not accept_shortfall:
             raise ValueError(f"{k}: the balance {text(r['balance'], r['D'])} is " + (f"a fall from {text(old['balance'], old['decimals'])}"
-                             if down else f"one that hides spends: {refused_text(r)}" if refused else "a shortfall") + "; accepting that needs --accept-shortfall")
+                             if down else f"one that hides spends: {refused_text(r)}" if refused else "below zero") + "; accepting that needs --accept-shortfall")
         if refused:
             falls.append(alarm(f"REFUSED SPENDS ACCEPTED {k}: {refused_text(r)}; reason given: {reason}", r["home"]))
         if down:
@@ -1995,6 +2043,7 @@ def accept_baseline(path, result, base, keys, reason, snap, accept_shortfall=Fal
         home = snap["chains"][r["home"]]  # the balance is from this read, which ended before the run did
         base["assets"][k] = (old or {}) | {"balance": r["balance"], "decimals": r["D"], "text": text(r["balance"], r["D"]),
                                            "accepted": when, "counted_from": {"time": home["read_from"], "block": (home.get("at") or {}).get("block")},
+                                           "held_counted": sorted(x["id"] for x in r["held_back"] if deposit_in_custody(x, base) is not False),
                                            "reason": reason, "evidence": None, "cause_established": None}
     write_json(path, base)
     return falls
@@ -2019,7 +2068,7 @@ def worst(verdicts):
 
 def rollup_chain(statuses, read_error=None, within_dust=()):
     """{asset name: status} of the assets native to one chain -> its verdict, counts and names. Every asset is in one
-    count; assets_within_dust says how many of the covered and in-flight ones are short by dust."""
+    count; assets_within_dust says how many of the covered and in-flight ones are below zero by no more than dust."""
     v = {name: "nothing_bridged" if s == NOTHING else VERDICTS[s] for name, s in statuses.items()}
     names = lambda want: sorted(n for n, x in v.items() if x == want)
     out = {"verdict": worst([VERDICTS[s] for s in statuses.values()] + (["not_read"] if read_error else [])), "assets_total": len(v)}
@@ -2130,16 +2179,20 @@ ABOUT = ("custody against what is owed, by home chain. raw is an integer in unit
          "After valid_until (24 hours after the read) a renderer must show every verdict and dollar value as not read. "
          "Verdicts, worst first: short, unresolved (short if deposits taken in and not paid out are owed), not_read, "
          "short_explained, in_flight, covered. "
-         "short_explained: short, a person has recorded the cause as established in the baseline (the asset's baseline.reason), that baseline "
-         "is itself short by more than dust, and the balance is not more than dust below that baseline. It is still a shortfall. After a "
-         "further fall the whole shortfall counts as short, not only the new part. An asset with deposits taken in and not paid out above "
-         "dust is never short_explained: it stays short. "
+         "Words to show for them: covered is \"balanced\", or \"balanced, tx fees\" for an asset with within_dust true; short_explained is \"balanced, tx fees\"; "
+         "covered, pending in flight is \"balanced, transfers in flight\". "
+         "short_explained: the balance is below zero by more than dust, a person has recorded the cause as established in the baseline (the asset's baseline.reason), that baseline "
+         "is itself below zero by more than dust, and the balance is not more than dust below that baseline. After a "
+         "further fall the whole amount counts as short, not only the new part. An asset with deposits taken in and not paid out above "
+         "dust that its baseline does not already count is not short_explained: it stays short. The baseline counts a deposit taken in before the baseline counts from that its entry names in held_counted, "
+         "or, in an entry from before that field, that was reviewed at least one full day before the day of the acceptance; "
+         "a review must have found it in custody. "
          "assets_short counts the assets that are short and not short_explained; assets_short_explained counts the others. "
          "Assets with nothing bridged have the verdict covered and are counted in assets_nothing_bridged, not in assets_covered. "
          "A fall of the balance after ordinary payouts is expected on coin assets, because the reserve pays running costs that no user "
          "is charged for in that coin. running_costs measures them from the payout transactions since the baseline, with a ceiling for each: "
-         "fall, measured, allowed, used and not_explained. A fall alarms for what the allowance leaves over. The allowance never turns a "
-         "shortfall into covered: at most the asset stays short_explained. It is null for tokens, which have none. When status there is \"not read\" "
+         "fall, measured, allowed, used and not_explained. A fall alarms for what the allowance leaves over. The allowance never turns the "
+         "verdict into covered: at most the asset stays short_explained. It is null for tokens, which have none. When status there is \"not read\" "
          "nothing is allowed for, and it alarms; refused then still has the spends that are refused in any case. "
          "running_costs.text is the whole line, ready to print. running_costs.rest is what the allowance leaves of the "
          "change since the baseline, negative when more came in; mark is the lowest rest that held "
@@ -2151,7 +2204,7 @@ ABOUT = ("custody against what is owed, by home chain. raw is an integer in unit
          "the monitor's own table, read from the Ergo chain, and agrees with the Rosen event list. "
          "Dollar values: for value in custody read bridge.custody_value, chains.<chain>.custody_value and, per asset in native_assets, "
          "custody_value; owed_value (circulating plus pending) and shortfall_value sit beside them. In each, text is ready to print and usd is "
-         "a decimal string, or null when it is not priced or not read, as text says: null is not zero. shortfall_value adds up the short assets only, explained or not, "
+         "a decimal string, or null when it is not priced or not read, as text says: null is not zero. shortfall_value adds up the assets that are short or short_explained, "
          "surpluses of other assets are not set against it. shortfall_explained_value is the part of it from assets that are short_explained, "
          "shortfall_unexplained_value the part from assets that are short. An unresolved asset is not in it: what it would be short by, if its unpaid "
          "deposits are owed, is in balance_if_owed_value and unresolved_balance_if_owed_value (signed, negative is short). A total leaves out the assets in its "
@@ -2247,10 +2300,10 @@ def value_line(what, t):
     """One line of dollar totals, with the assets each leaves out."""
     missing = t["custody_value"]["assets_unpriced_nonzero_names"] + t["owed_value"]["assets_unpriced_nonzero_names"]
     unread = t["custody_value"]["assets_not_read_names"]
-    line = f"value {what:14} in custody {t['custody_value']['text']}, owed {t['owed_value']['text']}, short {t['shortfall_value']['text']}"
     explained_part = t["shortfall_explained_value"]
-    if explained_part["assets_counted"] or explained_part["assets_unpriced"]:
-        line += f", of which with the cause established {explained_part['text']}"
+    fees = bool(explained_part["assets_counted"] or explained_part["assets_unpriced"])  # then the total is not all short
+    line = f"value {what:14} in custody {t['custody_value']['text']}, owed {t['owed_value']['text']}, " + (
+        f"below what is owed: {t['shortfall_value']['text']}, of which \"{TX_FEES}\" {explained_part['text']}" if fees else f"short {t['shortfall_value']['text']}")
     if t["unresolved_balance_if_owed_value"]["assets_counted"]:
         line += f"; not in short: balance {t['unresolved_balance_if_owed_value']['text']} if unpaid deposits are owed"
     return line + (f"; left out, no price: {', '.join(sorted(set(missing)))}" if missing else "") + (
@@ -2268,14 +2321,14 @@ def value_lines(result, prices):
 
     def short_line(what, t):
         n = t["assets_unpriced"]
-        return what + (f"; {plural(n, 'short asset')} {'has' if n == 1 else 'have'} no price and {'is' if n == 1 else 'are'} not in it" if n else "") + left_out
+        return what + (f"; {plural(n, 'such asset')} {'has' if n == 1 else 'have'} no price and {'is' if n == 1 else 'are'} not in it" if n else "") + left_out
     L += [f"dollar values {value_basis(rows, prices)}", f"total value in custody: {custody['text']}{left_out}", f"total owed: {owed['text']}{left_out}",
           f"of which in the fee wallets (ownership inferred): {fees['text']}",
-          short_line(f"total shortfall value: {short['text']}, short assets only, no surplus set against it", short),
-          short_line(f"of which with the cause established: {whole['shortfall_explained_value']['text']}", whole["shortfall_explained_value"]),
-          short_line(f"of which without: {whole['shortfall_unexplained_value']['text']}", whole["shortfall_unexplained_value"])]
+          short_line(f"total below what is owed: {short['text']}, only assets below it by more than dust, no surplus set against it", short),
+          short_line(f"of which \"{TX_FEES}\" (more than dust): {whole['shortfall_explained_value']['text']}", whole["shortfall_explained_value"]),
+          short_line(f"of which short: {whole['shortfall_unexplained_value']['text']}", whole["shortfall_unexplained_value"])]
     if if_owed["assets_counted"] or if_owed["assets_unpriced"]:
-        L.append(f"not in the shortfall: {', '.join(r['asset'] for r in rows if r['status'] == UNRESOLVED)}, balance {if_owed['text']} if unpaid deposits are owed")
+        L.append(f"not in the total below what is owed: {', '.join(r['asset'] for r in rows if r['status'] == UNRESOLVED)}, balance {if_owed['text']} if unpaid deposits are owed")
     held = [r for r in rows if r.get("retired_wrapped") and r["status"] != NOT_READ]
     if held:
         where = " and ".join(sorted({c.capitalize() for r in held for c in r["retired_wrapped"]}))
@@ -2298,8 +2351,8 @@ def value_lines(result, prices):
 
 
 def explained_line(key, r, b):
-    """The shortfall and the whole written reason, on as many lines as it takes: a cut could drop what qualifies it."""
-    line = f"SHORT, EXPLAINED {key}: {text(-r['status_balance'], r['D'])}, cause: {b['reason'].strip()} (from {shown_path(BASELINE)})"
+    """The amount and the whole written reason, on as many lines as it takes: a cut could drop what qualifies it."""
+    line = f"{TX_FEES.upper()} {key}: {text(-r['status_balance'], r['D'])}, cause: {b['reason'].strip()} (from {shown_path(BASELINE)})"
     if r["fall_allowed"]:
         line += f" Of it, {text(r['fall_allowed'], r['D'])} is measured running cost of payouts since the baseline of {b['accepted']}."
     return "\n".join(textwrap.wrap(line, REASON_WIDTH, subsequent_indent="    ", break_long_words=False, break_on_hyphens=False))
@@ -2361,8 +2414,8 @@ def report_lines(result, base, snap, alarms, notes, meta):
     n = lambda s: sum(1 for r in result.values() if r["status"] == s)
     tied = [r for r in result.values() if ties(r) and all(ties(r).values())]
     small = sum(bool(r.get("within_dust")) for r in result.values())
-    L += [f"{len(result)} assets: {n(COVERED)} covered, {n(IN_FLIGHT)} covered with transfers in flight, {small} of these short by dust; "
-          f"{n(NOTHING)} with nothing bridged, {n(SHORT)} short, {n(SHORT_EXPLAINED)} short with the cause established, {n(UNRESOLVED)} short if unpaid deposits are owed, {n(NOT_READ)} not read",
+    L += [f"{len(result)} assets: {n(COVERED)} balanced, {n(IN_FLIGHT)} balanced with transfers in flight, {small} of these \"{TX_FEES}\"; "
+          f"{n(NOTHING)} with nothing bridged, {n(SHORT)} short, {plural(n(SHORT_EXPLAINED), 'other')} \"{TX_FEES}\", {n(UNRESOLVED)} short if unpaid deposits are owed, {n(NOT_READ)} not read",
           f"{len(tied)} of {len(result)} agree with the Rosen API on both custody and circulating, at its precision", ""]
     L += value_lines(result, prices)
     L += [f"SHORT {k}: {text(-r['status_balance'], r['D'])}" for k, r in sorted(result.items()) if r["status"] == SHORT]
@@ -2575,7 +2628,7 @@ def main(argv=None):
         if args.accept_baseline and base["assets"] and not args.asset:
             ap.error("--accept-baseline needs at least one --asset: a baseline exists")
         return tie_out(args, wallets, assets, by_token, base)
-    except Exception as e:  # whatever it was, nothing can be called covered
+    except Exception as e:  # whatever it was, nothing can be called balanced
         return failed(error_text(e)[:600], assets, args.replay)
 
 

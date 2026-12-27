@@ -14,7 +14,7 @@
     --rule: #22211e;
     --rule-soft: #ccc7ba;
 
-    /* 6 Verdict Colors */
+    /* Verdict colours. No rule uses the two named short-exp: a coin off by tx fees looks like any balanced one. */
     --c-short: #9b1c1c;
     --bg-short: #fdf2f2;
     --c-unresolved: #9a3412;
@@ -185,13 +185,12 @@
   }
   .passport-card:hover { outline: 2px solid var(--ink); outline-offset: 2px; transform: translateY(-1px); }
 
-  /* 6 distinct frame styles */
+  /* 5 distinct frame styles: the two balanced states share one */
   .v-short { border: 3px solid var(--c-short); background: var(--bg-short); box-shadow: none; }
   .v-unresolved { border: 3px double var(--c-unresolved); background: var(--bg-unresolved); }
   .v-not_read { border: 2px dashed var(--c-not-read); background: var(--bg-not-read); box-shadow: none; }
-  .v-short_explained { border: 2px solid var(--c-short-exp); background: var(--bg-short-exp); }
   .v-in_flight { border: 2px solid var(--c-in-flight); background: var(--bg-in-flight); }
-  .v-covered { border: 1.5px solid var(--rule); background: var(--paper); }
+  .v-short_explained, .v-covered { border: 1.5px solid var(--rule); background: var(--paper); }
 
   .card-top {
     display: flex;
@@ -210,7 +209,9 @@
     font-size: 13px;
     color: #fff;
     border: 1.5px solid var(--ink);
+    forced-color-adjust: none;
   }
+  .medallion svg { display: block; width: 100%; height: 100%; border-radius: 50%; }
   .card-name { font-size: 17px; font-weight: 700; margin: 0; line-height: 1.15; }
   .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
@@ -236,9 +237,8 @@
   .stamp.s-short { background: var(--c-short); color: var(--on-short); border-color: var(--c-short); }
   .stamp.s-unresolved { color: var(--c-unresolved); border-style: double; border-width: 3px; background: var(--paper); }
   .stamp.s-not_read { color: var(--c-not-read); border-style: dashed; background: var(--paper); }
-  .stamp.s-short_explained { color: var(--c-short-exp); background: var(--paper); }
   .stamp.s-in_flight { color: var(--c-in-flight); background: var(--paper); }
-  .stamp.s-covered { color: var(--c-covered); background: var(--bg-covered); }
+  .stamp.s-short_explained, .stamp.s-covered { color: var(--c-covered); background: var(--bg-covered); }
 
   .card-metrics {
     padding: 8px 12px 4px;
@@ -310,6 +310,29 @@
   .bar-seg::before { content: ""; width: 0; height: 100%; }
   .bar-seg > span { flex: none; }
   .bar-seg:last-child { border-right: none; }
+  /* High contrast mode must not repaint what is told by its colour. */
+  .bar-row, .leg-swatch { forced-color-adjust: none; }
+  /* The bar of where the coins sit. A block takes the width of the segment above it, so it has the same padding and border.
+     The light ground shows between two blocks, in light and dark. */
+  .bar-sit { background: #fffdf8; }
+  .bar-block { position: relative; height: 100%; padding: 0 4px; border-right: 1px solid transparent; overflow: hidden; }
+  .bar-block:last-child { border-right: none; }
+  .bar-fill { position: absolute; inset: 0 2px 0 0; display: flex; background: var(--bg-not-read); }
+  .bar-block:last-child > .bar-fill { right: 0; }
+  .bar-fill > .bar-seg { padding: 0; min-width: min(3px, 25%); }
+  .bar-fill > .bar-seg > span { padding: 0 4px; }
+  /* No figure: nothing issued, or with a dashed edge not read. */
+  .bar-none { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; justify-content: center; overflow: hidden; font-size: 11px; white-space: nowrap; background: repeating-linear-gradient(135deg, var(--bg-not-read) 0 4px, var(--rule-soft) 4px 6px); color: var(--c-not-read); }
+  .bar-none::before { content: ""; width: 0; height: 100%; }
+  .bar-none > span { flex: none; padding: 0 4px; background: var(--bg-not-read); }
+  .bar-none.unread { border: 2px dashed var(--c-not-read); }
+  .sit-more { margin: 0 0 14px; font-size: 13px; }
+  .sit-more summary { cursor: pointer; margin-top: 6px; }
+  .sit-more summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .sit-more table.stack { table-layout: auto; font-size: 12px; }
+  .sit-more td .mono { white-space: nowrap; }
+  .sit-more tbody tr:last-child { font-weight: 700; }
+  @media (min-width: 901px) { .sit-more tbody tr:last-child td { border-top: 2px solid var(--rule); } }
   .bar-legend {
     display: flex;
     flex-wrap: wrap;
@@ -358,13 +381,58 @@
     margin: 12px 0;
     font-size: 13px;
   }
+  .alarm-box summary { cursor: pointer; }
+  .alarm-box summary:focus-visible, .alarm-box a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .alarm-box a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  .fold-hint { text-decoration: underline; text-underline-offset: 2px; }
+  details[open] > summary > .when-shut, details:not([open]) > summary > .when-open { display: none; }
+
+  /* Tables that wrap inside the page. On a narrow screen each row becomes a block with a label before each value. */
+  table.stack { table-layout: fixed; overflow-wrap: anywhere; }
+  table.stack th, table.stack td, .hist details .stack td { vertical-align: top; white-space: normal; }
+  table.alarm-table { font-size: 12px; margin-top: 10px; }
+  table.alarm-table th { font-size: 11px; }
+  table.alarm-table tr.has-full > td { border-bottom: 0; padding-bottom: 2px; }
+  table.alarm-table tr.full > td { padding-top: 0; }
+  .alarm-table .role, .alarm-table summary { color: var(--muted); }
+  .alarm-table .tx + .tx { margin-top: 5px; }
+  .alarm-table .full-text { margin: 4px 0 6px; }
+  @media (min-width: 901px) {
+    .alarm-table th:nth-child(1) { width: 14%; }
+    .alarm-table th:nth-child(2) { width: 10%; }
+    .alarm-table th:nth-child(3) { width: 10%; }
+    .alarm-table th:nth-child(4) { width: 25%; }
+    .alarm-table th:nth-child(5) { width: 11%; }
+    .alarm-table th:nth-child(6) { width: 15%; }
+    .alarm-table th:nth-child(7) { width: 15%; }
+  }
+  @media (max-width: 900px) {
+    table.stack, .stack tbody, .stack tr, .stack td { display: block; }
+    .stack thead { display: none; }
+    table.stack tr { border-bottom: 1px solid var(--rule-soft); padding: 6px 0; }
+    table.stack tr.has-full { border-bottom: 0; padding-bottom: 0; }
+    table.stack tr.full { padding-top: 0; }
+    table.stack td { position: relative; border-bottom: 0; padding: 2px 0 2px 104px; }
+    table.stack td::before { content: attr(data-label); position: absolute; left: 0; width: 98px; color: var(--muted); }
+    table.stack tr.full > td { padding-left: 0; }
+    table.stack tr.full > td::before { content: none; }
+  }
+
+  /* The table of where the coins sit has longer labels. */
+  @media (max-width: 900px) {
+    .sit-more table.stack td { padding-left: 150px; }
+    .sit-more table.stack td::before { width: 144px; text-align: left; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  }
+
   .cause-box {
-    border-left: 3px solid var(--c-short-exp);
-    background: var(--bg-short-exp);
+    border-left: 3px solid var(--muted);
+    background: var(--paper);
     padding: 8px 10px;
     margin: 8px 0;
     font-size: 13px;
   }
+  .cause-box a { color: inherit; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+  .cause-box a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
   .split-bar { display: flex; height: 18px; border: 1.5px solid var(--rule); margin: 6px 0; }
   .hidden { display: none !important; }
 
@@ -399,9 +467,8 @@
   .hist .s-fill-short { fill: var(--c-short); background: var(--c-short); }
   .hist .s-fill-unresolved { fill: var(--c-unresolved); background: var(--c-unresolved); }
   .hist .s-fill-not_read { fill: var(--c-not-read); background: var(--c-not-read); }
-  .hist .s-fill-short_explained { fill: var(--c-short-exp); background: var(--c-short-exp); }
   .hist .s-fill-in_flight { fill: var(--c-in-flight); background: var(--c-in-flight); }
-  .hist .s-fill-covered { fill: var(--c-covered); background: var(--c-covered); }
+  .hist .s-fill-short_explained, .hist .s-fill-covered { fill: var(--c-covered); background: var(--c-covered); }
   .hist .s-fill-none { fill: var(--rule-soft); background: var(--rule-soft); }
 
   @media print {
@@ -409,6 +476,9 @@
     .toolbar { display: none !important; }
     .sheet { border: 2px solid #000; box-shadow: none; max-width: none; }
     .stamp.s-short { background: #000; color: #fff; }
+    /* A browser may leave backgrounds out of a print. A white logo needs the colour behind it. */
+    .medallion, .bar-seg, .leg-swatch { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .bar-sit, .bar-fill, .bar-none { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 </style>
 </head>
@@ -426,7 +496,51 @@
 </footer>
 
 <script>
-// Chain colours, taken by chains[].order (never keyed to chain names).
+// Where the papers of the monitor's own repository are read. A copy of the monitor kept elsewhere changes the address here, and in check 4f.
+const REPO_FILES = "https://github.com/cannonQ/rosen-reserve-monitor/blob/main/";
+// The only path that is put behind it: a T-chart in the folder reference.
+const CHART_PATH = /^reference\/[a-z0-9-]+-tchart\.md$/;
+
+// The chains this page knows, by their key: the chain's colour, the text colour that reads on it, and its logo.
+// Bitcoin and Bitcoin Runes share one orange. Their logos tell them apart.
+// The logos belong to their projects. They are here only to name the chains, and do not mean any project endorses this page.
+// All nine drawings come from the network icons of Rosen Bridge's own app, each file named after the chain's key (read 2026-12-27):
+//   github.com/rosen-bridge/ui, folder packages/icons/src/networks, commit a7a8adb02829af62472549166ced0606908d8a91.
+//   MIT License, Copyright (c) 2025 Rosen Bridge. The shapes are redrawn to the minimum, in white on a round disc.
+// The disc colours are Rosen's too, but for three that are this page's own: Bitcoin Runes is orange (Rosen's is black),
+// Doge is grey (Rosen's is #c2a633) and Handshake is purple (Rosen's is black).
+// The MIT licence:
+//   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation
+//   files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy,
+//   modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
+//   Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice
+//   shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY
+//   OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+//   PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+//   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR
+//   THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+const CHAIN_LOOKS = {
+  "ergo": { color: "#ff5537", text: "#161614", logo: "#ffffff", view: "0 0 24 24",
+    mark: '<path fill-rule="evenodd" d="M17.2 7.04H9.98L14.48 11.83L9.86 16.92H17.2V19.17H6.84V16.92L11.46 11.83L6.84 7.04V4.85H17.2V7.04Z"/>' },
+  "cardano": { color: "#0033ad", text: "#ffffff", logo: "#ffffff", view: "0 0 24 24",
+    mark: '<circle cx="2.34" cy="12.04" r="0.44"/><circle cx="19.66" cy="7.6" r="0.56"/><circle cx="16.81" cy="9.25" r="0.8"/><circle cx="15.26" cy="12.01" r="1.36"/><circle cx="16.87" cy="3.61" r="0.44"/><circle cx="15.61" cy="5.82" r="0.68"/><circle cx="13.64" cy="9.23" r="1.36"/><circle cx="12.02" cy="3.21" r="0.56"/><circle cx="12.03" cy="6.51" r="0.8"/><circle cx="10.43" cy="9.23" r="1.37"/><circle cx="8.83" cy="12.03" r="1.37"/><circle cx="8.45" cy="5.83" r="0.68"/><circle cx="7.18" cy="3.63" r="0.44"/><circle cx="4.4" cy="7.63" r="0.56"/><circle cx="4.43" cy="16.44" r="0.56"/><circle cx="4.89" cy="12.04" r="0.68"/><circle cx="7.26" cy="9.28" r="0.8"/><circle cx="7.28" cy="14.79" r="0.8"/><circle cx="7.21" cy="20.43" r="0.44"/><circle cx="8.48" cy="18.23" r="0.68"/><circle cx="10.44" cy="14.81" r="1.37"/><circle cx="12.01" cy="20.83" r="0.56"/><circle cx="12" cy="17.54" r="0.8"/><circle cx="13.66" cy="14.81" r="1.37"/><circle cx="15.64" cy="18.21" r="0.68"/><circle cx="16.91" cy="20.41" r="0.44"/><circle cx="16.82" cy="14.77" r="0.8"/><circle cx="19.2" cy="12.01" r="0.68"/><circle cx="19.68" cy="16.41" r="0.56"/><circle cx="21.74" cy="12" r="0.44"/>' },
+  "bitcoin": { color: "#f7931a", text: "#161614", logo: "#ffffff", view: "0 0 24 24",
+    mark: '<path fill-rule="evenodd" d="M17.74 10.15H17.74C17.55 11.41 16.85 12.03 15.91 12.24C17.19 12.91 17.85 13.93 17.23 15.7C16.46 17.91 14.62 18.09 12.19 17.63L11.6 20L10.17 19.64L10.76 17.31C10.39 17.21 10.01 17.12 9.62 17.01L9.03 19.36L7.61 19L8.2 16.63C7.86 16.55 7.53 16.45 7.18 16.37L5.32 15.9L6.03 14.27C6.03 14.27 7.08 14.55 7.07 14.53C7.47 14.63 7.65 14.37 7.72 14.19L8.66 10.45C8.71 10.46 8.76 10.47 8.81 10.49C8.75 10.46 8.7 10.45 8.66 10.44L9.32 7.77C9.34 7.46 9.24 7.08 8.66 6.94C8.68 6.92 7.62 6.68 7.62 6.68L8 5.15L9.97 5.65L9.97 5.65C10.27 5.73 10.57 5.8 10.88 5.87L11.47 3.52L12.89 3.88L12.32 6.18C12.7 6.26 13.09 6.35 13.46 6.45L14.03 4.16L15.46 4.52L14.88 6.86C16.68 7.48 18 8.42 17.74 10.15H17.74ZM11.93 7.86L11.22 10.71C12.03 10.91 14.51 11.73 14.92 10.12C15.34 8.44 12.74 8.06 11.93 7.86H11.93ZM10.87 12.15L10.08 15.29C11.05 15.53 14.03 16.49 14.47 14.72C14.94 12.87 11.83 12.39 10.87 12.15Z"/>' },
+  "bitcoin-runes": { color: "#f7931a", text: "#161614", logo: "#ffffff", view: "0 0 24 24",
+    mark: '<path fill-rule="evenodd" d="M17.78 18.93C17.22 18.93 16.67 18.93 16.11 18.93C16.05 18.93 16.01 18.91 15.98 18.85C15.34 17.86 14.7 16.87 14.06 15.88C13.62 15.21 13.19 14.54 12.76 13.87C12.74 13.85 12.73 13.82 12.7 13.78V18.92H11.24V13.69L11.22 13.69C11.05 13.95 10.88 14.22 10.72 14.48C9.79 15.94 8.87 17.4 7.94 18.86C7.92 18.89 7.88 18.92 7.85 18.92C7.28 18.93 6.72 18.93 6.15 18.93C6.15 18.93 6.14 18.92 6.13 18.92C6.14 18.9 6.15 18.87 6.16 18.85C6.81 17.87 7.45 16.89 8.1 15.9C8.14 15.84 8.14 15.8 8.11 15.74C7.47 14.57 6.84 13.39 6.21 12.22C6.15 12.1 6.15 11.98 6.21 11.86C6.9 10.55 7.6 9.23 8.3 7.91C8.33 7.86 8.31 7.82 8.28 7.78C7.71 6.97 7.15 6.16 6.59 5.34C6.53 5.26 6.47 5.17 6.4 5.08H6.51C7.08 5.08 7.64 5.08 8.2 5.07C8.27 5.07 8.3 5.09 8.34 5.15C9.28 6.58 10.22 8.02 11.15 9.45C11.18 9.48 11.2 9.51 11.24 9.54V5.08H12.69V9.58C12.69 9.58 12.7 9.58 12.71 9.58C12.72 9.56 12.74 9.54 12.76 9.51C13.7 8.06 14.65 6.61 15.6 5.16C15.64 5.09 15.68 5.07 15.76 5.07C16.31 5.08 16.87 5.08 17.42 5.08H17.54C17.43 5.24 17.33 5.39 17.22 5.53C16.7 6.28 16.17 7.04 15.65 7.79C15.61 7.84 15.61 7.87 15.64 7.93C16.34 9.24 17.03 10.55 17.73 11.87C17.78 11.98 17.78 12.1 17.73 12.21C17.2 13.19 16.67 14.17 16.15 15.14C16.03 15.35 15.92 15.56 15.81 15.77C15.79 15.81 15.79 15.84 15.81 15.88C16.44 16.8 17.06 17.72 17.68 18.64C17.74 18.73 17.8 18.82 17.87 18.92C17.83 18.93 17.8 18.93 17.78 18.93L17.78 18.93ZM9.44 9.54C9.34 9.4 9.25 9.26 9.15 9.12C9.13 9.14 9.13 9.15 9.12 9.16C8.64 10.09 8.17 11.02 7.69 11.96C7.66 12.02 7.67 12.07 7.7 12.13C7.91 12.53 8.12 12.93 8.34 13.33C8.55 13.74 8.77 14.14 8.99 14.55C9.01 14.53 9.02 14.51 9.03 14.5C9.65 13.59 10.28 12.68 10.9 11.78C10.94 11.72 10.93 11.69 10.9 11.64C10.41 10.94 9.93 10.24 9.44 9.54V9.54ZM16.23 11.94C15.83 11.17 15.42 10.4 15.02 9.63C14.93 9.45 14.83 9.27 14.74 9.08C14.72 9.1 14.71 9.11 14.7 9.12C14.13 9.95 13.56 10.79 12.98 11.62C12.95 11.67 12.97 11.69 12.99 11.73C13.54 12.53 14.09 13.33 14.64 14.12C14.74 14.26 14.84 14.41 14.94 14.55C14.96 14.53 14.97 14.51 14.98 14.49C15.4 13.71 15.81 12.92 16.23 12.14C16.27 12.07 16.27 12.01 16.23 11.94V11.94Z"/>' },
+  "ethereum": { color: "#8c8ceb", text: "#161614", logo: "#ffffff", view: "0 0 24 24",
+    mark: '<path fill-rule="evenodd" d="M12 2.61L17.76 12.17L12 15.58L6.23 12.17L12 2.61ZM12 21.39L6.23 13.27L12 16.67L17.77 13.27L12 21.39Z"/>' },
+  "binance": { color: "#f0b90b", text: "#161614", logo: "#ffffff", view: "0 0 24 24",
+    mark: '<path fill-rule="evenodd" d="M19.73 7.45V9.5L17.98 10.53V8.48L16.24 7.45L17.98 6.42L19.73 7.45V7.45ZM12 2.9L16.74 5.69L14.99 6.72L12 4.95L9.01 6.72L7.26 5.69L12 2.9ZM13.75 7.45L12 8.48L10.25 7.45L12 6.42L13.75 7.45ZM4.26 7.45L6.01 6.42L7.76 7.45L6.01 8.48V10.53L4.26 9.5V7.45ZM7.26 12.73L9.01 13.76V15.81L7.26 14.79V12.73V12.73ZM9.01 19.34L4.27 16.56V10.97L6.01 12L6.02 15.52L9.01 17.28V19.34V19.34ZM13.75 20.07L12 21.1L10.25 20.07V18.02L12 19.05L13.75 18.02V20.07V20.07ZM13.75 16.56L12.01 17.58L10.26 16.56V13.03L7.27 11.27V9.21L9.01 8.18L11.99 9.95L14.99 8.18L16.74 9.21H16.74L16.75 11.27L13.75 13.03V16.56ZM14.99 13.76L16.74 12.73V14.79L14.99 15.81V13.76V13.76ZM19.73 16.56L15 19.34V17.28L17.98 15.52L17.99 12L19.73 10.97V16.56V16.56Z"/>' },
+  "doge": { color: "#757575", text: "#ffffff", logo: "#ffffff", view: "0 0 24 24",
+    mark: '<path fill-rule="evenodd" d="M12.47 18.48H8.13V12.7H6.59V11.29H8.13V5.51H11.86C12.74 5.51 18.58 5.33 18.58 12.1C18.58 18.99 12.47 18.48 12.47 18.48H12.47ZM12.29 7.91H10.57V11.29H13.27V12.7H10.57V16.08H12.37C12.83 16.08 16.17 16.14 16.16 12.15C16.16 8.17 12.93 7.91 12.29 7.91Z"/>' },
+  "firo": { color: "#9b1c2e", text: "#ffffff", logo: "#ffffff", view: "0 0 520 520",
+    mark: '<path d="M207.8,429.7l72.6-137.5h93.4c8.9,0,16.2-7.2,16.2-16.2v-32.5c0-8.9-7.2-16.2-16.2-16.2h-59.1l38.3-72.6 c2.7-5.4,8.3-8.7,14.3-8.7v0h126.4c-11.7-24-27-45.9-45.2-65h-122c-5.9,0-11.4,3.3-14.3,8.7l-72.6,137.5h-93.4 c-8.9,0-16.2,7.2-16.2,16.2v32.5c0,8.9,7.2,16.2,16.2,16.2h59.1l-38.3,72.6c-2.7,5.4-8.3,8.7-14.3,8.7H26 c11.6,24,26.8,45.8,44.9,65h122.6C199.4,438.4,204.9,435.1,207.8,429.7z"/>' },
+  "handshake": { color: "#693afa", text: "#ffffff", logo: "#ffffff", view: "-566.6 -522.2 3133.2 3133.2",
+    mark: '<path d="M1726.6,681.4l-129.8-230.6l251.5,0.1c6.7,0,14.6,4.5,18.2,10.5c4,6.6,24.4,40.3,49,80.7c29.4,48.4,64.5,106.3,84.6,139.3H1726.6zM1261.4,2078c-6.1,10.9-14,10.9-16.6,10.9h-102.8c-54.4,0-117.1-0.1-154.5-0.1l399.6-717.4c10.4-18.5,3.7-42-14.8-52.3c-5.7-3.2-12.1-4.9-18.6-4.9l0,0l-681,0.9l-135.5-234.5h992c0.1,0,0.2,0,0.3,0s0.2,0,0.3,0c0.6,0,1.1-0.2,1.6-0.2c2.2-0.1,4.4-0.4,6.6-0.9c1.6-0.4,3.3-0.9,4.8-1.5c0.8-0.3,1.7-0.7,2.5-1c7.7-3.3,14.1-9.1,18.2-16.5L1727,758.2h270L1261.4,2078zM921.1,2050.7c-8.7-14.3-20-32.9-32.3-53.1c-41.3-68.2-94.2-155.5-100.2-165.1c-2-3.2-2.9-11.1,1.3-18.7c9.6-17.2,190.4-343,234.5-422.4l264.1-0.3L921.1,2050.7zM470.8,1601.8l-131.3-233.2l132.3-248l132.7,229.7C563.3,1428,498.9,1549.1,470.8,1601.8zM294.6,1638.1c-66.8,0-133.3,0-143,0l0,0c-6.5,0-14.4-4.6-18-10.5l-42.7-70.4C60.4,1507,21.5,1442.9,0,1407.5h273.4l129.8,230.6C374.9,1638.1,334.8,1638.1,294.6,1638.1L294.6,1638.1zM738.6,11c6.1-11,14-11,16.5-11h258.3L612.7,717.4c-0.3,0.6-0.5,1.2-0.8,1.9c-0.6,1.2-1.1,2.4-1.6,3.7c-0.4,1.2-0.8,2.4-1.1,3.7s-0.6,2.3-0.8,3.5c-0.2,1.4-0.4,2.8-0.4,4.3c0,0.6-0.2,1.2-0.2,1.9c0,0.5,0.1,0.9,0.2,1.4c0,1.4,0.2,2.8,0.4,4.2c0.1,1.2,0.3,2.3,0.6,3.5c0.3,1.2,0.7,2.4,1.1,3.6c0.4,1.2,0.8,2.3,1.3,3.5s1.1,2.2,1.7,3.2s1.2,2.1,2,3.1c0.7,1,1.5,2,2.4,2.9c0.8,0.9,1.6,1.8,2.5,2.7s1.8,1.5,2.8,2.3c1.1,0.8,2.2,1.6,3.3,2.3c0.4,0.3,0.8,0.6,1.2,0.9s0.9,0.3,1.4,0.6c2,1,4.1,1.9,6.2,2.5c0.8,0.2,1.5,0.5,2.3,0.7c2.8,0.7,5.7,1.1,8.7,1.1c0,0,0,0,0.1,0h0.1h17c0.1,0,0.2,0,0.2,0l0,0l663.9-0.9c17.6,30.5,50.4,88,78.3,136.9c21.4,37.6,39.2,68.6,53.2,93h-988c-0.4,0-0.8,0.1-1.3,0.2c-13.9,0.1-26.6,7.9-33.2,20.1l-163.6,306.6H3.1C120.8,1119.3,730.7,25,738.6,11zM1079.4,39.1l24,39.5c42.1,69.5,101.6,167.6,107.9,177.8c2,3.2,2.9,11.1-1.3,18.7L975.6,697.3l-264,0.3L1079.4,39.1zM1529.1,486.9l131.3,233.3l-133.9,247.5c-16-27.8-35.8-62.6-54.4-95.2c-36.8-64.4-63.6-111.3-78.7-137.5C1422.1,682.8,1497.5,544.5,1529.1,486.9z"/>' }
+};
+
+// Colours for a chain this page has no entry for, taken by chains[].order.
 // They keep clear of the reds, greens and ambers that mean a state.
 const ORDER_PALETTE = [
   "#2563eb", "#7a559c", "#10847a", "#9b1f8a", "#7c3aed",
@@ -441,15 +555,35 @@ function colorForOrder(order) {
   return ORDER_PALETTE[(n - 1) % ORDER_PALETTE.length];
 }
 
-const DEFAULT_WORST_FIRST = ["short", "unresolved", "not_read", "short_explained", "in_flight", "covered"];
+// The page's own entry for a chain key, or null.
+function chainLook(key) {
+  return typeof key === "string" && Object.prototype.hasOwnProperty.call(CHAIN_LOOKS, key) ? CHAIN_LOOKS[key] : null;
+}
 
+// A known chain has its own colour whatever its order. Any other chain is coloured by order.
+function chainColor(c) {
+  const look = chainLook(c.key);
+  return look ? look.color : colorForOrder(c.order);
+}
+
+// The style of an area in the chain's colour that carries text. The text is white unless the chain's entry says otherwise.
+function chainFill(c) {
+  const look = chainLook(c.key);
+  return `background:${chainColor(c)}${look ? `;color:${look.text}` : ""}`;
+}
+
+const DEFAULT_WORST_FIRST = ["short", "unresolved", "not_read", "short_explained", "in_flight", "covered"];
+// The same states in the order the headline and the legends name them: the two balanced ones side by side.
+const SHOWN_ORDER = ["short", "unresolved", "not_read", "in_flight", "short_explained", "covered"];
+
+// The names on the left are the values in the file. The page shows the words on the right.
 const VERDICT_META = {
   short:           { symbol: "▲", label: "SHORT",                            cls: "short",           prose: "short" },
   unresolved:      { symbol: "◆", label: "UNRESOLVED",                       cls: "unresolved",      prose: "unresolved" },
   not_read:        { symbol: "⊘", label: "NOT READ",                         cls: "not_read",        prose: "not read" },
-  short_explained: { symbol: "△", label: "SHORT, EXPLAINED",                 cls: "short_explained", prose: "short with the cause established" },
+  short_explained: { symbol: "≈", label: "BALANCED, TX FEES",                cls: "short_explained", prose: "balanced with tx fees" },
   in_flight:       { symbol: "◩", label: "IN FLIGHT",                        cls: "in_flight",       prose: "in flight" },
-  covered:         { symbol: "●", label: "COVERED",                          cls: "covered",         prose: "covered" }
+  covered:         { symbol: "●", label: "BALANCED",                         cls: "covered",         prose: "balanced" }
 };
 
 function knownVerdict(v) {
@@ -458,6 +592,17 @@ function knownVerdict(v) {
 
 function safeVerdict(v) {
   return knownVerdict(v) ? v : "not_read";
+}
+
+// The state whose words are shown. "covered" with an amount off by tx fees is said in the same words as "short_explained".
+function shownState(v, fees) { return v === "covered" && fees ? "short_explained" : v; }
+
+// The words for an asset's status in the file. Any other status is shown as it stands.
+function statusWords(a) {
+  if (a.status === "covered") return a.within_dust === true ? "balanced, tx fees" : "balanced";
+  if (a.status === "short, explained") return "balanced, tx fees";
+  if (a.status === "covered, pending in flight") return "balanced, transfers in flight";
+  return a.status;
 }
 
 function assetStatusToVerdict(status) {
@@ -503,7 +648,8 @@ function part(html) {
   return html;
 }
 
-function fmtUsd(obj) {
+// "after" is said behind the amount and before the number of assets without a price.
+function fmtUsd(obj, after = "") {
   if (!obj || !hasText(obj.text)) return "—";
   // A whole total only when the file says so in full. Anything else is a partial total.
   const whole = obj.complete === true && obj.is_minimum !== true && obj.assets_unpriced === 0;
@@ -513,17 +659,26 @@ function fmtUsd(obj) {
   const extra = (obj.assets_unpriced && obj.assets_unpriced > 0)
     ? ` <span class="stat-note">(${bdi(obj.assets_unpriced)} unpriced)</span>`
     : "";
-  return `${prefix}<span class="mono">${esc(obj.text)}</span>${suffix}${extra}`;
+  return `${prefix}<span class="mono">${esc(obj.text)}</span>${suffix}${after}${extra}`;
 }
 
 function fmtText(obj) {
   return (obj && hasText(obj.text)) ? `<span class="mono">${esc(obj.text)}</span>` : "Not read";
 }
 
-function renderStamp(verdict, large) {
-  const v = safeVerdict(verdict);
-  const m = VERDICT_META[v];
-  return `<div class="stamp ${large ? "stamp-lg" : ""} s-${m.cls} sans"><span>${m.symbol} ${m.label}</span></div>`;
+// Every amount of a coin or a token passes through here before it is printed. An amount that is exactly zero reads 0.0, whatever
+// the coin's decimals. Any other value is handed back as it came, with every digit. This looks at the text and never makes a number of it.
+// Dollars, percents and counts do not come here.
+const ZERO_AMOUNT = /^\s*[-+\u2212]?(0[0,]*(\.0*)?|\.0+)\s*$/;
+function coinText(v) { return hasText(v) && ZERO_AMOUNT.test(String(v)) ? "0.0" : v; }
+
+// The amount of a coin in a table cell.
+function fmtCoin(obj) { return fmtText(obj && { text: coinText(obj.text) }); }
+
+// The look follows the state, the symbol and the words follow the state as shown.
+function renderStamp(verdict, shown, large) {
+  const m = VERDICT_META[safeVerdict(shown)];
+  return `<div class="stamp ${large ? "stamp-lg" : ""} s-${VERDICT_META[safeVerdict(verdict)].cls} sans"><span>${m.symbol} ${m.label}</span></div>`;
 }
 
 // Preview only when the address query is exactly "?preview".
@@ -557,7 +712,7 @@ const SAMPLE_DATA = {
     "assets_short": 1, "assets_short_explained": 1, "assets_unresolved": 1, "assets_not_read": 1,
     "assets_within_dust": 1, "pending_count": 3,
     "custody_value": {"usd": "3022729.34", "text": "$3,022,729.34", "complete": false, "assets_unpriced": 7},
-    "owed_value": {"usd": "3022552.94", "text": "$3,022,552.94", "complete": false, "assets_unpriced": 7},
+    "owed_value": {"usd": "3022164.94", "text": "$3,022,164.94", "complete": false, "assets_unpriced": 7},
     "shortfall_value": {"usd": "461.40", "text": "$461.40", "complete": true, "assets_unpriced": 0},
     "shortfall_explained_value": {"usd": "243.00", "text": "$243.00", "complete": true, "assets_unpriced": 0},
     "shortfall_unexplained_value": {"usd": "218.40", "text": "$218.40", "complete": true, "assets_unpriced": 0},
@@ -565,22 +720,28 @@ const SAMPLE_DATA = {
     "pending_overdue": {"count": 0, "limit_hours": 72},
     "transfers_completed": 5935,
     "traffic_value_completed": {"usd": "19612575.68", "text": "$19,612,575.68", "complete": true, "assets_unpriced": 0, "is_minimum": true},
-    "alarms_count": 2
+    "alarms_count": 2,
+    "sitting": {"value": {"usd": "3015988.94", "text": "$3,015,988.94", "complete": false, "assets_unpriced": 5}, "by_chain": [{"chain": "alder", "value": {"usd": "802318.20", "text": "$802,318.20"}, "percent": "26.60", "complete": false}, {"chain": "birch", "value": {"usd": "1495185.74", "text": "$1,495,185.74"}, "percent": "49.58", "complete": false}, {"chain": "cedar", "value": {"usd": "458565.00", "text": "$458,565.00"}, "percent": "15.20", "complete": false}, {"chain": "dogwood", "value": {"usd": "0.00", "text": "less than $0.01"}, "percent": "0.00", "complete": false}, {"chain": "elm", "value": {"usd": "0.00", "text": "$0.00"}, "percent": "0.00", "complete": false}, {"chain": "fir", "value": {"usd": "259920.00", "text": "$259,920.00"}, "percent": "8.62", "complete": false}, {"chain": "hawthorn", "value": {"usd": "0.00", "text": "$0.00"}, "percent": "0.00", "complete": false}, {"chain": "juniper", "value": {"usd": "0.00", "text": "$0.00"}, "percent": "0.00", "complete": false}, {"chain": "black-walnut", "value": {"usd": "0.00", "text": "$0.00"}, "percent": "0.00", "complete": false}]}
   },
   "alarms": [
-    {"kind": "BALANCE FELL", "chain": "birch", "asset": "Pebble", "since": "2026-12-24T08:15:00Z", "text": "Pebble on Birch: custody fell 4,200.000000 below what is owed."},
-    {"kind": "NOT READ", "chain": "juniper", "asset": null, "since": "2026-12-24T06:10:00Z", "text": "Juniper could not be read."}
+    {"kind": "BALANCE FELL", "chain": "birch", "asset": "Pebble", "since": "2026-12-24T08:15:00Z", "text": "Pebble on Birch: custody fell 4,200.000000 below what is owed. Last payout: event 90417, 2528ed3db1e3fc412415d421dd2950d0186a2340c45cce41616abb6cc9aeaeac, deposit 09789866e2bbf3c7e5b349994c7d33b7c59b68d23737083879fd02a88e8bae59.",
+     "plain": "Birch holds 4,200 Pebble less than it owes. The last payout before the fall was transaction A, for transfer 90417.", "event": 90417, "route": {"from": "cedar", "to": "birch"},
+     "txs": [{"label": "A", "chain": "birch", "txid": "2528ed3db1e3fc412415d421dd2950d0186a2340c45cce41616abb6cc9aeaeac", "role": "the payout on Birch"},
+     {"label": "B", "chain": "cedar", "txid": "09789866e2bbf3c7e5b349994c7d33b7c59b68d23737083879fd02a88e8bae59", "role": "the deposit on Cedar"}],
+     "reviewed": {"on": "2026-12-24", "reason": "Looked at. The cause is not known yet."}},
+    {"kind": "NOT READ", "chain": "juniper", "asset": null, "since": "2026-12-24T06:10:00Z", "text": "Juniper could not be read.",
+     "plain": "Juniper did not answer, so nothing on it could be checked.", "event": null, "route": null, "txs": [], "reviewed": null}
   ],
   "chains": [
-    {"order":1,"key":"alder","name":"Alder","badge":"A","verdict":"covered","verdict_line":"All 4 assets covered. 1 is short by dust.","assets_total":4,"assets_covered":3,"assets_nothing_bridged":1,"assets_in_flight":0,"assets_short":0,"assets_short_explained":0,"assets_unresolved":0,"assets_not_read":0,"assets_within_dust":1,"custody_value":{"usd":"2099800.74","text":"$2,099,800.74","complete":false,"assets_unpriced":2},"custody_share":{"percent":"69.47"},"owed_value":{"usd":"2099800.74","text":"$2,099,800.74","complete":false,"assets_unpriced":2},"shortfall_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"pending_count":0,"pending_oldest_since":null,"read_error":null,"watchers":{"count":47,"source":"watcher registry on the hub chain"},"traffic":{"deposits":{"count":2630},"withdrawals":{"count":1915},"value_completed":{"usd":"9412300.55","text":"$9,412,300.55","complete":true,"assets_unpriced":0,"is_minimum":true},"bridge_fee_value":{"usd":"51240.10","text":"$51,240.10","complete":true,"assets_unpriced":0,"is_minimum":true},"network_fee_value":{"usd":"3980.42","text":"$3,980.42","complete":true,"assets_unpriced":0,"is_minimum":true},"basis":"at the price on the day of each transfer"},"rewards":{"token":"REWARD","watchers":{"text":"1,610,000.000"},"guards":{"text":"690,000.000"},"watchers_percent":"70.000","guards_percent":"30.000"},"assets":[{"key":"alder:ALD","name":"ALD","decimals":9,"status":"covered","within_dust":false,"custody":{"text":"1,840,250.000000000"},"circulating":{"total":{"text":"1,840,250.000000000"},"by_chain":[{"chain":"birch","amount":{"text":"1,210,000.000000000"},"percent":"65.75"},{"chain":"cedar","amount":{"text":"402,250.000000000"},"percent":"21.86"},{"chain":"fir","amount":{"text":"228,000.000000000"},"percent":"12.39"}]},"pending":{"count":0,"amount":{"text":"0.000000000"},"oldest_since":null},"balance":{"text":"0.000000000"},"balance_if_owed":null,"price":{"usd":"1.14","text":"$1.14","price_time":"2026-12-24T11:58:00Z"},"cause":null,"custody_value":{"usd":"2097885.00","text":"$2,097,885.00","complete":true,"assets_unpriced":0}},{"key":"alder:Moss","name":"Moss","decimals":3,"status":"covered","within_dust":false,"custody":{"text":"73,400.000"},"circulating":{"total":{"text":"73,400.000"},"by_chain":[{"chain":"birch","amount":{"text":"73,400.000"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.000"},"oldest_since":null},"balance":{"text":"0.000"},"balance_if_owed":null,"price":{"usd":"0.0261","text":"$0.0261","price_time":"2026-12-24T11:58:00Z"},"cause":null,"custody_value":{"usd":"1915.74","text":"$1,915.74","complete":true,"assets_unpriced":0}},{"key":"alder:Fern","name":"Fern","decimals":2,"status":"covered","within_dust":true,"custody":{"text":"51,200.00"},"circulating":{"total":{"text":"51,200.01"},"by_chain":[{"chain":"birch","amount":{"text":"51,200.01"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.00"},"oldest_since":null},"balance":{"text":"-0.01"},"balance_if_owed":null,"price":null,"cause":null,"custody_value":null},{"key":"alder:Lichen","name":"Lichen","decimals":0,"status":"nothing bridged","within_dust":false,"custody":{"text":"0"},"circulating":{"total":{"text":"0"},"by_chain":[]},"pending":{"count":0,"amount":{"text":"0"},"oldest_since":null},"balance":{"text":"0"},"balance_if_owed":null,"price":null,"cause":null,"custody_value":null}]},
-    {"order":2,"key":"birch","name":"Birch","badge":"B","verdict":"short","verdict_line":"1 of 5 assets is short by 3.00%. 1 has 2 transfers in flight. 3 are covered.","assets_total":5,"assets_covered":3,"assets_nothing_bridged":0,"assets_in_flight":1,"assets_short":1,"assets_short_explained":0,"assets_unresolved":0,"assets_not_read":0,"assets_within_dust":0,"custody_value":{"usd":"24932.60","text":"$24,932.60","complete":false,"assets_unpriced":3},"custody_share":{"percent":"0.82"},"owed_value":{"usd":"25151.00","text":"$25,151.00","complete":false,"assets_unpriced":3},"shortfall_value":{"usd":"218.40","text":"$218.40","complete":true,"assets_unpriced":0},"pending_count":2,"pending_oldest_since":"2026-12-24T09:41:00Z","read_error":null,"watchers":{"count":39,"source":"watcher registry on the hub chain"},"traffic":{"deposits":{"count":1740},"withdrawals":{"count":2390},"value_completed":{"usd":"6120044.18","text":"$6,120,044.18","complete":true,"assets_unpriced":0,"is_minimum":true},"bridge_fee_value":{"usd":"33870.66","text":"$33,870.66","complete":true,"assets_unpriced":0,"is_minimum":true},"network_fee_value":{"usd":"2410.09","text":"$2,410.09","complete":true,"assets_unpriced":0,"is_minimum":true},"basis":"at the price on the day of each transfer"},"rewards":{"token":"REWARD","watchers":{"text":"1,204,000.000"},"guards":{"text":"516,000.000"},"watchers_percent":"70.000","guards_percent":"30.000"},"assets":[{"key":"birch:BIR","name":"BIR","decimals":6,"status":"covered","within_dust":false,"custody":{"text":"48,300.000000"},"circulating":{"total":{"text":"48,300.000000"},"by_chain":[{"chain":"alder","amount":{"text":"48,300.000000"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.000000"},"oldest_since":null},"balance":{"text":"0.000000"},"balance_if_owed":null,"price":{"usd":"0.37","text":"$0.37","price_time":"2026-12-24T11:58:00Z"},"cause":null,"custody_value":{"usd":"17871.00","text":"$17,871.00","complete":true,"assets_unpriced":0}},{"key":"birch:Pebble","name":"Pebble","decimals":6,"status":"short","within_dust":false,"custody":{"text":"135,800.000000"},"circulating":{"total":{"text":"140,000.000000"},"by_chain":[{"chain":"alder","amount":{"text":"140,000.000000"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.000000"},"oldest_since":null},"balance":{"text":"-4,200.000000"},"balance_if_owed":null,"price":{"usd":"0.052","text":"$0.052","price_time":"2026-12-24T11:58:00Z"},"cause":{"established":false,"text":"Cause not established."},"custody_value":{"usd":"7061.60","text":"$7,061.60","complete":true,"assets_unpriced":0},"shortfall_value":{"usd":"218.40","text":"$218.40","complete":true,"assets_unpriced":0}},{"key":"birch:Acorn","name":"Acorn","decimals":0,"status":"covered, pending in flight","within_dust":false,"custody":{"text":"9,150"},"circulating":{"total":{"text":"9,000"},"by_chain":[{"chain":"alder","amount":{"text":"9,000"},"percent":"100.00"}]},"pending":{"count":2,"amount":{"text":"150"},"oldest_since":"2026-12-24T09:41:00Z"},"balance":{"text":"0"},"balance_if_owed":null,"price":null,"cause":null,"custody_value":null},{"key":"birch:Thistle","name":"Thistle","decimals":6,"status":"covered","within_dust":false,"custody":{"text":"2,000.000000"},"circulating":{"total":{"text":"2,000.000000"},"by_chain":[{"chain":"alder","amount":{"text":"2,000.000000"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.000000"},"oldest_since":null},"balance":{"text":"0.000000"},"balance_if_owed":null,"price":null,"cause":null,"custody_value":null},{"key":"birch:Reed","name":"Reed","decimals":6,"status":"covered","within_dust":false,"custody":{"text":"610.000000"},"circulating":{"total":{"text":"610.000000"},"by_chain":[{"chain":"alder","amount":{"text":"610.000000"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.000000"},"oldest_since":null},"balance":{"text":"0.000000"},"balance_if_owed":null,"price":null,"cause":null,"custody_value":null}]},
-    {"order":3,"key":"cedar","name":"Cedar","badge":"C","verdict":"in_flight","verdict_line":"Covered. 1 deposit has been in flight for 9 hours.","assets_total":1,"assets_covered":0,"assets_nothing_bridged":0,"assets_in_flight":1,"assets_short":0,"assets_short_explained":0,"assets_unresolved":0,"assets_not_read":0,"assets_within_dust":0,"custody_value":{"usd":"308800.00","text":"$308,800.00","complete":true,"assets_unpriced":0},"custody_share":{"percent":"10.22"},"owed_value":{"usd":"308221.00","text":"$308,221.00","complete":true,"assets_unpriced":0},"shortfall_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"pending_count":1,"pending_oldest_since":"2026-12-24T03:02:00Z","read_error":null,"watchers":{"count":41,"source":"watcher registry on the hub chain"},"traffic":{"deposits":{"count":140},"withdrawals":{"count":126},"value_completed":{"usd":"2161600.00","text":"$2,161,600.00","complete":true,"assets_unpriced":0},"bridge_fee_value":{"usd":"12545.00","text":"$12,545.00","complete":true,"assets_unpriced":0},"network_fee_value":{"usd":"386.00","text":"$386.00","complete":true,"assets_unpriced":0},"basis":"at the price on the day of each transfer"},"rewards":{"token":"REWARD","watchers":{"text":"175,000.000"},"guards":{"text":"75,000.000"},"watchers_percent":"70.000","guards_percent":"30.000"},"assets":[{"key":"cedar:CED","name":"CED","decimals":8,"status":"covered, pending in flight","within_dust":false,"custody":{"text":"3.20000000"},"circulating":{"total":{"text":"3.13000002"},"by_chain":[{"chain":"alder","amount":{"text":"1.95000000"},"percent":"62.30"},{"chain":"birch","amount":{"text":"1.18000000"},"percent":"37.70"},{"chain":"dogwood","amount":{"text":"0.00000002"},"percent":"0.00"}]},"pending":{"count":1,"amount":{"text":"0.06400000"},"oldest_since":"2026-12-24T03:02:00Z"},"balance":{"text":"0.00599998"},"balance_if_owed":null,"price":{"usd":"96500","text":"$96500","price_time":"2026-12-24T11:58:00Z"},"cause":null,"custody_value":{"usd":"308800.00","text":"$308,800.00","complete":true,"assets_unpriced":0}}]},
-    {"order":4,"key":"dogwood","name":"Dogwood","badge":"D","verdict":"short_explained","verdict_line":"1 of 2 assets is short by 1,800 DGW. The cause is established: payout network costs.","assets_total":2,"assets_covered":1,"assets_nothing_bridged":0,"assets_in_flight":0,"assets_short":0,"assets_short_explained":1,"assets_unresolved":0,"assets_not_read":0,"assets_within_dust":0,"custody_value":{"usd":"539757.00","text":"$539,757.00","complete":false,"assets_unpriced":1},"custody_share":{"percent":"17.86"},"owed_value":{"usd":"540000.00","text":"$540,000.00","complete":false,"assets_unpriced":1},"shortfall_value":{"usd":"243.00","text":"$243.00","complete":true,"assets_unpriced":0},"pending_count":0,"pending_oldest_since":null,"read_error":null,"watchers":{"count":43,"source":"watcher registry on the hub chain"},"traffic":{"deposits":{"count":960},"withdrawals":{"count":800},"value_completed":{"usd":"1730500.25","text":"$1,730,500.25","complete":true,"assets_unpriced":0,"is_minimum":true},"bridge_fee_value":{"usd":"9120.40","text":"$9,120.40","complete":true,"assets_unpriced":0,"is_minimum":true},"network_fee_value":{"usd":"1422.75","text":"$1,422.75","complete":true,"assets_unpriced":0,"is_minimum":true},"basis":"at the price on the day of each transfer"},"rewards":{"token":"REWARD","watchers":{"text":"602,000.000"},"guards":{"text":"258,000.000"},"watchers_percent":"70.000","guards_percent":"30.000"},"assets":[{"key":"dogwood:DGW","name":"DGW","decimals":6,"status":"short, explained","within_dust":false,"custody":{"text":"3,998,200.000000"},"circulating":{"total":{"text":"4,000,000.000000"},"by_chain":[{"chain":"alder","amount":{"text":"4,000,000.000000"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.000000"},"oldest_since":null},"balance":{"text":"-1,800.000000"},"balance_if_owed":null,"price":{"usd":"0.135","text":"$0.135","price_time":"2026-12-24T11:58:00Z"},"cause":{"established":true,"text":"Each payout on Dogwood takes 2.25 DGW of network cost from the reserve. 800 payouts took 1,800 DGW."},"custody_value":{"usd":"539757.00","text":"$539,757.00","complete":true,"assets_unpriced":0},"shortfall_value":{"usd":"243.00","text":"$243.00","complete":true,"assets_unpriced":0}},{"key":"dogwood:Burr","name":"Burr","decimals":4,"status":"covered","within_dust":false,"custody":{"text":"7,700.0000"},"circulating":{"total":{"text":"7,700.0000"},"by_chain":[{"chain":"alder","amount":{"text":"7,700.0000"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.0000"},"oldest_since":null},"balance":{"text":"0.0000"},"balance_if_owed":null,"price":null,"cause":null,"custody_value":null}]},
-    {"order":5,"key":"elm","name":"Elm","badge":"E","verdict":"unresolved","verdict_line":"Covered on today's figures. Short by 14,000 ELM if one unpaid deposit is still owed.","assets_total":1,"assets_covered":0,"assets_nothing_bridged":0,"assets_in_flight":0,"assets_short":0,"assets_short_explained":0,"assets_unresolved":1,"assets_not_read":0,"assets_within_dust":0,"custody_value":{"usd":"931.00","text":"$931.00","complete":true,"assets_unpriced":0},"custody_share":{"percent":"0.03"},"owed_value":{"usd":"872.20","text":"$872.20","complete":true,"assets_unpriced":0},"shortfall_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"pending_count":0,"pending_oldest_since":null,"read_error":null,"watchers":{"count":22,"source":"watcher registry on the hub chain"},"traffic":{"deposits":{"count":212},"withdrawals":{"count":190},"value_completed":{"usd":"88410.70","text":"$88,410.70","complete":true,"assets_unpriced":0},"bridge_fee_value":{"usd":"512.30","text":"$512.30","complete":true,"assets_unpriced":0},"network_fee_value":{"usd":"61.15","text":"$61.15","complete":true,"assets_unpriced":0},"basis":"at the price on the day of each transfer"},"rewards":{"token":"REWARD","watchers":{"text":"42,000.000"},"guards":{"text":"18,000.000"},"watchers_percent":"70.000","guards_percent":"30.000"},"assets":[{"key":"elm:ELM","name":"ELM","decimals":8,"status":"short if unpaid deposits are owed","within_dust":false,"custody":{"text":"95,000.00000000"},"circulating":{"total":{"text":"89,000.00000000"},"by_chain":[{"chain":"alder","amount":{"text":"89,000.00000000"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.00000000"},"oldest_since":null},"balance":{"text":"6,000.00000000"},"balance_if_owed":{"text":"-14,000.00000000"},"price":{"usd":"0.0098","text":"$0.0098","price_time":"2026-12-24T11:58:00Z"},"cause":{"established":"partly","text":"One deposit of 20,000 ELM is marked complete with no payout found."},"custody_value":{"usd":"931.00","text":"$931.00","complete":true,"assets_unpriced":0}}]},
-    {"order":6,"key":"fir","name":"Fir","badge":"F","verdict":"covered","verdict_line":"Covered.","assets_total":1,"assets_covered":1,"assets_nothing_bridged":0,"assets_in_flight":0,"assets_short":0,"assets_short_explained":0,"assets_unresolved":0,"assets_not_read":0,"assets_within_dust":0,"custody_value":{"usd":"120.00","text":"$120.00","complete":true,"assets_unpriced":0},"custody_share":{"percent":"0.00"},"owed_value":{"usd":"120.00","text":"$120.00","complete":true,"assets_unpriced":0},"shortfall_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"pending_count":0,"pending_oldest_since":null,"read_error":null,"watchers":{"count":18,"source":"watcher registry on the hub chain"},"traffic":{"deposits":{"count":31},"withdrawals":{"count":27},"value_completed":{"usd":"310.00","text":"$310.00","complete":true,"assets_unpriced":0},"bridge_fee_value":{"usd":"9.60","text":"$9.60","complete":true,"assets_unpriced":0},"network_fee_value":{"usd":"0.72","text":"$0.72","complete":true,"assets_unpriced":0},"basis":"at the price on the day of each transfer"},"rewards":{"token":"REWARD","watchers":{"text":"1,400.000"},"guards":{"text":"600.000"},"watchers_percent":"70.000","guards_percent":"30.000"},"assets":[{"key":"fir:FIR","name":"FIR","decimals":8,"status":"covered","within_dust":false,"custody":{"text":"12,000.00000000"},"circulating":{"total":{"text":"12,000.00000000"},"by_chain":[{"chain":"alder","amount":{"text":"12,000.00000000"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.00000000"},"oldest_since":null},"balance":{"text":"0.00000000"},"balance_if_owed":null,"price":{"usd":"0.01","text":"$0.01","price_time":"2026-12-24T11:58:00Z"},"cause":null,"custody_value":{"usd":"120.00","text":"$120.00","complete":true,"assets_unpriced":0}}]},
-    {"order":7,"key":"hawthorn","name":"Hawthorn","badge":"H","verdict":"covered","verdict_line":"Covered.","assets_total":1,"assets_covered":1,"assets_nothing_bridged":0,"assets_in_flight":0,"assets_short":0,"assets_short_explained":0,"assets_unresolved":0,"assets_not_read":0,"assets_within_dust":0,"custody_value":{"usd":"48000.00","text":"$48,000.00","complete":true,"assets_unpriced":0},"custody_share":{"percent":"1.59"},"owed_value":{"usd":"48000.00","text":"$48,000.00","complete":true,"assets_unpriced":0},"shortfall_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"pending_count":0,"pending_oldest_since":null,"read_error":null,"watchers":{"count":19,"source":"watcher registry on the hub chain"},"traffic":{"deposits":{"count":58},"withdrawals":{"count":44},"value_completed":{"usd":"5210.00","text":"$5,210.00","complete":true,"assets_unpriced":0},"bridge_fee_value":{"usd":"88.10","text":"$88.10","complete":true,"assets_unpriced":0},"network_fee_value":{"usd":"4.05","text":"$4.05","complete":true,"assets_unpriced":0},"basis":"at the price on the day of each transfer"},"rewards":{"token":"REWARD","watchers":{"text":"3,500.000"},"guards":{"text":"1,500.000"},"watchers_percent":"70.000","guards_percent":"30.000"},"assets":[{"key":"hawthorn:HAW","name":"HAW","decimals":6,"status":"covered","within_dust":false,"custody":{"text":"2,400,000.000000"},"circulating":{"total":{"text":"2,400,000.000000"},"by_chain":[{"chain":"alder","amount":{"text":"2,400,000.000000"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.000000"},"oldest_since":null},"balance":{"text":"0.000000"},"balance_if_owed":null,"price":{"usd":"0.02","text":"$0.02","price_time":"2026-12-24T11:58:00Z"},"cause":null,"custody_value":{"usd":"48000.00","text":"$48,000.00","complete":true,"assets_unpriced":0}}]},
-    {"order":8,"key":"juniper","name":"Juniper","badge":"J","verdict":"not_read","verdict_line":"Not read. This chain could not be checked.","assets_total":1,"assets_covered":0,"assets_nothing_bridged":0,"assets_in_flight":0,"assets_short":0,"assets_short_explained":0,"assets_unresolved":0,"assets_not_read":1,"assets_within_dust":0,"custody_value":null,"custody_share":null,"owed_value":null,"shortfall_value":null,"pending_count":0,"pending_oldest_since":null,"read_error":"The data source for Juniper has not answered since 06:10 UTC.","watchers":{"count":null,"source":"not read"},"traffic":{"deposits":{"count":93},"withdrawals":{"count":61},"value_completed":{"usd":"41900.00","text":"$41,900.00","complete":true,"assets_unpriced":0},"bridge_fee_value":{"usd":"655.00","text":"$655.00","complete":true,"assets_unpriced":0},"network_fee_value":{"usd":"58.00","text":"$58.00","complete":true,"assets_unpriced":0},"basis":"at the price on the day of each transfer"},"rewards":{"token":"REWARD","watchers":{"text":"21,000.000"},"guards":{"text":"9,000.000"},"watchers_percent":"70.000","guards_percent":"30.000"},"assets":[{"key":"juniper:JUN","name":"JUN","decimals":18,"status":"not read","within_dust":false,"custody":null,"circulating":null,"pending":{"count":0,"amount":{"text":"0.000000000000000000"},"oldest_since":null},"balance":null,"balance_if_owed":null,"price":null,"cause":null,"custody_value":null}]},
-    {"order":9,"key":"black-walnut","name":"Black Walnut","badge":"BW","verdict":"covered","verdict_line":"Covered.","assets_total":1,"assets_covered":1,"assets_nothing_bridged":0,"assets_in_flight":0,"assets_short":0,"assets_short_explained":0,"assets_unresolved":0,"assets_not_read":0,"assets_within_dust":0,"custody_value":{"usd":"388.00","text":"$388.00","complete":true,"assets_unpriced":0},"custody_share":{"percent":"0.01"},"owed_value":{"usd":"388.00","text":"$388.00","complete":true,"assets_unpriced":0},"shortfall_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"pending_count":0,"pending_oldest_since":null,"read_error":null,"watchers":{"count":23,"source":"watcher registry on the hub chain"},"traffic":{"deposits":{"count":71},"withdrawals":{"count":52},"value_completed":{"usd":"52300.00","text":"$52,300.00","complete":true,"assets_unpriced":0},"bridge_fee_value":{"usd":"701.00","text":"$701.00","complete":true,"assets_unpriced":0},"network_fee_value":{"usd":"214.00","text":"$214.00","complete":true,"assets_unpriced":0},"basis":"at the price on the day of each transfer"},"rewards":{"token":"REWARD","watchers":{"text":"28,000.000"},"guards":{"text":"12,000.000"},"watchers_percent":"70.000","guards_percent":"30.000"},"assets":[{"key":"black-walnut:BWN","name":"BWN","decimals":18,"status":"covered","within_dust":false,"custody":{"text":"3.100000000000000000"},"circulating":{"total":{"text":"3.100000000000000000"},"by_chain":[{"chain":"alder","amount":{"text":"3.100000000000000000"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.000000000000000000"},"oldest_since":null},"balance":{"text":"0.000000000000000000"},"balance_if_owed":null,"price":{"usd":"125.16","text":"$125.16","price_time":"2026-12-24T11:58:00Z"},"cause":null,"custody_value":{"usd":"388.00","text":"$388.00","complete":true,"assets_unpriced":0}}]}
+    {"order":1,"key":"alder","name":"Alder","badge":"A","verdict":"covered","verdict_line":"3 of 4 assets are balanced. Balanced once tx fees are counted: 1. Nothing bridged: 1.","assets_total":4,"assets_covered":3,"assets_nothing_bridged":1,"assets_in_flight":0,"assets_short":0,"assets_short_explained":0,"assets_unresolved":0,"assets_not_read":0,"assets_within_dust":1,"assets_short_names":[],"assets_short_explained_names":[],"assets_unresolved_names":[],"assets_in_flight_names":[],"assets_not_read_names":[],"custody_value":{"usd":"2099800.74","text":"$2,099,800.74","complete":false,"assets_unpriced":2},"custody_coin":{"name":"ALD","text":"1,840,250.000000000"},"custody_share":{"percent":"69.47"},"owed_value":{"usd":"2099800.74","text":"$2,099,800.74","complete":false,"assets_unpriced":2},"shortfall_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"shortfall_explained_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"shortfall_unexplained_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"pending_count":0,"pending_oldest_since":null,"read_error":null,"watchers":{"count":47,"source":"watcher registry on the hub chain"},"traffic":{"deposits":{"count":2630},"withdrawals":{"count":1915},"value_completed":{"usd":"9412300.55","text":"$9,412,300.55","complete":true,"assets_unpriced":0,"is_minimum":true},"bridge_fee_value":{"usd":"51240.10","text":"$51,240.10","complete":true,"assets_unpriced":0,"is_minimum":true},"network_fee_value":{"usd":"3980.42","text":"$3,980.42","complete":true,"assets_unpriced":0,"is_minimum":true},"basis":"at the price on the day of each transfer"},"rewards":{"token":"REWARD","watchers":{"text":"1,610,000.000"},"guards":{"text":"690,000.000"},"watchers_percent":"70.000","guards_percent":"30.000"},"assets":[{"key":"alder:ALD","name":"ALD","decimals":9,"status":"covered","within_dust":false,"custody":{"text":"1,840,250.000000000"},"circulating":{"total":{"text":"1,840,250.000000000"},"by_chain":[{"chain":"birch","amount":{"text":"1,210,000.000000000"},"percent":"65.75"},{"chain":"cedar","amount":{"text":"402,250.000000000"},"percent":"21.86"},{"chain":"fir","amount":{"text":"228,000.000000000"},"percent":"12.39"}]},"pending":{"count":0,"amount":{"text":"0.000000000"},"oldest_since":null},"balance":{"text":"0.000000000"},"balance_if_owed":null,"price":{"usd":"1.14","text":"$1.14","price_time":"2026-12-24T11:58:00Z"},"cause":null,"custody_value":{"usd":"2097885.00","text":"$2,097,885.00","complete":true,"assets_unpriced":0},"owed_value":{"usd":"2097885.00","text":"$2,097,885.00","complete":true,"assets_unpriced":0},"shortfall_value":null},{"key":"alder:Moss","name":"Moss","decimals":3,"status":"covered","within_dust":false,"custody":{"text":"73,400.000"},"circulating":{"total":{"text":"73,400.000"},"by_chain":[{"chain":"birch","amount":{"text":"73,400.000"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.000"},"oldest_since":null},"balance":{"text":"0.000"},"balance_if_owed":null,"price":{"usd":"0.0261","text":"$0.0261","price_time":"2026-12-24T11:58:00Z"},"cause":null,"custody_value":{"usd":"1915.74","text":"$1,915.74","complete":true,"assets_unpriced":0},"owed_value":{"usd":"1915.74","text":"$1,915.74","complete":true,"assets_unpriced":0},"shortfall_value":null},{"key":"alder:Fern","name":"Fern","decimals":2,"status":"covered","within_dust":true,"custody":{"text":"51,200.00"},"circulating":{"total":{"text":"51,200.01"},"by_chain":[{"chain":"birch","amount":{"text":"51,200.01"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.00"},"oldest_since":null},"balance":{"text":"-0.01"},"balance_if_owed":null,"price":null,"cause":null,"custody_value":null,"owed_value":null,"shortfall_value":null},{"key":"alder:Lichen","name":"Lichen","decimals":0,"status":"nothing bridged","within_dust":false,"custody":{"text":"0"},"circulating":{"total":{"text":"0"},"by_chain":[]},"pending":{"count":0,"amount":{"text":"0"},"oldest_since":null},"balance":{"text":"0"},"balance_if_owed":null,"price":null,"cause":null,"custody_value":null,"owed_value":null,"shortfall_value":null}],"sitting":{"value":{"usd":"2099800.74","text":"$2,099,800.74","complete":false,"assets_unpriced":1},"by_chain":[{"chain":"birch","value":{"usd":"1381315.74","text":"$1,381,315.74"},"percent":"65.78"},{"chain":"cedar","value":{"usd":"458565.00","text":"$458,565.00"},"percent":"21.84"},{"chain":"fir","value":{"usd":"259920.00","text":"$259,920.00"},"percent":"12.38"}]}},
+    {"order":2,"key":"birch","name":"Birch","badge":"B","verdict":"short","verdict_line":"Pebble is short by 4,200.000000. The cause is not established. Balanced, with transfers in flight: Acorn. 3 of 5 assets are balanced.","assets_total":5,"assets_covered":3,"assets_nothing_bridged":0,"assets_in_flight":1,"assets_short":1,"assets_short_explained":0,"assets_unresolved":0,"assets_not_read":0,"assets_within_dust":0,"assets_short_names":["Pebble"],"assets_short_explained_names":[],"assets_unresolved_names":[],"assets_in_flight_names":["Acorn"],"assets_not_read_names":[],"custody_value":{"usd":"24932.60","text":"$24,932.60","complete":false,"assets_unpriced":3},"custody_coin":{"name":"BIR","text":"48,300.000000"},"custody_share":{"percent":"0.82"},"owed_value":{"usd":"25151.00","text":"$25,151.00","complete":false,"assets_unpriced":3},"shortfall_value":{"usd":"218.40","text":"$218.40","complete":true,"assets_unpriced":0},"shortfall_explained_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"shortfall_unexplained_value":{"usd":"218.40","text":"$218.40","complete":true,"assets_unpriced":0},"pending_count":2,"pending_oldest_since":"2026-12-24T09:41:00Z","read_error":null,"watchers":{"count":39,"source":"watcher registry on the hub chain"},"traffic":{"deposits":{"count":1740},"withdrawals":{"count":2390},"value_completed":{"usd":"6120044.18","text":"$6,120,044.18","complete":true,"assets_unpriced":0,"is_minimum":true},"bridge_fee_value":{"usd":"33870.66","text":"$33,870.66","complete":true,"assets_unpriced":0,"is_minimum":true},"network_fee_value":{"usd":"2410.09","text":"$2,410.09","complete":true,"assets_unpriced":0,"is_minimum":true},"basis":"at the price on the day of each transfer"},"rewards":{"token":"REWARD","watchers":{"text":"1,204,000.000"},"guards":{"text":"516,000.000"},"watchers_percent":"70.000","guards_percent":"30.000"},"assets":[{"key":"birch:BIR","name":"BIR","decimals":6,"status":"covered","within_dust":false,"custody":{"text":"48,300.000000"},"circulating":{"total":{"text":"48,300.000000"},"by_chain":[{"chain":"alder","amount":{"text":"48,300.000000"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.000000"},"oldest_since":null},"balance":{"text":"0.000000"},"balance_if_owed":null,"price":{"usd":"0.37","text":"$0.37","price_time":"2026-12-24T11:58:00Z"},"cause":null,"custody_value":{"usd":"17871.00","text":"$17,871.00","complete":true,"assets_unpriced":0},"owed_value":{"usd":"17871.00","text":"$17,871.00","complete":true,"assets_unpriced":0},"shortfall_value":null},{"key":"birch:Pebble","name":"Pebble","decimals":6,"status":"short","within_dust":false,"custody":{"text":"135,800.000000"},"circulating":{"total":{"text":"140,000.000000"},"by_chain":[{"chain":"alder","amount":{"text":"140,000.000000"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.000000"},"oldest_since":null},"balance":{"text":"-4,200.000000"},"balance_if_owed":null,"price":{"usd":"0.052","text":"$0.052","price_time":"2026-12-24T11:58:00Z"},"cause":{"established":false,"text":"Cause not established."},"custody_value":{"usd":"7061.60","text":"$7,061.60","complete":true,"assets_unpriced":0},"owed_value":{"usd":"7280.00","text":"$7,280.00","complete":true,"assets_unpriced":0},"shortfall_value":{"usd":"218.40","text":"$218.40","complete":true,"assets_unpriced":0}},{"key":"birch:Acorn","name":"Acorn","decimals":0,"status":"covered, pending in flight","within_dust":false,"custody":{"text":"9,150"},"circulating":{"total":{"text":"9,000"},"by_chain":[{"chain":"alder","amount":{"text":"9,000"},"percent":"100.00"}]},"pending":{"count":2,"amount":{"text":"150"},"oldest_since":"2026-12-24T09:41:00Z"},"balance":{"text":"0"},"balance_if_owed":null,"price":null,"cause":null,"custody_value":null,"owed_value":null,"shortfall_value":null},{"key":"birch:Thistle","name":"Thistle","decimals":6,"status":"covered","within_dust":false,"custody":{"text":"2,000.000000"},"circulating":{"total":{"text":"2,000.000000"},"by_chain":[{"chain":"alder","amount":{"text":"2,000.000000"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.000000"},"oldest_since":null},"balance":{"text":"0.000000"},"balance_if_owed":null,"price":null,"cause":null,"custody_value":null,"owed_value":null,"shortfall_value":null},{"key":"birch:Reed","name":"Reed","decimals":6,"status":"covered","within_dust":false,"custody":{"text":"610.000000"},"circulating":{"total":{"text":"610.000000"},"by_chain":[{"chain":"alder","amount":{"text":"610.000000"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.000000"},"oldest_since":null},"balance":{"text":"0.000000"},"balance_if_owed":null,"price":null,"cause":null,"custody_value":null,"owed_value":null,"shortfall_value":null}],"sitting":{"value":{"usd":"25151.00","text":"$25,151.00","complete":false,"assets_unpriced":3},"by_chain":[{"chain":"alder","value":{"usd":"25151.00","text":"$25,151.00"},"percent":"100.00"}]}},
+    {"order":3,"key":"cedar","name":"Cedar","badge":"C","verdict":"in_flight","verdict_line":"Balanced, with transfers in flight: CED.","assets_total":1,"assets_covered":0,"assets_nothing_bridged":0,"assets_in_flight":1,"assets_short":0,"assets_short_explained":0,"assets_unresolved":0,"assets_not_read":0,"assets_within_dust":0,"assets_short_names":[],"assets_short_explained_names":[],"assets_unresolved_names":[],"assets_in_flight_names":["CED"],"assets_not_read_names":[],"custody_value":{"usd":"308800.00","text":"$308,800.00","complete":true,"assets_unpriced":0},"custody_coin":{"name":"CED","text":"3.20000000"},"custody_share":{"percent":"10.22"},"owed_value":{"usd":"308221.00","text":"$308,221.00","complete":true,"assets_unpriced":0},"shortfall_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"shortfall_explained_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"shortfall_unexplained_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"pending_count":1,"pending_oldest_since":"2026-12-24T03:02:00Z","read_error":null,"watchers":{"count":41,"source":"watcher registry on the hub chain"},"traffic":{"deposits":{"count":140},"withdrawals":{"count":126},"value_completed":{"usd":"2161600.00","text":"$2,161,600.00","complete":true,"assets_unpriced":0},"bridge_fee_value":{"usd":"12545.00","text":"$12,545.00","complete":true,"assets_unpriced":0},"network_fee_value":{"usd":"386.00","text":"$386.00","complete":true,"assets_unpriced":0},"basis":"at the price on the day of each transfer"},"rewards":{"token":"REWARD","watchers":{"text":"175,000.000"},"guards":{"text":"75,000.000"},"watchers_percent":"70.000","guards_percent":"30.000"},"assets":[{"key":"cedar:CED","name":"CED","decimals":8,"status":"covered, pending in flight","within_dust":false,"custody":{"text":"3.20000000"},"circulating":{"total":{"text":"3.13000002"},"by_chain":[{"chain":"alder","amount":{"text":"1.95000000"},"percent":"62.30"},{"chain":"birch","amount":{"text":"1.18000000"},"percent":"37.70"},{"chain":"dogwood","amount":{"text":"0.00000002"},"percent":"0.00"}]},"pending":{"count":1,"amount":{"text":"0.06400000"},"oldest_since":"2026-12-24T03:02:00Z"},"balance":{"text":"0.00599998"},"balance_if_owed":null,"price":{"usd":"96500","text":"$96500","price_time":"2026-12-24T11:58:00Z"},"cause":null,"custody_value":{"usd":"308800.00","text":"$308,800.00","complete":true,"assets_unpriced":0},"owed_value":{"usd":"308221.00","text":"$308,221.00","complete":true,"assets_unpriced":0},"shortfall_value":null}],"sitting":{"value":{"usd":"302045.00","text":"$302,045.00","complete":true,"assets_unpriced":0},"by_chain":[{"chain":"alder","value":{"usd":"188175.00","text":"$188,175.00"},"percent":"62.30"},{"chain":"birch","value":{"usd":"113870.00","text":"$113,870.00"},"percent":"37.70"},{"chain":"dogwood","value":{"usd":"0.00","text":"less than $0.01"},"percent":"0.00"}]}},
+    {"order":4,"key":"dogwood","name":"Dogwood","badge":"D","verdict":"short_explained","verdict_line":"DGW is balanced once tx fees of 1,800.000000 are counted. All 2 assets are balanced. Balanced once tx fees are counted: 1.","assets_total":2,"assets_covered":1,"assets_nothing_bridged":0,"assets_in_flight":0,"assets_short":0,"assets_short_explained":1,"assets_unresolved":0,"assets_not_read":0,"assets_within_dust":0,"assets_short_names":[],"assets_short_explained_names":["DGW"],"assets_unresolved_names":[],"assets_in_flight_names":[],"assets_not_read_names":[],"custody_value":{"usd":"539757.00","text":"$539,757.00","complete":false,"assets_unpriced":1},"custody_coin":{"name":"DGW","text":"3,998,200.000000"},"custody_share":{"percent":"17.86"},"owed_value":{"usd":"540000.00","text":"$540,000.00","complete":false,"assets_unpriced":1},"shortfall_value":{"usd":"243.00","text":"$243.00","complete":true,"assets_unpriced":0},"shortfall_explained_value":{"usd":"243.00","text":"$243.00","complete":true,"assets_unpriced":0},"shortfall_unexplained_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"pending_count":0,"pending_oldest_since":null,"read_error":null,"watchers":{"count":43,"source":"watcher registry on the hub chain"},"traffic":{"deposits":{"count":960},"withdrawals":{"count":800},"value_completed":{"usd":"1730500.25","text":"$1,730,500.25","complete":true,"assets_unpriced":0,"is_minimum":true},"bridge_fee_value":{"usd":"9120.40","text":"$9,120.40","complete":true,"assets_unpriced":0,"is_minimum":true},"network_fee_value":{"usd":"1422.75","text":"$1,422.75","complete":true,"assets_unpriced":0,"is_minimum":true},"basis":"at the price on the day of each transfer"},"rewards":{"token":"REWARD","watchers":{"text":"602,000.000"},"guards":{"text":"258,000.000"},"watchers_percent":"70.000","guards_percent":"30.000"},"assets":[{"key":"dogwood:DGW","name":"DGW","decimals":6,"status":"short, explained","within_dust":false,"custody":{"text":"3,998,200.000000"},"circulating":{"total":{"text":"4,000,000.000000"},"by_chain":[{"chain":"alder","amount":{"text":"4,000,000.000000"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.000000"},"oldest_since":null},"balance":{"text":"-1,800.000000"},"balance_if_owed":null,"price":{"usd":"0.135","text":"$0.135","price_time":"2026-12-24T11:58:00Z"},"cause":{"established":true,"text":"Each payout on Dogwood takes 2.25 DGW of network cost from the reserve. 800 payouts took 1,800 DGW.","chart":"reference/dogwood-tchart.md"},"custody_value":{"usd":"539757.00","text":"$539,757.00","complete":true,"assets_unpriced":0},"owed_value":{"usd":"540000.00","text":"$540,000.00","complete":true,"assets_unpriced":0},"shortfall_value":{"usd":"243.00","text":"$243.00","complete":true,"assets_unpriced":0}},{"key":"dogwood:Burr","name":"Burr","decimals":4,"status":"covered","within_dust":false,"custody":{"text":"7,700.0000"},"circulating":{"total":{"text":"7,700.0000"},"by_chain":[{"chain":"alder","amount":{"text":"7,700.0000"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.0000"},"oldest_since":null},"balance":{"text":"0.0000"},"balance_if_owed":null,"price":null,"cause":null,"custody_value":null,"owed_value":null,"shortfall_value":null}],"sitting":{"value":{"usd":"540000.00","text":"$540,000.00","complete":false,"assets_unpriced":1},"by_chain":[{"chain":"alder","value":{"usd":"540000.00","text":"$540,000.00"},"percent":"100.00"}]}},
+    {"order":5,"key":"elm","name":"Elm","badge":"E","verdict":"unresolved","verdict_line":"ELM is balanced on today's figures. ELM is short 14,000.00000000 if event 90388 is owed.","assets_total":1,"assets_covered":0,"assets_nothing_bridged":0,"assets_in_flight":0,"assets_short":0,"assets_short_explained":0,"assets_unresolved":1,"assets_not_read":0,"assets_within_dust":0,"assets_short_names":[],"assets_short_explained_names":[],"assets_unresolved_names":["ELM"],"assets_in_flight_names":[],"assets_not_read_names":[],"custody_value":{"usd":"931.00","text":"$931.00","complete":true,"assets_unpriced":0},"custody_coin":{"name":"ELM","text":"95,000.00000000"},"custody_share":{"percent":"0.03"},"owed_value":{"usd":"872.20","text":"$872.20","complete":true,"assets_unpriced":0},"shortfall_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"shortfall_explained_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"shortfall_unexplained_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"pending_count":0,"pending_oldest_since":null,"read_error":null,"watchers":{"count":22,"source":"watcher registry on the hub chain"},"traffic":{"deposits":{"count":212},"withdrawals":{"count":190},"value_completed":{"usd":"88410.70","text":"$88,410.70","complete":true,"assets_unpriced":0},"bridge_fee_value":{"usd":"512.30","text":"$512.30","complete":true,"assets_unpriced":0},"network_fee_value":{"usd":"61.15","text":"$61.15","complete":true,"assets_unpriced":0},"basis":"at the price on the day of each transfer"},"rewards":{"token":"REWARD","watchers":{"text":"42,000.000"},"guards":{"text":"18,000.000"},"watchers_percent":"70.000","guards_percent":"30.000"},"assets":[{"key":"elm:ELM","name":"ELM","decimals":8,"status":"short if unpaid deposits are owed","within_dust":false,"custody":{"text":"95,000.00000000"},"circulating":{"total":{"text":"89,000.00000000"},"by_chain":[{"chain":"alder","amount":{"text":"89,000.00000000"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.00000000"},"oldest_since":null},"balance":{"text":"6,000.00000000"},"balance_if_owed":{"text":"-14,000.00000000"},"price":{"usd":"0.0098","text":"$0.0098","price_time":"2026-12-24T11:58:00Z"},"cause":{"established":"partly","text":"One deposit of 20,000 ELM is marked complete with no payout found."},"custody_value":{"usd":"931.00","text":"$931.00","complete":true,"assets_unpriced":0},"owed_value":{"usd":"872.20","text":"$872.20","complete":true,"assets_unpriced":0},"shortfall_value":null}],"sitting":{"value":{"usd":"872.20","text":"$872.20","complete":true,"assets_unpriced":0},"by_chain":[{"chain":"alder","value":{"usd":"872.20","text":"$872.20"},"percent":"100.00"}]}},
+    {"order":6,"key":"fir","name":"Fir","badge":"F","verdict":"covered","verdict_line":"Balanced.","assets_total":1,"assets_covered":1,"assets_nothing_bridged":0,"assets_in_flight":0,"assets_short":0,"assets_short_explained":0,"assets_unresolved":0,"assets_not_read":0,"assets_within_dust":0,"assets_short_names":[],"assets_short_explained_names":[],"assets_unresolved_names":[],"assets_in_flight_names":[],"assets_not_read_names":[],"custody_value":{"usd":"120.00","text":"$120.00","complete":true,"assets_unpriced":0},"custody_coin":{"name":"FIR","text":"12,000.00000000"},"custody_share":{"percent":"0.00"},"owed_value":{"usd":"120.00","text":"$120.00","complete":true,"assets_unpriced":0},"shortfall_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"shortfall_explained_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"shortfall_unexplained_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"pending_count":0,"pending_oldest_since":null,"read_error":null,"watchers":{"count":18,"source":"watcher registry on the hub chain"},"traffic":{"deposits":{"count":31},"withdrawals":{"count":27},"value_completed":{"usd":"310.00","text":"$310.00","complete":true,"assets_unpriced":0},"bridge_fee_value":{"usd":"9.60","text":"$9.60","complete":true,"assets_unpriced":0},"network_fee_value":{"usd":"0.72","text":"$0.72","complete":true,"assets_unpriced":0},"basis":"at the price on the day of each transfer"},"rewards":{"token":"REWARD","watchers":{"text":"1,400.000"},"guards":{"text":"600.000"},"watchers_percent":"70.000","guards_percent":"30.000"},"assets":[{"key":"fir:FIR","name":"FIR","decimals":8,"status":"covered","within_dust":false,"custody":{"text":"12,000.00000000"},"circulating":{"total":{"text":"12,000.00000000"},"by_chain":[{"chain":"alder","amount":{"text":"12,000.00000000"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.00000000"},"oldest_since":null},"balance":{"text":"0.00000000"},"balance_if_owed":null,"price":{"usd":"0.01","text":"$0.01","price_time":"2026-12-24T11:58:00Z"},"cause":null,"custody_value":{"usd":"120.00","text":"$120.00","complete":true,"assets_unpriced":0},"owed_value":{"usd":"120.00","text":"$120.00","complete":true,"assets_unpriced":0},"shortfall_value":null}],"sitting":{"value":{"usd":"120.00","text":"$120.00","complete":true,"assets_unpriced":0},"by_chain":[{"chain":"alder","value":{"usd":"120.00","text":"$120.00"},"percent":"100.00"}]}},
+    {"order":7,"key":"hawthorn","name":"Hawthorn","badge":"H","verdict":"covered","verdict_line":"Balanced.","assets_total":1,"assets_covered":1,"assets_nothing_bridged":0,"assets_in_flight":0,"assets_short":0,"assets_short_explained":0,"assets_unresolved":0,"assets_not_read":0,"assets_within_dust":0,"assets_short_names":[],"assets_short_explained_names":[],"assets_unresolved_names":[],"assets_in_flight_names":[],"assets_not_read_names":[],"custody_value":{"usd":"48000.00","text":"$48,000.00","complete":true,"assets_unpriced":0},"custody_coin":{"name":"HAW","text":"2,400,000.000000"},"custody_share":{"percent":"1.59"},"owed_value":{"usd":"48000.00","text":"$48,000.00","complete":true,"assets_unpriced":0},"shortfall_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"shortfall_explained_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"shortfall_unexplained_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"pending_count":0,"pending_oldest_since":null,"read_error":null,"watchers":{"count":19,"source":"watcher registry on the hub chain"},"traffic":{"deposits":{"count":58},"withdrawals":{"count":44},"value_completed":{"usd":"5210.00","text":"$5,210.00","complete":true,"assets_unpriced":0},"bridge_fee_value":{"usd":"88.10","text":"$88.10","complete":true,"assets_unpriced":0},"network_fee_value":{"usd":"4.05","text":"$4.05","complete":true,"assets_unpriced":0},"basis":"at the price on the day of each transfer"},"rewards":{"token":"REWARD","watchers":{"text":"3,500.000"},"guards":{"text":"1,500.000"},"watchers_percent":"70.000","guards_percent":"30.000"},"assets":[{"key":"hawthorn:HAW","name":"HAW","decimals":6,"status":"covered","within_dust":false,"custody":{"text":"2,400,000.000000"},"circulating":{"total":{"text":"2,400,000.000000"},"by_chain":[{"chain":"alder","amount":{"text":"2,400,000.000000"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.000000"},"oldest_since":null},"balance":{"text":"0.000000"},"balance_if_owed":null,"price":{"usd":"0.02","text":"$0.02","price_time":"2026-12-24T11:58:00Z"},"cause":null,"custody_value":{"usd":"48000.00","text":"$48,000.00","complete":true,"assets_unpriced":0},"owed_value":{"usd":"48000.00","text":"$48,000.00","complete":true,"assets_unpriced":0},"shortfall_value":null}],"sitting":{"value":{"usd":"48000.00","text":"$48,000.00","complete":true,"assets_unpriced":0},"by_chain":[{"chain":"alder","value":{"usd":"48000.00","text":"$48,000.00"},"percent":"100.00"}]}},
+    {"order":8,"key":"juniper","name":"Juniper","badge":"J","verdict":"not_read","verdict_line":"Not read. This chain could not be checked.","assets_total":1,"assets_covered":0,"assets_nothing_bridged":0,"assets_in_flight":0,"assets_short":0,"assets_short_explained":0,"assets_unresolved":0,"assets_not_read":1,"assets_within_dust":0,"assets_short_names":[],"assets_short_explained_names":[],"assets_unresolved_names":[],"assets_in_flight_names":[],"assets_not_read_names":["JUN"],"custody_value":null,"custody_coin":null,"custody_share":null,"owed_value":null,"shortfall_value":null,"shortfall_explained_value":null,"shortfall_unexplained_value":null,"pending_count":0,"pending_oldest_since":null,"read_error":"The data source for Juniper has not answered since 06:10 UTC.","watchers":{"count":null,"source":"not read"},"traffic":{"deposits":{"count":93},"withdrawals":{"count":61},"value_completed":{"usd":"41900.00","text":"$41,900.00","complete":true,"assets_unpriced":0},"bridge_fee_value":{"usd":"655.00","text":"$655.00","complete":true,"assets_unpriced":0},"network_fee_value":{"usd":"58.00","text":"$58.00","complete":true,"assets_unpriced":0},"basis":"at the price on the day of each transfer"},"rewards":{"token":"REWARD","watchers":{"text":"21,000.000"},"guards":{"text":"9,000.000"},"watchers_percent":"70.000","guards_percent":"30.000"},"assets":[{"key":"juniper:JUN","name":"JUN","decimals":18,"status":"not read","within_dust":false,"custody":null,"circulating":null,"pending":{"count":0,"amount":{"text":"0.000000000000000000"},"oldest_since":null},"balance":null,"balance_if_owed":null,"price":null,"cause":null,"custody_value":null,"owed_value":null,"shortfall_value":null}],"sitting":null},
+    {"order":9,"key":"black-walnut","name":"Black Walnut","badge":"BW","verdict":"covered","verdict_line":"Balanced.","assets_total":1,"assets_covered":1,"assets_nothing_bridged":0,"assets_in_flight":0,"assets_short":0,"assets_short_explained":0,"assets_unresolved":0,"assets_not_read":0,"assets_within_dust":0,"assets_short_names":[],"assets_short_explained_names":[],"assets_unresolved_names":[],"assets_in_flight_names":[],"assets_not_read_names":[],"custody_value":{"usd":"388.00","text":"$388.00","complete":true,"assets_unpriced":0},"custody_coin":{"name":"BWN","text":"3.100000000000000000"},"custody_share":{"percent":"0.01"},"owed_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"shortfall_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"shortfall_explained_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"shortfall_unexplained_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"pending_count":0,"pending_oldest_since":null,"read_error":null,"watchers":{"count":23,"source":"watcher registry on the hub chain"},"traffic":{"deposits":{"count":71},"withdrawals":{"count":52},"value_completed":{"usd":"52300.00","text":"$52,300.00","complete":true,"assets_unpriced":0},"bridge_fee_value":{"usd":"701.00","text":"$701.00","complete":true,"assets_unpriced":0},"network_fee_value":{"usd":"214.00","text":"$214.00","complete":true,"assets_unpriced":0},"basis":"at the price on the day of each transfer"},"rewards":{"token":"REWARD","watchers":{"text":"28,000.000"},"guards":{"text":"12,000.000"},"watchers_percent":"70.000","guards_percent":"30.000"},"assets":[{"key":"black-walnut:BWN","name":"BWN","decimals":18,"status":"covered","within_dust":false,"custody":{"text":"3.100000000000000000"},"circulating":{"total":{"text":"0.000000000000000000"},"by_chain":[]},"pending":{"count":0,"amount":{"text":"0.000000000000000000"},"oldest_since":null},"balance":{"text":"3.100000000000000000"},"balance_if_owed":null,"price":{"usd":"125.16","text":"$125.16","price_time":"2026-12-24T11:58:00Z"},"cause":null,"custody_value":{"usd":"388.00","text":"$388.00","complete":true,"assets_unpriced":0},"owed_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"shortfall_value":null}],"sitting":{"value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"by_chain":[]}}
   ]
 };
 
@@ -605,7 +766,7 @@ let state = {
   simMode: "live",
   history: null,      // what history.json gives, see readHistory(); null when it was not read
   historyFor: null,   // the status file it was read beside, by its generated time
-  look: { span: "month", coin: {}, open: {} }   // what the reader chose in the history section
+  look: { span: "month", coin: {}, open: {} }   // what the reader chose in the history section, and which tables are open
 };
 let loadNumber = 0;
 let drawnUnread = null;
@@ -644,7 +805,7 @@ function isOlder(offered, held) {
 
 function worstOf(verdicts) { return DEFAULT_WORST_FIRST.find(v => verdicts.includes(v)); }
 
-// An asset that claims to be covered without its custody, owed and balance figures is not read.
+// An asset with the status covered but without its custody, owed and balance figures is not read.
 function assetVerdict(a) {
   const claimsCovered = a.status === "covered" || a.status === "covered, pending in flight";
   const figures = [a.custody, a.circulating && a.circulating.total, a.balance];
@@ -662,20 +823,23 @@ function judge(d) {
     const stated = safeVerdict(c.verdict);
     const missing = list.length === 0 || list.length !== c.assets_total ? ["not_read"] : [];
     const verdict = worstOf([stated, ...assets.values(), ...missing]);
-    return [c, { verdict, differs: verdict !== stated, assets }];
+    const fees = c.assets_within_dust > 0 || list.some(a => assets.get(a) === "covered" && a.within_dust === true);
+    return [c, { verdict, shown: shownState(verdict, fees), differs: verdict !== stated, assets }];
   }));
   const drawn = [...chains.values()];
   const chainMissing = d.chains.length !== b.chains_total;
   const verdict = worstOf([safeVerdict(b.verdict), ...drawn.map(j => j.verdict), ...(chainMissing ? ["not_read"] : [])]);
 
-  // The state counts, worst first. null when they cannot be used: a wrong count must not read as zero.
+  const shown = shownState(verdict, b.assets_within_dust > 0 || drawn.some(j => j.shown === "short_explained"));
+
+  // The state counts, of the chains by the stamp they show. null when they cannot be used: a wrong count must not read as zero.
   const stated = DEFAULT_WORST_FIRST.map(k => b["chains_" + k]);
   const usable = stated.every(n => Number.isInteger(n) && n >= 0) && stated.reduce((x, n) => x + n, 0) === b.chains_total;
   const found = DEFAULT_WORST_FIRST.map(k => drawn.filter(j => j.verdict === k).length);
   const countsDiffer = usable && found.some((n, i) => n !== stated[i]);
   return {
-    verdict, chains,
-    counts: usable ? found : null,
+    verdict, shown, chains,
+    counts: usable ? SHOWN_ORDER.map(k => drawn.filter(j => j.shown === k).length) : null,
     differs: verdict !== safeVerdict(b.verdict) || drawn.some(j => j.differs) || chainMissing || countsDiffer
   };
 }
@@ -812,12 +976,14 @@ function focusOn(el) {
   el.focus({ preventScroll: true });
 }
 
-// The alarm count under the bridge stamp leads to the list lower on the page.
+// The alarm count under the bridge stamp opens the table lower on the page and leads to it.
 function followAlarmLink(ev) {
   if (!ev.target.closest("[data-alarm-link]")) return;
   ev.preventDefault();
-  const list = document.getElementById("app").querySelector("[data-alarm-list]");
+  const app = document.getElementById("app"), list = app.querySelector("[data-alarm-list]");
   if (!list) return;
+  const fold = [...app.querySelectorAll("[data-more]")].find(el => el.getAttribute("data-more") === "alarms");
+  if (fold) { fold.open = true; state.look.open.alarms = true; }
   list.scrollIntoView();
   focusOn(list);
 }
@@ -830,12 +996,19 @@ function chainMetaByKey(chains, key) {
   const c = findChain(chains, key);
   return {
     name: c && hasText(c.name) ? c.name : key,
-    color: c ? colorForOrder(c.order) : NO_COLOR
+    color: chainColor(c || { key }),
+    fill: chainFill(c || { key })
   };
 }
 
 function chainBadge(c) {
   return hasText(c.badge) ? esc(c.badge) : (hasText(c.name) ? esc(String(c.name)[0]) : "?");
+}
+
+// The chain's logo, or the letters of its badge when the page has no logo for it. The name stands beside it; without a name the logo is read out by its key.
+function chainMark(c) {
+  const look = chainLook(c.key);
+  return look ? `<svg viewBox="${look.view}" fill="${look.logo}" ${hasText(c.name) ? 'aria-hidden="true"' : `role="img" aria-label="${esc(c.key)}"`}>${look.mark}</svg>` : chainBadge(c);
 }
 
 // What the page may draw. When the data is stale or a load failed, only names, times and the
@@ -863,6 +1036,24 @@ function assetCount(c, unread) {
   return `${bdi(n)} asset${n === 1 ? "" : "s"}`;
 }
 
+// How many assets of a chain have something bridged, without the one named "coin" if it is given. From the list of assets,
+// or from the counts when there is no list. 0 when it is not known.
+function bridgedCount(c, coin) {
+  if (Array.isArray(c.assets) && c.assets.length) return c.assets.filter(a => isObject(a) && a.status !== "nothing bridged" && !(coin && a.name === coin.name)).length;
+  const n = c.assets_total - c.assets_nothing_bridged - (coin ? 1 : 0);
+  return Number.isInteger(c.assets_total) && Number.isInteger(c.assets_nothing_bridged) && n > 0 ? n : 0;
+}
+
+// What a chain holds, in two parts: the amount of its own coin with the number of other assets, and the value of all of it.
+// Without an amount of the chain's own coin, the number of assets stands in its place. Assets with nothing bridged are not counted.
+function custodyParts(c) {
+  const coin = isObject(c.custody_coin) && hasText(c.custody_coin.text) && hasText(c.custody_coin.name) ? c.custody_coin : null;
+  const priced = isObject(c.custody_value) && hasText(c.custody_value.text);
+  const n = bridgedCount(c, coin);
+  return [coin ? `<strong class="mono">${esc(coinText(coin.text))} ${esc(coin.name)}</strong>${n ? ` and ${many(n, "other asset")}` : ""}` : priced && n ? many(n, "asset") : "—",
+    priced ? `worth ${fmtUsd(c.custody_value, " at today's prices")}` : coin ? "value not known" : ""];
+}
+
 function renderBanner(html) { return `<div class="stale-banner sans">⊘ ${html}</div>`; }
 
 function renderNotice(banner, line) {
@@ -878,27 +1069,102 @@ function renderLoading() {
 }
 
 function renderNoData() {
-  return renderNotice(`DATA LOAD FAILED — ${esc(state.reason || REASON_NO_FILE)} No chain is shown as covered.`,
+  return renderNotice(`DATA LOAD FAILED — ${esc(state.reason || REASON_NO_FILE)} No chain is shown as balanced.`,
     "Waiting for a valid <code>status.json</code> file.");
 }
 
 // Fixed text only: this must work whatever is wrong with the data.
 function renderDrawError() {
-  return renderNotice("NOT READ. The data could not be shown. No chain is shown as covered.",
+  return renderNotice("NOT READ. The data could not be shown. No chain is shown as balanced.",
     `This page tries again every 60 seconds.${state.view === null ? "" : ` <a class="btn" href="#" data-home="1">← All Chains</a>`}`);
 }
 
-// A list entry with nothing in it is still an alarm.
-function renderAlarms(alarms, heading, scopeOf) {
+// Where a transaction can be looked up: chain key, then what stands before and after the id in the address.
+// These are links for the reader to follow. The page itself asks none of these sites for anything.
+const TX_PAGES = {
+  "ergo": ["https://ergexplorer.com/transactions/", ""],
+  "cardano": ["https://cardanoscan.io/transaction/", ""],
+  "bitcoin": ["https://mempool.space/tx/", ""],
+  "bitcoin-runes": ["https://mempool.space/tx/", ""],
+  "ethereum": ["https://etherscan.io/tx/", ""],
+  "binance": ["https://bscscan.com/tx/", ""],
+  "doge": ["https://dogechain.com/tx/", ""],
+  "firo": ["https://chainz.cryptoid.info/firo/tx.dws?", ".htm"],
+  "handshake": ["https://shakeshift.com/transaction/", ""]
+};
+const TX_ID = /^[0-9a-f]{64}$/i, TX_ID_0X = /^0x[0-9a-f]{64}$/i;
+
+// The address of a transaction's page, or "" for a chain without one or an id that is not in the form of that chain.
+function txAddress(t) {
+  if (typeof t.chain !== "string" || !Object.prototype.hasOwnProperty.call(TX_PAGES, t.chain)) return "";
+  const form = t.chain === "ethereum" || t.chain === "binance" ? TX_ID_0X : TX_ID;
+  return typeof t.txid === "string" && form.test(t.txid) ? TX_PAGES[t.chain].join(t.txid) : "";
+}
+
+// The words "transaction A" as a link, or as plain words with the full id in the title. "place" tells two links to the same transaction apart.
+function txLink(t, words, place) {
+  const url = txAddress(t), title = hasText(t.txid) ? ` title="${esc(t.txid)}"` : "";
+  return url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-tx="${esc(place)}"${title}>${esc(words)}</a>` : `<span${title}>${esc(words)}</span>`;
+}
+
+// The sentence in plain words, with each "transaction A" in it linked if this alarm lists that transaction once.
+function plainWords(al, txs, place) {
+  if (!hasText(al.plain)) return "—";
+  const pieces = String(al.plain).split(/\b(transaction [A-Z]{1,3})\b/i);
+  return `<bdi>${pieces.map((s, i) => {
+    const own = i % 2 ? txs.filter(t => t.label === s.slice(12)) : [];
+    return own.length === 1 ? txLink(own[0], s, `${place} words ${i}`) : s && !s.trim() ? " " : esc(s);
+  }).join("")}</bdi>`;
+}
+
+// The address of a coin's T-chart, or "" when the file gives none in the form this page accepts.
+function chartAddress(cause) {
+  return typeof cause.chart === "string" && CHART_PATH.test(cause.chart) ? REPO_FILES + cause.chart : "";
+}
+
+// The link that stands behind a coin's cause text, or nothing.
+function chartLink(a) {
+  const url = chartAddress(a.cause);
+  return url ? ` <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="T-chart of ${hasText(a.name) ? esc(a.name) : "this coin"}">T-chart</a>` : "";
+}
+
+const ALARM_COLUMNS = ["Alarm", "Where", "Since", "In plain words", "Transfer", "Transactions", "Reviewed"];
+
+// One alarm: its row, and under it the closed toggle with the full text. A list entry with nothing in it is still an alarm.
+function alarmRow(d, entry, id) {
+  const al = isObject(entry) ? entry : {}, nameOf = k => bdi(chainMetaByKey(d.chains, k).name);
+  const txs = Array.isArray(al.txs) ? al.txs.filter(isObject) : [];
+  const route = isObject(al.route) && hasText(al.route.from) && hasText(al.route.to) ? `${nameOf(al.route.from)} to ${nameOf(al.route.to)}` : "";
+  const seen = isObject(al.reviewed) ? al.reviewed : {};
+  const cells = [
+    `<strong>${hasText(al.kind) ? esc(al.kind) : "ALARM"}</strong>`,
+    al === entry ? (hasText(al.chain) ? nameOf(al.chain) : "Whole bridge") + (hasText(al.asset) ? ` · ${bdi(al.asset)}` : "") : "—",
+    fullTime(al.since) === null ? bdi(al.since) : esc(minuteText(al.since)),
+    plainWords(al, txs, id),
+    [hasText(al.event) ? bdi(al.event) : "", route].filter(Boolean).join("<br>") || "—",
+    txs.map((t, i) => `<div class="tx">${txLink(t, hasText(t.label) ? `transaction ${t.label}` : "transaction", `${id} list ${i}`)}${hasText(t.role) ? ` <span class="role">${bdi(t.role)}</span>` : ""}</div>`).join("") || "—",
+    [seen.on, seen.reason].filter(hasText).map(bdi).join("<br>") || "—"
+  ];
+  return `<tbody><tr class="has-full">${cells.map((v, i) => `<td data-label="${ALARM_COLUMNS[i]}">${v}</td>`).join("")}</tr>
+    <tr class="full"><td colspan="${ALARM_COLUMNS.length}"><details data-more="${esc(id)}"${state.look.open[id] ? ` open="open"` : ""}><summary data-summary="${esc(id)}">Full text</summary><div class="full-text">${bdi(al.text)}</div></details></td></tr></tbody>`;
+}
+
+// The open alarms: one line, and the table behind it, closed until the reader opens it. What is open is kept in state.look.open.
+function renderAlarms(d, alarms, id, heading) {
+  const line = `<strong>${heading}.</strong>`, before = {};
+  if (!alarms.length) return `<div class="alarm-box sans" data-alarm-list="1">${line}</div>`;
+  const rows = alarms.map(al => {
+    // The same alarm has the same name after a reload, wherever it then stands in the list.
+    // Its first transaction, or else its text, tells it from another one with the same facts.
+    const tx = isObject(al) && Array.isArray(al.txs) ? al.txs.find(t => isObject(t) && hasText(t.txid)) : null;
+    const own = "alarm " + JSON.stringify(isObject(al) ? [al.kind, al.chain, al.asset, al.since, al.event, tx ? tx.txid : al.text] : []).replace(HIDDEN_CHARS, "\uFFFD");
+    before[own] = (before[own] || 0) + 1;
+    return alarmRow(d, al, `${own} ${before[own]}`);
+  });
   return `<div class="alarm-box sans" data-alarm-list="1">
-      <strong>${heading}</strong>
-      <ul style="margin:6px 0 0;padding-left:18px">
-        ${alarms.map(al => {
-          if (!isObject(al)) return `<li><strong>ALARM</strong>: —</li>`;
-          const notes = [scopeOf(al), hasText(al.since) ? `since <span class="mono">${esc(al.since)}</span>` : ""].filter(Boolean).join(", ");
-          return `<li><strong>${hasText(al.kind) ? esc(al.kind) : "ALARM"}</strong>${notes ? ` (${notes})` : ""}: ${bdi(al.text)}</li>`;
-        }).join("")}
-      </ul>
+      <details data-more="${esc(id)}"${state.look.open[id] ? ` open="open"` : ""}><summary data-summary="${esc(id)}">${line} <span class="fold-hint when-shut">Show the table</span><span class="fold-hint when-open">Hide the table</span></summary>
+      <table class="ledger stack alarm-table"><thead><tr>${ALARM_COLUMNS.map(x => `<th>${x}</th>`).join("")}</tr></thead>
+      ${rows.join("")}</table></details>
     </div>`;
 }
 
@@ -927,29 +1193,112 @@ function overdueText(b) {
   return `<strong class="mono">${txt(o.count)}</strong> transfer${o.count === 1 ? "" : "s"} past the ${limit} limit`;
 }
 
-function renderCustodyByChainBar(chains, forceNotRead) {
+// The chain's part of all custody, or null.
+function custodyShare(c) { return c.custody_share ? pctNum(c.custody_share.percent) : null; }
+
+// A block "sitting" of the file that can be drawn, or null. One entry in a wrong form and none of it is used.
+function sittingOf(x) {
+  const s = x.sitting;
+  if (!isObject(s) || !isObject(s.value) || !hasText(s.value.text) || !Array.isArray(s.by_chain)) return null;
+  if (!s.by_chain.every(p => isObject(p) && typeof p.chain === "string" && p.chain !== "" && isObject(p.value) && hasText(p.value.text) && pctNum(p.percent) !== null)) return null;
+  // No chain listed is only possible when there is no value.
+  return s.by_chain.length || s.value.text === "$0.00" ? s : null;
+}
+
+// Why a block without any chain is empty. Nothing is issued only when the file says that the zero is complete.
+function nothingWords(s) {
+  const n = s.value.assets_unpriced;
+  if (Number.isInteger(n) && n > 0) return `wrapped coins without a price (${many(n, "asset")})`;
+  return s.value.complete === true && n === 0 ? "nothing issued" : "not read in full";
+}
+
+// The percent of a chain in the third bar's legend. A zero is only printed when the file says that nothing can be missing from it.
+function sittingPercent(p) {
+  if (p.value.text === "$0.00") return p.complete === true ? "0.00%" : "not known";
+  return pctNum(p.percent) === 0 ? "less than 0.01%" : `${esc(p.percent)}%`;
+}
+
+function custodyLegend(chains) {
+  return chains.map(c =>
+    `<span class="leg-item"><span class="leg-swatch" style="background:${chainColor(c)}"></span><strong>${txt(c.name)}</strong> <span class="mono">${esc(c.custody_share.percent)}%</span></span>`
+  ).join("");
+}
+
+function renderCustodyByChainBar(chains, forceNotRead, b) {
   if (forceNotRead) return `<div class="stat-note">Custody-by-chain bar unavailable (data stale / not read).</div>`;
-  const share = c => c.custody_share ? pctNum(c.custody_share.percent) : null;
-  const included = chains.filter(c => share(c) !== null);
-  const excluded = chains.filter(c => share(c) === null);
+  const included = chains.filter(c => custodyShare(c) !== null);
+  const excluded = chains.filter(c => custodyShare(c) === null);
   const segs = included.map(c => {
-    const pct = share(c);
+    const pct = custodyShare(c);
     if (pct <= 0) return "";
     const label = `${bdi(c.name)} ${esc(c.custody_share.percent)}%`;
-    return `<div class="bar-seg sans" style="width:${pct}%;background:${colorForOrder(c.order)}" title="${txt(c.name)}: ${esc(c.custody_share.percent)}%"><span>${label}</span></div>`;
+    return `<div class="bar-seg sans" style="width:${pct}%;${chainFill(c)}" title="${txt(c.name)}: ${esc(c.custody_share.percent)}%"><span>${label}</span></div>`;
   }).join("");
-  const leg = included.map(c =>
-    `<span class="leg-item"><span class="leg-swatch" style="background:${colorForOrder(c.order)}"></span><strong>${txt(c.name)}</strong> <span class="mono">${esc(c.custody_share.percent)}%</span></span>`
-  ).join("");
   const exclNote = excluded.length
     ? `<div class="stat-note sans" style="margin-top:4px">Left out of bar (no priced custody or not read): ${excluded.map(c => bdi(c.name)).join(", ")}</div>`
     : "";
+  const row = included.length ? `<div class="bar-row">${segs}</div>` : "";
+  const legend = (included.length ? `<div class="bar-legend sans">${custodyLegend(included)}</div>` : "") + exclNote;
+  // A file from before "sitting" has it nowhere: then the custody bar stands alone.
+  const more = [b, ...chains].some(x => x.sitting !== undefined);
+  // With the second bar the legend goes above the first one, so the two bars touch the same lines.
   return `<div class="block-pair">
-    <div class="block-label sans">Bridge-Wide Custody Share by Chain</div>
-    ${included.length ? `<div class="bar-row">${segs}</div>
-    <div class="bar-legend sans">${leg}</div>` : ""}
-    ${exclNote}
-  </div>`;
+    <div class="block-label sans">Held in custody, by chain</div>
+    ${more ? `${legend}<div style="height:8px"></div>${row}` : row + legend}
+    ${more && row ? part(renderSittingByChain(chains)) : ""}
+  </div>${more ? part(renderSittingTotals(chains, b)) : ""}`;
+}
+
+// The second bar: one block under each segment of the custody bar, cut by the chains that chain's coins sit on now.
+function renderSittingByChain(chains) {
+  const blocks = chains.filter(c => custodyShare(c) > 0).map(c => {
+    const s = sittingOf(c), none = words => `<div class="bar-none sans${s ? "" : " unread"}" title="${txt(c.name)} coins: ${words}"><span>${words}</span></div>`;
+    const inside = !s ? none("not read") : s.by_chain.map(p => {
+      const on = chainMetaByKey(chains, p.chain), pct = pctNum(p.percent);
+      return pct > 0 ? `<div class="bar-seg sans" style="width:${pct}%;${on.fill}" title="${txt(c.name)} coins sitting on ${txt(on.name)}: ${esc(p.value.text)} (${esc(p.percent)}%)"><span>${bdi(on.name)} ${esc(p.percent)}%</span></div>` : "";
+    }).join("") || none(nothingWords(s));
+    return `<div class="bar-block" style="width:${custodyShare(c)}%"><div class="bar-fill">${inside}</div></div>`;
+  }).join("");
+  return `<div class="block-label sans" style="margin-top:8px">Where each chain's coins sit now</div>
+    <div class="bar-row bar-sit">${blocks}</div>`;
+}
+
+// The third bar, by the chain the coins sit on, its legend with every chain, and the table of both bars.
+function renderSittingTotals(chains, b) {
+  const s = sittingOf(b), all = chains.map(c => c.key);
+  const entry = (block, key) => block && block.by_chain.find(p => p.chain === key);
+  const extra = [...new Set([...chains.map(sittingOf), s].flatMap(x => x ? x.by_chain.map(p => p.chain) : []))].filter(k => !all.includes(k));
+  const keys = [...all, ...extra], nameOf = k => chainMetaByKey(chains, k).name;
+  const segs = keys.map(k => {
+    const p = entry(s, k), pct = p ? pctNum(p.percent) : null, meta = chainMetaByKey(chains, k);
+    return pct > 0 ? `<div class="bar-seg sans" style="width:${pct}%;${meta.fill}" title="Sitting on ${txt(meta.name)}: ${esc(p.value.text)} (${esc(p.percent)}%)"><span>${bdi(meta.name)} ${esc(p.percent)}%</span></div>` : "";
+  }).join("");
+  const legend = keys.map(k => {
+    const p = entry(s, k), meta = chainMetaByKey(chains, k);
+    return `<span class="leg-item"><span class="leg-swatch" style="background:${meta.color}"></span><strong>${txt(meta.name)}</strong> <span class="mono">${p ? sittingPercent(p) : "—"}</span></span>`;
+  }).join("");
+  const missing = s ? s.value.assets_unpriced : null, whole = s !== null && s.value.complete === true && missing === 0;
+  const partly = c => Array.isArray(c.assets) && c.assets.some(a => a && a.status === "not read"), unread = chains.some(c => !sittingOf(c) || partly(c));
+  const left = [
+    s && !whole ? ` Each dollar figure is at least that much. The percents are of the coins that ${unread ? "were read and " : ""}have a price.` : "",
+    missing === 0 ? "" : ` Wrapped coins without a price are left out${Number.isInteger(missing) && missing > 0 ? `: ${many(missing, "asset")}` : ""}.`,
+    chains.some(c => !sittingOf(c)) ? " Coins of a chain that was not read are left out." : "",
+    chains.some(c => sittingOf(c) && partly(c)) ? " Assets that were not read are left out." : "",
+    chains.some(c => custodyShare(c) > 0) ? " The blocks of the second bar line up with the bar above it." : ""
+  ].join("");
+
+  // A column for each chain that some coins sit on. A chain left out of a row's list has none of them, if the row is complete.
+  const cols = keys.filter(k => [...chains.map(sittingOf), s].some(x => { const p = entry(x, k); return p && p.value.text !== "$0.00"; }));
+  const line = (name, block) => [name, ...cols.map(k => !block ? "not read" : entry(block, k) ? fmtText(entry(block, k).value) : block.value.complete === true ? "none" : "—"), block ? fmtUsd(block.value) : "not read"];
+  const rows = [...chains.map(c => line(txt(c.name), sittingOf(c))), line("All chains", s)];
+  return `<div class="block-pair">
+    <div class="block-label sans">What sits on each chain</div>
+    <div class="bar-row">${segs || `<div class="bar-none sans${s ? "" : " unread"}" title="${s ? nothingWords(s) : "not read"}"><span>${s ? nothingWords(s) : "not read"}</span></div>`}</div>
+    <div class="bar-legend sans">${legend}</div>
+    <div class="stat-note sans" style="margin-top:6px">In dollars at today's prices.${left}</div>
+  </div>
+  <div class="sit-more sans">${table("sitting", "Where the coins sit, as a table", [["Coins of"], ...cols.map(k => [`on ${txt(nameOf(k))}`, 1]), ["In all", 1]], rows,
+    cols.length < keys.length ? whole ? "A chain with no coins on it has no column." : "A chain with no priced coins on it has no column." : "", true)}</div>`;
 }
 
 function renderLanding(d, judged, forceUnread) {
@@ -958,7 +1307,7 @@ function renderLanding(d, judged, forceUnread) {
 
   const sorted = [...d.chains].sort(bySortOrder);
   const cards = sorted.map(c => {
-    const v = forceUnread ? "not_read" : judged.chains.get(c).verdict;
+    const v = forceUnread ? "not_read" : judged.chains.get(c).verdict, shown = forceUnread ? v : judged.chains.get(c).shown;
     const unknown = !forceUnread && !knownVerdict(c.verdict);
     const inFlight = inFlightText(c, forceUnread);
     const pendingLine = inFlight ? `<div class="sans">${inFlight}</div>` : "";
@@ -966,17 +1315,19 @@ function renderLanding(d, judged, forceUnread) {
       ? "Not read — data is stale or could not be loaded."
       : judged.chains.get(c).differs ? DISAGREES
       : (unknown ? "Not read. The file gives a state this page does not know." : bdi(c.verdict_line));
+    const [held, worth] = forceUnread || unknown ? ["—", ""] : custodyParts(c);
     return `<a class="passport-card v-${v}" href="${esc(chainAddress(c.key))}" data-chain="${esc(c.key)}">
       <div class="card-top">
-        <div class="medallion sans" style="background:${colorForOrder(c.order)}">${chainBadge(c)}</div>
+        <div class="medallion sans" style="${chainFill(c)}">${chainMark(c)}</div>
         <div>
           <h2 class="card-name">${txt(c.name)}</h2>
           <div class="card-sub sans">${assetCount(c, forceUnread)}</div>
         </div>
       </div>
-      ${part(renderStamp(v))}
+      ${part(renderStamp(v, shown))}
       <div class="card-metrics sans">
-        <div>Custody: ${forceUnread || unknown ? "—" : fmtUsd(c.custody_value)}</div>
+        <div>Custody: ${held}</div>
+        ${worth ? `<div>${worth.replace(/^./, x => x.toUpperCase())}</div>` : ""}
         ${pendingLine}
       </div>
       <div class="card-foot sans"><span>${line}</span><span style="white-space:nowrap;color:var(--muted)">Open →</span></div>
@@ -984,15 +1335,12 @@ function renderLanding(d, judged, forceUnread) {
   }).join("");
 
   const verdictParts = (judged.counts || [])
-    .map((n, i) => n === 0 ? null : `${n} ${VERDICT_META[DEFAULT_WORST_FIRST[i]].prose}`)
+    .map((n, i) => n === 0 ? null : `${n} ${VERDICT_META[SHOWN_ORDER[i]].prose}`)
     .filter(Boolean);
   const verdictLine = forceUnread
     ? "Data is stale or could not be loaded — every chain is shown as Not Read."
     : judged.counts ? `${d.chains.length} chains: ${verdictParts.join(", ")}` : `${bdi(b.chains_total)} chains: counts not read`;
 
-  const scopeOf = al => hasText(al.chain)
-    ? bdi(chainMetaByKey(d.chains, al.chain).name) + (hasText(al.asset) ? ` · ${bdi(al.asset)}` : "")
-    : "Whole bridge" + (hasText(al.asset) ? ` · ${bdi(al.asset)}` : "");
   const alarmCount = Array.isArray(d.alarms) ? d.alarms.length : null;
   const alarmsDiffer = !forceUnread && alarmCount !== null && hasText(b.alarms_count) && b.alarms_count !== alarmCount;
   const alarmsNote = alarmsDiffer ? `, the file's count (${bdi(b.alarms_count)}) and list differ` : "";
@@ -1001,9 +1349,7 @@ function renderLanding(d, judged, forceUnread) {
     : `${alarmCount} open alarm${alarmCount === 1 ? "" : "s"}${forceUnread ? " at the last reading" : ""}${alarmsNote}`;
   const alarmsHtml = !Array.isArray(d.alarms) ? ALARMS_MISSING
     : d.alarms.length === 0 && !alarmsDiffer ? ""
-    : renderAlarms(d.alarms, forceUnread
-        ? `Open alarms ${lastReadingNote(d)}:`
-        : `Open Alarms (${alarmCount}${alarmsNote}):`, scopeOf);
+    : renderAlarms(d, d.alarms, "alarms", many(alarmCount, "open alarm") + (forceUnread ? ` ${lastReadingNote(d)}` : alarmsNote));
 
   const topNotes = [
     alarmsHtml ? `<a class="btn" href="#" data-alarm-link="1">${alarmWords}</a>` : alarmWords,
@@ -1016,13 +1362,13 @@ function renderLanding(d, judged, forceUnread) {
   ].filter(Boolean).join(" · ");
 
   return `<main class="sheet">
-    ${forceUnread ? renderBanner(`${state.failed ? `DATA LOAD FAILED — ${esc(state.reason || REASON_NO_FILE)}` : `DATA IS STALE — ${staleReason(d) || "Simulated in the preview."}`} No chain is shown as covered.`) : ""}
+    ${forceUnread ? renderBanner(`${state.failed ? `DATA LOAD FAILED — ${esc(state.reason || REASON_NO_FILE)}` : `DATA IS STALE — ${staleReason(d) || "Simulated in the preview."}`} No chain is shown as balanced.`) : ""}
     ${!forceUnread && judged.differs ? renderBanner(`${DISAGREES} Each state is shown at the worst the file supports.`) : ""}
     <header class="masthead sans">
       <div class="masthead-title">Independent Bridge Monitor ${sampleBadge}</div>
       <div class="masthead-meta">Reading: <span class="mono">${txt(d.read_to)}</span> · Valid until: <span class="mono">${hasText(d.valid_until) ? esc(d.valid_until) : "missing"}</span></div>
     </header>
-    <div class="top-verdict">${part(renderStamp(forceUnread ? "not_read" : judged.verdict, true))}</div>
+    <div class="top-verdict">${part(forceUnread ? renderStamp("not_read", "not_read", true) : renderStamp(judged.verdict, judged.shown, true))}</div>
     <div class="top-notes sans">${topNotes}</div>
     <section class="grid">${cards}</section>
     <section class="verdict-box">
@@ -1033,41 +1379,41 @@ function renderLanding(d, judged, forceUnread) {
     <section class="summary-grid sans">
       <div><div class="stat-label">Custody Value</div><div class="stat-val">${fmtUsd(b.custody_value)}</div></div>
       <div><div class="stat-label">Owed Value</div><div class="stat-val">${fmtUsd(b.owed_value)}</div></div>
-      <div><div class="stat-label">Shortfall (All / Expl. / Unexpl.)</div><div class="stat-val">${fmtUsd(b.shortfall_value)}</div><div class="stat-note">${forceUnread ? "—" : `Expl: ${fmtUsd(b.shortfall_explained_value)} · Unexpl: ${fmtUsd(b.shortfall_unexplained_value)}`}</div></div>
+      <div><div class="stat-label">Below what is owed (All / Tx fees / Short)</div><div class="stat-val">${fmtUsd(b.shortfall_value)}</div><div class="stat-note">${forceUnread ? "—" : `Tx fees: ${fmtUsd(b.shortfall_explained_value)} · Short: ${fmtUsd(b.shortfall_unexplained_value)}`}</div>${forceUnread ? "" : `<div class="stat-note">Only coins below what is owed, by more than dust. No surplus is set against it.</div>`}</div>
       <div><div class="stat-label">Completed Transfers</div><div class="stat-val mono">${txt(b.transfers_completed)}</div><div class="stat-note">${fmtUsd(b.traffic_value_completed)}</div></div>
     </section>
-    ${part(renderCustodyByChainBar(sorted, forceUnread))}
+    ${part(renderCustodyByChainBar(sorted, forceUnread, b))}
     ${part(historyPart(() => renderBridgeHistory(d)))}
   </main>`;
 }
 
 function renderAssetBlock(d, chain, asset, v, forceUnread) {
-  // A status this page does not know, or a covered asset without its figures, is drawn as not read: name only, no amounts.
+  // A status this page does not know, or a balanced asset without its figures, is drawn as not read: name only, no amounts.
   const a = (v === "not_read" && asset.status !== "not read") ? { name: asset.name, status: "not read" } : asset;
-  const label = v === "not_read" ? "NOT READ" : String(a.status).toUpperCase();
+  const label = v === "not_read" ? "NOT READ" : String(statusWords(a)).toUpperCase();
 
   const byChain = (a.circulating && Array.isArray(a.circulating.by_chain)) ? a.circulating.by_chain : [];
   const destSegs = byChain.map(dest => {
     const meta = chainMetaByKey(d.chains, dest.chain);
     const pct = pctNum(dest.percent);
-    return pct > 0 ? `<div class="bar-seg sans" style="width:${pct}%;background:${meta.color}" title="${txt(meta.name)}: ${txt(dest.amount && dest.amount.text)}"><span>${bdi(meta.name)} ${esc(dest.percent)}%</span></div>` : "";
+    return pct > 0 ? `<div class="bar-seg sans" style="width:${pct}%;${meta.fill}" title="${txt(meta.name)}: ${txt(coinText(dest.amount && dest.amount.text))}"><span>${bdi(meta.name)} ${esc(dest.percent)}%</span></div>` : "";
   }).join("");
   const destLeg = byChain.map(dest => {
     const meta = chainMetaByKey(d.chains, dest.chain);
-    return `<span class="leg-item"><span class="leg-swatch" style="background:${meta.color}"></span><span>${bdi(meta.name)}:</span> <span class="mono">${txt(dest.amount && dest.amount.text)}</span> (${pctNum(dest.percent) !== null ? `${esc(dest.percent)}%` : "—"})</span>`;
+    return `<span class="leg-item"><span class="leg-swatch" style="background:${meta.color}"></span><span>${bdi(meta.name)}:</span> <span class="mono">${txt(coinText(dest.amount && dest.amount.text))}</span> (${pctNum(dest.percent) !== null ? `${esc(dest.percent)}%` : "—"})</span>`;
   }).join("");
 
   const blockHtml = (a.custody && hasText(a.custody.text) && byChain.length > 0) ? `
     <div class="block-pair">
       <div class="block-label sans">Custody (${bdi(chain.name)})</div>
-      <div class="bar-row"><div class="bar-seg sans" style="width:100%;background:${colorForOrder(chain.order)}"><span>${bdi(a.custody.text)} ${bdi(a.name)}</span></div></div>
+      <div class="bar-row"><div class="bar-seg sans" style="width:100%;${chainFill(chain)}"><span>${bdi(coinText(a.custody.text))} ${bdi(a.name)}</span></div></div>
       <div class="block-label sans" style="margin-top:6px">Destinations (Owed on Other Chains)</div>
       <div class="bar-row">${destSegs}</div>
       <div class="bar-legend sans">${destLeg}</div>
     </div>` : "";
 
   const causeHtml = (a.cause && hasText(a.cause.text))
-    ? `<div class="cause-box sans"><strong>Cause, as recorded with the baseline (${a.cause.established === true ? "established" : a.cause.established === "partly" ? "partly established" : "not established"}):</strong> ${bdi(a.cause.text)}</div>` : "";
+    ? `<div class="cause-box sans"><strong>Cause, as recorded with the baseline (${a.cause.established === true ? "established" : a.cause.established === "partly" ? "partly established" : "not established"}):</strong> ${bdi(a.cause.text)}${chartLink(a)}</div>` : "";
 
   const pendingCount = a.pending ? a.pending.count : null;
   const showPending = pendingCount !== 0;
@@ -1084,11 +1430,11 @@ function renderAssetBlock(d, chain, asset, v, forceUnread) {
     ${causeHtml}
     <table class="ledger">
       <tbody>
-        <tr><td>Held in custody</td><td class="num">${fmtText(a.custody)}</td></tr>
-        <tr><td>Owed (circulating total)</td><td class="num">${fmtText(a.circulating && a.circulating.total)}</td></tr>
-        ${showPending ? `<tr><td>In flight${hasText(pendingCount) ? ` (${bdi(pendingCount)})` : ""}</td><td class="num">${fmtText(a.pending && a.pending.amount)}</td></tr>` : ""}
-        <tr class="total"><td>${diffLabel}</td><td class="num">${fmtText(a.balance)}</td></tr>
-        ${a.balance_if_owed ? `<tr style="color:var(--c-unresolved);font-weight:700"><td>Balance if unpaid deposits are owed</td><td class="num">${fmtText(a.balance_if_owed)}</td></tr>` : ""}
+        <tr><td>Held in custody</td><td class="num">${fmtCoin(a.custody)}</td></tr>
+        <tr><td>Owed (circulating total)</td><td class="num">${fmtCoin(a.circulating && a.circulating.total)}</td></tr>
+        ${showPending ? `<tr><td>In flight${hasText(pendingCount) ? ` (${bdi(pendingCount)})` : ""}</td><td class="num">${fmtCoin(a.pending && a.pending.amount)}</td></tr>` : ""}
+        <tr class="total"><td>${diffLabel}</td><td class="num">${fmtCoin(a.balance)}</td></tr>
+        ${a.balance_if_owed ? `<tr style="color:var(--c-unresolved);font-weight:700"><td>Balance if unpaid deposits are owed</td><td class="num">${fmtCoin(a.balance_if_owed)}</td></tr>` : ""}
       </tbody>
     </table>
   </div>`;
@@ -1096,7 +1442,7 @@ function renderAssetBlock(d, chain, asset, v, forceUnread) {
 
 function renderChain(d, judged, c, forceUnread) {
   const own = forceUnread ? null : judged.chains.get(c);
-  const v = own ? own.verdict : "not_read";
+  const v = own ? own.verdict : "not_read", shown = own ? own.shown : v;
   const differs = own !== null && own.differs;
   const unknown = !forceUnread && !knownVerdict(c.verdict);
   const sampleBadge = sampleTag(d);
@@ -1109,13 +1455,10 @@ function renderChain(d, judged, c, forceUnread) {
   const alarms = Array.isArray(d.alarms) ? d.alarms.filter(al => isObject(al) && al.chain === c.key) : [];
 
   const plainTable = plain.length ? `
-    <h3 class="sans" style="font-size:12px;text-transform:uppercase;color:var(--muted);margin:14px 0 6px">Covered, Short by Dust &amp; Nothing Bridged</h3>
+    <h3 class="sans" style="font-size:12px;text-transform:uppercase;color:var(--muted);margin:14px 0 6px">Balanced &amp; Nothing Bridged</h3>
     <div class="table-scroll"><table class="ledger">
       <thead><tr class="sans"><th>Asset</th><th>Status</th><th class="num">Held</th><th class="num">Owed</th><th class="num">Diff</th><th class="num">Value</th></tr></thead>
-      <tbody>${plain.map(a => {
-        const stText = a.status === "nothing bridged" ? "nothing bridged" : (a.within_dust ? "covered, short by dust" : "covered");
-        return `<tr><td><strong>${txt(a.name)}</strong></td><td class="sans">${stText}</td><td class="num">${fmtText(a.custody)}</td><td class="num">${a.circulating ? fmtText(a.circulating.total) : "—"}</td><td class="num">${fmtText(a.balance)}</td><td class="num">${fmtUsd(a.custody_value)}</td></tr>`;
-      }).join("")}</tbody>
+      <tbody>${plain.map(a => `<tr><td><strong>${txt(a.name)}</strong></td><td class="sans">${statusWords(a)}</td><td class="num">${fmtCoin(a.custody)}</td><td class="num">${a.circulating ? fmtCoin(a.circulating.total) : "—"}</td><td class="num">${fmtCoin(a.balance)}</td><td class="num">${fmtUsd(a.custody_value)}</td></tr>`).join("")}</tbody>
     </table></div>` : "";
   const noAssets = assets.length ? "" : `<p class="sans">Assets: not read.</p>`;
 
@@ -1129,8 +1472,8 @@ function renderChain(d, judged, c, forceUnread) {
         <div style="width:${pctNum(rw.guards_percent) || 0}%;background:var(--muted)" title="Guards"></div>
       </div>
       <div class="sans" style="font-size:12px;display:flex;justify-content:space-between">
-        <span>Watchers: <strong class="mono">${txt(rw.watchers && rw.watchers.text)}</strong></span>
-        <span>Guards: <strong class="mono">${txt(rw.guards && rw.guards.text)}</strong></span>
+        <span>Watchers: <strong class="mono">${txt(coinText(rw.watchers && rw.watchers.text))}</strong></span>
+        <span>Guards: <strong class="mono">${txt(coinText(rw.guards && rw.guards.text))}</strong></span>
       </div>
     </div>`;
 
@@ -1138,7 +1481,7 @@ function renderChain(d, judged, c, forceUnread) {
   const inFlight = inFlightText(c, forceUnread);
   const alarmsHtml = !Array.isArray(d.alarms) ? ALARMS_MISSING
     : alarms.length === 0 ? ""
-    : renderAlarms(alarms, forceUnread ? `Open alarms for ${bdi(c.name)} ${lastReadingNote(d)}:` : `Open Alarms for ${bdi(c.name)}:`, al => hasText(al.asset) ? bdi(al.asset) : "");
+    : renderAlarms(d, alarms, ("alarms of " + c.key).replace(HIDDEN_CHARS, "\uFFFD"), `${many(alarms.length, "open alarm")} for ${bdi(c.name)}${forceUnread ? ` ${lastReadingNote(d)}` : ""}`);
 
   return `<main class="sheet">
     ${forceUnread ? renderBanner(`${state.failed ? `DATA LOAD FAILED — ${esc(state.reason || REASON_NO_FILE)}` : "DATA IS STALE —"} Chain status cannot be verified.`) : ""}
@@ -1148,15 +1491,15 @@ function renderChain(d, judged, c, forceUnread) {
       <a class="btn" href="#" data-home="1">← All ${forceUnread ? "" : `${d.chains.length} `}Chains</a>
     </header>
     <div class="l2-head">
-      <div style="display:flex;align-items:center;gap:12px">
-        <div class="medallion sans" style="width:46px;height:46px;font-size:17px;background:${colorForOrder(c.order)}">${chainBadge(c)}</div>
+      <div style="display:flex;align-items:center;gap:12px;flex:1 1 300px;min-width:0px">
+        <div class="medallion sans" style="width:46px;height:46px;font-size:17px;${chainFill(c)}">${chainMark(c)}</div>
         <div>
           <h1 style="margin:0;font-size:26px">${txt(c.name)}</h1>
-          <div class="sans" style="font-size:13px;color:var(--muted)">${assetCount(c, forceUnread)} · Custody: ${unknown ? "—" : fmtUsd(c.custody_value)}</div>
+          <div class="sans" style="font-size:13px;color:var(--muted)">${assetCount(c, forceUnread)} · Custody: ${forceUnread || unknown ? "—" : custodyParts(c).filter(Boolean).join(", ")}</div>
           ${inFlight ? `<div class="sans" style="font-size:13px;color:var(--muted)">${inFlight}</div>` : ""}
         </div>
       </div>
-      ${part(renderStamp(v))}
+      ${part(renderStamp(v, shown))}
     </div>
     <p style="margin:0 0 14px;font-size:15px">${forceUnread ? "Not read — data is stale or unavailable." : differs ? DISAGREES : unknown ? "Not read. The file gives a state this page does not know." : bdi(c.verdict_line)}</p>
     ${hasText(c.read_error) ? `<div class="alarm-box sans"><strong>Read Error:</strong> ${bdi(c.read_error)}</div>` : ""}
@@ -1435,10 +1778,11 @@ function linePath(values, xs, breaks, cls, y, x, n) {
     + (few || r.length === 1 ? r : r === runs[runs.length - 1] ? [r[r.length - 1]] : []).map(p => `<circle class="f${cls}" cx="${p.split(" ")[0]}" cy="${p.split(" ")[1]}" r="${few && p !== r[r.length - 1] ? 3 : 4}"></circle>`).join("")).join("");
 }
 
-function table(id, title, head, rows, note) {
+// "stack" is for a table of words: its cells wrap, and on a narrow screen each row becomes a block.
+function table(id, title, head, rows, note, stack) {
   return `<details data-more="${esc(id)}"${state.look.open[id] ? ` open="open"` : ""}><summary data-summary="${esc(id)}">${title}</summary>
-    <div class="table-scroll"><table class="ledger"><thead><tr>${head.map(([words, num]) => `<th${num ? ` class="num"` : ""}>${words}</th>`).join("")}</tr></thead>
-    <tbody>${rows.map(r => `<tr>${r.map((v, i) => `<td${head[i][1] ? ` class="num mono"` : ""}>${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${note ? `<div class="stat-note">${note}</div>` : ""}</details>`;
+    <div class="table-scroll"><table class="ledger${stack ? " stack" : ""}"><thead><tr>${head.map(([words, num]) => `<th${num ? ` class="num"` : ""}>${words}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(r => `<tr>${r.map((v, i) => `<td${stack ? ` data-label="${head[i][0]}"` : ""}${head[i][1] ? ` class="num mono"` : ""}>${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${note ? `<div class="stat-note">${note}</div>` : ""}</details>`;
 }
 
 function spanPicker() {
@@ -1538,7 +1882,7 @@ function renderAlarmLog(d, a) {
   const brief = v => typeof v === "string" ? v.replace(/(0x)?[0-9a-f]{40,}/g, x => x.slice(0, 10) + "...") : v;
   return `${a.rows.length ? table("alarm-log", `${many(a.rows.length, "alarm")}, ${commas(a.rows.filter(r => r.state === "open").length)} open`, [["First seen"], ["Alarm"], ["Where"], ["About"], ["State"], ["Reviewed"]],
       shown.map(r => [esc(minuteText(r.first_seen)), bdi(r.kind), where(r), bdi(brief(r.about)), alarmState(r), hasText(r.reviewed) ? bdi(r.reviewed) : "—"]),
-      a.rows.length > shown.length ? `The newest ${shown.length} are shown. All ${commas(a.rows.length)} are in history.json.` : "") : "<p>No alarm has been logged.</p>"}
+      a.rows.length > shown.length ? `The newest ${shown.length} are shown. All ${commas(a.rows.length)} are in history.json.` : "", true) : "<p>No alarm has been logged.</p>"}
     <div class="stat-note">${hasText(a.block.log_from) ? `Alarms that cleared up to ${esc(minuteText(a.block.log_from))} are no longer in the log. ` : ""}${readNote(a.block)}</div>`;
 }
 
@@ -1574,6 +1918,9 @@ function readingsOf(b, coin) {
 
 function stateMeta(v) { return v === null ? UNSTATED : VERDICT_META[v]; }
 
+// The state of a reading as shown. The history does not say which coins were off by tx fees, but a balanced one below zero was.
+function shownReading(p) { return shownState(p.state, p.low !== null && Number(p.low) < 0); }
+
 function renderReserveCharts(c, r, w) {
   const coins = r.coins.filter(x => x.chain === c.key);
   if (!coins.length) return notRead("Held against owed");
@@ -1588,7 +1935,7 @@ function renderReserveCharts(c, r, w) {
   const labels = span ? [0, 0.25, 0.5, 0.75, 1].map(x => [x, stamp(first + x * span)]) : [[0.5, stamp(first)]];
   const read = pts.filter(p => p.held !== null), num = k => pts.map(p => p[k] === null ? null : Number(p[k]));
   const when = p => p.day === null ? minuteText(new Date(p.t).toISOString()) : `${p.day}, last reading`;
-  const word = p => `${p.day === null ? "" : "worst state of the day: "}${stateMeta(p.state).label.toLowerCase()}`;
+  const word = p => `${p.day === null ? "" : "worst state of the day: "}${stateMeta(shownReading(p)).label.toLowerCase()}`;
   // One piece for each stretch of readings with the same state. Never too thin to see, and the worst are drawn last, on top.
   const strip = (x, n, box) => pts.map((p, i) => {
     if (i && pts[i - 1].state === p.state && !breaks[i]) return null;
@@ -1597,24 +1944,24 @@ function renderReserveCharts(c, r, w) {
     const rank = p.state === null ? 99 : DEFAULT_WORST_FIRST.indexOf(p.state);
     return [rank, `<rect class="s-fill-${p.state === null ? "none" : p.state}" x="${n(a)}" y="${box.bottom + 22}" width="${n(Math.max(z - a, 2))}" height="7"></rect>`];
   }).filter(Boolean).sort((a, z) => z[0] - a[0]).map(x => x[1]).join("");
-  const seenStates = [...DEFAULT_WORST_FIRST, null].filter(v => pts.some(p => p.state === v));
+  const seenStates = [...SHOWN_ORDER, null].filter(v => pts.some(p => shownReading(p) === v));
   if (!read.length) return `${picker}<p>⊘ ${bdi(name)}: not read in any run that is kept.</p>`;
   const ends = k => read.map(p => Number(p[k])), both = [...ends("held"), ...ends("owed")];
   const diffs = [...ends("diff"), ...ends("low"), 0];
   return `${picker}<div class="hist-grid">
       ${frame({ id: "held", title: `Held and owed, ${bdi(name)}`, name: `Held and owed, ${name}`, sub: "Owed is what circulates on the other chains plus transfers in flight. The scale may not start at zero", legend: [["k1", "Held"], ["k2", "Owed"]],
-        ticks: niceTicks(Math.min(...both), Math.max(...both)), xs, labels, says: pts.map(p => `${when(p)}: ${p.held === null ? "not read" : `held ${commas(p.held)}, owed ${commas(p.owed)}`}`),
+        ticks: niceTicks(Math.min(...both), Math.max(...both)), xs, labels, says: pts.map(p => `${when(p)}: ${p.held === null ? "not read" : `held ${coinText(commas(p.held))}, owed ${coinText(commas(p.owed))}`}`),
         draw: (y, x, n) => linePath(num("owed"), xs, breaks, 2, y, x, n) + linePath(num("held"), xs, breaks, 1, y, x, n) }, w)}
       ${frame({ id: "difference", title: `Held less owed, ${bdi(name)}`, name: `Held less owed, ${name}`, sub: "Below zero the bridge holds less than it owes. The strip under the chart is the state of each reading", below: 12,
-        ticks: niceTicks(Math.min(...diffs), Math.max(...diffs)), xs, labels, says: pts.map(p => `${when(p)}: ${p.diff === null ? "" : `difference ${commas(p.diff)}, `}${p.lowAt ? `lowest ${commas(p.low)} at ${minuteText(p.lowAt)}, ` : ""}${word(p)}`),
+        ticks: niceTicks(Math.min(...diffs), Math.max(...diffs)), xs, labels, says: pts.map(p => `${when(p)}: ${p.diff === null ? "" : `difference ${coinText(commas(p.diff))}, `}${p.lowAt ? `lowest ${coinText(commas(p.low))} at ${minuteText(p.lowAt)}, ` : ""}${word(p)}`),
         draw: (y, x, n, box) => pts.map((p, i) => p.lowAt ? `<line class="l1 thin" data-low="1" x1="${n(x(xs[i]))}" x2="${n(x(xs[i]))}" y1="${n(y(Number(p.diff)))}" y2="${n(y(Number(p.low)))}"></line>` : "").join("")
           + linePath(num("diff"), xs, breaks, 1, y, x, n) + strip(x, n, box) }, w)}
     </div>
     <div class="bar-legend">${seenStates.map(v => `<span class="leg-item"><span class="key s-fill-${v === null ? "none" : v}"></span>${stateMeta(v).symbol} ${stateMeta(v).label}</span>`).join("")}</div>
     ${table("reserves", "The newest readings as a table", [["Reading"], ["Held", 1], ["Owed", 1], ["Difference", 1], ["Lowest", 1], ["State"]],
-      pts.slice(-60).reverse().map(p => [esc(when(p)), ...(p.held === null ? ["not read", "not read", "not read", "not read"] : [p.held, p.owed, p.diff, p.low].map(v => esc(commas(v)))), `${stateMeta(p.state).symbol} ${esc(word(p))}`]),
+      pts.slice(-60).reverse().map(p => [esc(when(p)), ...(p.held === null ? ["not read", "not read", "not read", "not read"] : [p.held, p.owed, p.diff, p.low].map(v => esc(coinText(commas(v))))), `${stateMeta(shownReading(p)).symbol} ${esc(word(p))}`]),
       pts.length > 60 ? `The newest 60 of ${commas(pts.length)} readings.` : "")}
-    <div class="stat-note">${many(pts.length, "reading")} since ${esc(minuteText(new Date(first).toISOString()))}. Older days have one reading each, with the lowest difference and the worst state of the day.${pts.some(p => p.state === null) ? " Some early readings have amounts and no state: they were made before the rules of today for dust and for explained shortfalls." : ""} ${readNote(r.block)}</div>`;
+    <div class="stat-note">${many(pts.length, "reading")} since ${esc(minuteText(new Date(first).toISOString()))}. Older days have one reading each, with the lowest difference and the worst state of the day.${pts.some(p => p.state === null) ? " Some early readings have amounts and no state: they were made before the rules of today for tx fees." : ""} A state is the one its run gave, by the causes on record and the rules of that time. It can change while the amount stays the same. ${readNote(r.block)}</div>`;
 }
 
 function renderChainTraffic(c, t, w) {
@@ -1628,7 +1975,7 @@ function renderChainTraffic(c, t, w) {
     const side = k => { const own = shown.filter(r => r.coin === coin && r[k] === c.key), s = addUp(own); return { ...s, amount: own.length ? addAmounts(own.map(r => r.amount)) : "0" }; };
     return { coin, into: side("from"), out: side("to") };
   }).sort((a, z) => z.into.n + z.out.n - a.into.n - a.out.n);
-  const amount = s => s.n === 0 ? "—" : s.amount === null ? "unit not known" : esc(commas(s.amount)), money = s => s.n === 0 ? "—" : esc(sumText(s.value));
+  const amount = s => s.n === 0 ? "—" : s.amount === null ? "unit not known" : esc(coinText(commas(s.amount))), money = s => s.n === 0 ? "—" : esc(sumText(s.value));
   const all = addUp(shown);
   return `<div class="hist-row">${spanPicker()}</div>
     <p>Since ${esc(since)}: <strong>${many(into.n, "deposit")}</strong> taken in on ${bdi(c.name)}, worth ${into.n ? esc(sumText(into.value)) : "nothing"}, and <strong>${many(out.n, "withdrawal")}</strong> paid out on it, worth ${out.n ? esc(sumText(out.value)) : "nothing"}.</p>
@@ -1726,7 +2073,7 @@ function stateWords() {
   if (!state.data) return state.failed ? "Load failed" : "Loading";
   if (state.failed) return "Load failed, not read";
   if (state.stale) return "Data is stale, not read";
-  return `Bridge ${VERDICT_META[state.judged.verdict].label.toLowerCase()}`;
+  return `Bridge ${VERDICT_META[state.judged.shown].label.toLowerCase()}`;
 }
 
 // Written only when it changes, so a screen reader is not told the same thing at every reload.
@@ -1753,7 +2100,7 @@ function render() {
   const app = document.getElementById("app");
   // A reload replaces the page, so put the keyboard focus back where it was.
   const focused = document.activeElement;
-  const kept = ["data-chain", "data-home", "data-alarm-link", "data-alarm-list", "data-span", "data-coin", "data-chart", "data-summary"];
+  const kept = ["data-chain", "data-home", "data-alarm-link", "data-alarm-list", "data-span", "data-coin", "data-chart", "data-summary", "data-tx"];
   const mark = focused && app.contains(focused) ? kept.find(k => focused.hasAttribute(k)) : undefined;
   const onHeading = focused && app.contains(focused) && focused.tagName === "H1";
   const value = mark ? focused.getAttribute(mark) : null;

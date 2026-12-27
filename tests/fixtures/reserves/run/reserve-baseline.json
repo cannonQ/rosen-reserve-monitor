@@ -501,7 +501,7 @@
   },
   "5968": {
    "in_custody": true,
-   "finding": "Amount below the fees. The transaction has two outputs of 0.002 ERG to the lock wallet; the event records one. The sender field holds an HTML script tag: a test by someone, treat as hostile text.",
+   "finding": "Amount below the fees. The transaction has two outputs of 0.002 ERG to the lock wallet; the event records one. The sender field holds an HTML tag, not an address.",
    "evidence": "own chain reads",
    "reviewed": "2026-12-24"
   },

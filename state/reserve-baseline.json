@@ -145,13 +145,17 @@
    "cause_established": "partly"
   },
   "ergo:ERG": {
-   "balance": -92292929623,
+   "balance": -93171029582,
    "decimals": 9,
-   "text": "-92.292929623",
-   "accepted": "2026-12-24T18:25:41Z",
-   "reason": "Short by 92.29 ERG once the 3,000 ERG of waiting deposits (events 6164 to 6166) are counted. Cause not found.",
-   "evidence": "chain reads: a 14-day sample, and the three deposits",
-   "cause_established": false
+   "text": "-93.171029582",
+   "accepted": "2026-12-27T17:10:55Z",
+   "reason": "Equal once tx fees are counted: payout costs on Ergo (0.2 ERG added to each payout, box minimums, network fees) and 3.50 sent out with no transfer, less 248.10 other receipts, 20.00 of it from the rejected transfers 5565 and 5968. See the T-chart.",
+   "evidence": "roll-forward of the two Ergo wallets over their whole history, 2026-12-27 (reference/erg-tchart.md)",
+   "cause_established": true,
+   "counted_from": {
+    "time": "2026-12-27T17:10:14Z",
+    "block": null
+   }
   },
   "doge:DOGE": {
    "balance": -733140,
@@ -401,9 +405,9 @@
    "decimals": 18,
    "text": "0.049082014800000000",
    "accepted": "2026-12-24T18:25:41Z",
-   "reason": "Surplus of 0.05 BNB. Cause not found. Pass.",
-   "evidence": "wrapped supply implied by the event list against the supply read from chain",
-   "cause_established": false
+   "reason": "Surplus of 0.05 BNB: 0.16 received with no transfer, less 0.1 sent to an address that created the wrapped tokens, less 0.011 gas. See the T-chart. Pass.",
+   "evidence": "roll-forward of the three BNB Chain wallets over their whole history, 2026-12-27 (reference/bnb-tchart.md)",
+   "cause_established": "partly"
   },
   "ethereum:ETH": {
    "balance": 468221889803597890,
@@ -968,6 +972,20 @@
    "from": null,
    "to": -1,
    "reason": "First baseline, recorded from this run; the reason of each asset is written below by review."
+  },
+  {
+   "accepted": "2026-12-27T17:10:55Z",
+   "asset": "ergo:ERG",
+   "from": -92292929623,
+   "to": -93171029582,
+   "reason": "Equal once tx fees are counted: payout costs on Ergo (0.2 ERG added to each payout, box minimums, network fees) and 3.50 sent out with no transfer, less 248.10 received with no transfer. See the T-chart.",
+   "replaced": {
+    "accepted": "2026-12-24T18:25:41Z",
+    "reason": "Short by 92.29 ERG. Cause not found.",
+    "evidence": "chain reads: a 14-day sample, and the three deposits",
+    "cause_established": false
+   },
+   "running_costs_until_then": "fall 0.878099959; running cost measured 0.876999959: 4 payouts 0.823600000, 0.205900000 each, ceiling 0.208900000 each; 0 moves between own wallets 0.000000000, ceiling 0.001100000 each; sum of the ceilings 0.913000000, no cap on the sum; allowed 0.876999959; not explained 0.001100000; 9 fee hand-outs on Ergo cost 0.053399959, ceiling 0.008600000 each, in the allowance; 1 spend since 2026-12-24T18:25:41Z took 0.001100000 that no allowance covers: 4085514d659519fb42de0e91c461d0c2ba0edf9090b6daefb0b439b21c3ffbd8 0.001100000 (UNMATCHED SPEND)"
   }
  ],
  "about": "Baseline: custody less circulating less pending, per asset, with plus or minus sign. Changed only by --accept-baseline or by hand. A baseline is not a pardon: any fall below it by more than dust raises an alarm, unless measured running costs of payouts explain it.",

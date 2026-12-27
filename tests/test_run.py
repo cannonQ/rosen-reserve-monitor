@@ -392,7 +392,8 @@ class Memory(Case):
         self.go(0, custody_doc=with_alarms(self.STUCK))
         self.go(5, custody_doc=with_alarms(self.STUCK))
         a, = self.page()["alarms"]
-        self.assertEqual(a, {"kind": "STUCK", "chain": "cardano", "asset": "ADA", "since": R.stamp(AT), "text": self.STUCK.removeprefix("STUCK ")})
+        self.assertEqual(a, {"kind": "STUCK", "chain": "cardano", "asset": "ADA", "since": R.stamp(AT), "text": self.STUCK.removeprefix("STUCK "),
+                             "plain": "Transfer 7 has been on its way, for more than 72 hours.", "event": 7, "route": None, "txs": [], "reviewed": None})
 
     def test_a_check_that_did_not_run_clears_nothing(self):
         self.go(0, custody_doc=with_alarms(self.STUCK), payouts_doc=payouts([payout_alarm()]), scan_doc=scan([trigger(1)], [paid_event(50)]))
@@ -1392,6 +1393,21 @@ class Summary(Case):
         self.assertIn("not read: doge:DOGE", text)
         self.assertIn("1 short if unpaid deposits are owed: firo:FIRO", text)
         self.assertIn('worst state "short"', text)
+
+    def test_the_words_of_the_coin_lines(self):
+        """The machine values stay in the file. A reader sees the words of an account that agrees."""
+        doc = custody()
+        coins = [a for c in doc["chains"].values() for a in c["native_assets"]]
+        ada = next(a for a in coins if a["key"] == "cardano:ADA")
+        ada["status"] = R.SHORT_EXPLAINED
+        b = doc["bridge"]
+        b.update(assets_total=9, assets_covered=5, assets_nothing_bridged=1, assets_in_flight=2, assets_within_dust=3, assets_short=0, assets_unresolved=0,
+                 assets_not_read=0, assets_short_explained=1)
+        rest = '5 balanced, 1 nothing bridged, 2 balanced with transfers in flight; 3 of these "balanced, tx fees"'
+        for verdict, small, words in (("short_explained", 3, "balanced, tx fees"), ("covered", 3, "balanced, tx fees"), ("covered", 0, "balanced"),
+                                      ("in_flight", 3, "balanced, transfers in flight"), ("not_read", 3, "not read")):
+            b.update(verdict=verdict, assets_within_dust=small)
+            self.assertEqual(run.coin_lines(doc), [f'Coins: 9, worst state "{words}". ' + rest.replace("3 of", f"{small} of"), '  1 other "balanced, tx fees": cardano:ADA'])
 
     def test_every_open_alarm_has_its_key(self):
         """New and standing ones are never cut. The other groups are."""
