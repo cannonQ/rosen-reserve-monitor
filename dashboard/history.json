@@ -1,10 +1,10 @@
 {
 "schema":1,
 "sample":false,
-"read_to":"2026-12-28T11:42:59Z",
+"read_to":"2026-12-28T16:13:13Z",
 "reserves":{
 "source":"our own reads of the nine chains; pending transfers from the Rosen event list (checks/reserves.py)",
-"read_to":"2026-12-28T11:42:47Z",
+"read_to":"2026-12-28T16:12:39Z",
 "missed":null,
 "rule":"every run of the newest UTC day and the 2 days before it; before that one row a day: last reading, lowest difference, worst state. A row holds until the next row of its coin",
 "runs_without_state":["2026-12-24T18:28:32Z","2026-12-24T20:02:09Z","2026-12-24T23:48:35Z"],
@@ -14,7 +14,7 @@
 ["2026-12-24","2026-12-24T23:48:35Z",3],
 ["2026-12-25","2026-12-25T22:38:41Z",11]
 ],
-"runs":["2026-12-26T00:21:03Z","2026-12-26T06:38:32Z","2026-12-26T22:47:53Z","2026-12-26T23:31:41Z","2026-12-27T01:53:32Z","2026-12-27T15:48:43Z","2026-12-27T17:17:04Z","2026-12-27T18:04:54Z","2026-12-27T18:41:51Z","2026-12-27T19:30:00Z","2026-12-27T21:45:00Z","2026-12-28T00:04:08Z","2026-12-28T02:44:44Z","2026-12-28T09:27:28Z","2026-12-28T11:20:23Z","2026-12-28T11:42:47Z"],
+"runs":["2026-12-26T00:21:03Z","2026-12-26T06:38:32Z","2026-12-26T22:47:53Z","2026-12-26T23:31:41Z","2026-12-27T01:53:32Z","2026-12-27T15:48:43Z","2026-12-27T17:17:04Z","2026-12-27T18:04:54Z","2026-12-27T18:41:51Z","2026-12-27T19:30:00Z","2026-12-27T21:45:00Z","2026-12-28T00:04:08Z","2026-12-28T02:44:44Z","2026-12-28T09:27:28Z","2026-12-28T11:20:23Z","2026-12-28T11:42:47Z","2026-12-28T16:12:39Z"],
 "coins":[
 {
 "key":"binance:BNB",
@@ -28,7 +28,8 @@
 ["2026-12-26T00:21:03Z","covered","1.0239953638","0.974913349","0.0490820148"],
 ["2026-12-26T06:38:32Z","covered","1.0239927283","0.974913349","0.0490793793"],
 ["2026-12-27T15:48:43Z","covered","1.0239900928","0.974913349","0.0490767438"],
-["2026-12-28T11:20:23Z","covered","1.0239830413","0.974913349","0.0490696923"]
+["2026-12-28T11:20:23Z","covered","1.0239830413","0.974913349","0.0490696923"],
+["2026-12-28T16:12:39Z","covered","1.023975991","0.974913349","0.049062642"]
 ]
 },
 {
@@ -140,7 +141,8 @@
 ["2026-12-26T22:47:53Z","short_explained","116476.491918","122082.12854","-5605.636622"],
 ["2026-12-28T00:04:08Z","short_explained","116473.091918","122082.12854","-5609.036622"],
 ["2026-12-28T02:44:44Z","short_explained","116469.691918","122082.12854","-5612.436622"],
-["2026-12-28T09:27:28Z","short_explained","116470.868548","122082.12854","-5611.259992"]
+["2026-12-28T09:27:28Z","short_explained","116470.868548","122082.12854","-5611.259992"],
+["2026-12-28T16:12:39Z","short_explained","116472.045178","122082.12854","-5610.083362"]
 ]
 },
 {
@@ -324,7 +326,8 @@
 ["2026-12-28T00:04:08Z","in_flight","3766422004.14636","3766422004.146361","-0.000001"],
 ["2026-12-28T02:44:44Z","covered","3766422004.14636","3766422004.146361","-0.000001"],
 ["2026-12-28T09:27:28Z","in_flight","3766777071.889857","3766777071.889858","-0.000001"],
-["2026-12-28T11:20:23Z","covered","3766777071.889857","3766777071.889858","-0.000001"]
+["2026-12-28T11:20:23Z","covered","3766777071.889857","3766777071.889858","-0.000001"],
+["2026-12-28T16:12:39Z","in_flight","3770027433.23514","3770027433.235141","-0.000001"]
 ]
 },
 {
@@ -514,7 +517,8 @@
 ["2026-12-27T21:45:00Z","short_explained","2714983.711896358","2715076.88852594","-93.176629582"],
 ["2026-12-28T02:44:44Z","short_explained","2714919.54444063","2715012.732270212","-93.187829582"],
 ["2026-12-28T09:27:28Z","short_explained","2714919.53584063","2715012.732270212","-93.196429582"],
-["2026-12-28T11:20:23Z","short_explained","2714919.51604063","2715012.732270212","-93.216229582"]
+["2026-12-28T11:20:23Z","short_explained","2714919.51604063","2715012.732270212","-93.216229582"],
+["2026-12-28T16:12:39Z","short_explained","2714919.50184063","2715012.732270212","-93.230429582"]
 ]
 },
 {
@@ -733,17 +737,17 @@
 },
 "traffic":{
 "source":"our own table of trigger boxes on Ergo (state/ergo-scan); prices from reference/prices-daily.json",
-"read_to":"2026-12-28T11:40:02Z",
+"read_to":"2026-12-28T16:09:35Z",
 "missed":null,
-"to_height":1948038,
+"to_height":1948154,
 "day_of":"the UTC day of the trigger on Ergo",
 "value_basis":"at the price on the day of each transfer",
 "value_unit":"millionths of a US dollar",
 "prices_to":"2026-12-27",
-"transfers_in_table":6099,
-"transfers_counted":6092,
+"transfers_in_table":6100,
+"transfers_counted":6094,
 "left_out":[
-{"why":"still open","transfers":2},
+{"why":"still open","transfers":1},
 {"why":"whose trigger was spent with no payout named","transfers":5}
 ],
 "chains":["ergo","cardano","bitcoin","bitcoin-runes","ethereum","binance","doge","firo","handshake"],
@@ -3787,16 +3791,16 @@
 ["2026-12-27",4,7,36,1,"4000","20","0.00500452","exact",2408673030,12043365,3014,0],
 ["2026-12-28",1,5,17,1,"355067.743497","286666.987813","257.455622","carried",18374173,14834546,13323,0],
 ["2026-12-28",0,1,32,1,"3700","61.085116001","3.071139727","carried",559417893,9235705,464338,0],
-["2026-12-28",4,5,36,1,"3959.6832","19.79841613","0.05","carried",2384395533,11921978,30108,0],
+["2026-12-28",4,5,36,2,"6959.6832","37.95953065","0.0663105","carried",4190900306,22858025,39930,0],
 ["2026-12-28",7,4,36,1,"599.79999604","18.16111452","0.01166608","carried",361180519,10936047,7025,0],
-["2026-12-28",8,5,37,1,"259000","5775.205887","5.186713","carried",476197884,10618304,9536,0]
+["2026-12-28",8,5,37,2,"320504","11550.411774","10.373426","carried",589279253,21236608,19072,0]
 ]
 },
 "speed":{
 "source":"our own table of trigger boxes on Ergo (state/ergo-scan)",
-"read_to":"2026-12-28T11:40:02Z",
+"read_to":"2026-12-28T16:09:35Z",
 "missed":null,
-"to_time":"2026-12-28T11:17:36Z",
+"to_time":"2026-12-28T15:49:55Z",
 "wait_is":"seconds from the trigger to the reward transaction on Ergo that closes the transfer, on the day it was closed",
 "times_not_known":0,
 "waits":[
@@ -4790,10 +4794,10 @@
 ["2026-12-25",[7680,129096]],
 ["2026-12-26",[1793,3408,65202,83993,195428,497480,499721,512064]],
 ["2026-12-27",[1871,6134,10460,198033,270883]],
-["2026-12-28",[2957,3072,4956,11452,16772,33636]]
+["2026-12-28",[2957,3072,4956,11452,16772,26429,28980,33636]]
 ],
 "first_day":"2023-12-21",
-"open":[0,2,0,0,0,0,6,0,0,7,0,0,10,9,1,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,1,1,0,0,0,2,0,0,0,1,1,0,0,1,0,1,0,7,1,0,0,0,0,4,0,6,0,5,0,1,0,0,2,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,1,0,0,0,1,0,2,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,2,0,2,0,0,1,1,2,1,2,2,1,1,1,0,0,0,0,0,0,0,0,4,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,1,0,0,0,1,1,0,0,0,1,1,2,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,2,5,0,3,0,0,1,1,0,0,1,1,0,2,1,0,1,0,1,0,0,4,0,1,6,1,0,0,1,5,2,3,0,2,1,2,1,1,0,0,1,1,1,0,0,4,7,5,5,5,2,1,1,7,0,8,1,0,1,0,0,1,0,3,3,3,0,7,1,1,4,2,2,0,2,3,0,2,1,4,0,0,1,5,3,7,0,0,0,3,1,0,0,7,4,0,0,0,0,0,0,1,0,0,1,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,2,1,0,0,0,0,0,2,0,0,0,1,0,0,0,0,0,1,0,2,4,0,0,0,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,2,4,2,2,5,4,0,0,3,2,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,2,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,5,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,1,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,4,2,1,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,2,0,0,2,0,0,0,0,0,0,0,1,0,0,0,0,2,0,0,0,1,0,0,0,0,0,1,2,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1,2,1,0,1,0,0,1,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,2,2,0,0,0,0,1,1,2,1,1,1,1,1,1,1,1,2,1,1,1,2,0,0,1,0,0,0,0,0,0,0,0,0,3,3,3,3,3,3,0,0,0,1,0,1,0,0,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,1,0,3,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1,1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,1,1,0,0,0,0,0,1,0,1,0,1,3,0,0,0,0,0,0,0,0,0,0,0,1,4,0,1,5,6,3,3,6,8,2,1,2],
+"open":[0,2,0,0,0,0,6,0,0,7,0,0,10,9,1,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,1,1,0,0,0,2,0,0,0,1,1,0,0,1,0,1,0,7,1,0,0,0,0,4,0,6,0,5,0,1,0,0,2,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,1,0,0,0,1,0,2,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,2,0,2,0,0,1,1,2,1,2,2,1,1,1,0,0,0,0,0,0,0,0,4,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,1,0,0,0,1,1,0,0,0,1,1,2,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,2,5,0,3,0,0,1,1,0,0,1,1,0,2,1,0,1,0,1,0,0,4,0,1,6,1,0,0,1,5,2,3,0,2,1,2,1,1,0,0,1,1,1,0,0,4,7,5,5,5,2,1,1,7,0,8,1,0,1,0,0,1,0,3,3,3,0,7,1,1,4,2,2,0,2,3,0,2,1,4,0,0,1,5,3,7,0,0,0,3,1,0,0,7,4,0,0,0,0,0,0,1,0,0,1,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,2,1,0,0,0,0,0,2,0,0,0,1,0,0,0,0,0,1,0,2,4,0,0,0,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,2,4,2,2,5,4,0,0,3,2,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,2,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,5,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,1,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,4,4,2,1,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,2,0,0,2,0,0,0,0,0,0,0,1,0,0,0,0,2,0,0,0,1,0,0,0,0,0,1,2,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1,2,1,0,1,0,0,1,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,2,2,0,0,0,0,1,1,2,1,1,1,1,1,1,1,1,2,1,1,1,2,0,0,1,0,0,0,0,0,0,0,0,0,3,3,3,3,3,3,0,0,0,1,0,1,0,0,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,1,0,3,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1,1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,1,1,0,0,0,0,0,1,0,1,0,1,3,0,0,0,0,0,0,0,0,0,0,0,1,4,0,1,5,6,3,3,6,8,2,1,1],
 "quiet_rule":{"triggers":3,"hours":12},
 "quiet":[
 {"from":"2024-09-02T12:23:18Z","to":"2024-09-02T13:10:34Z","last_spend":"2024-09-01T04:50:11Z","oldest_trigger":"2024-09-01T18:15:46Z","waiting":3},
@@ -4812,9 +4816,45 @@
 {"from":"2026-12-24T19:40:26Z","to":"2026-12-25T19:32:02Z","last_spend":"2026-12-24T05:29:46Z","oldest_trigger":"2026-12-24T07:40:26Z","waiting":7}
 ]
 },
+"watchers":{
+"source":"our own reads of the bridge's boxes on Ergo (checks/watchers.py)",
+"read_to":"2026-12-28T16:13:01Z",
+"missed":null,
+"rule":"a row holds until the next one of its chain; of a day more than 2 days before the newest one only the last reading; null was not read",
+"columns":["time","watchers","must_agree","rsn_locked","erg_locked"],
+"chains":{
+"ergo":[
+["2026-12-28T16:13:01Z",51,32,"2719653.587","40800"]
+],
+"cardano":[
+["2026-12-28T16:13:01Z",48,30,"2406373.767","38400"]
+],
+"bitcoin":[
+["2026-12-28T16:13:01Z",11,8,"631139.152","8800"]
+],
+"bitcoin-runes":[
+["2026-12-28T16:13:01Z",10,8,"650010","100"]
+],
+"ethereum":[
+["2026-12-28T16:13:01Z",29,19,"1407203.307","23200"]
+],
+"binance":[
+["2026-12-28T16:13:01Z",19,13,"929403.188","15200"]
+],
+"doge":[
+["2026-12-28T16:13:01Z",10,8,"450000.902","8000"]
+],
+"firo":[
+["2026-12-28T16:13:01Z",43,27,"2744207.861","430"]
+],
+"handshake":[
+["2026-12-28T16:13:01Z",16,11,"1960204.019","160"]
+]
+}
+},
 "alarms":{
 "source":"the alarm memory of the run command (state/alarms-seen.json)",
-"read_to":"2026-12-28T11:42:59Z",
+"read_to":"2026-12-28T16:13:13Z",
 "missed":null,
 "log_from":null,
 "rows":[
@@ -4823,32 +4863,32 @@
 {"key":"payouts/not-covered/ethereum/lock/0x451698faa07fc68301af622a3ad42205f13c6e4b","kind":"NOT READ","about":"ethereum/lock/0x451698faa07fc68301af622a3ad42205f13c6e4b","chain":"ethereum","asset":null,"level":"not checked","state":"cleared","first_seen":"2026-12-26T06:52:33Z","last_seen":"2026-12-26T06:52:33Z","cleared":"2026-12-26T22:48:08Z","reviewed":null,"looked_at":true},
 {"key":"reserves/differs-from-rosen-api/ethereum:ETH","kind":"DIFFERS FROM ROSEN API","about":"ethereum:ETH","chain":"ethereum","asset":"ETH","level":"alarm","state":"cleared","first_seen":"2026-12-26T06:38:41Z","last_seen":"2026-12-26T06:38:41Z","cleared":"2026-12-26T06:52:33Z","reviewed":null,"looked_at":true},
 {"key":"transfers-waiting-unpaid/ergo/0868436a19d0ae9fd43a241bc45b1781","kind":"TRANSFERS WAITING UNPAID","about":"ergo","chain":null,"asset":null,"level":"alarm","state":"cleared","first_seen":"2026-12-26T00:21:11Z","last_seen":"2026-12-26T22:48:08Z","cleared":"2026-12-26T23:31:51Z","reviewed":"2026-12-26","looked_at":true},
-{"key":"trigger-spent-no-payout-named/39a33fa69bb9c03855727fce3caa684053b6874236753a17cc8ac928e37e60ce/c0e396d59591dd1f82da2de924f5877a","kind":"TRIGGER SPENT, NO PAYOUT NAMED","about":"39a33fa69bb9c03855727fce3caa684053b6874236753a17cc8ac928e37e60ce","chain":"ergo","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T22:38:53Z","last_seen":"2026-12-28T11:42:59Z","cleared":null,"reviewed":null,"looked_at":true},
+{"key":"trigger-spent-no-payout-named/39a33fa69bb9c03855727fce3caa684053b6874236753a17cc8ac928e37e60ce/c0e396d59591dd1f82da2de924f5877a","kind":"TRIGGER SPENT, NO PAYOUT NAMED","about":"39a33fa69bb9c03855727fce3caa684053b6874236753a17cc8ac928e37e60ce","chain":"ergo","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T22:38:53Z","last_seen":"2026-12-28T16:13:13Z","cleared":null,"reviewed":null,"looked_at":true},
 {"key":"run/event-statuses","kind":"NOT CHECKED","about":"","chain":null,"asset":null,"level":"not checked","state":"cleared","first_seen":"2026-12-25T22:38:53Z","last_seen":"2026-12-25T22:38:53Z","cleared":"2026-12-26T00:21:11Z","reviewed":null,"looked_at":true},
-{"key":"reserves/unpaid-event-not-reviewed/6185","kind":"UNPAID EVENT, NOT REVIEWED","about":"6185","chain":"bitcoin","asset":"BTC","level":"alarm","state":"open","first_seen":"2026-12-25T22:38:53Z","last_seen":"2026-12-28T11:42:59Z","cleared":null,"reviewed":null,"looked_at":true},
-{"key":"reserves/unexplained-rise/bitcoin:BTC/2026-12-24T18:25:41Z","kind":"UNEXPLAINED RISE","about":"bitcoin:BTC/2026-12-24T18:25:41Z","chain":"bitcoin","asset":"BTC","level":"alarm","state":"open","first_seen":"2026-12-25T22:38:53Z","last_seen":"2026-12-28T11:42:59Z","cleared":null,"reviewed":null,"looked_at":true},
+{"key":"reserves/unpaid-event-not-reviewed/6185","kind":"UNPAID EVENT, NOT REVIEWED","about":"6185","chain":"bitcoin","asset":"BTC","level":"alarm","state":"open","first_seen":"2026-12-25T22:38:53Z","last_seen":"2026-12-28T16:13:13Z","cleared":null,"reviewed":null,"looked_at":true},
+{"key":"reserves/unexplained-rise/bitcoin:BTC/2026-12-24T18:25:41Z","kind":"UNEXPLAINED RISE","about":"bitcoin:BTC/2026-12-24T18:25:41Z","chain":"bitcoin","asset":"BTC","level":"alarm","state":"open","first_seen":"2026-12-25T22:38:53Z","last_seen":"2026-12-28T16:13:13Z","cleared":null,"reviewed":null,"looked_at":true},
 {"key":"reserves/balance-fell/ergo:ERG/2026-12-24T18:25:41Z","kind":"BALANCE FELL","about":"ergo:ERG/2026-12-24T18:25:41Z","chain":"ergo","asset":"ERG","level":"alarm","state":"cleared","first_seen":"2026-12-25T22:38:53Z","last_seen":"2026-12-27T15:48:55Z","cleared":"2026-12-27T17:17:13Z","reviewed":null,"looked_at":true},
-{"key":"payouts/unmatched-spend/ergo/4085514d659519fb42de0e91c461d0c2ba0edf9090b6daefb0b439b21c3ffbd8","kind":"UNMATCHED SPEND","about":"ergo/4085514d659519fb42de0e91c461d0c2ba0edf9090b6daefb0b439b21c3ffbd8","chain":"ergo","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T22:38:53Z","last_seen":"2026-12-28T11:42:59Z","cleared":null,"reviewed":null,"looked_at":true},
+{"key":"payouts/unmatched-spend/ergo/4085514d659519fb42de0e91c461d0c2ba0edf9090b6daefb0b439b21c3ffbd8","kind":"UNMATCHED SPEND","about":"ergo/4085514d659519fb42de0e91c461d0c2ba0edf9090b6daefb0b439b21c3ffbd8","chain":"ergo","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T22:38:53Z","last_seen":"2026-12-28T16:13:13Z","cleared":null,"reviewed":null,"looked_at":true},
 {"key":"payouts/no-payout-found/ergo/6185","kind":"NO PAYOUT FOUND","about":"ergo/6185","chain":"ergo","asset":null,"level":"alarm","state":"cleared","first_seen":"2026-12-25T22:38:53Z","last_seen":"2026-12-26T06:52:33Z","cleared":"2026-12-26T22:48:08Z","reviewed":null,"looked_at":true},
 {"key":"run/traffic","kind":"NOT CHECKED","about":"","chain":null,"asset":null,"level":"not checked","state":"cleared","first_seen":"2026-12-25T18:30:30Z","last_seen":"2026-12-25T18:30:30Z","cleared":"2026-12-25T22:38:53Z","reviewed":null,"looked_at":true},
-{"key":"trigger-spent-payout-not-found/c6afc5429031dcf13f1d7f07145fc314eccb569f32a37e60f71ef716aee208ae/aef9664059064f29860a5040901f60f7","kind":"TRIGGER SPENT, PAYOUT NOT FOUND","about":"c6afc5429031dcf13f1d7f07145fc314eccb569f32a37e60f71ef716aee208ae","chain":"firo","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T11:42:59Z","cleared":null,"reviewed":"2026-12-25","looked_at":true},
-{"key":"trigger-spent-no-payout-named/f8af47791a59faaf132f732466f7f42234d3a149bd6d98c187056b2e1e8ec499/400e2fd1f0891a57d34a6e2556b02962","kind":"TRIGGER SPENT, NO PAYOUT NAMED","about":"f8af47791a59faaf132f732466f7f42234d3a149bd6d98c187056b2e1e8ec499","chain":"bitcoin","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T11:42:59Z","cleared":null,"reviewed":"2026-12-25","looked_at":true},
-{"key":"trigger-spent-no-payout-named/dddab439a578d701b9add93ad165cb309d0bb5168a027c720bcbdc5e4f77cd2b/44a8340b960ad101adc9d6a2c2a8eb21","kind":"TRIGGER SPENT, NO PAYOUT NAMED","about":"dddab439a578d701b9add93ad165cb309d0bb5168a027c720bcbdc5e4f77cd2b","chain":"bitcoin","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T11:42:59Z","cleared":null,"reviewed":"2026-12-25","looked_at":true},
-{"key":"trigger-spent-no-payout-named/c6afc5429031dcf13f1d7f07145fc314eccb569f32a37e60f71ef716aee208ae/233f82e7cd2d64671687886a9d01633d","kind":"TRIGGER SPENT, NO PAYOUT NAMED","about":"c6afc5429031dcf13f1d7f07145fc314eccb569f32a37e60f71ef716aee208ae","chain":"firo","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T11:42:59Z","cleared":null,"reviewed":"2026-12-25","looked_at":true},
-{"key":"trigger-spent-no-payout-named/509724978257463d2a065e4b7eb7b4b88b19db3aa60cf96f4e69c2bf2eb446bf/5ce26d9bbe6068d71be08a599048b6b1","kind":"TRIGGER SPENT, NO PAYOUT NAMED","about":"509724978257463d2a065e4b7eb7b4b88b19db3aa60cf96f4e69c2bf2eb446bf","chain":"bitcoin","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T11:42:59Z","cleared":null,"reviewed":"2026-12-25","looked_at":true},
+{"key":"trigger-spent-payout-not-found/c6afc5429031dcf13f1d7f07145fc314eccb569f32a37e60f71ef716aee208ae/aef9664059064f29860a5040901f60f7","kind":"TRIGGER SPENT, PAYOUT NOT FOUND","about":"c6afc5429031dcf13f1d7f07145fc314eccb569f32a37e60f71ef716aee208ae","chain":"firo","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T16:13:13Z","cleared":null,"reviewed":"2026-12-25","looked_at":true},
+{"key":"trigger-spent-no-payout-named/f8af47791a59faaf132f732466f7f42234d3a149bd6d98c187056b2e1e8ec499/400e2fd1f0891a57d34a6e2556b02962","kind":"TRIGGER SPENT, NO PAYOUT NAMED","about":"f8af47791a59faaf132f732466f7f42234d3a149bd6d98c187056b2e1e8ec499","chain":"bitcoin","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T16:13:13Z","cleared":null,"reviewed":"2026-12-25","looked_at":true},
+{"key":"trigger-spent-no-payout-named/dddab439a578d701b9add93ad165cb309d0bb5168a027c720bcbdc5e4f77cd2b/44a8340b960ad101adc9d6a2c2a8eb21","kind":"TRIGGER SPENT, NO PAYOUT NAMED","about":"dddab439a578d701b9add93ad165cb309d0bb5168a027c720bcbdc5e4f77cd2b","chain":"bitcoin","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T16:13:13Z","cleared":null,"reviewed":"2026-12-25","looked_at":true},
+{"key":"trigger-spent-no-payout-named/c6afc5429031dcf13f1d7f07145fc314eccb569f32a37e60f71ef716aee208ae/233f82e7cd2d64671687886a9d01633d","kind":"TRIGGER SPENT, NO PAYOUT NAMED","about":"c6afc5429031dcf13f1d7f07145fc314eccb569f32a37e60f71ef716aee208ae","chain":"firo","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T16:13:13Z","cleared":null,"reviewed":"2026-12-25","looked_at":true},
+{"key":"trigger-spent-no-payout-named/509724978257463d2a065e4b7eb7b4b88b19db3aa60cf96f4e69c2bf2eb446bf/5ce26d9bbe6068d71be08a599048b6b1","kind":"TRIGGER SPENT, NO PAYOUT NAMED","about":"509724978257463d2a065e4b7eb7b4b88b19db3aa60cf96f4e69c2bf2eb446bf","chain":"bitcoin","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T16:13:13Z","cleared":null,"reviewed":"2026-12-25","looked_at":true},
 {"key":"reserves/stuck/ergo:ERG/6166","kind":"STUCK","about":"ergo:ERG/6166","chain":"ergo","asset":"ERG","level":"alarm","state":"cleared","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-26T06:52:33Z","cleared":"2026-12-26T22:48:08Z","reviewed":"2026-12-26","looked_at":true},
 {"key":"reserves/stuck/ergo:ERG/6165","kind":"STUCK","about":"ergo:ERG/6165","chain":"ergo","asset":"ERG","level":"alarm","state":"cleared","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-26T06:52:33Z","cleared":"2026-12-26T22:48:08Z","reviewed":"2026-12-26","looked_at":true},
 {"key":"reserves/stuck/ergo:ERG/6164","kind":"STUCK","about":"ergo:ERG/6164","chain":"ergo","asset":"ERG","level":"alarm","state":"cleared","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-26T06:52:33Z","cleared":"2026-12-26T22:48:08Z","reviewed":"2026-12-26","looked_at":true},
-{"key":"payouts/not-covered/ethereum/cold/0xc7ffbc04430945a9a71b894b02faeedd1043aaec","kind":"NOT READ","about":"ethereum/cold/0xc7ffbc04430945a9a71b894b02faeedd1043aaec","chain":"ethereum","asset":null,"level":"not checked","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T11:42:59Z","cleared":null,"reviewed":null,"looked_at":true},
+{"key":"payouts/not-covered/ethereum/cold/0xc7ffbc04430945a9a71b894b02faeedd1043aaec","kind":"NOT READ","about":"ethereum/cold/0xc7ffbc04430945a9a71b894b02faeedd1043aaec","chain":"ethereum","asset":null,"level":"not checked","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T16:13:13Z","cleared":null,"reviewed":null,"looked_at":true},
 {"key":"payouts/no-payout-found/firo/6162","kind":"NO PAYOUT FOUND","about":"firo/6162","chain":"firo","asset":null,"level":"alarm","state":"cleared","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-25T16:49:35Z","cleared":"2026-12-25T18:30:30Z","reviewed":null,"looked_at":true},
-{"key":"payouts/duplicate-payout/firo/867241842662c690281d438eeaaa763fd5a2cf5657cc4f894a81685d6f441f84/6148","kind":"DUPLICATE PAYOUT","about":"firo/867241842662c690281d438eeaaa763fd5a2cf5657cc4f894a81685d6f441f84/6148","chain":"firo","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T11:42:59Z","cleared":null,"reviewed":"2026-12-26","looked_at":true},
-{"key":"payouts/duplicate-payout/firo/0cb237748c778fc64fe5e55e6079d4b21e5e32e197c435104856d340eca08b69/6155","kind":"DUPLICATE PAYOUT","about":"firo/0cb237748c778fc64fe5e55e6079d4b21e5e32e197c435104856d340eca08b69/6155","chain":"firo","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T11:42:59Z","cleared":null,"reviewed":"2026-12-26","looked_at":true},
-{"key":"payouts/duplicate-payout/bitcoin/9bcc6dd72692d3e1ff1810244749fa3d387bd298f5522cdc5e3529e7b5b51f87/6176","kind":"DUPLICATE PAYOUT","about":"bitcoin/9bcc6dd72692d3e1ff1810244749fa3d387bd298f5522cdc5e3529e7b5b51f87/6176","chain":"bitcoin","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T11:42:59Z","cleared":null,"reviewed":"2026-12-26","looked_at":true},
-{"key":"payout-with-no-trigger/7de86c5a433f2acbd448d427077fdf9ce051becf93d92f4c4c54c715ea6a45ec/3e3b477b944d9fce982afcc3cdaaf37f","kind":"PAYOUT WITH NO TRIGGER","about":"7de86c5a433f2acbd448d427077fdf9ce051becf93d92f4c4c54c715ea6a45ec","chain":"binance","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T11:42:59Z","cleared":null,"reviewed":"2026-12-25","looked_at":true},
-{"key":"payout-with-no-trigger/533f4ea1aaf4a85f2b71ac5bc5d38d6106a2fdc995c8024e14237f5a771557a5/d5086a7dbee91f808d9e2ffcd93eb382","kind":"PAYOUT WITH NO TRIGGER","about":"533f4ea1aaf4a85f2b71ac5bc5d38d6106a2fdc995c8024e14237f5a771557a5","chain":"binance","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T11:42:59Z","cleared":null,"reviewed":"2026-12-25","looked_at":true},
-{"key":"deposit-not-to-a-lock-wallet/f8af47791a59faaf132f732466f7f42234d3a149bd6d98c187056b2e1e8ec499/bf667886f82399c6f52aaba88850aa3f","kind":"DEPOSIT NOT TO A LOCK WALLET","about":"f8af47791a59faaf132f732466f7f42234d3a149bd6d98c187056b2e1e8ec499","chain":"bitcoin","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T11:42:59Z","cleared":null,"reviewed":"2026-12-25","looked_at":true},
-{"key":"deposit-not-to-a-lock-wallet/dddab439a578d701b9add93ad165cb309d0bb5168a027c720bcbdc5e4f77cd2b/67a8e1ce6ad3ecd94d63159c4a9aecdc","kind":"DEPOSIT NOT TO A LOCK WALLET","about":"dddab439a578d701b9add93ad165cb309d0bb5168a027c720bcbdc5e4f77cd2b","chain":"bitcoin","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T11:42:59Z","cleared":null,"reviewed":"2026-12-25","looked_at":true},
-{"key":"deposit-not-to-a-lock-wallet/509724978257463d2a065e4b7eb7b4b88b19db3aa60cf96f4e69c2bf2eb446bf/033f4f37f101c2fe25b0308ac2119ce5","kind":"DEPOSIT NOT TO A LOCK WALLET","about":"509724978257463d2a065e4b7eb7b4b88b19db3aa60cf96f4e69c2bf2eb446bf","chain":"bitcoin","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T11:42:59Z","cleared":null,"reviewed":"2026-12-25","looked_at":true},
+{"key":"payouts/duplicate-payout/firo/867241842662c690281d438eeaaa763fd5a2cf5657cc4f894a81685d6f441f84/6148","kind":"DUPLICATE PAYOUT","about":"firo/867241842662c690281d438eeaaa763fd5a2cf5657cc4f894a81685d6f441f84/6148","chain":"firo","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T16:13:13Z","cleared":null,"reviewed":"2026-12-26","looked_at":true},
+{"key":"payouts/duplicate-payout/firo/0cb237748c778fc64fe5e55e6079d4b21e5e32e197c435104856d340eca08b69/6155","kind":"DUPLICATE PAYOUT","about":"firo/0cb237748c778fc64fe5e55e6079d4b21e5e32e197c435104856d340eca08b69/6155","chain":"firo","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T16:13:13Z","cleared":null,"reviewed":"2026-12-26","looked_at":true},
+{"key":"payouts/duplicate-payout/bitcoin/9bcc6dd72692d3e1ff1810244749fa3d387bd298f5522cdc5e3529e7b5b51f87/6176","kind":"DUPLICATE PAYOUT","about":"bitcoin/9bcc6dd72692d3e1ff1810244749fa3d387bd298f5522cdc5e3529e7b5b51f87/6176","chain":"bitcoin","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T16:13:13Z","cleared":null,"reviewed":"2026-12-26","looked_at":true},
+{"key":"payout-with-no-trigger/7de86c5a433f2acbd448d427077fdf9ce051becf93d92f4c4c54c715ea6a45ec/3e3b477b944d9fce982afcc3cdaaf37f","kind":"PAYOUT WITH NO TRIGGER","about":"7de86c5a433f2acbd448d427077fdf9ce051becf93d92f4c4c54c715ea6a45ec","chain":"binance","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T16:13:13Z","cleared":null,"reviewed":"2026-12-25","looked_at":true},
+{"key":"payout-with-no-trigger/533f4ea1aaf4a85f2b71ac5bc5d38d6106a2fdc995c8024e14237f5a771557a5/d5086a7dbee91f808d9e2ffcd93eb382","kind":"PAYOUT WITH NO TRIGGER","about":"533f4ea1aaf4a85f2b71ac5bc5d38d6106a2fdc995c8024e14237f5a771557a5","chain":"binance","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T16:13:13Z","cleared":null,"reviewed":"2026-12-25","looked_at":true},
+{"key":"deposit-not-to-a-lock-wallet/f8af47791a59faaf132f732466f7f42234d3a149bd6d98c187056b2e1e8ec499/bf667886f82399c6f52aaba88850aa3f","kind":"DEPOSIT NOT TO A LOCK WALLET","about":"f8af47791a59faaf132f732466f7f42234d3a149bd6d98c187056b2e1e8ec499","chain":"bitcoin","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T16:13:13Z","cleared":null,"reviewed":"2026-12-25","looked_at":true},
+{"key":"deposit-not-to-a-lock-wallet/dddab439a578d701b9add93ad165cb309d0bb5168a027c720bcbdc5e4f77cd2b/67a8e1ce6ad3ecd94d63159c4a9aecdc","kind":"DEPOSIT NOT TO A LOCK WALLET","about":"dddab439a578d701b9add93ad165cb309d0bb5168a027c720bcbdc5e4f77cd2b","chain":"bitcoin","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T16:13:13Z","cleared":null,"reviewed":"2026-12-25","looked_at":true},
+{"key":"deposit-not-to-a-lock-wallet/509724978257463d2a065e4b7eb7b4b88b19db3aa60cf96f4e69c2bf2eb446bf/033f4f37f101c2fe25b0308ac2119ce5","kind":"DEPOSIT NOT TO A LOCK WALLET","about":"509724978257463d2a065e4b7eb7b4b88b19db3aa60cf96f4e69c2bf2eb446bf","chain":"bitcoin","asset":null,"level":"alarm","state":"open","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-28T16:13:13Z","cleared":null,"reviewed":"2026-12-25","looked_at":true},
 {"key":"bridge-has-gone-quiet/0f9bd657fb7a54683a466b2e78d9a2adab6190b0b5141d5bc1a5b4ac4090d4a8/ab12eaa65887143d097223cd5cdcfd1e","kind":"BRIDGE HAS GONE QUIET","about":"0f9bd657fb7a54683a466b2e78d9a2adab6190b0b5141d5bc1a5b4ac4090d4a8","chain":null,"asset":null,"level":"alarm","state":"cleared","first_seen":"2026-12-25T16:49:35Z","last_seen":"2026-12-25T18:30:30Z","cleared":"2026-12-25T22:38:53Z","reviewed":null,"looked_at":true}
 ]
 }
