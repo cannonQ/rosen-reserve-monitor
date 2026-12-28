@@ -14,7 +14,7 @@ from fractions import Fraction
 from contextlib import redirect_stderr, redirect_stdout
 from unittest import mock
 
-from checks import flows, run
+from checks import events, flows, run
 from readers import BadReply, SourceError, _http
 from tools import price_history
 
@@ -424,6 +424,45 @@ class Findings(unittest.TestCase):
         for words in ("Halted: 1. THIS MONITOR DOES NOT KNOW THIS STATUS", "1 completed, 1 in flight, 0 invalid, 0 seized, 1 status Halted",
                       'gives it the status Halted, in its words: "a word nobody has seen yet"', "1 status Halted (1 of them not read)"):
             self.assertIn(words, text)
+
+    def test_every_word_for_a_transfer_on_its_way_is_in_flight(self):
+        for word in events.IN_FLIGHT:
+            with self.subTest(word):
+                e = event(1, "bitcoin", "cardano", "BTC", 1000, 10, 5, status=word, spend=False)
+                self.assertEqual(flows.event_state(e), "in_flight")
+                res = flows.build([e], {}, CTX, TABLE)
+                self.assertEqual((res["counts"], res["own_status"]), ({"in_flight": 1}, []))
+                self.assertEqual(flows.taken_out(e), "the Rosen API shows it as not completed, without a reward transaction")
+
+    def test_a_word_for_a_stopped_event_is_a_status_of_its_own(self):
+        for word in events.STOPPED:
+            with self.subTest(word):
+                ev = [event(1, "bitcoin", "cardano", "BTC", 1000, 10, 5, status=word), event(2, "bitcoin", "cardano", "BTC", 500, 10, 5),
+                      event(3, "bitcoin", "cardano", "BTC", 7, status="CREATED", spend=False)]
+                self.assertEqual(flows.event_state(ev[0]), f"status {word}")
+                res = flows.build(ev, {txid(i): reward(BTC, 10, network=5) for i in (1, 2)}, CTX, TABLE)
+                out = flows.to_json(res, META, TABLE)
+                row = out["total"]["traffic"]["by_asset"]["bitcoin:btc"]
+                self.assertEqual({s: (row[s]["count"], row[s]["amount"]) for s in flows.STATES + [f"status {word}"]},
+                                 {"completed": (1, 500), "in_flight": (1, 7), "invalid": (0, 0), "seized": (0, 0), f"status {word}": (1, 1000)})
+                self.assertEqual(out["measured_events"], [[2, 2]])       # in no earned sum
+                self.assertEqual([(x["id"], x["status"], x["known_status"], x["reason"]) for x in out["events_with_own_status"]], [(1, word, False, None)])
+                self.assertEqual(out["total"]["earned"]["events_other_status"], {word: {"events": 1, "not_read": 0}})
+                self.assertIn(f"BTC: the Rosen API gives it the status {word}, without a reason", report(res))
+                self.assertEqual(flows.taken_out(ev[0]), f"the Rosen API gives it the status {word}")
+
+    def test_rows_of_the_list_of_2026_12_28(self):
+        """Two transfers on their way, as the API gave them at 14:03 UTC, the first day of the new words."""
+        with open(os.path.join(FIX, "events-2026-12-28.json")) as f:
+            rows = json.load(f)
+        self.assertEqual([(e["id"], e["status"]) for e in rows], [(6203, "PAYMENT_SIGNING"), (6205, "CREATED")])
+        res = flows.build(rows, {}, CTX)
+        self.assertEqual((res["counts"], res["own_status"]), ({"in_flight": 2}, []))
+        old = flows.build([e | {"status": "processing"} for e in rows], {}, CTX)
+        self.assertEqual(flows.to_json(res, META, None), flows.to_json(old, META, None))
+        rows[0]["status"] = "PAYMENT_LOST"
+        with self.assertRaisesRegex(BadReply, "event 6203: unknown status PAYMENT_LOST"):
+            flows.build(rows, {}, CTX)
 
     def test_a_word_from_outside_cannot_pass_for_a_known_state(self):
         state = lambda s: flows.event_state(event(1, "ergo", "cardano", "ERG", 1, status=s))

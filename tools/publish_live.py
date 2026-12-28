@@ -29,6 +29,7 @@ What a run takes over from `live` (INHERITED). It is all that a run writes in th
   state/payout-replay-TIME.json   the trigger check compares each trigger with the payouts in all of them
   state/custody-by-chain.json     a reserve check that fails takes the time of the last good read from it
   state/traffic-by-chain.json     the traffic check compares the events it measured with those in it, and leaves it as it is until it has read all
+  state/watchers.json             the watcher step remembers in it on which day it last looked for a new contract release, and which one was the newest
   state/ergo-scan/*.jsonl, meta.json (and the same with .new)
                                   the monitor's table of the bridge's records on Ergo. A run reads only the blocks after it. The four files belong
                                   together. A .new file is a save that was cut off, and the next load finishes it
@@ -83,7 +84,7 @@ BEFORE = "refs/monitor/live-before"     # the commit of `live` that this run too
 TIME = r"\d{8}T\d{6}Z"
 TABLE = re.compile(r"state/ergo-scan/((triggers|commitments|rejected)\.jsonl|meta\.json)(\.new)?")
 READING = re.compile(rf"dashboard/readings/({TIME}|index)\.json")
-INHERITED = re.compile(rf"state/((alarms-seen|event-status)(\.damaged-{TIME})?|reserves-{TIME}|payout-replay-{TIME}|custody-by-chain|traffic-by-chain|"
+INHERITED = re.compile(rf"state/((alarms-seen|event-status)(\.damaged-{TIME})?|reserves-{TIME}|payout-replay-{TIME}|custody-by-chain|traffic-by-chain|watchers|"
                        rf"ergo-scan/deposit-alarms)\.json|{TABLE.pattern}|dashboard/(status|history)\.json|{READING.pattern}")
 MEMORY, STATUS, META = "state/alarms-seen.json", "dashboard/status.json", "state/ergo-scan/meta.json"
 PRICES = "reference/prices-daily.json"

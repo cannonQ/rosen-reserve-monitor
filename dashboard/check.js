@@ -482,7 +482,7 @@ const failTo = async (p, how) => { const h = await p.reload(how); return how ===
     want(/Custody Value at least \$3,022,729\.34 \(7 unpriced\)/.test(t), "at least"); want(/Owed Value — /.test(t) && /Completed Transfers — at least \$19,612,575\.68/.test(t), "bridge null");
     want(/Custody: —/.test(text(card(h, "Juniper"))) && !/\$|\b0\b/.test(text(card(h, "Juniper"))), "Juniper card");
     const j = text(block(p.go("juniper"), "JUN")); want(/Held in custody Not read Owed \(circulating total\) Not read/.test(j) && !/\$|\d/.test(j), "Juniper asset " + j);
-    want(/Withdrawals — \/ — Completed Value — .*Watchers Not read .*Watchers: — Guards: —/.test(text(p.go("dogwood"))), "nulls on a chain page");
+    want(/Withdrawals — \/ — Completed Value — .*Watchers registered Not read .*Watchers: — Guards: — Locked by watchers Not read /.test(text(p.go("dogwood"))), "nulls on a chain page");
   });
   await check("S7", "chains stay in the order given by the order field, whatever their state or place in the file", async want => {
     const h = (await open({ reply: file(d => { d.chains.reverse(); d.chains[0].verdict = "short"; }) })).html(); want([...h.matchAll(/card-name">([^<]+)/g)].map(m => m[1]).join() === NAMES.join(), "order");
@@ -1578,6 +1578,80 @@ const failTo = async (p, how) => { const h = await p.reload(how); return how ===
     const p = await open(); let outside = 0; for (const c of SAMPLE.chains) { const h = p.go(c.key), s = tokens(h), rest = h.replace(s, ""); for (const a of c.assets.filter(x => !["covered", "nothing bridged"].includes(x.status))) { outside++; want(!s.includes(`<strong>${a.name}</strong>`) && block(rest, a.name), `${c.key} ${a.name}`); }
       want([...s.matchAll(/class="sans coin-status">([^<]*)</g)].every(m => ["balanced", "balanced, tx fees", "nothing bridged"].includes(m[1])) && !/asset-block|class="stamp|alarm-box/.test(s), c.key + ": something else inside"); }
     want(outside >= 5 && block(p.go("birch"), "Pebble") && !tokens(p.html()).includes("Pebble") && block(p.go("elm"), "ELM") && !tokens(p.html()), "the short and the unresolved one: " + outside);
+  });
+
+  // ---- the watchers. `list` is the closed table of a chain page, `box` the whole part about them, `line` the sentence of the front page
+  const WATCHED = SAMPLE.chains.filter(c => c.watchers.count !== null), wbox = h => (h.match(/<section class="watch-box sans">[^]*?<\/section>/) || [""])[0], wlist = h => (h.match(/<details class="watch-list"[^]*?<\/details>/) || [""])[0], wline = h => text((h.match(/<p class="watch-line sans">[^]*?<\/p>/) || [""])[0]);
+  const wtile = h => text((h.match(/<div class="stat-label">Watchers registered<\/div>[^]*?(?=<div style="margin-top:10px">)/) || [""])[0]), wopen = h => /^<details class="watch-list" data-more="[^"]*" open="open">/.test(wlist(h));
+  const beforeThem = d => { delete d.bridge.watchers; d.chains.forEach(c => { c.watchers = { count: null, source: "not read" }; }); };
+  await check("WA1", "the tile of a chain page has the number registered, how many must agree and the source; a chain that was not read says so with the reason, and no number", async want => {
+    const p = await open(); want(WATCHED.length === 8, "the sample");
+    for (const c of WATCHED) { const w = c.watchers, t = wtile(p.go(c.key)); want(t === `Watchers registered ${w.count} ${w.must_agree} must agree ${w.source}`, c.key + ": " + t); }
+    const h = p.go("juniper"); want(wtile(h) === "Watchers registered Not read The repo box says 5 watchers, and 4 collateral boxes were found." && text(wbox(h)) === "Locked by watchers Not read" && !wlist(h), wtile(h) + " | " + text(wbox(h)));
+    const none = await open({ hash: "#alder", reply: file(d => { const w = d.chains[0].watchers; w.count = 0; w.must_agree = 2; w.list = []; }) }); want(/^Watchers registered 0 2 must agree/.test(wtile(none.html())) && !wlist(none.html()), "nobody registered");
+  });
+  await check("WA2", "Locked by watchers has the two collaterals, the RSN for permits and the dollars with whose prices they are, apart from the reserves; without a price it says so", async want => {
+    const p = await open();
+    for (const c of WATCHED) { const l = c.watchers.locked, h = p.go(c.key), t = text(wbox(h).replace(/<details[^]*/, "")); want(t.startsWith(`Locked by watchers RSN collateral ${l.rsn_collateral.short} ERG collateral ${l.erg_collateral.short} RSN for permits ${l.rsn_for_permits.short} In dollars ${l.value.text} at today's prices `) && /no part of the custody or of what is owed\./.test(t), c.key + ": " + t);
+      for (const k of ["rsn_collateral", "erg_collateral", "rsn_for_permits"]) want(wbox(h).includes(shownAs(l[k])), `${c.key} ${k}: not exact for the pointer`); want(count(h, /Locked by watchers/g) === 1 && !/Locked by/.test(h.split('class="watch-box')[0]), "place"); }
+    want(/\.watch-box \{ border: 1\.5px dashed/.test(CSS), "not set apart");
+    const part_ = await open({ hash: "#alder", reply: file(d => { Object.assign(d.chains[0].watchers.locked.value, { complete: false, assets_unpriced: 1 }); d.chains[0].watchers.list.forEach(r => { r[5] = null; }); d.chains[1].watchers.locked.value = null; }) }); want(/In dollars at least \$[\d,.]+ \(1 unpriced\)/.test(text(wbox(part_.html()))) && count(wlist(part_.html()), /no price/g) === 6, "one price missing"); want(/In dollars Not known no price/.test(text(wbox(part_.go("birch")))), "no price");
+  });
+  await check("WA3", "no figure of the reserves changes when the figures of the watchers do: without their own parts the pages are the same to the letter", async want => {
+    const rest = h => h.replace(wbox(h), "").replace(/<p class="watch-line[^]*?<\/p>/, "").replace(/<div><div class="stat-label">Watchers registered<\/div>[^]*?(?=<div style="margin-top:10px">)/, ""), usd = { usd: "999999999.00", text: "$999,999,999.00", complete: true, assets_unpriced: 0 };
+    const a = await open(), b = await open({ reply: file(d => { d.bridge.watchers = { ...d.bridge.watchers, registrations: 9999, value: usd, value_whole: "$999,999,999", rsn: { text: "888,888,888.000", short: "888,888,888.0" } }; for (const c of d.chains) if (c.watchers.count !== null) { c.watchers.locked.value = usd; c.watchers.locked.erg_collateral = { text: "777,777,777.000000000", short: "777,777,777.0" }; c.watchers.must_agree = 77; } }) });
+    for (const v of ["", ...SAMPLE.chains.map(c => c.key)]) { const x = a.go(v), y = b.go(v); want(rest(x) === rest(y) && !/999,999,999|777,777,777|888,888,888/.test(rest(y)), v + ": the reserves have some of it"); want(v === "juniper" || x !== y, v + ": nothing changed, so nothing was checked"); }
+  });
+  await check("WA4", "the list is closed on a fresh load, headed Watchers with its number, has one row for each watcher in the order of the permits, and short figures with the exact ones for the pointer", async want => {
+    for (const later of [0, 3600e3]) { const p = await open(); p.now += later; p.clockOnly();
+      for (const c of WATCHED) { const w = c.watchers, s = wlist(p.go(c.key)), rows = s.split("<tbody>")[1].split("</tbody>")[0].split("<tr>").slice(1); want(!wopen(p.html()) && s.includes(`<summary data-summary="watchers of ${c.key}"><h3 class="sans">Watchers (${w.count})</h3></summary>`), c.key + ": the heading, or open");
+        want(rows.length === w.count && rows.every((r, i) => r.startsWith(`<td><span class="mono">${w.list[i][0]}</span></td>`)), c.key + ": rows"); const permits = w.list.map(r => Number(r[1])); want(permits.every((n, i) => !i || n <= permits[i - 1]), c.key + ": order");
+        w.list.forEach((x, i) => { for (const n of [1, 3, 4]) { const all = x[n].replace(/^\d+/, d => d.replace(/\B(?=(\d{3})+$)/g, ",")), short = p.inside.shortAmount(x[n]); want(rows[i].includes(`<span class="mono"${all === short ? "" : ` title="${all}"`}>${short}</span>`), `${c.key} ${x[0]} column ${n}: ${rows[i]}`); } want(text(rows[i]).endsWith(` $${Number(x[5]).toLocaleString("en-US", { minimumFractionDigits: 2 })}`), "dollars " + text(rows[i])); }); } }
+    const h = wlist((await open({ hash: "#alder" })).html()); want([...h.matchAll(/<th(?: [^>]*)?>([^<]*)</g)].map(m => m[1]).join() === "Watcher,Permits (RWT),Reports allowed,RSN locked,ERG locked,$", "columns"); want(!/<a\b|https?:/.test(h), "a link"); want(count(h, /title="/g) >= 6, "no exact figure behind a short one");
+    want(h.includes('data-coins="watchers"') && /\.watch-list \.coins-wide \+ \.coins-note \{ display: block;/.test(CSS) && /coins-note">Scroll the table sideways for/.test(h) && /\.watch-list summary \{ cursor: pointer; padding: 12px 0;/.test(CSS) && /\.watch-list summary:focus-visible \{ outline: 3px/.test(CSS), "the phone, or the style");
+    for (const change of [w => { w.list.pop(); }, w => { w.count = 7; }, w => { w.list[0][1] = "x"; }, w => { w.list = null; }]) { const t = text(wbox((await open({ hash: "#alder", reply: file(d => change(d.chains[0].watchers)) })).html())); want(/The list of the watchers was not read\./.test(t) && !/Watchers \(/.test(t), "a list that does not fit: " + t); }
+  });
+  await check("WA5", "the list stays as the reader left it over a reload, a new file, a failed load and the page's own timer, on that chain only, and opening it looks at its width", async want => {
+    const p = await open({ hash: "#alder" }), next = n => file(d => { d.generated = `2026-12-24T12:01:${30 + n}Z`; d.chains[0].name = "Alder " + n; });
+    const redrawn = async (on, n) => { for (const f of [() => p.reload(), () => p.reload(next(n)), () => p.reload("down"), () => { p.now += 61e3; p.clockOnly(); p.inside.render(); }]) { await f(); want(wopen(p.html()) === on, `${on ? "closed" : "opened"} by a redraw: ${f}`); } };
+    await redrawn(false, 1); let fits = 0; const real = p.app.querySelectorAll; p.app.querySelectorAll = s => { if (s === "[data-coins]") fits++; return real(s); }; turn(p, "watchers of alder", true); want(fits === 1, "not looked at"); p.app.querySelectorAll = real;
+    await redrawn(true, 2); want(!/<details class="tokens" [^>]*open=/.test(p.html()), "the tokens opened too"); p.go("birch"); want(!wopen(p.html()), "another chain's"); p.go("alder"); want(wopen(p.html()), "forgotten"); turn(p, "watchers of alder", false); await redrawn(false, 3);
+  });
+  await check("WA6", "the front page has one line on the watchers after the totals and outside their box, whole, for 8 of 9 chains, with a price missing, and not read", async want => {
+    const b = SAMPLE.bridge.watchers, said = async change => { const h = (await open({ reply: file(change) })).html(); want(count(h, /watch-line/g) === 1 && h.indexOf("watch-line") > h.indexOf("Completed Transfers") && /<\/section>\s*<p class="watch-line sans">/.test(h), "place"); return wline(h); };
+    let t = await said(); want(t === "30 watcher registrations on 8 of 9 chains read. At least $19,786 locked by watchers.", t); want((await open()).html().includes(`title="${b.value.text}">${b.value_whole}</span>`), "the exact value");
+    t = await said(d => { d.bridge.watchers.chains_read = 9; d.bridge.watchers.registrations = 237; }); want(t === "237 watcher registrations on 9 chains. $19,786 locked by watchers.", t);
+    t = await said(d => { Object.assign(d.bridge.watchers, { chains_read: 9, value: { ...d.bridge.watchers.value, complete: false, assets_unpriced: 1 } }); }); want(/on 9 chains\. At least \$19,786 locked/.test(t), t);
+    t = await said(d => { Object.assign(d.bridge.watchers, { chains_read: 9, value: null, value_whole: null }); }); want(t === "30 watcher registrations on 9 chains. The value locked by watchers is not known.", t);
+    for (const change of [d => { Object.assign(d.bridge.watchers, { registrations: null, chains_read: 0, value: null }); }, beforeThem]) { t = await said(change); want(t === "Watcher registrations: not read.", t); }
+  });
+  await check("WA7", "an old reading and an earlier one have their own prices and no colour of a live one; a reading from before these figures draws as not read, on every page", async want => {
+    const old = await open(); old.now = NOW + 3600e3; old.clockOnly();
+    for (const p of [old, await past_({ search: `?reading=${TWO}` })]) { want(/At least \$19,786 locked by watchers at that day's prices\.$/.test(wline(p.go(""))), "the line: " + wline(p.html())); const h = p.go("alder"); want(/In dollars \$[\d,.]+ at that day's prices/.test(text(wbox(h))) && !/today's prices/.test(h) && !liveLooks(h).length, "the chain page"); }
+    want(!/var\(--c-|class="([^"]* )?s-/.test(wbox((await open({ hash: "#alder" })).html())), "a colour of a state");
+    for (const later of [0, 3600e3]) { const p = await open({ reply: file(beforeThem) }); p.now += later; p.clockOnly(); for (const c of SAMPLE.chains) { const h = p.go(c.key); want(/masthead/.test(h) && wtile(h) === "Watchers registered Not read" && text(wbox(h)) === "Locked by watchers Not read" && !BAD_WORD.test(text(h)), c.key + ": " + wtile(h)); } }
+  });
+  await check("WA8", "the sentence on a new contract release stands under the tile and after the line of the front page, raises nothing and is absent without one; hostile values are printed as text", async want => {
+    const note = "Rosen published contract release 7.3.0; the watcher figures are read with the ids of 7.2.0 and may be out of date.", plain = await open(), p = await open({ reply: file(d => { d.bridge.watchers.release_note = note; d.chains.forEach(c => { c.watchers.release_note = note; }); }) });
+    for (const c of SAMPLE.chains) { const h = p.go(c.key), was = plain.go(c.key); want(wtile(h).endsWith(note) && count(h, /Rosen published/g) === 1 && !/Rosen published/.test(was), c.key + ": " + wtile(h)); want(count(h, /class="stamp|alarm-box|stale-banner/g) === count(was, /class="stamp|alarm-box|stale-banner/g), "an alarm"); } const front = p.go(""), before = plain.go("");
+    want(wline(front) === `${wline(before)} ${note}` && count(front, /Rosen published/g) === 1 && !/Rosen published/.test(before) && front.replace(/<p class="watch-line[^]*?<\/p>/, "") === before.replace(/<p class="watch-line[^]*?<\/p>/, ""), "the front page: " + wline(front));
+    const unread_ = wline((await open({ reply: file(d => { Object.assign(d.bridge.watchers, { registrations: null, chains_read: 0, value: null, release_note: note }); }) })).html()); want(unread_ === `Watcher registrations: not read. ${note}`, unread_);
+    const bad = `"><img src=x onerror=alert(1)>\u202e`, q = await open({ reply: file(d => { const w = d.chains[0].watchers; w.source = w.release_note = bad; w.list[0][0] = bad; w.locked.rsn_collateral = { text: bad, short: bad }; w.locked.value.text = bad; d.chains[7].watchers.read_error = bad; d.bridge.watchers.value.text = d.bridge.watchers.value_whole = d.bridge.watchers.release_note = bad; }) });
+    for (const v of ["", "alder", "juniper"]) { const h = q.go(v); want(!/<img|\u202e/.test(h) && h.includes("&lt;img"), v + ": markup"); }
+  });
+  await check("WA10", "watchers that were not read put no alarm box on a chain page and none on the front page, and the count of open alarms stays", async want => {
+    const gone = w => { Object.assign(w, { count: null, source: "not read", must_agree: null, reports_allowed: null, permits: null, locked: null, read_error: "The list of its boxes did not come whole.", list: null }); };
+    const alarmsOf = h => text((h.match(/<div class="top-notes sans">[^]*?<\/div>/) || [""])[0]) + count(h, /class="alarm-box/g), plain = await open();
+    for (const some of [["alder"], SAMPLE.chains.map(c => c.key)]) {
+      const p = await open({ reply: file(d => { d.chains.filter(c => some.includes(c.key)).forEach(c => gone(c.watchers)); }) }), h = p.go("alder");
+      want(wtile(h) === "Watchers registered Not read The list of its boxes did not come whole." && !/alarm-box|open alarm/.test(h), `${some.length} not read: an alarm on the chain page`);
+      want(alarmsOf(p.go("")) === alarmsOf(plain.go("")) && /^2 open alarms/.test(alarmsOf(p.html())), `${some.length} not read: ${alarmsOf(p.html())}`); }
+    const none = await open({ reply: file(d => { d.alarms = []; d.bridge.alarms_count = 0; d.chains.forEach(c => gone(c.watchers)); }) }); want(/^0 open alarms/.test(alarmsOf(none.html())) && !/alarm-box/.test(none.html()), "without any alarm: " + alarmsOf(none.html()));
+  });
+  await check("WA9", "nothing the page says about watchers claims that they run, or who they are", async want => {
+    const p = await open(); let all = wline(p.html()); for (const c of SAMPLE.chains) { const h = p.go(c.key); all += " " + wtile(h) + " " + text(wbox(h)); }
+    want(all.length > 2000 && !/\b(online|active|offline|people|persons?|operators?|owners?|staked?)\b/i.test(all), "a word: " + (all.match(/\b(online|active|offline|people|persons?|operators?|owners?|staked?)\b/i) || [])[0]);
+    want(count(all, /It does not say that it is running\./g) === WATCHED.length, "what registered means");
   });
 
   await check("FW1", "the short address leads to the page with the chain and a well-formed ?reading= as they are, and with no other query", async want => {

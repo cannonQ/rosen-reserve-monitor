@@ -664,7 +664,7 @@ def unpaid(s):
     mark = s.get("status")
     if s.get("completed"):
         return f"Rosen's list marks {s.transfer()}{amt} as completed, and it names no payout for it."
-    if mark and re.fullmatch("[A-Za-z]{3,20}", mark):
+    if mark and re.fullmatch("[A-Za-z_]{3,20}", mark):
         return f"Rosen's list marks {s.transfer()}{amt} as {mark}, and no confirmed payout for it is known."
     return f"No confirmed payout is known for {s.transfer()}{amt} and it does not count as on its way."
 
@@ -788,11 +788,16 @@ def of_reserve(kind, facts, other=None):
 # ---------------------------------------------------------------- the run itself
 
 STEPS = {"events": "Rosen's list of transfers", "payouts": "the payouts from the bridge's wallets", "triggers": "the records of transfers on Ergo",
-         "reserves": "coins held against coins owed", "traffic": "the traffic and the fees"}
+         "reserves": "coins held against coins owed", "traffic": "the traffic and the fees", "watchers": "the registered watchers"}
 RUN = {"event-statuses": "What Rosen's list says about each transfer was not compared with the run before, so a change may be missing here.",
        "alarm-memory": "Something is wrong with this monitor's own memory of earlier alarms, so which alarms are new may not be right here.",
        "history-file": "The history on this page was not brought up to date by this run.",
        "status-file": "The file behind this page could not be made as usual, so its figures may be missing."}
+
+
+def of_watchers(chain=None):
+    name = "every chain" if chain is None else chain_name(chain) or "a chain"
+    return Said(f"The registered watchers of {name} could not be read or did not add up, so none are shown.")
 
 
 def of_run(name):
@@ -815,6 +820,8 @@ def of_memory(key, e, known):
     kind, source, parts, text = e["kind"], e["source"], key.split("/"), e["text"].split(" AND ALSO ")[0]
     if source == "run":
         return of_run(parts[-1])
+    if source == "watchers":
+        return of_watchers(e["chain"])
     if source == "payouts":
         if parts[1] == "fees-not-read":
             return of_unread_fees()

@@ -96,14 +96,15 @@ def _no_constant(name):
     raise ValueError(f"non-numeric JSON constant {name}")
 
 
-def _request(url, body, parse, raw_lines):
-    """One source with retries. Returns parse(data). Raises SourceError or BadReply."""
+def _request(url, body, parse, raw_lines, tries=None):
+    """One source with retries, TRIES in all unless `tries` says fewer. Returns parse(data). Raises SourceError or BadReply."""
+    tries = tries or TRIES
     headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
     if body is not None:
         headers["Content-Type"] = "application/json"
     host = urllib.parse.urlsplit(url).netloc
     last = None
-    for attempt in range(TRIES):
+    for attempt in range(tries):
         _pace(host)
         try:
             status, raw = _transport(url, body, headers, TIMEOUT)
@@ -127,20 +128,20 @@ def _request(url, body, parse, raw_lines):
                 last = SourceError(f"{host}: HTTP {status}")
             else:
                 raise SourceError(f"{host}: HTTP {status}: {mask(raw.decode('latin-1')).encode('latin-1')[:150]!r}")
-        if attempt < TRIES - 1:
+        if attempt < tries - 1:
             _sleep(BACKOFF[min(attempt, len(BACKOFF) - 1)])
     raise last
 
 
-def fetch(sources, parse, body=None, raw_lines=False):
-    """Try each URL in order and return parse(data) from the first that works."""
+def fetch(sources, parse, body=None, raw_lines=False, tries=None):
+    """Try each URL in order and return parse(data) from the first that works. tries: requests per URL, for one that is not worth a retry."""
     if isinstance(sources, str):
         sources = [sources]
     payload = None if body is None else json.dumps(body).encode()
     errors = []
     for url in sources:
         try:
-            return _request(url, payload, parse, raw_lines)
+            return _request(url, payload, parse, raw_lines, tries)
         except (SourceError, BadReply) as e:
             errors.append(e)
     if len(errors) == 1:

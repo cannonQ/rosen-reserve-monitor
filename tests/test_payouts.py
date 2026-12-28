@@ -206,6 +206,30 @@ class Utxo(unittest.TestCase):
         r, _ = self.run_one({"status": {"reason": "x", "status": "Invalid"}})
         self.assertEqual(kinds(r), ["EVENT NOT PAYABLE"])
 
+    def test_a_status_with_a_reason_is_not_payable_whatever_its_word(self):
+        for word in p.PAYABLE:
+            with self.subTest(word):
+                r, _ = self.run_one({"status": {"reason": "x", "status": word}})
+                self.assertEqual(kinds(r), ["EVENT NOT PAYABLE"])
+                self.assertIn(f"the event's status is '{word}'", r["alarms"][0]["line"])
+
+    def test_a_payout_of_a_transfer_on_its_way_is_no_alarm(self):
+        for word in ("CREATED", "TRIGGERED", "PAYMENT_PENDING", "PAYMENT_SIGNING", "PAYMENT_SIGNED", "PAYMENT_SENT", "REWARD_PENDING", "REWARD_SIGNING",
+                     "REWARD_SIGNED", "REWARD_SENT", "processing"):
+            for recorded in ({}, {"paymentTxId": None}):       # matched by its id, and by recipient and amount
+                with self.subTest(word, **recorded):
+                    r, _ = self.run_one({"status": word, **recorded})
+                    self.assertEqual([(x["class"], x["event"]["id"], x["weak"]) for x in r["rows"]], [("matched", 6176, bool(recorded))])
+                    self.assertEqual(r["alarms"], [])
+
+    def test_a_payout_of_a_stopped_transfer_names_its_status(self):
+        for word in ("REJECTED", "TIMEOUT", "REACHED_LIMIT", "FRAUD", "UNKNOWN"):
+            with self.subTest(word):
+                r, _ = self.run_one({"status": word})
+                self.assertEqual(kinds(r), ["EVENT NOT PAYABLE"])
+                self.assertIn(f"the event's status is '{word}'", r["alarms"][0]["line"])
+                self.assertEqual(kinds(self.run_one({"status": word, "paymentTxId": None})[0]), ["UNMATCHED SPEND"])      # nothing names the event
+
     def test_no_event_and_empty_payload(self):
         _, txs = incident()
         self.assertEqual(kinds(p.classify("bitcoin", txs[:1], [], BOOK)), ["UNMATCHED SPEND"])
@@ -490,6 +514,7 @@ class Evm(unittest.TestCase):
         self.assertEqual(chosen(amount="1000010"), 1)  # the closest amount
         self.assertEqual(chosen(timestamp=250), 1)  # not one created after the payment
         self.assertEqual(chosen(status={"reason": "x", "status": "Invalid"}), 1)  # not one that may not be paid
+        self.assertEqual(chosen(status={"reason": "x", "status": "PAYMENT_SIGNING"}), 1)
 
     def test_coin_or_another_token_beside_the_due_token(self):
         for extra in (out(USER, 1), out(USER, 0, ("0x" + "ef" * 20, 1))):

@@ -206,6 +206,26 @@ class Pending(unittest.TestCase):
             alarms = [a for a in R.judge(result, unknown, baseline(0), s, [])[0] if a.startswith("UNPAID EVENT")]
             self.assertEqual([a.split(": ", 2)[2] for a in alarms], [f"the Rosen API gives it the status {word}; the API names no payout transaction"])
 
+    def test_the_plain_words_of_the_api(self):
+        """On its way or stopped, the way "processing" and Seized are. A step from one word of the way to the next is no change."""
+        from checks import events
+        one = lambda word: [event(1, "doge", "ergo", 5_000, word)]
+        for word in events.IN_FLIGHT:
+            r, _, _ = small(snap(events=one(word)))
+            self.assertEqual(([x["id"] for x in r["pending"]], r["held_back"]), ([1], []), word)
+            self.assertEqual(R.changed_events(one("processing"), one(word), ({}, {}), ({}, {})), [], word)
+        for word in events.STOPPED:
+            r, _, _ = small(snap(events=one(word)))
+            self.assertEqual((r["pending"], [x["note"] for x in r["held_back"]]),
+                             ([], [f"the Rosen API gives it the status {word}, without a reason; the API names no payout transaction"]))
+            self.assertEqual(R.changed_events(one("CREATED"), one(word), ({}, {}), ({}, {})), [1], word)
+        self.assertEqual(R.changed_events(one("PAYMENT_SENT"), one("COMPLETED"), ({}, {}), ({}, {})), [1])
+
+    def test_a_payment_that_appears_during_the_read_is_a_change(self):
+        e = event(1, "doge", "ergo", 5_000, "PAYMENT_SENT", paymentTxId=None)
+        self.assertEqual(R.changed_events([e], [e], ({}, {}), ({}, {})), [])
+        self.assertEqual(R.changed_events([e], [e | {"paymentTxId": "aa"}], ({}, {}), ({}, {})), [1])
+
     STOPPED = {"status": "Seized", "severity": "error", "reason": "Guards manually halted this event."}
 
     SAID = 'the Rosen API gives it the status Seized, in its words: "Guards manually halted this event."; '
@@ -459,9 +479,17 @@ class Baseline(unittest.TestCase):
         self.assertIn("DIFFERS FROM ROSEN API", R.judge(result, unknown, self.BASE, s, [])[0][0])
         base = copy.deepcopy(self.BASE)
         base["assets"]["doge:COIN"]["rosen_differs"] = {"custody": 0, "circulating": -60_000_000}
-        self.assertEqual(R.judge(result, unknown, base, s, [])[0], [])
+        self.assertEqual((R.judge(result, unknown, base, s, [])[0], R.suspects(result, base)), ([], []))
         base["assets"]["doge:COIN"]["rosen_differs"]["circulating"] += 100
-        self.assertEqual(len(R.judge(result, unknown, base, s, [])[0]), 1)
+        self.assertEqual((len(R.judge(result, unknown, base, s, [])[0]), R.suspects(result, base)), (1, ["doge:COIN"]))
+
+    def test_a_coin_with_a_record_is_read_again_when_its_difference_is_another_one(self):
+        base = copy.deepcopy(self.BASE)
+        base["assets"]["doge:COIN"]["rosen_differs"] = {"custody": 0, "circulating": -60_000_000}
+        for locked, want in ((100_000, []), (90_000, ["doge:COIN"])):       # 90,000: a transfer landed between our read and the API's
+            s = snap(rosen={("doge", "doge"): {"locked": locked, "bridged": 700_000, "sd": 6, "wallets": 1}})
+            _, unknown, result = small(s)
+            self.assertEqual((R.suspects(result, base), len(R.judge(result, unknown, base, s, [])[0])), (want, len(want)))
 
     def test_a_bad_baseline_file_is_refused(self):
         good = baseline(5)

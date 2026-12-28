@@ -47,6 +47,7 @@ Nine chains: Ergo, Cardano, Bitcoin, Bitcoin Runes, Ethereum, Binance, Dogecoin,
 | Payout check | Built for all nine chains |
 | The monitor's own table of the bridge's records on Ergo | Built. Every transfer since 2023-12-21, over 6,000 |
 | Traffic, fees and rewards | Built. A fresh copy first has to read about 6,100 reward transactions, see "The first run in a fresh copy" |
+| Registered watchers of each chain, and what they have locked | Built. See "The registered watchers" |
 | Daily price table | Built |
 | One command that runs every check and remembers its alarms | Built |
 | Page with one card per chain, and history | Built. Open `dashboard/index.html` from a local web server |
@@ -81,8 +82,21 @@ python3 -B -m checks.reserves                    # reserve check, reads the chai
 python3 -B -m checks.payouts --days 30           # payout check for the last 30 days
 python3 -B -m checks.triggers                    # the bridge's records on Ergo, and the checks on them
 python3 -B -m checks.flows --refresh-events      # traffic and fees
+python3 -B -m checks.watchers                    # the registered watchers of each chain
 python3 -B -m tools.price_history                # top up the daily price table
 ```
+
+### The registered watchers
+
+For each chain the page shows how many watchers are registered, how many of them must agree on a transfer, and what they have locked: collateral in RSN and in ERG, and the RSN paid for their permits. A table lists every watcher by the first eight characters of its id, with its permits and the number of reports they allow at one time. The dollars use the prices of RSN and ERG that the reserve check read in the same run. What the watchers have locked is not held by the bridge and not owed by it, so it is in no total of the reserves.
+
+All of it is read from Ergo. One box for each chain holds the number of its watchers, and a second one the rule for how many must agree. One box for each watcher holds its collateral and says how many permits it has. The monitor takes the figures of a chain only if the boxes fit each other: as many watcher boxes as the chain's box says, and permits that add up to the RSN paid for them. Else that chain is shown as "not read", with the reason. The step makes about 22 requests a run to the public explorer. If the explorer fails or is too slow, it reads everything from a public node.
+
+Registered means that a watcher holds permits and has not given them back. It does not mean that its program is running, and the monitor does not check that. No figure about watchers raises an alarm.
+
+The ids of these boxes belong to one release of Rosen's contracts. Once a day the step looks up the newest release on GitHub. If Rosen has published another one, the run and the page say in one sentence that the watcher figures may be out of date. If the look fails, the summary has one line about it and nothing else changes.
+
+`dashboard/history.json` keeps the number of watchers, how many must agree, and the RSN and ERG locked for each chain. The page has no chart of them yet.
 
 ### Setting an alarm aside
 

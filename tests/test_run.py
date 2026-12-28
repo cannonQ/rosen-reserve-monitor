@@ -7,6 +7,7 @@ import io
 import json
 import os
 import pathlib
+import re
 import shutil
 import signal
 import subprocess
@@ -20,7 +21,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from checks import events as E, reserves as R, run, status, triggers as T  # noqa: E402
 from readers import ergo_scan  # noqa: E402
-from tests.test_status import custody, traffic, unread  # noqa: E402
+from tests.test_status import custody, on_page, traffic, unread  # noqa: E402
+from tests.test_watchers import World, document as watchers_file  # noqa: E402
 
 AT = R.seconds("2026-12-24T18:40:00Z")
 ACCEPTED = "2026-12-20T00:00:00Z"
@@ -142,9 +144,10 @@ class Case(unittest.TestCase):
 class Order(unittest.TestCase):
     def test_the_plan(self):
         plan = run.in_order(run.steps(pathlib.Path("x")))
-        self.assertEqual([s.name for s in plan], ["events", "payouts", "triggers", "reserves", "traffic"])
+        self.assertEqual([s.name for s in plan], ["events", "payouts", "triggers", "reserves", "watchers", "traffic"])
         self.assertIn("x/triggers", plan[2].argv)
-        self.assertEqual(plan[4].argv, ("-m", "checks.flows", "--fetch", "200", "--backfill"))      # else a fresh copy never has all it needs
+        self.assertEqual((plan[4].argv, plan[4].codes, plan[4].minutes), (("-m", "checks.watchers"), (0, 3), 6))
+        self.assertEqual(plan[5].argv, ("-m", "checks.flows", "--fetch", "200", "--backfill"))      # else a fresh copy never has all it needs
         self.assertNotIn("--node", plan[2].argv)
         self.assertEqual([s.name for s in run.steps(pathlib.Path("x"), "http://127.0.0.1:9053") if "--node" in s.argv], ["triggers", "traffic"])
 
@@ -1200,6 +1203,17 @@ class Statuses(Case):
         note = run.cleared_by_status(e, "reserves/stuck/cardano:ADA/6162", run.Found(changes=[change]))
         self.assertTrue(note.endswith("(list read x), so it no longer counts as in flight"), note)
 
+    def test_an_alarm_that_clears_into_or_out_of_a_word_on_its_way(self):
+        def note(source, kind, was, word):
+            e = {"source": source, "kind": kind, "last_seen": R.stamp(AT), "chain": "firo", "asset": None, "note": None}
+            change = {"event": 6162, "was": was, "now": word, "own": word in E.STOPPED, "seen": R.stamp(AT), "list_read": "x"}
+            return run.cleared_by_status(e, f"{source}/x/6162", run.Found(changes=[change]))
+        said = "cleared because the Rosen list has another status for event 6162: it was {}, it is {} (list read x)"
+        for word in E.IN_FLIGHT:
+            self.assertEqual(note("payouts", "EVENT NOT PAYABLE", "TIMEOUT", word), said.format("TIMEOUT", word))
+            self.assertEqual(note("reserves", "UNPAID EVENT, NOT REVIEWED", "TIMEOUT", word), said.format("TIMEOUT", word) + ", so it no longer counts as stopped")
+            self.assertIsNone(note("reserves", "UNPAID EVENT, NOT REVIEWED", word, "COMPLETED"))       # it was not stopped before
+
     def test_the_mark_of_an_alarm_that_nobody_resolved(self):
         self.go(0, alarms=[self.LOST])
         self.assertIn("  -- [payouts] NO PAYOUT FOUND", self.go(1, self.SEIZED)[1])
@@ -1254,7 +1268,7 @@ class Statuses(Case):
 
     def test_the_statuses_are_written_after_the_alarm_memory(self):
         real, order = run.write_json, []
-        with mock.patch.object(run, "write_json", lambda path, doc: (order.append(path.name), real(path, doc))):
+        with mock.patch.object(run, "write_json", lambda path, doc, *lay: (order.append(path.name), real(path, doc, *lay))):
             self.go(0)
         self.assertEqual(order[-2:], [self.memory.name, self.file.name])
 
@@ -1298,10 +1312,10 @@ class Statuses(Case):
 
     def test_one_that_cannot_be_written_stops_nothing(self):
         real = run.write_json
-        def write(path, doc):
+        def write(path, doc, *lay):
             if path == self.file:
                 raise PermissionError(13, "no")
-            real(path, doc)
+            real(path, doc, *lay)
         with mock.patch.object(run, "write_json", write):
             code, text, m = self.go(0)
         self.assertEqual((code, list(m)), (3, ["run/event-statuses"]))
@@ -1326,6 +1340,134 @@ class Statuses(Case):
         text = self.end(**self.clean(traffic_doc=traffic(R.stamp(AT - 900)) | {"events_with_own_status": own}))[1]
         self.assertIn("the status Halted, which this monitor does not know", text)
         self.assertNotIn("the status Seized", text)
+
+
+class Watchers(Case):
+    """The watcher step in the run. Its figures raise no alarm, and a fault in them costs nothing else."""
+
+    def run_with(self, doc, at=AT, **more):
+        """run.finish with the documents of a clean run and these watchers. -> (exit code, summary, memory)"""
+        real = run.Found
+        with mock.patch.object(run, "Found", lambda **k: real(**k, watchers=doc)):
+            return self.end(**self.clean(), at=at, **more)
+
+    def setUp(self):
+        super().setUp()
+        self.verdicts = [c["verdict"] for c in status.build(with_alarms(), traffic(R.stamp(AT - 900)), [], AT)["chains"]]
+
+    @staticmethod
+    def lost(*chains):
+        w = World()
+        for c in chains:
+            w.repo(c)["regs"]["R5"] = "0e00"
+        return watchers_file(w.read(), at=R.stamp(AT))
+
+    def test_the_figures_reach_the_page_and_the_history(self):
+        code, text, m = self.run_with(watchers_file(at=R.stamp(AT)))
+        self.assertEqual((code, m), (0, {}), text)
+        self.assertIn("watchers        27 registered on 9 of 9 chains, a.source, blocks 100 to 100", text)
+        page = self.page()
+        self.assertEqual((page["bridge"]["watchers"]["registrations"], {c["watchers"]["count"] for c in page["chains"]}), (27, {3}))
+        h_ = json.loads(self.status.with_name("history.json").read_text())["watchers"]
+        self.assertEqual(h_["chains"]["doge"], [[R.stamp(AT), 3, 3, "108000.003", "2400"]])
+
+    def test_a_chain_not_read_is_no_alarm(self):
+        code, text, m = self.run_with(self.lost("doge"))
+        self.assertEqual((code, list(m), {e["level"] for e in m.values()}), (3, ["watchers/not-read/doge"], {run.UNREAD}))
+        self.assertIn("NOT READ the watchers of doge: the number of watchers in the repo box cannot be read", text)
+        self.assertNotIn("ALARM:", text)
+        page = self.page()
+        self.assertEqual({c["key"]: c["watchers"]["count"] for c in page["chains"] if c["watchers"]["count"] != 3}, {"doge": None})
+        self.assertEqual([c["verdict"] for c in page["chains"]], self.verdicts)
+        code, text, m = self.run_with(watchers_file(at=R.stamp(AT + 60)), at=AT + 60)
+        self.assertEqual((code, m["watchers/not-read/doge"]["state"]), (0, "cleared"))
+
+    def test_watchers_not_read_are_no_open_alarm_on_the_page(self):
+        """Not one chain's, not all, and not when the step gave nothing. The summary, the memory and the exit code have them."""
+        stopped = World()
+        stopped.heights = [100, 300]
+        ways = {"read": (watchers_file(at=R.stamp(AT)), ()), "one": (self.lost("doge"), ()), "all": (watchers_file(stopped.read(), at=R.stamp(AT)), ()),
+                "no step": (None, [("watchers", "stopped after 6 minutes without an end")]), "old": (watchers_file(at=R.stamp(AT - 2 * 86400)), ())}
+        for standing in ([], ["STUCK doge:DOGE: event 5, 1 a to b, in flight"]):
+            seen = {}
+            for name, (doc, problems) in ways.items():
+                self.forget()
+                real = run.Found
+                with mock.patch.object(run, "Found", lambda **k: real(**k, watchers=doc)):
+                    code, text, m = self.end(**self.clean(custody_doc=with_alarms(*standing)), problems=problems)
+                lost = [k for k in m if "watchers" in k]
+                self.assertEqual((code, len(lost), "?? [" in text), (2 if standing else 0 if name == "read" else 3, name != "read", name != "read"), text)
+                page = self.page()
+                self.assertEqual((page["bridge"]["alarms_count"], [a["kind"] for a in page["alarms"]]), (len(standing), ["STUCK"] * len(standing)), name)
+                if shutil.which("node"):
+                    drawn = on_page(page, page["read_to"])
+                    seen[name] = [re.findall(r"\d+ open alarms?(?: for \w+)?", x) for x in (drawn["landing"], drawn["chains"]["doge"])]
+                    self.assertEqual("Watchers registered Not read" in drawn["chains"]["doge"], name != "read")
+            self.assertEqual([x for x in seen.values() if x != seen.get("read")], [])
+            if seen:
+                self.assertEqual(seen["read"], [["1 open alarm"] * 2, ["1 open alarm for Doge"]] if standing else [["0 open alarms"], []])
+
+    def test_watchers_not_read_are_no_row_of_the_alarm_log(self):
+        """Not of one chain, not of all, and not when the step gave nothing. A row of an older file does no harm and does not count as open."""
+        log, stopped = self.status.with_name("history.json"), World()
+        stopped.heights = [100, 300]
+        lost = {"watchers/not-read/doge": (self.lost("doge"), ()), "watchers/not-read/all": (watchers_file(stopped.read(), at=R.stamp(AT)), ()),
+                "run/watchers": (None, [("watchers", "stopped after 6 minutes without an end")])}
+        of = lambda: [(r["key"], r["state"]) for r in json.loads(log.read_text())["alarms"]["rows"]]
+        for standing in ([], ["STUCK doge:DOGE: event 5, 1 a to b, in flight"]):
+            self.forget()
+            real = run.Found
+
+            def go(doc, problems=(), at=AT):
+                with mock.patch.object(run, "Found", lambda **k: real(**k, watchers=doc)):
+                    return self.end(**self.clean(custody_doc=with_alarms(*standing)), problems=problems, at=at)
+            go(watchers_file(at=R.stamp(AT)))
+            want = of()
+            self.assertEqual([state for _, state in want], ["open"] * len(standing))
+            for key, (doc, problems) in lost.items():
+                with self.subTest(key, standing=standing):
+                    self.forget()
+                    code, text, m = go(doc, problems)
+                    self.assertEqual((of(), code, m[key]["state"], "?? [" in text), (want, 2 if standing else 3, "open", True), text)
+                    old = json.loads(log.read_text())
+                    old["alarms"]["rows"].append({"key": key, "kind": "NOT READ", "about": "x", "chain": None, "asset": None, "level": run.UNREAD, "state": "open", "first_seen": R.stamp(AT),
+                                                  "last_seen": R.stamp(AT), "cleared": None, "reviewed": None, "looked_at": True})
+                    log.write_text(json.dumps(old))
+                    _, text, m = go(doc, problems, AT + 60)
+                    self.assertNotIn("run/history-file", m)
+                    self.assertEqual((sorted(of()), json.loads(log.read_text())["alarms"]["read_to"]), (sorted([*want, (key, "not followed")]), R.stamp(AT + 60)))
+
+    def test_what_was_not_read_is_never_reviewed(self):
+        for key in ("watchers/not-read/doge", "watchers/not-read/all", "run/watchers"):
+            self.assertEqual(run.no_review(key), "this is something that was not read or not checked, not an alarm")
+
+    def test_an_old_file_counts_as_not_read(self):
+        code, text, m = self.run_with(watchers_file(at=R.stamp(AT - 2 * 86400)))
+        self.assertEqual((code, list(m)), (3, ["run/watchers"]), text)
+        self.assertIn("counts as not read", m["run/watchers"]["text"])
+        self.assertEqual({c["watchers"]["count"] for c in self.page()["chains"]}, {None})
+
+    def test_nine_chains_with_one_reason_are_one_line(self):
+        w = World()
+        w.heights = [100, 300]
+        code, text, m = self.run_with(watchers_file(w.read(), at=R.stamp(AT)))
+        self.assertEqual((code, list(m), text.count("NOT READ the watchers")), (3, ["watchers/not-read/all"], 1))
+
+    def test_another_release_is_said_once_and_raises_nothing(self):
+        code, text, m = self.run_with(watchers_file(at=R.stamp(AT), latest="7.3.0"))
+        self.assertEqual((code, m), (0, {}))
+        self.assertEqual(text.count("Rosen published contract release 7.3.0; the watcher figures are read with the ids of 7.2.0 and may be out of date."), 1)
+
+    def test_a_fault_in_the_watchers_costs_only_the_watchers(self):
+        real = status.watchers_of
+        with mock.patch.object(status, "watchers_of", lambda chain, doc, *more: real(chain, doc, *more) | ({"count": 99} if doc else {})):
+            code, text, m = self.run_with(watchers_file(at=R.stamp(AT)))
+        self.assertEqual(code, 3)
+        self.assertIn("run/watchers", m)
+        page = self.page()
+        self.assertEqual(({c["watchers"]["count"] for c in page["chains"]}, page["bridge"]["watchers"]["registrations"]), ({None}, None))
+        self.assertTrue(page["bridge"]["custody_value"]["usd"])
+        self.assertEqual([c["verdict"] for c in page["chains"]], self.verdicts)
 
 
 class History(Case):
@@ -1440,13 +1582,14 @@ class Live(Case):
         now = R.stamp(self.at + 5)
         c = with_alarms()
         c["generated"], c["bridge"]["exit_code"], c["bridge"]["read_from"], c["bridge"]["read_to"] = now, 0, R.stamp(self.at - 9), R.stamp(self.at)
-        self.docs = {"custody": c, "payouts": payouts(at=self.at), "traffic": traffic(R.stamp(self.at - 60)) | {"generated_at": now}, "reserves": {}}
+        self.docs = {"custody": c, "payouts": payouts(at=self.at), "traffic": traffic(R.stamp(self.at - 60)) | {"generated_at": now}, "reserves": {},
+                     "watchers": watchers_file(at=now)}
         self.scan = scan([trigger(1, made=self.at - 90000)], at=self.at)
         self.docs["list"] = {"read_from": R.stamp(self.at - 70), "read_to": R.stamp(self.at - 60), "items": [api_event(trigger(1), 6000)]}
         self.codes = {}
         self.instead = {}
         state = self.dir / "state"
-        patch = mock.patch.multiple(run, ROOT=self.dir, STATE=state, CUSTODY=state / "custody-by-chain.json", TRAFFIC=state / "traffic-by-chain.json",
+        patch = mock.patch.multiple(run, ROOT=self.dir, STATE=state, CUSTODY=state / "custody-by-chain.json", TRAFFIC=state / "traffic-by-chain.json", WATCHERS=state / "watchers.json",
                                     MEMORY=self.memory, STATUS=self.dir / "dashboard/status.json", REPORTS=self.dir / ".cache/run", LOCK_FILE=self.dir / ".cache/run.lock", EVENTS=self.dir / ".cache/events/all.json",
                                     steps=self.steps)
         patch.start()
@@ -1466,7 +1609,7 @@ class Live(Case):
             (self.made / k).write_text(json.dumps(v))
         (self.made / "scan").write_bytes(gzip.compress(json.dumps(self.scan).encode()))
         to = {"payouts": [("payouts", "state/payout-replay-new.json")], "reserves": [("reserves", "state/reserves-new.json"), ("custody", "state/custody-by-chain.json")],
-              "traffic": [("traffic", "state/traffic-by-chain.json")], "triggers": [("scan", f"{folder}/triggers/inputs.json.gz")], "events": [("list", ".cache/events/all.json")]}
+              "traffic": [("traffic", "state/traffic-by-chain.json")], "watchers": [("watchers", "state/watchers.json")], "triggers": [("scan", f"{folder}/triggers/inputs.json.gz")], "events": [("list", ".cache/events/all.json")]}
         out = []
         for s in self.REAL(folder, node):
             lines = ["import os, shutil, sys", f"open({str(self.dir / 'order')!r}, 'a').write({s.name + ' '!r})"]
@@ -1485,7 +1628,7 @@ class Live(Case):
     def test_a_clean_run(self):
         code, text = self.go()
         self.assertEqual(code, 0, text)
-        self.assertEqual((self.dir / "order").read_text().split(), ["events", "payouts", "triggers", "reserves", "traffic"])
+        self.assertEqual((self.dir / "order").read_text().split(), ["events", "payouts", "triggers", "reserves", "watchers", "traffic"])
         self.assertIn("reserves: exit 0 after", text)
         self.assertEqual(self.page()["bridge"]["transfers_completed"], 5)
         folder, = (self.dir / ".cache/run").iterdir()
@@ -1633,10 +1776,10 @@ class Live(Case):
             self.docs["custody"]["generated"] = self.docs["traffic"]["generated_at"] = R.stamp(self.at + 60)
             real = run.write_json
 
-            def write(path, doc):
+            def write(path, doc, *lay):
                 if path == self.memory:
                     raise PermissionError(13, "no")
-                real(path, doc)
+                real(path, doc, *lay)
             with mock.patch.object(run, "write_json", write):
                 self.assertIn("Old run files: none removed, because the alarm memory was not written", self.go_later()[1])
 
@@ -1815,7 +1958,7 @@ class Live(Case):
         self.assertFalse((self.dir / "none.json").exists())
 
     def test_a_step_that_breaks_off(self):
-        for name in ("events", "payouts", "triggers", "reserves", "traffic"):
+        for name in ("events", "payouts", "triggers", "reserves", "watchers", "traffic"):
             for broken in ("raise SystemExit(1)", "import os; os.kill(os.getpid(), 9)", "print('nothing written')"):
                 if name == "events" and broken.startswith("print"):
                     continue
@@ -1827,7 +1970,7 @@ class Live(Case):
                     code, text = self.go()
                     self.assertEqual(code, 3, text)
                     self.assertIn(f"?? [run] {name}: ", text)
-                    self.assertEqual(len((self.dir / "order").read_text().split()), 4)      # the others ran
+                    self.assertEqual(len((self.dir / "order").read_text().split()), 5)      # the others ran
                     self.page()
 
     def test_the_memory_of_statuses(self):
@@ -1880,7 +2023,7 @@ class Live(Case):
             run.one_new(before, self.dir, "a-*")
 
     def test_an_exit_code_that_does_not_fit_the_file(self):
-        for name in ("payouts", "triggers", "reserves", "traffic"):
+        for name in ("payouts", "triggers", "reserves", "watchers", "traffic"):
             with self.subTest(name):
                 for p in (*(self.dir / "state").iterdir(), self.memory):
                     p.unlink(missing_ok=True)
@@ -2004,6 +2147,16 @@ class Live(Case):
         self.assertLess(time.time() - started, 30)
         self.assertIn("traffic: stopped after 0.02 minutes without an end", text)
 
+    def test_the_watcher_file_of_an_earlier_run_is_not_taken_for_this_one(self):
+        """The file is carried from run to run. A step that ends well and does not write it leaves the old one there, an hour old."""
+        self.docs["watchers"] = watchers_file(at=R.stamp(self.at - 3600))
+        code, text = self.go()
+        self.assertEqual(code, 3, text)
+        self.assertIn("it did not write state/watchers.json", text)
+        page = self.page()
+        self.assertEqual(({c["watchers"]["count"] for c in page["chains"]}, page["bridge"]["watchers"]["registrations"]), ({None}, None))
+        self.assertNotIn("27 registered", text)
+
     def test_one_run_at_a_time(self):
         with open(self.dir / ".cache/run.lock", "a") as f:
             fcntl.flock(f, fcntl.LOCK_SH)
@@ -2048,6 +2201,23 @@ class Replay(Case):
         written = (out / "history.json").read_bytes()
         self.assertIn("0 new, 1 standing", self.go("--out", out, "--triggers", folder, "--payouts", folder / "p", "--traffic", folder / "t")[1])
         self.assertEqual((out / "history.json").read_bytes(), written)      # the same run twice
+
+    def test_the_watchers_of_a_replay_come_from_the_file(self):
+        folder, out = self.saved(), self.dir / "out"
+        (folder / "w").write_text(json.dumps(watchers_file(at=R.stamp(AT))))
+        with mock.patch("readers._http._transport", side_effect=AssertionError("a request")), mock.patch("socket.socket", side_effect=AssertionError("a request")), \
+                mock.patch.object(run, "load_reserves", lambda _: with_alarms()):
+            code, text = self.go("--out", out, "--triggers", folder, "--reserves", folder, "--watchers", folder / "w")
+        self.assertIn("27 registered on 9 of 9 chains", text)
+        self.assertNotIn("watchers: not part of this replay", text)
+        rows = json.loads((out / "history.json").read_text())["watchers"]["chains"]
+        self.assertEqual(({len(r) for r in rows.values()}, rows["ergo"][0][1]), ({1}, 3))
+        out = self.dir / "without"          # without the reserves nothing is shown and nothing is stored
+        self.assertIn("27 registered on 9 of 9 chains", self.go("--out", out, "--triggers", folder, "--watchers", folder / "w")[1])
+        self.assertEqual({c["watchers"]["read_error"] for c in json.loads((out / "status.json").read_text())["chains"]}, {status.NOT_SHOWN})
+        self.assertIsNone(json.loads((out / "history.json").read_text())["watchers"])
+        (folder / "w").write_text(json.dumps(watchers_file(at=R.stamp(AT)) | {"exit": 3}))
+        self.assertIn("?? [run] watchers: ", self.go("--out", out, "--triggers", folder, "--watchers", folder / "w")[1])
 
     def test_only_a_live_run_keeps_a_reading_for_the_page(self):
         for live in (False, True):

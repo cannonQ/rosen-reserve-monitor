@@ -34,6 +34,7 @@
   "pending_overdue": {"count": 0, "limit_hours": 72},
   "transfers_completed": 5935,
   "traffic_value_completed": {"usd": "19612575.68", "text": "$19,612,575.68", "complete": true, "assets_unpriced": 0, "is_minimum": true},
+  "watchers": {"registrations": 30, "chains_read": 8, "chains_total": 9, "source": "The hub chain, one repo box for each chain and one collateral box for each watcher, blocks 1000000 to 1000001, from an invented source", "rsn": {"text": "1,946,500.710", "short": "1,946,500.7"}, "erg": {"text": "24,000.000000000", "short": "24,000.0"}, "value": {"usd": "19786.00", "text": "$19,786.00", "complete": true, "assets_unpriced": 0}, "value_whole": "$19,786", "prices": {"RSN": "0.004", "ERG": "0.5"}, "release_note": null},
   "alarms_count": 2,
   "sitting": {"value": {"usd": "3015988.94", "text": "$3,015,988.94", "complete": false, "assets_unpriced": 5}, "by_chain": [{"chain": "alder", "value": {"usd": "802318.20", "text": "$802,318.20"}, "percent": "26.60", "complete": false}, {"chain": "birch", "value": {"usd": "1495185.74", "text": "$1,495,185.74"}, "percent": "49.58", "complete": false}, {"chain": "cedar", "value": {"usd": "458565.00", "text": "$458,565.00"}, "percent": "15.20", "complete": false}, {"chain": "dogwood", "value": {"usd": "0.00", "text": "less than $0.01"}, "percent": "0.00", "complete": false}, {"chain": "elm", "value": {"usd": "0.00", "text": "$0.00"}, "percent": "0.00", "complete": false}, {"chain": "fir", "value": {"usd": "259920.00", "text": "$259,920.00"}, "percent": "8.62", "complete": false}, {"chain": "hawthorn", "value": {"usd": "0.00", "text": "$0.00"}, "percent": "0.00", "complete": false}, {"chain": "juniper", "value": {"usd": "0.00", "text": "$0.00"}, "percent": "0.00", "complete": false}, {"chain": "black-walnut", "value": {"usd": "0.00", "text": "$0.00"}, "percent": "0.00", "complete": false}]}
  },
@@ -80,7 +81,7 @@
    "pending_count": 0,
    "pending_oldest_since": null,
    "read_error": null,
-   "watchers": {"count": 47, "source": "watcher registry on the hub chain"},
+   "watchers": {"count": 6, "source": "The hub chain, repo box of the chain, block 1000000", "must_agree": 5, "reports_allowed": 54, "permits": {"text": "169,500.003", "short": "169,500.0"}, "locked": {"rsn_collateral": {"text": "180,000.000", "short": "180,000.0"}, "erg_collateral": {"text": "4,800.000000000", "short": "4,800.0"}, "rsn_for_permits": {"text": "169,500.003", "short": "169,500.0"}, "value": {"usd": "3798.00", "text": "$3,798.00", "complete": true, "assets_unpriced": 0}}, "read_error": null, "release_note": null, "list": [["36f675cc", "60000.001", 20, "90000.001", "800", "760.00"], ["099950d8", "38500", 12, "68500", "800", "674.00"], ["1600a35a", "26500", 8, "56500", "800", "626.00"], ["6f03675a", "24000.001", 8, "54000.001", "800", "616.00"], ["6b0d549b", "11500", 3, "41500", "800", "566.00"], ["11e20b8f", "9000.001", 3, "39000.001", "800", "556.00"]]},
    "traffic": {
     "deposits": {"count": 2630},
     "withdrawals": {"count": 1915},
@@ -215,7 +216,7 @@
    "pending_count": 2,
    "pending_oldest_since": "2026-12-24T09:41:00Z",
    "read_error": null,
-   "watchers": {"count": 39, "source": "watcher registry on the hub chain"},
+   "watchers": {"count": 5, "source": "The hub chain, repo box of the chain, block 1000000", "must_agree": 5, "reports_allowed": 61, "permits": {"text": "188,000.102", "short": "188,000.1"}, "locked": {"rsn_collateral": {"text": "150,000.000", "short": "150,000.0"}, "erg_collateral": {"text": "4,000.000000000", "short": "4,000.0"}, "rsn_for_permits": {"text": "188,000.102", "short": "188,000.1"}, "value": {"usd": "3352.00", "text": "$3,352.00", "complete": true, "assets_unpriced": 0}}, "read_error": null, "release_note": null, "list": [["953f48f1", "92500", 30, "122500", "800", "890.00"], ["f29d0da9", "60000.1", 20, "90000.1", "800", "760.00"], ["0fd630f1", "15000.001", 5, "45000.001", "800", "580.00"], ["93bd04cf", "11500", 3, "41500", "800", "566.00"], ["95e60af5", "9000.001", 3, "39000.001", "800", "556.00"]]},
    "traffic": {
     "deposits": {"count": 1740},
     "withdrawals": {"count": 2390},
@@ -376,7 +377,7 @@
    "pending_count": 1,
    "pending_oldest_since": "2026-12-24T03:02:00Z",
    "read_error": null,
-   "watchers": {"count": 41, "source": "watcher registry on the hub chain"},
+   "watchers": {"count": 4, "source": "The hub chain, repo box of the chain, block 1000000", "must_agree": 4, "reports_allowed": 45, "permits": {"text": "135,000.103", "short": "135,000.1"}, "locked": {"rsn_collateral": {"text": "120,000.000", "short": "120,000.0"}, "erg_collateral": {"text": "3,200.000000000", "short": "3,200.0"}, "rsn_for_permits": {"text": "135,000.103", "short": "135,000.1"}, "value": {"usd": "2620.00", "text": "$2,620.00", "complete": true, "assets_unpriced": 0}}, "read_error": null, "release_note": null, "list": [["24ede6a4", "60000.001", 20, "90000.001", "800", "760.00"], ["8a6a63ec", "36000.001", 12, "66000.001", "800", "664.00"], ["1e27a1c0", "24000.1", 8, "54000.1", "800", "616.00"], ["92276658", "15000.001", 5, "45000.001", "800", "580.00"]]},
    "traffic": {
     "deposits": {"count": 140},
     "withdrawals": {"count": 126},
@@ -447,7 +448,7 @@
    "pending_count": 0,
    "pending_oldest_since": null,
    "read_error": null,
-   "watchers": {"count": 43, "source": "watcher registry on the hub chain"},
+   "watchers": {"count": 5, "source": "The hub chain, repo box of the chain, block 1000000", "must_agree": 5, "reports_allowed": 66, "permits": {"text": "205,500.101", "short": "205,500.1"}, "locked": {"rsn_collateral": {"text": "150,000.000", "short": "150,000.0"}, "erg_collateral": {"text": "4,000.000000000", "short": "4,000.0"}, "rsn_for_permits": {"text": "205,500.101", "short": "205,500.1"}, "value": {"usd": "3422.00", "text": "$3,422.00", "complete": true, "assets_unpriced": 0}}, "read_error": null, "release_note": null, "list": [["18f135d2", "90000.001", 30, "120000.001", "800", "880.00"], ["8c38fb29", "62500", 20, "92500", "800", "770.00"], ["b64ce422", "26500", 8, "56500", "800", "626.00"], ["1012f037", "15000.1", 5, "45000.1", "800", "580.00"], ["907a70c3", "11500", 3, "41500", "800", "566.00"]]},
    "traffic": {
     "deposits": {"count": 960},
     "withdrawals": {"count": 800},
@@ -539,7 +540,7 @@
    "pending_count": 0,
    "pending_oldest_since": null,
    "read_error": null,
-   "watchers": {"count": 22, "source": "watcher registry on the hub chain"},
+   "watchers": {"count": 3, "source": "The hub chain, repo box of the chain, block 1000000", "must_agree": 3, "reports_allowed": 38, "permits": {"text": "119,000.100", "short": "119,000.1"}, "locked": {"rsn_collateral": {"text": "90,000.000", "short": "90,000.0"}, "erg_collateral": {"text": "2,400.000000000", "short": "2,400.0"}, "rsn_for_permits": {"text": "119,000.100", "short": "119,000.1"}, "value": {"usd": "2036.00", "text": "$2,036.00", "complete": true, "assets_unpriced": 0}}, "read_error": null, "release_note": null, "list": [["6d76b07e", "92500", 30, "122500", "800", "890.00"], ["c6f87718", "15000.1", 5, "45000.1", "800", "580.00"], ["506bf2ef", "11500", 3, "41500", "800", "566.00"]]},
    "traffic": {
     "deposits": {"count": 212},
     "withdrawals": {"count": 190},
@@ -608,7 +609,7 @@
    "pending_count": 0,
    "pending_oldest_since": null,
    "read_error": null,
-   "watchers": {"count": 18, "source": "watcher registry on the hub chain"},
+   "watchers": {"count": 2, "source": "The hub chain, repo box of the chain, block 1000000", "must_agree": 3, "reports_allowed": 24, "permits": {"text": "74,500.100", "short": "74,500.1"}, "locked": {"rsn_collateral": {"text": "60,000.000", "short": "60,000.0"}, "erg_collateral": {"text": "1,600.000000000", "short": "1,600.0"}, "rsn_for_permits": {"text": "74,500.100", "short": "74,500.1"}, "value": {"usd": "1338.00", "text": "$1,338.00", "complete": true, "assets_unpriced": 0}}, "read_error": null, "release_note": null, "list": [["4cbd87ad", "38500", 12, "68500", "800", "674.00"], ["3f98e277", "36000.1", 12, "66000.1", "800", "664.00"]]},
    "traffic": {
     "deposits": {"count": 31},
     "withdrawals": {"count": 27},
@@ -677,7 +678,7 @@
    "pending_count": 0,
    "pending_oldest_since": null,
    "read_error": null,
-   "watchers": {"count": 19, "source": "watcher registry on the hub chain"},
+   "watchers": {"count": 2, "source": "The hub chain, repo box of the chain, block 1000000", "must_agree": 3, "reports_allowed": 10, "permits": {"text": "32,500.001", "short": "32,500.0"}, "locked": {"rsn_collateral": {"text": "60,000.000", "short": "60,000.0"}, "erg_collateral": {"text": "1,600.000000000", "short": "1,600.0"}, "rsn_for_permits": {"text": "32,500.001", "short": "32,500.0"}, "value": {"usd": "1170.00", "text": "$1,170.00", "complete": true, "assets_unpriced": 0}}, "read_error": null, "release_note": null, "list": [["930d6eaf", "17500", 5, "47500", "800", "590.00"], ["4cdd2055", "15000.001", 5, "45000.001", "800", "580.00"]]},
    "traffic": {
     "deposits": {"count": 58},
     "withdrawals": {"count": 44},
@@ -746,7 +747,7 @@
    "pending_count": 0,
    "pending_oldest_since": null,
    "read_error": "The data source for Juniper has not answered since 06:10 UTC.",
-   "watchers": {"count": null, "source": "not read"},
+   "watchers": {"count": null, "source": "not read", "must_agree": null, "reports_allowed": null, "permits": null, "locked": null, "read_error": "The repo box says 5 watchers, and 4 collateral boxes were found.", "release_note": null, "list": null},
    "traffic": {
     "deposits": {"count": 93},
     "withdrawals": {"count": 61},
@@ -810,7 +811,7 @@
    "pending_count": 0,
    "pending_oldest_since": null,
    "read_error": null,
-   "watchers": {"count": 23, "source": "watcher registry on the hub chain"},
+   "watchers": {"count": 3, "source": "The hub chain, repo box of the chain, block 1000000", "must_agree": 3, "reports_allowed": 40, "permits": {"text": "122,500.200", "short": "122,500.2"}, "locked": {"rsn_collateral": {"text": "90,000.000", "short": "90,000.0"}, "erg_collateral": {"text": "2,400.000000000", "short": "2,400.0"}, "rsn_for_permits": {"text": "122,500.200", "short": "122,500.2"}, "value": {"usd": "2050.00", "text": "$2,050.00", "complete": true, "assets_unpriced": 0}}, "read_error": null, "release_note": null, "list": [["9be4bcfc", "60000.1", 20, "90000.1", "800", "760.00"], ["faecbd38", "36000.1", 12, "66000.1", "800", "664.00"], ["12bd4ace", "26500", 8, "56500", "800", "626.00"]]},
    "traffic": {
     "deposits": {"count": 71},
     "withdrawals": {"count": 52},

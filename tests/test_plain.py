@@ -10,7 +10,7 @@ from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from checks import payouts as P, plain, reserves as R, run, status, triggers as T  # noqa: E402
+from checks import events, payouts as P, plain, reserves as R, run, status, triggers as T  # noqa: E402
 from tests import test_payouts as TP, test_triggers as TT  # noqa: E402
 from tests.test_run import AT, Case, api_event, coin, fell, h, paid_event, payout_alarm, payouts, scan, trigger, with_alarms  # noqa: E402
 from tests.test_status import custody, traffic, unread  # noqa: E402
@@ -37,7 +37,8 @@ class Rules(unittest.TestCase):
     def fits(self, said, kind=None):
         """The sentence keeps the rules. -> the fields of the page"""
         got = plain.Letters().fill(said)
-        self.assertNotRegex(got["plain"], BANNED, kind)
+        words = got["plain"].replace("registered watchers", "") if kind == "watchers" else got["plain"]      # what these lines are about, under the name the page has for it
+        self.assertNotRegex(words, BANNED, kind)
         self.assertNotRegex(got["plain"], r"[0-9a-fA-F]{16}|\bNone\b", kind)
         self.assertNotRegex(got["plain"], r"[\x00-\x1f]|\{|\}|  | [.,]", kind)
         self.assertRegex(got["plain"], r"^[A-Z0-9].*\.$", kind)
@@ -77,6 +78,9 @@ class EveryKind(Rules):
             self.fits(plain.of_reserve("NOT READ", {}, other), other)
         for name in (*plain.STEPS, *plain.RUN, "something else"):
             self.fits(plain.of_run(name), name)
+        for chain in (None, "doge", "\x1b[31m"):
+            self.fits(plain.of_watchers(chain), "watchers")
+        self.assertIn("watchers of every chain could", plain.of_watchers().text)
         self.fits(plain.no_sentence())
 
     def test_with_strange_facts_nothing_strange_is_shown(self):
@@ -446,6 +450,8 @@ class OfTheReserveCheck(Rules):
         self.assertEqual((got["event"], got["route"]), (12, {"from": "firo", "to": "ergo"}))
         marked = plain.Say(n=5, status="Seized", amount="7", coin="BTC", **{"from": "bitcoin", "to": "ergo"})
         self.assertEqual(plain.unpaid(marked), "Rosen's list marks transfer 5 (Bitcoin to Ergo), 7 BTC, as Seized, and no confirmed payout for it is known.")
+        for word in events.STOPPED:
+            self.assertIn(f"as {word}, and no confirmed payout", plain.unpaid(plain.Say(n=5, status=word, **{"from": "bitcoin", "to": "ergo"})))
 
     def test_the_other_lines(self):
         for text in ("NOT IN TOKEN MAP ergo token " + h(3) + ": the Rosen API lists it, the token map does not; it is in no figure of this run", "NO BASELINE cardano:ADA: balance 5, never reviewed",

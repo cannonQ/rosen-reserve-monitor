@@ -1213,6 +1213,10 @@ class WaitingUnpaid(unittest.TestCase):
         self.assertIn("for 3 of them a payout was already found", run(data)[3])
         self.assertEqual(keys(data)[self.KIND], before)
 
+    def test_a_plain_stopped_word_is_named_as_a_status_of_its_own(self):
+        self.assertEqual(c.api_status({"status": "TIMEOUT"}), "the Rosen API gives it the status TIMEOUT")
+        self.assertEqual(c.api_status({"status": "PAYMENT_SENT"}), "API status PAYMENT_SENT")
+
     def test_an_event_that_the_api_has_stopped_is_marked(self):
         data = self.table(("a", 10, None), ("b", 11, None), ("c", 12, None), at=30)
         before = run(data)

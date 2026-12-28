@@ -123,7 +123,7 @@ class CarryIn(Case):
         self.assertEqual(self.git(self.origin, "rev-list", "--count", "live").strip(), "2")
 
     def test_all_that_a_run_writes_comes_from_live(self):
-        names = [P.STATUS, "dashboard/history.json", P.MEMORY, "state/event-status.json", "state/custody-by-chain.json", "state/traffic-by-chain.json", file_of("reserves", B),
+        names = [P.STATUS, "dashboard/history.json", P.MEMORY, "state/event-status.json", "state/custody-by-chain.json", "state/traffic-by-chain.json", "state/watchers.json", file_of("reserves", B),
                  file_of("payout-replay", B), P.META, "state/ergo-scan/triggers.jsonl", "state/ergo-scan/commitments.jsonl", "state/ergo-scan/rejected.jsonl",
                  "state/ergo-scan/triggers.jsonl.new", "state/ergo-scan/meta.json.new", "state/ergo-scan/deposit-alarms.json", file_of("alarms-seen.damaged", B), file_of("event-status.damaged", B)]
         for name in names:

@@ -1,10 +1,12 @@
 """The dashboard's data file, status.json, from the outputs of one run. It works nothing out about the chains: every amount is copied.
 
-    build(custody, traffic, alarms, now)   -> the file as a dict, in the shape the page reads, schema 1 ("the contract" below)
+    build(custody, traffic, alarms, now, watchers)
+                                           -> the file as a dict, in the shape the page reads, schema 1 ("the contract" below)
     faults(doc)                            -> [what does not fit the contract]; empty when it fits
 
 custody   the document of state/custody-by-chain.json (checks/reserves.py), also the one a failed run leaves
 traffic   the document of state/traffic-by-chain.json (checks/flows.py), or None when it was not read
+watchers  the document of state/watchers.json (checks/watchers.py), or None when it was not read
 alarms    the open alarms, each with the fields of ALARM_FIELDS. The words of `plain` and the letters in `txs` come from checks/plain.py
 
 What is not read is null, never zero. Traffic figures whose event list was read more than VALID_H hours before the end of the chain
@@ -28,12 +30,21 @@ Worked out here, from figures of the documents and nothing else:
                        percentages are over the units of both, as in checks/flows.py
   cause.chart          the T-chart that the evidence of the baseline names, as a path in this repository. The evidence and nothing else: not the reason
 The coin a chain has of its own, for `custody_coin`, is the asset of that chain whose token id is that of payouts.NATIVE. Bitcoin Runes has none.
-No check reads the number of watchers of a chain, so `watchers.count` is null.
+
+The watchers, `watchers` of a chain. Null where they were not read, with the reason in `read_error`:
+  count                how many are registered. A file from before 2026-12-28 has null here, and only this field and `source`
+  permits              the RWT of all of them, 1 RSN each
+  locked               the RSN and ERG collateral and the RSN paid for the permits, and `value` in dollars, with the prices of RSN and ERG that the reserve
+                       check read in the same run. They are in `bridge.watchers.prices`. Without one of them the value is a minimum, without both null
+  list                 WATCHER_ROW for each watcher, most permits first. Amounts exact, without separators. The dollars are null when a price is missing
+Locked by watchers is not held by the bridge and not owed by it: no figure of custody, of what is owed or of a shortfall has any of it.
+`bridge.watchers` has the sums over the chains that were read, and how many those are, and the same `release_note` as every chain.
 """
+import json
 import re
 from decimal import ROUND_HALF_UP, Decimal, localcontext
 
-from checks import flows, payouts, reserves
+from checks import flows, payouts, reserves, watchers as watch
 from checks.reserves import NOT_READ, NOTHING, SHORT, SHORT_EXPLAINED, UNRESOLVED, VERDICTS, WORST_FIRST, exact, seconds, stamp, usd_doc, worth
 
 VALID_H = 2
@@ -408,7 +419,94 @@ def rewards_of(chain, traffic):
         "watchers_percent": share("watchers"), "guards_percent": share("guards")}
 
 
-def chain_block(order, key, c, bridge_usd, traffic):
+# ---------------------------------------------------------------- the watchers
+
+WATCHER_ROW = ("id", "permits", "reports_allowed", "rsn_locked", "erg_locked", "usd")
+WATCHER_NEW = ("must_agree", "reports_allowed", "permits", "locked", "read_error", "release_note", "list")     # not in a file from before them
+LOCKED = {"rsn_collateral": 3, "erg_collateral": 9, "rsn_for_permits": 3}       # with the decimals of each
+NOT_ASKED = "The watchers were not read in this run."
+NOT_SHOWN = "Not shown, because this run has no reading of the reserves."
+
+
+def worth_of(rsn, erg, prices):
+    """Dollars of raw RSN and ERG, with what has no price left out: {"usd", "text", "complete", "assets_unpriced"}, or None when nothing has one."""
+    parts = [(raw, dec, prices[coin]) for coin, raw, dec in (("RSN", rsn, 3), ("ERG", erg, 9)) if raw]
+    lost = sum(p is None for *_, p in parts)
+    if parts and lost == len(parts):
+        return None
+    total = exact(lambda: sum((worth(raw, dec, Decimal(p)) for raw, dec, p in parts if p is not None), Decimal(0)))
+    return value(usd_doc(total) | {"complete": not lost, "assets_unpriced": lost})
+
+
+def whole_dollars(rsn, erg, prices):
+    """The same in whole dollars, for a sentence. None when it has no price."""
+    if worth_of(rsn, erg, prices) is None:
+        return None
+    total = exact(lambda: sum((worth(raw, dec, Decimal(prices[coin])) for coin, raw, dec in (("RSN", rsn, 3), ("ERG", erg, 9)) if prices[coin] is not None), Decimal(0)))
+    with localcontext() as c:
+        c.prec = 200
+        dollars = total.quantize(Decimal(1), rounding=ROUND_HALF_UP)
+    return "less than $1" if total and not dollars else f"${dollars:,f}"
+
+
+def plain_amount(raw, dec):
+    """An exact amount without separators and without zeros at its end."""
+    whole, _, part = reserves.text(raw, dec).replace(",", "").partition(".")
+    return whole + ("." + part.rstrip("0") if part.rstrip("0") else "")
+
+
+def coin_price(custody, key):
+    """The price of a coin as the reserve check of this run read it, or None."""
+    a = next((a for c in custody["chains"].values() for a in c["native_assets"] if a["key"] == key), None)
+    return ((a or {}).get("price") or {}).get("usd")
+
+
+def watchers_of(chain, doc, prices, why=NOT_ASKED):
+    """The block `watchers` of one chain. why: the reason when there is no document."""
+    c = doc and doc["chains"][chain]
+    if c is None or c["read_error"] is not None:
+        return {"count": None, "source": "not read"} | dict.fromkeys(WATCHER_NEW) | {
+            "read_error": f"{c['read_error'][:1].upper()}{c['read_error'][1:]}." if c else why, "release_note": doc and watch.release_note(doc)}
+    amount = lambda raw, dec: words({"text": reserves.text(raw, dec)})
+    rows = []
+    for name, permits, reports, rsn, erg in c["list"]:
+        v = worth_of(rsn + permits, erg, prices)
+        rows.append([name, plain_amount(permits, 3), reports, plain_amount(rsn + permits, 3), plain_amount(erg, 9), v["usd"] if v and v["complete"] else None])
+    return {"count": c["watchers"], "source": f"Ergo, repo box of the chain, block {doc['blocks'][0]}", "must_agree": c["must_agree"], "reports_allowed": c["reports_allowed"],
+            "permits": amount(c["permits"], 3), "locked": {k: amount(c[k], dec) for k, dec in LOCKED.items()} | {
+                "value": worth_of(c["rsn_collateral"] + c["rsn_for_permits"], c["erg_collateral"], prices)},
+            "read_error": None, "release_note": watch.release_note(doc), "list": rows}
+
+
+def watchers_in_all(doc, prices):
+    """The block `watchers` of the bridge: the sums over the chains that were read."""
+    read = [c for c in doc["chains"].values() if c["read_error"] is None] if doc else []
+    out = {"registrations": None, "chains_read": len(read), "chains_total": len(CHAINS), "source": "not read", "rsn": None, "erg": None, "value": None, "value_whole": None, "prices": prices,
+           "release_note": doc and watch.release_note(doc)}
+    if not read:
+        return out
+    rsn, erg = sum(c["rsn_collateral"] + c["rsn_for_permits"] for c in read), sum(c["erg_collateral"] for c in read)
+    return out | {"registrations": sum(c["watchers"] for c in read),
+                  "source": f"Ergo, one repo box for each chain and one collateral box for each watcher, blocks {doc['blocks'][0]} to {doc['blocks'][1]}, from {doc['source']}",
+                  "rsn": words({"text": reserves.text(rsn, 3)}), "erg": words({"text": reserves.text(erg, 9)}), "value": worth_of(rsn, erg, prices), "value_whole": whole_dollars(rsn, erg, prices)}
+
+
+def lay(doc):
+    """The text of status.json: indented as every file of the monitor, with one line for each watcher."""
+    rows, chains = [], []
+    for c in doc["chains"]:
+        kept = c["watchers"].get("list")
+        if kept:
+            c = c | {"watchers": c["watchers"] | {"list": [f"\x00{len(rows) + i}\x00" for i in range(len(kept))]}}
+            rows += kept
+        chains.append(c)
+    text = json.dumps(doc | {"chains": chains}, indent=1, ensure_ascii=False)
+    text = re.sub(r'"\\u0000(\d+)\\u0000"', lambda m: json.dumps(rows[int(m[1])], separators=(",", ":"), ensure_ascii=False) if int(m[1]) < len(rows) else m[0], text)
+    # a text from outside could look like the mark of a row
+    return text if json.loads(text) == json.loads(json.dumps(doc)) else json.dumps(doc, indent=1, ensure_ascii=False)
+
+
+def chain_block(order, key, c, bridge_usd, traffic, watchers=None, prices=None, why=NOT_ASKED):
     usd = (c["custody_value"] or {}).get("usd")
     # a run that failed as a whole leaves the names of the assets and nothing else
     assets = c["native_assets"] or [{"key": f"{key}:{name}", "asset": name, "decimals": None, "status": NOT_READ} for name in c["assets_not_read_names"]]
@@ -419,7 +517,7 @@ def chain_block(order, key, c, bridge_usd, traffic):
     share = percent(usd, bridge_usd) if usd is not None and bridge_usd is not None and Decimal(bridge_usd) and not c["read_error"] else None
     return out | {"custody_coin": own_coin(key, c), "custody_share": share and {"percent": share}, "sitting": sitting([wrapped_worth(c)]),
                   "pending_count": c["pending_count"], "pending_oldest_since": c["pending_oldest_since"],
-                  "read_error": c["read_error"], "watchers": {"count": None, "source": "not read"}, "traffic": traffic_of(key, traffic),
+                  "read_error": c["read_error"], "watchers": watchers_of(key, watchers, prices, why), "traffic": traffic_of(key, traffic),
                   "rewards": rewards_of(key, traffic), "assets": [asset(a) for a in assets]}
 
 
@@ -434,11 +532,15 @@ def traffic_age(traffic, read_to):
     return seconds(read_to) - seconds(traffic["sources"]["events"]["read_from"])
 
 
-def build(custody, traffic, alarms, now):
+def build(custody, traffic, alarms, now, watchers=None):
     b = custody["bridge"]
     read_from, read_to = b["read_from"], b["read_to"]
     if traffic is not None and (read_to is None or traffic_age(traffic, read_to) > VALID_H * 3600):
         traffic = None
+    why = NOT_ASKED
+    if read_to is None and watchers is not None:    # a file without the time of a reading has no figures
+        watchers, why = None, NOT_SHOWN
+    prices = {coin: coin_price(custody, f"ergo:{coin}") for coin in ("RSN", "ERG")}
     late = b["pending_overdue"]
     total = traffic and traffic["total"]["traffic"]
     bridge = {"verdict": b["verdict"], "chains_total": b["chains_total"]} | {f"chains_{v}": b[f"chains_{v}"] for v in WORST_FIRST} | {
@@ -448,11 +550,12 @@ def build(custody, traffic, alarms, now):
         "pending_overdue": late and {"count": late["count"], "limit_hours": late["limit_hours"]},
         "transfers_completed": total and total["count"]["completed"],
         "traffic_value_completed": total and traffic_value(total["value_completed"]),
-        "alarms_count": len(alarms), "sitting": sitting([wrapped_worth(custody["chains"][k]) for k in CHAINS], custody["chains"])}
+        "alarms_count": len(alarms), "sitting": sitting([wrapped_worth(custody["chains"][k]) for k in CHAINS], custody["chains"]),
+        "watchers": watchers_in_all(watchers, prices)}
     return {"schema": 1, "sample": False, "generated": stamp(now), "read_from": read_from, "read_to": read_to,
             "valid_until": read_to and stamp(seconds(read_to) + VALID_H * 3600), "worst_first": list(WORST_FIRST), "bridge": bridge,
             "alarms": [{k: a[k] for k in ALARM_FIELDS} for a in alarms],
-            "chains": [chain_block(i, k, custody["chains"][k], (b["custody_value"] or {}).get("usd"), traffic) for i, k in enumerate(CHAINS, 1)]}
+            "chains": [chain_block(i, k, custody["chains"][k], (b["custody_value"] or {}).get("usd"), traffic, watchers, prices, why) for i, k in enumerate(CHAINS, 1)]}
 
 
 # ---------------------------------------------------------------- the contract, as a check
@@ -467,6 +570,8 @@ ASSET = ("key", "name", "decimals", "status", "within_dust", "custody", "circula
          "custody_value", "owed_value", "shortfall_value")
 ADDED = {"sitting"}     # in the bridge and in every chain; a file from before it has it in none of them
 ADDED_CHAIN = ADDED | {"card_line"}     # in every chain; a file from before it has it in none of them
+ADDED_BRIDGE = ADDED | {"watchers"}     # in the bridge; a file from before it does not have it, and no chain of that file has WATCHER_NEW
+BRIDGE_WATCHERS = ("registrations", "chains_read", "chains_total", "source", "rsn", "erg", "value", "value_whole", "prices", "release_note")
 ADDED_ASSET = {"owed_events"}           # in every asset, likewise. The `short` of a price is in every price, likewise
 TIME = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ")
 
@@ -634,6 +739,82 @@ def sitting_faults(doc):
     return bad
 
 
+def raw_of(x, decimals):
+    """The integer behind an exact amount as the list of watchers has it, or None when it is not one."""
+    if not isinstance(x, str) or not re.fullmatch(r"\d+(\.\d+)?", x) or len(x.partition(".")[2]) > decimals:
+        return None
+    whole, _, part = x.partition(".")
+    raw = int(whole + part.ljust(decimals, "0"))
+    return raw if x == plain_amount(raw, decimals) else None
+
+
+def watcher_faults(doc):
+    """The watchers of every chain and of the bridge. Each sum is made again from the list, and each dollar figure from the amounts and the prices."""
+    b, chains = doc["bridge"], doc["chains"]
+    new = [k in c["watchers"] for c in chains for k in WATCHER_NEW]
+    if "watchers" not in b and not any(new):        # a file from before them
+        return [f"{c['key']}.watchers: a count that no check of its time read" for c in chains if c["watchers"]["count"] is not None]
+    if "watchers" not in b or not all(new):
+        return ["watchers: in some blocks of the file and not in others"]
+    bad, all_, whole = [], b["watchers"], lambda n: type(n) is int and n >= 0
+    is_price = lambda p: p is None or isinstance(p, str) and re.fullmatch(r"\d+(\.\d+)?([eE][-+]?\d+)?", p)
+    if set(all_) != set(BRIDGE_WATCHERS) or set(all_["prices"]) != {"RSN", "ERG"} or not all(map(is_price, all_["prices"].values())):
+        return ["bridge.watchers: not the fields of the contract"]
+    prices, notes, sums = all_["prices"], {all_["release_note"], *(c["watchers"]["release_note"] for c in chains)}, []
+    if len(notes) > 1 or not all(x is None or isinstance(x, str) and x.strip() for x in notes):
+        bad.append("watchers: the sentence on the contract release is not one and the same")
+
+    def raw(x, dec):
+        """The integer of an amount with `text` and `short`, or None."""
+        fits = isinstance(x, dict) and set(x) == {"text", "short"} and isinstance(x["text"], str) and re.fullmatch(rf"\d[\d,]*\.\d{{{dec}}}", x["text"])
+        n = printed(x["text"])["raw"] if fits else None
+        return n if fits and x == words({"text": reserves.text(n, dec)}) else None
+    for c in chains:
+        w, where = c["watchers"], f"{c['key']}.watchers"
+        if set(w) != {"count", "source", *WATCHER_NEW} or not isinstance(w["source"], str) or not w["source"].strip():
+            bad.append(f"{where}: not the fields of the contract")
+            continue
+        if w["count"] is None:
+            if not isinstance(w["read_error"], str) or not w["read_error"].strip() or any(w[k] is not None for k in WATCHER_NEW if k not in ("read_error", "release_note")):
+                bad.append(f"{where}: not read, without a reason or with a figure")
+            continue
+        if w["read_error"] is not None or not all(whole(w[k]) for k in ("count", "must_agree", "reports_allowed")):
+            bad.append(f"{where}: a figure that is no number, or one of a chain that was not read")
+            continue
+        if not isinstance(w["locked"], dict) or set(w["locked"]) != {*LOCKED, "value"}:
+            bad.append(f"{where}.locked: not the fields of the contract")
+            continue
+        locked, permits = {k: raw(w["locked"][k], dec) for k, dec in LOCKED.items()}, raw(w["permits"], 3)
+        if permits is None or None in locked.values():
+            bad.append(f"{where}: an amount that is none, or whose short is not the short form of text")
+            continue
+        rows = [[r[0], raw_of(r[1], 3), r[2], raw_of(r[3], 3), raw_of(r[4], 9), r[5]] if isinstance(r, list) and len(r) == len(WATCHER_ROW) else [None] * 6 for r in w["list"]]
+        if not all(isinstance(r[0], str) and re.fullmatch("[0-9a-f]{8,64}", r[0]) and None not in r[1:5] and whole(r[2]) for r in rows):
+            bad.append(f"{where}.list: a row of another form")
+            continue
+        if len(rows) != w["count"] or len({r[0] for r in rows}) != len(rows):
+            bad.append(f"{where}: the count is not the number of different watchers in the list")
+        if [r[1] for r in rows] != sorted((r[1] for r in rows), reverse=True):
+            bad.append(f"{where}.list: not in the order of the permits")
+        rsn = locked["rsn_collateral"] + locked["rsn_for_permits"]
+        if locked["rsn_for_permits"] != permits or [sum(r[i] for r in rows) for i in (1, 2, 3, 4)] != [permits, w["reports_allowed"], rsn, locked["erg_collateral"]]:
+            bad.append(f"{where}: the list does not add up to the figures of the chain")
+        dollars = [worth_of(r[3], r[4], prices) for r in rows]
+        if w["locked"]["value"] != worth_of(rsn, locked["erg_collateral"], prices) or [r[5] for r in rows] != [v["usd"] if v and v["complete"] else None for v in dollars]:
+            bad.append(f"{where}: dollars that are not the amounts at the prices of the file")
+        sums.append((w["count"], rsn, locked["erg_collateral"]))
+    if all_["chains_total"] != len(chains) or all_["chains_read"] != sum(c["watchers"]["count"] is not None for c in chains):
+        bad.append("bridge.watchers: not the number of chains that were read")
+    if bad:
+        return bad
+    count, rsn, erg = (sum(x) for x in zip(*sums)) if sums else (None, None, None)
+    want = {"registrations": count, "rsn": rsn, "erg": erg, "value": sums and worth_of(rsn, erg, prices) or None, "value_whole": whole_dollars(rsn, erg, prices) if sums else None}
+    have = {k: all_[k] for k in ("registrations", "value", "value_whole")} | {"rsn": raw(all_["rsn"], 3), "erg": raw(all_["erg"], 9)}
+    if have != want or not isinstance(all_["source"], str) or not all_["source"].strip():
+        bad.append("bridge.watchers: not the sum over the chains")
+    return bad
+
+
 def _faults(doc):
     bad = []
 
@@ -649,7 +830,7 @@ def _faults(doc):
                     bad.append(f"{where}.{k}: not a dollar amount")
     fields(doc, TOP, "file")
     b, chains = doc["bridge"], doc["chains"]
-    fields(b, BRIDGE, "bridge", ADDED)
+    fields(b, BRIDGE, "bridge", ADDED_BRIDGE)
     values(b, "bridge")
     for k in ("generated", "read_from", "read_to", "valid_until"):
         if doc[k] is not None and not TIME.fullmatch(doc[k]):
@@ -720,4 +901,4 @@ def _faults(doc):
                 bad.append(f"{a['key']}.cause.chart: not a T-chart of this repository")
             if a["status"] == NOTHING and a["custody"]["text"].strip("0.,"):
                 bad.append(f"{a['key']}: nothing bridged, and custody is not zero")
-    return bad + short_faults(doc) + price_faults(doc) + sitting_faults(doc)
+    return bad + short_faults(doc) + price_faults(doc) + sitting_faults(doc) + watcher_faults(doc)

@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -874,9 +875,141 @@ class NotRead(unittest.TestCase):
             self.assertEqual(t["value_completed"] is not None, there)
             self.assertEqual(doc["chains"][0]["rewards"]["token"], "RSN" if there else None)
 
-    def test_the_watcher_count_is_never_a_number(self):
+    def test_watchers_that_were_not_read_are_never_a_number(self):
         doc = status.build(custody(), traffic(), [], AT)
-        self.assertEqual({json.dumps(c["watchers"]) for c in doc["chains"]}, {'{"count": null, "source": "not read"}'})
+        nothing = {"count": None, "source": "not read"} | dict.fromkeys(status.WATCHER_NEW) | {"read_error": status.NOT_ASKED}
+        self.assertEqual([c["watchers"] for c in doc["chains"]], [nothing] * 9)
+        self.assertEqual({k: v for k, v in doc["bridge"]["watchers"].items() if k != "prices"},
+                         {"registrations": None, "chains_read": 0, "chains_total": 9, "source": "not read", "rsn": None, "erg": None, "value": None, "value_whole": None, "release_note": None})
+        self.assertEqual(status.faults(doc), [])
+
+    def test_watchers_beside_no_reading_of_the_reserves_say_so(self):
+        from checks import run
+        from tests.test_watchers import document
+        nothing = run.nothing_read("x", AT)
+        doc = status.build(nothing, None, [], AT, document(latest="7.3.0"))
+        self.assertEqual({(c["watchers"]["count"], c["watchers"]["read_error"]) for c in doc["chains"]}, {(None, "Not shown, because this run has no reading of the reserves.")})
+        self.assertEqual((doc["bridge"]["watchers"]["registrations"], doc["bridge"]["watchers"]["chains_read"], status.faults(doc)), (None, 0, []))
+        self.assertEqual({c["watchers"]["read_error"] for c in status.build(nothing, None, [], AT)["chains"]}, {status.NOT_ASKED})
+
+
+class Watchers(unittest.TestCase):
+    """The part of the file on the watchers. The prices are given here."""
+
+    def built(self, watchers=None, erg="0.3", rsn="0.5"):
+        from tests.test_watchers import document
+        prices = {"ERG": erg, "RSN": rsn}
+        with mock.patch.object(status, "coin_price", lambda _, key: prices[key.split(":")[1]]):
+            return status.build(custody(), traffic(), [], AT, watchers or document())
+
+    def test_the_figures_of_a_chain_and_of_the_bridge(self):
+        doc = self.built()
+        self.assertEqual(status.faults(doc), [])
+        w = next(c["watchers"] for c in doc["chains"] if c["key"] == "doge")
+        self.assertEqual((w["count"], w["must_agree"], w["reports_allowed"], w["source"]), (3, 3, 6, "Ergo, repo box of the chain, block 100"))
+        self.assertEqual({k: w["locked"][k]["text"] for k in status.LOCKED}, {"rsn_collateral": "90,000.000", "erg_collateral": "2,400.000000000", "rsn_for_permits": "18,000.003"})
+        self.assertEqual(w["locked"]["value"], {"usd": "54720.00", "text": "$54,720.00", "complete": True, "assets_unpriced": 0})
+        self.assertEqual(w["list"][0][1:], ["9000.001", 3, "39000.001", "800", "19740.00"])
+        b = doc["bridge"]["watchers"]
+        self.assertEqual((b["registrations"], b["chains_read"], b["rsn"]["text"], b["value"]["usd"], b["value_whole"]), (27, 9, "972,000.027", "492480.01", "$492,480"))
+        self.assertEqual([status.coin_price(custody(), f"ergo:{x}") for x in ("RSN", "ERG", "NONE")], ["0.5", None, None])     # the prices the reserve check read
+
+    def test_without_a_price(self):
+        doc = self.built(erg=None)
+        self.assertEqual(status.faults(doc), [])
+        w = doc["chains"][0]["watchers"]
+        self.assertEqual((w["locked"]["value"]["usd"], w["locked"]["value"]["complete"], w["locked"]["value"]["assets_unpriced"], w["list"][0][5]), ("54000.00", False, 1, None))
+        doc = self.built(erg=None, rsn=None)
+        self.assertEqual((status.faults(doc), doc["chains"][0]["watchers"]["locked"]["value"], doc["bridge"]["watchers"]["value"], doc["bridge"]["watchers"]["value_whole"]), ([], None, None, None))
+
+    def test_a_chain_that_was_not_read(self):
+        from tests.test_watchers import World, document
+        w = World()
+        w.repo("doge")["regs"]["R5"] = "0e00"
+        doc = self.built(document(w.read()))
+        self.assertEqual(status.faults(doc), [])
+        c = {x["key"]: x["watchers"] for x in doc["chains"]}
+        self.assertEqual((c["doge"]["count"], c["doge"]["locked"], c["doge"]["list"], c["doge"]["read_error"]), (None, None, None, "The number of watchers in the repo box cannot be read."))
+        self.assertEqual((doc["bridge"]["watchers"]["chains_read"], doc["bridge"]["watchers"]["registrations"]), (8, 24))
+
+    def test_no_figure_of_the_reserves_has_any_of_it(self):
+        from tests.test_watchers import World, document
+
+        def rest(doc):
+            doc = json.loads(json.dumps(doc))
+            del doc["bridge"]["watchers"]
+            for c in doc["chains"]:
+                del c["watchers"]
+            return doc
+        self.assertEqual(rest(self.built()), rest(self.built(document(World(9).read()))))
+
+    def test_a_file_from_before_them_fits(self):
+        doc = self.built()
+        del doc["bridge"]["watchers"]
+        for c in doc["chains"]:
+            c["watchers"] = {"count": None, "source": "not read"}
+        self.assertEqual(status.faults(doc), [])
+        doc["chains"][3]["watchers"]["count"] = 5
+        self.assertEqual(len(status.faults(doc)), 1)
+
+    def test_each_field_that_is_wrong_is_a_fault(self):
+        good = self.built()
+        one = lambda d: d["chains"][6]["watchers"]
+        both = lambda d: d["bridge"]["watchers"]
+
+        def swap(d):
+            one(d)["list"][0], one(d)["list"][1] = one(d)["list"][1], one(d)["list"][0]
+        changes = [
+            lambda d: one(d).update(count=4), lambda d: one(d).update(count="3"), lambda d: one(d).update(count=None), lambda d: one(d).update(count=True), lambda d: one(d).update(must_agree=-1),
+            lambda d: one(d).update(must_agree=None), lambda d: one(d).update(reports_allowed=7), lambda d: one(d).update(source=""), lambda d: one(d).update(read_error="x"),
+            lambda d: one(d).update(release_note="x"), lambda d: one(d)["permits"].update(text="18,000.004"), lambda d: one(d)["permits"].update(short="1.0"),
+            lambda d: one(d)["locked"].pop("value"), lambda d: one(d)["locked"]["value"].update(usd="1.00"), lambda d: one(d)["locked"].update(value=None),
+            lambda d: one(d)["locked"]["erg_collateral"].update(text="1"), lambda d: one(d)["list"].pop(), swap, lambda d: one(d)["list"][0].__setitem__(0, "<b>"),
+            lambda d: one(d)["list"][0].__setitem__(1, "9000.0010"), lambda d: one(d)["list"][0].__setitem__(2, 4), lambda d: one(d)["list"][0].__setitem__(5, "1.00"),
+            lambda d: one(d)["list"][0].__setitem__(5, None), lambda d: one(d)["list"][0].pop(), lambda d: one(d)["list"][1].__setitem__(0, one(d)["list"][0][0]), lambda d: one(d).pop("list"),
+            lambda d: one(d).update(more=1), lambda d: both(d).update(registrations=26), lambda d: both(d).update(chains_read=8), lambda d: both(d).update(chains_total=8),
+            lambda d: both(d).update(value_whole="$1"), lambda d: both(d)["rsn"].update(text="1.000"), lambda d: both(d).update(erg=None), lambda d: both(d).update(source=None),
+            lambda d: both(d)["prices"].update(RSN="1"), lambda d: both(d)["prices"].update(RSN="one"), lambda d: both(d).pop("value"), lambda d: d["bridge"].pop("watchers")]
+        for n, change in enumerate(changes):
+            doc = json.loads(json.dumps(good))
+            change(doc)
+            with self.subTest(n):
+                self.assertTrue(status.faults(doc))
+
+    def test_the_count_of_a_chain_is_that_of_its_list(self):
+        doc = self.built()
+        doc["chains"][6]["watchers"]["count"] += 1
+        self.assertEqual(status.faults(doc), ["doge.watchers: the count is not the number of different watchers in the list"])
+        doc["bridge"]["watchers"]["registrations"] += 1         # the sum over the chains fits, and the list still does not
+        self.assertEqual(status.faults(doc), ["doge.watchers: the count is not the number of different watchers in the list"])
+
+    def test_the_sentence_on_a_release_is_the_same_in_every_place(self):
+        from tests.test_watchers import document
+        doc = self.built(document(latest="7.3.0"))
+        self.assertEqual(status.faults(doc), [])
+        for wrong in (None, "x", ""):
+            doc["bridge"]["watchers"]["release_note"] = wrong
+            self.assertEqual(status.faults(doc), ["watchers: the sentence on the contract release is not one and the same"])
+        del doc["bridge"]["watchers"]["release_note"]
+        self.assertEqual(status.faults(doc), ["bridge.watchers: not the fields of the contract"])
+
+    def test_the_text_of_the_file(self):
+        doc = self.built()
+        doc["chains"][0]["name"] = "\x000\x00"            # looks like the mark of a row
+        for d in (self.built(), doc):
+            self.assertEqual(json.loads(status.lay(d)), json.loads(json.dumps(d)))
+        self.assertIn('     ["', status.lay(self.built()))
+
+    def test_237_watchers_add_less_than_30_kilobytes(self):
+        from tests.test_watchers import World, document
+        many = self.built(document(World(27).read()))
+        self.assertEqual((status.faults(many), many["bridge"]["watchers"]["registrations"]), ([], 243))
+        size = len(status.lay(many).encode())
+        none = json.loads(json.dumps(many))
+        del none["bridge"]["watchers"]
+        for c in none["chains"]:
+            c["watchers"] = {"count": None, "source": "not read"}
+        self.assertLess(size - len(status.lay(none).encode()), 30_000)
 
 
 class Traffic(unittest.TestCase):
@@ -985,7 +1118,15 @@ class Page(unittest.TestCase):
         self.assertNotIn("disagrees", everything)
         self.assertNotIn("SAMPLE", everything)
         self.assertIn("1 open alarm", got["landing"])
-        self.assertIn("Watchers Not read", got["chains"]["ergo"])
+        self.assertIn("Watchers registered Not read The watchers were not read in this run.", got["chains"]["ergo"])
+        self.assertIn("Watcher registrations: not read.", got["landing"])
+
+    def test_the_page_draws_the_watchers_of_the_file(self):
+        from tests.test_watchers import document
+        got = on_page(status.build(custody(), traffic(), [], AT, document()), "2026-12-24T18:45:00Z")
+        self.assertIn("Watchers registered 3 3 must agree Ergo, repo box of the chain, block 100", got["chains"]["doge"])
+        self.assertIn("Locked by watchers RSN collateral 90,000.0 ERG collateral 2,400.0 RSN for permits 18,000.0 In dollars at least $54,000.00 (1 unpriced) at today's prices", got["chains"]["doge"])
+        self.assertIn("27 watcher registrations on 9 chains. At least $486,000 locked by watchers.", got["landing"])
 
     def test_the_list_of_kept_readings_has_the_word_of_the_stamp(self):
         """checks/readings.py works out the word on the bridge's stamp for the list. It is the one the page draws."""

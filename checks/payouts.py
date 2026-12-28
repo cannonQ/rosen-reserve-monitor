@@ -77,6 +77,7 @@ import sys
 import time
 
 import readers
+from checks import events as event_list
 from readers import _http
 from readers._evm import History
 
@@ -125,7 +126,7 @@ FORMER = {("firo", "9ftbNfjPDa7hVsrkb4r15PG84aFaTGYQDYR9bNkW4iYmiahBwzX"): 17953
 FEE_LIMIT = {"cardano": 20 * 400_000, "firo": 20 * 23_705, "ergo": 20 * 1_100_000, "bitcoin": 20 * 381,
              "ethereum": 20 * 90_563_737_788_608, "handshake": 20 * 14_011, "bitcoin-runes": 20 * 36, "doge": 20 * 11_015_211,
              "binance": None}
-PAYABLE = ("COMPLETED", "processing")
+PAYABLE = (event_list.FINISHED, *event_list.IN_FLIGHT)
 CONTEXT_DAYS = 7  # history read before the cut-off, so that a first payment just before it is known
 
 
@@ -289,7 +290,7 @@ def assess(e, tx, book, reward=None):
     """Compare a matched payout with its event -> (figures, [(alarm, text)], [note])."""
     chain, alarms, notes = e["toChain"], [], []
     status = e["status"] if isinstance(e["status"], str) else (e["status"] or {}).get("status", "?")
-    if status not in PAYABLE:
+    if event_list.own_status(e) or status not in PAYABLE:
         alarms.append(("EVENT NOT PAYABLE", f"the event's status is {status!r}"))
     try:
         due = Due(e, book)
@@ -786,7 +787,6 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.days < 1:
         ap.error("--days must be at least 1")
-    from checks import events as event_list
     book, started = Book(), int(time.time())
     since = started - args.days * 86400
     history_from = max(0, since - CONTEXT_DAYS * 86400)

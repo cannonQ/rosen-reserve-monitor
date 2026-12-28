@@ -15,6 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from checks import flows, history as H, reserves as R, status, triggers as T  # noqa: E402
 from tests.test_status import EMPTY, custody, unread  # noqa: E402
+from tests.test_watchers import World, document  # noqa: E402
 
 DAY = R.seconds("2026-03-10T00:00:00Z")
 HOUR = 3600
@@ -447,8 +448,10 @@ class File(unittest.TestCase):
         self.at = R.seconds(self.custody["bridge"]["read_to"]) + 60
         self.table = table(trigger(1, DAY, DAY + 9), trigger(2, DAY + 9))
 
-    def update(self, custody_=None, table_=None, alarms=None, at_=None):
-        return H.update(self.path, custody_ or self.custody, self.table if table_ is None else table_ or None, {"a": entry(R.stamp(self.at))} if alarms is None else alarms, at_ or self.at)
+    def update(self, custody_=None, table_=None, alarms=None, at_=None, watchers=None):
+        """watchers: False for a run that did not read them."""
+        watchers = None if watchers is False else watchers or document(at=R.stamp(self.at))
+        return H.update(self.path, custody_ or self.custody, self.table if table_ is None else table_ or None, {"a": entry(R.stamp(self.at))} if alarms is None else alarms, at_ or self.at, watchers)
 
     def test_the_same_run_twice_gives_the_same_bytes_and_leaves_nothing_behind(self):
         self.assertTrue(self.update())
@@ -477,6 +480,72 @@ class File(unittest.TestCase):
         old = H.load(self.path)
         self.assertEqual(H.build(old, table=self.table, at=self.at + 60)[0]["alarms"], old["alarms"] | {"missed": R.stamp(self.at + 60)})
 
+    def watched(self, when, n=3, without=()):
+        w = World(n)
+        for c in without:
+            w.repo(c)["regs"]["R5"] = "0e00"
+        return document(w.read(), at=R.stamp(when))
+
+    def of_doge(self):
+        return H.load(self.path)["watchers"]["chains"]["doge"]
+
+    def test_the_watchers_stand_from_the_first_run_and_only_changes_add_a_row(self):
+        self.update()
+        row = [R.stamp(self.at), 3, 3, "108000.003", "2400"]        # 90,000 RSN of collateral and 18,000.003 for permits
+        b = H.load(self.path)["watchers"]
+        self.assertEqual((b["columns"], b["chains"]), (H.WATCHER_COLUMNS, {c: [row] for c in status.CHAINS}))
+        self.update(at_=self.at + 600, watchers=self.watched(self.at + 600))
+        self.assertEqual((self.of_doge(), H.load(self.path)["watchers"]["read_to"]), ([row], R.stamp(self.at + 600)))
+        self.update(at_=self.at + 900, watchers=self.watched(self.at + 900, n=4))
+        self.assertEqual([r[1] for r in self.of_doge()], [3, 4])
+
+    def test_watchers_that_were_not_read_are_null_and_never_zero(self):
+        self.update()
+        self.update(at_=self.at + 600, watchers=self.watched(self.at + 600, without=("doge",)))
+        b = H.load(self.path)["watchers"]
+        self.assertEqual((b["chains"]["doge"][-1], len(b["chains"]["ergo"]), b["missed"]), ([R.stamp(self.at + 600), *[None] * 4], 1, None))
+        self.update(at_=self.at + 900, watchers=False)
+        b = H.load(self.path)["watchers"]
+        self.assertEqual((b["read_to"], b["missed"], b["chains"]["ergo"][-1]), (R.stamp(self.at + 600), R.stamp(self.at + 900), [R.stamp(self.at + 900), *[None] * 4]))
+        self.assertEqual(len(b["chains"]["doge"]), 2)
+
+    def test_watchers_never_read_are_null_and_an_older_file_is_taken(self):
+        self.update(watchers=False)
+        self.assertIsNone(H.load(self.path)["watchers"])
+        doc = json.loads(self.path.read_text())
+        del doc["watchers"]             # a file from before them
+        self.path.write_text(json.dumps(doc))
+        self.update(at_=self.at + 60, watchers=self.watched(self.at + 60))
+        self.assertEqual(len(self.of_doge()), 1)
+
+    def test_watchers_beside_no_reading_of_the_reserves_are_not_stored(self):
+        from checks import run
+        nothing = run.nothing_read("x", self.at)
+        self.update(nothing)
+        self.assertIsNone(H.load(self.path)["watchers"])
+        self.update(at_=self.at + 60, watchers=self.watched(self.at + 60))
+        self.update(nothing, at_=self.at + 600, watchers=self.watched(self.at + 600, n=4))
+        b = H.load(self.path)["watchers"]
+        self.assertEqual((b["missed"], [r[1] for r in b["chains"]["doge"]]), (R.stamp(self.at + 600), [3, None]))
+
+    def test_watchers_ahead_of_the_clock_are_refused(self):
+        with self.assertRaisesRegex(ValueError, "the watchers of .* are ahead of the clock"):
+            self.update(watchers=self.watched(self.at + H.AHEAD + 1))
+        self.assertFalse(self.path.exists())
+
+    def test_a_backfill_leaves_the_watchers(self):
+        self.update()
+        old = H.load(self.path)
+        self.assertEqual(H.build(old, table=self.table, at=self.at + 60)[0]["watchers"], old["watchers"])
+
+    def test_of_a_closed_day_the_last_reading_of_the_watchers_stays(self):
+        b, day = None, 86400
+        some = lambda n: {"doge": (n, 3, "1.5", "2")}
+        for when, x in ((0, some(3)), (60, some(4)), (120, some(5)), (180, {"doge": H.NOBODY}), (day, some(5)), (2 * day, some(6)), (30 * day, some(6))):
+            b = H.watcher_block(b, R.stamp(DAY + when), x)
+            H.watchers_fit(b)
+        self.assertEqual([r[:2] for r in b["chains"]["doge"]], [[R.stamp(DAY + 120), 5], [R.stamp(DAY + 2 * day), 6]])
+
     def test_a_table_never_read_is_null(self):
         self.update(table_=False)
         doc = H.load(self.path)
@@ -496,7 +565,10 @@ class File(unittest.TestCase):
                        lambda d: d["reserves"]["coins"][0]["runs"][0].__setitem__(2, "ten"), lambda d: d["traffic"].pop("read_to"), lambda d: d["alarms"]["rows"][0].pop("state"),
                        lambda d: d["reserves"]["coins"][0]["runs"][0].append(None), lambda d: d["reserves"]["coins"][0]["runs"][0].extend([None] * 3),
                        lambda d: d["reserves"]["coins"][0]["runs"].append(["2030-01-01T00:00:00Z", *H.UNREAD]), lambda d: d["reserves"]["runs"].append(d["reserves"]["runs"][0]),
-                       lambda d: d["reserves"].update(days=[["2026-03-01", at("2026-03-01"), 1]] * 2), lambda d: d["reserves"].update(read_to=at("2026-03-01"))):
+                       lambda d: d["reserves"].update(days=[["2026-03-01", at("2026-03-01"), 1]] * 2), lambda d: d["reserves"].update(read_to=at("2026-03-01")),
+                       lambda d: d["watchers"].update(columns=["time"]), lambda d: d["watchers"]["chains"]["doge"][0].pop(), lambda d: d["watchers"]["chains"]["doge"][0].__setitem__(1, "3"),
+                       lambda d: d["watchers"]["chains"]["doge"][0].__setitem__(3, "1,5"), lambda d: d["watchers"]["chains"]["doge"][0].__setitem__(1, None), lambda d: d["watchers"].pop("read_to"),
+                       lambda d: d["watchers"]["chains"]["doge"].append(d["watchers"]["chains"]["doge"][0])):
             doc = copy.deepcopy(good)
             change(doc)
             spoiled.append(json.dumps(doc).encode())

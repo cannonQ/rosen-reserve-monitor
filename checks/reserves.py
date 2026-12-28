@@ -409,7 +409,7 @@ def read_rosen_assets():
 
 
 def unfinished(rows):
-    return sorted((int(e["id"]), json.dumps(e["status"], sort_keys=True)[:80], e.get("paymentTxId") or "", e.get("spendTxId") or "")
+    return sorted((int(e["id"]), "in flight" if events_mod.in_flight(e) else json.dumps(e["status"], sort_keys=True)[:80], e.get("paymentTxId") or "", e.get("spendTxId") or "")
                   for e in rows if not events_mod.finished(e))
 
 
@@ -682,7 +682,7 @@ def classify(e, assets, by_token, seen, fees_out, own=({}, {}), handed={}):
     out |= {"own_handout": tx} if tx else {}
     if closed_unpaid(e):
         return out | {"class": "held", "note": "marked COMPLETED, but no payout transaction is recorded"}
-    stopped = not isinstance(e["status"], str)      # a status of its own, such as Invalid or Seized
+    stopped = events_mod.own_status(e) is not None      # a status of its own, such as Invalid or Seized
     if stopped and not (out["payment_tx"] and seen.get(out["id"]) is not False):       # None: it could not be looked for, see below
         payout = "; the API names a payout transaction, which is not confirmed on chain" if out["payment_tx"] else "; the API names no payout transaction"
         return out | {"class": "held", "note": events_mod.status_in_full(e) + payout, "short_note": events_mod.status_text(e) + payout}
@@ -1299,6 +1299,12 @@ def ties(r):
         return None
     return {"custody": abs(r["custody"] - r["rosen"]["custody"]) < r["rosen"]["custody_slack"],
             "circulating": abs(r["circulating"] - r["rosen"]["circulating"]) < r["rosen"]["unit"]}
+
+
+def on_record(r, b):
+    """Is the difference from the API the one written in the baseline, to the API's precision?"""
+    known = (b or {}).get("rosen_differs")
+    return bool(known) and all(abs(r[k] - r["rosen"][k] - known[k]) < r["rosen"]["unit"] for k in ("custody", "circulating"))
 
 
 # ---------------------------------------------------------------- dollars, at the price of now
@@ -1949,8 +1955,7 @@ def judge(result, unknown, base, snap, rows, previous=None):
                 add(f"UNPAID EVENT, NOT REVIEWED: {x['id']} {key} {text(x['amount'], D)}: {x.get('short_note', x['note'])}", r["home"])
         t = ties(r)
         if t and not all(t.values()):
-            known = (b or {}).get("rosen_differs")
-            if not known or any(abs(r[k] - r["rosen"][k] - known[k]) >= r["rosen"]["unit"] for k in t):
+            if not on_record(r, b):
                 add(f"DIFFERS FROM ROSEN API {key}: ours less theirs, custody {text(r['custody'] - r['rosen']['custody'], D)}, "
                     f"circulating {text(r['circulating'] - r['rosen']['circulating'], D)}; not the difference on record", r["home"])
     for why, rs in unmeasured.items():  # one cause, one line
@@ -2000,7 +2005,7 @@ def suspects(result, base):
     for key, r in result.items():
         b, t = base["assets"].get(key), ties(r)
         if r["status"] == NOT_READ or (b and (fell(r) or r["not_checked"] or refused_beyond_dust(r))) or (
-                t and not all(t.values()) and not (b or {}).get("rosen_differs")):
+                t and not all(t.values()) and not on_record(r, b)):
             out.append(key)
     return out
 
@@ -2092,10 +2097,11 @@ def rollup_bridge(chains, read_from, read_to, doubt=False):
 
 # ---------------------------------------------------------------- output
 
-def write_json(path, doc):
+def write_json(path, doc, lay=lambda doc: json.dumps(doc, indent=1, ensure_ascii=False)):
+    """Whole or not at all. lay: how the document is put into text."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
-    tmp.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+    tmp.write_text(lay(doc) + "\n")
     os.replace(tmp, path)
 
 

@@ -3,9 +3,9 @@
     python3 -B -m checks.history                  the backfill: adds what this folder already holds to dashboard/history.json. No request
     python3 -B -m checks.history --out DIR        the same into DIR/history.json, for a look. An empty DIR starts a new
                                                   history, from the runs still in state/.
-    update(path, custody, table, alarms, at)      what the run command calls after its checks (see there)
+    update(path, custody, table, alarms, at, watchers)  what the run command calls after its checks (see there)
 
-The file has four blocks. Each says where it comes from and up to when it was read (`read_to`). A block that was never read is null.
+The file has five blocks. Each says where it comes from and up to when it was read (`read_to`). A block that was never read is null.
 If a run could not read the source of a block, the block stays as it was and `missed` holds the time of that run.
 
 reserves   per coin: held (lock and cold wallets on its home chain), owed (circulating on the other chains plus pending), the difference
@@ -17,6 +17,10 @@ traffic    per UTC day, route and coin: transfers, amount, fees charged and doll
 speed      per UTC day: the seconds from trigger to reward transaction of every transfer closed that day, how many were open at the end of
            each day, and the episodes of "the bridge has gone quiet" by the rule of checks/triggers.py. A reward transaction is on Ergo: for a
            transfer to another chain the payout there comes before it.
+watchers   per chain: how many watchers are registered, how many must agree, and the RSN (collateral and permits) and ERG they have locked, as
+           checks/watchers.py read them. It starts with the first run that has it; a file from before it gets it with the next run. Null in all
+           four: that run could not read the chain. Thinned as the reserves: a row stands only where something changed and holds until the next
+           one, and of a day that left the window the last reading stays. The page does not draw it yet.
 alarms     the log of the run command's memory: when each alarm was first seen, cleared and reviewed. No text of an alarm and no reason of
            a review is copied. It starts with the first run that has a memory.
 
@@ -366,6 +370,52 @@ def speed_of(table):
             "quiet_rule": {"triggers": triggers.QUIET_TRIGGERS, "hours": triggers.QUIET_HOURS}, "quiet": quiet_episodes(timed, end)}
 
 
+# ---------------------------------------------------------------- the watchers
+
+WATCHER_COLUMNS = ["time", "watchers", "must_agree", "rsn_locked", "erg_locked"]
+NOBODY = (None,) * 4
+
+
+def watchers_of(doc, at):
+    """One reading for the block, from the document of checks/watchers.py or None: (its time, {chain: (watchers, must agree, RSN, ERG)})."""
+    figures = lambda c: NOBODY if c["read_error"] is not None else (
+        c["watchers"], c["must_agree"], plain(c["rsn_collateral"] + c["rsn_for_permits"], 3), plain(c["erg_collateral"], 9))
+    return (doc["read_to"], {k: figures(c) for k, c in doc["chains"].items()}) if doc else (stamp(at), dict.fromkeys(status.CHAINS, NOBODY))
+
+
+def watcher_block(block, when, readings):
+    """The block with one more reading. The same reading twice, or an earlier one, changes nothing."""
+    any_ = any(x != NOBODY for x in readings.values())
+    if block is None and not any_ or block and when <= max(block["read_to"], block["missed"] or ""):
+        return block
+    chains = {k: list(rows) for k, rows in (block or {"chains": {}})["chains"].items()}
+    for k, x in readings.items():
+        chains.setdefault(k, []).append([when, *x])
+    edge = before(when[:10], KEEP_DAYS)
+    for k, rows in chains.items():
+        last = {}       # the reading that stands for each closed day: its last one that was read, or else its last
+        for r in rows:
+            if r[0][:10] < edge and (r[1] is not None or last.get(r[0][:10], r)[1] is None):
+                last[r[0][:10]] = r
+        rows = [*last.values(), *(r for r in rows if r[0][:10] >= edge)]
+        chains[k] = [r for i, r in enumerate(rows) if not i or r[1:] != rows[i - 1][1:]]
+    return {"source": "our own reads of the bridge's boxes on Ergo (checks/watchers.py)", "read_to": when if any_ else block["read_to"], "missed": None if any_ else when,
+            "rule": f"a row holds until the next one of its chain; of a day more than {KEEP_DAYS} days before the newest one only the last reading; null was not read",
+            "columns": WATCHER_COLUMNS, "chains": chains}
+
+
+def watchers_fit(block):
+    """Raises when the block is not one that watcher_block made."""
+    if block["columns"] != WATCHER_COLUMNS or block["missed"] is not None and seconds(block["missed"]) < seconds(block["read_to"]):
+        raise ValueError("the watchers have another form")
+    for rows in block["chains"].values():
+        for r in rows:
+            if len(r) != 5 or r[1:] != [None] * 4 and not (type(r[1]) is int and type(r[2]) is int and all(isinstance(a, str) and AMOUNT.fullmatch(a) for a in r[3:])):
+                raise ValueError("a row of the watchers has another form")
+        if [seconds(r[0]) for r in rows] != sorted({seconds(r[0]) for r in rows}):
+            raise ValueError("the rows of the watchers are out of order")
+
+
 # ---------------------------------------------------------------- the alarm log
 
 def about(source, key):
@@ -401,7 +451,7 @@ def alarm_log(block, memory):
 
 # ---------------------------------------------------------------- the file
 
-BLOCKS = ("reserves", "traffic", "speed", "alarms")
+BLOCKS = ("reserves", "traffic", "speed", "watchers", "alarms")
 FIGURES = ("days", "runs", "coins", "runs_without_state", "read_to")     # what must fold back; the words beside them may change with the code
 
 
@@ -414,6 +464,7 @@ def load(path):
     except (OSError, UnicodeDecodeError, ValueError, RecursionError) as e:
         raise ValueError(f"the history file cannot be read, {type(e).__name__}") from None
     try:
+        doc.setdefault("watchers", None)     # a file from before them
         if doc["schema"] != SCHEMA or doc["sample"] is not False or set(doc) != {"schema", "sample", "read_to", *BLOCKS}:
             raise ValueError("another form")
         for name in BLOCKS:
@@ -423,6 +474,8 @@ def load(path):
             again = Reserves(doc["reserves"]).block()
             if again is None or any(again[k] != doc["reserves"][k] for k in FIGURES):
                 raise ValueError("the reserves do not fold back to themselves")
+        if doc["watchers"] is not None:
+            watchers_fit(doc["watchers"])
         for r in (doc["alarms"] or {"rows": []})["rows"]:
             r["key"], r["first_seen"], r["last_seen"], r["state"], r["cleared"]
     except (ArithmeticError, AttributeError, IndexError, KeyError, TypeError, ValueError) as e:
@@ -464,8 +517,9 @@ def times_in(old):
     return [*r["runs"], *(d[1] for d in r["days"]), *(old[k]["read_to"] for k in BLOCKS if old[k])]
 
 
-def build(old, runs=(), table=None, memory=None, at=None, prices=None, assets=None):
-    """(the new document, [runs not added because their day is closed]). A source that is None was not read: its blocks stay, marked."""
+def build(old, runs=(), table=None, memory=None, at=None, prices=None, assets=None, watchers=None):
+    """(the new document, [runs not added because their day is closed]). A source that is None was not read: its blocks stay, marked.
+    watchers: what watchers_of gave for the run, or None when there was no run, as in a backfill: then their block stays as it is."""
     at = now() if at is None else at
     ahead = [r["time"] for r in runs if seconds(r["time"]) > at + AHEAD]
     if ahead:
@@ -483,23 +537,30 @@ def build(old, runs=(), table=None, memory=None, at=None, prices=None, assets=No
     elif not old["traffic"] or table["meta"]["read_to"] >= old["traffic"]["read_to"]:
         out["traffic"] = traffic_of(table, prices or flows.load_price_table(), assets or load_assets())
         out["speed"] = speed_of(table)
+    if watchers is not None:
+        if seconds(watchers[0]) > at + AHEAD:
+            raise ValueError(f"the watchers of {watchers[0]} are ahead of the clock")
+        out["watchers"] = watcher_block(old["watchers"], *watchers)
     out["alarms"] = miss(old["alarms"]) if memory is None else alarm_log(old["alarms"], memory)
     out["read_to"] = max((out[k]["read_to"] for k in BLOCKS if out[k]), default=None)
     return out, late
 
 
-def update(path, custody, table, alarms, at):
-    """After a run. Raises when the file could not be brought up to date; then the file is as it was, all four blocks of it.
+def update(path, custody, table, alarms, at, watchers=None):
+    """After a run. Raises when the file could not be brought up to date; then the file is as it was, all five blocks of it.
     It also raises when the run cannot be added: its day is closed already, or the file holds a run of the future. The error gives the time.
 
     path      dashboard/history.json, or the same name in the folder of a replay
     custody   the document of the reserve check, or of a run that failed (run.nothing_read): never None
     table     the trigger table the run read ({"triggers", "meta"}), or None when it was not read
-    alarms    the entries of the alarm memory after this run, {key: entry}
+    alarms    the entries of the alarm memory after this run, {key: entry}, without the ones on watchers that were not read
     at        the time of the run, in seconds
+    watchers  the document of checks/watchers.py, or None when it was not read. Without a reading of the reserves it is not shown, and here it counts as not read
     """
     path = pathlib.Path(path)
-    doc, late = build(load(path), [run_of_custody(custody)], table, {"last_run": stamp(at), "alarms": alarms}, at)
+    if custody["bridge"]["read_to"] is None:
+        watchers = None
+    doc, late = build(load(path), [run_of_custody(custody)], table, {"last_run": stamp(at), "alarms": alarms}, at, watchers=watchers_of(watchers, at))
     if late:
         raise ValueError(f"the run of {late[0]} is not added, its day is closed")
     return write(path, doc)

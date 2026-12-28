@@ -2,13 +2,16 @@
 
     load_events(max_age_s=900, refresh=False) -> [row, ...]      ascending by id
     read_window()                             -> {"read_from", "read_to", "total"} of the cached list
-    recheck(rows)                             -> (rows, window)  a few requests instead of the whole list
+    recheck(rows)                             -> (rows, window)  ascending by id; a few requests, or the whole list when they do not fit
     own_status(e)                             -> (word, reason) when the API gives the event a status of its own, else None
     status_text(e), status_in_full(e)         -> that status for a report, without and with the API's reason
     compare(memory, rows), memory_of(...)     the small memory of statuses that checks/run.py keeps between two runs
 
-Cache file: .cache/events/all.json = {"source", "read_from", "read_to", "total", "items"}.
-A row's "status" is a string ("COMPLETED", "processing", ...) or, for an event the bridge has stopped, an object with a
+The API gives the list in no order that can be relied on: an event can stand at another place in the next reply. So a full read takes the rows
+in any order and sorts them here, and a list with a repeated event or a wrong count is read again from the start.
+
+Cache file: .cache/events/all.json = {"source", "read_from", "read_to", "total", "items"}, the items ascending by id.
+A row's "status" is a string (one of the words in IN_FLIGHT, FINISHED and STOPPED) or, for an event the bridge has stopped, an object with a
 status word ("Invalid", "Seized", ...) and a "reason" in the API's words. `lockToken` and `originalToken` can be null on old rows. All text in the rows comes from users of
 the bridge or from the API: treat it as data (one row holds text that is not an address as its sender).
 """
@@ -18,22 +21,31 @@ import os
 import pathlib
 import time
 
-from readers import BadReply
+from readers import BadReply, SourceError
 from readers._http import as_list, fetch, need, to_int
 
 CHANGES_KEPT = 500      # newest status changes that the memory keeps
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE = ROOT / ".cache/events/all.json"
 SOURCE = "https://app.rosen.tech/api/v1/events?offset=N&limit=100"
+BY_TIME = SOURCE + "&sorts=timestamp-ASC"    # the time of an event stays, so here an event keeps its place when its status changes
 PAGE = 100
+FULL_READS = 3          # so often the whole list is read before it is given up
 now = time.time
+
+# The status words of the API that are plain strings. On 2026-12-28 the status filter of its event list accepted the 16 words in capitals and refused
+# "processing", which it had given to every transfer in flight until that day. "processing" stays: saved runs and stored lists hold it.
+IN_FLIGHT = ("processing", "CREATED", "TRIGGERED", "PAYMENT_PENDING", "PAYMENT_SIGNING", "PAYMENT_SIGNED", "PAYMENT_SENT",
+             "REWARD_PENDING", "REWARD_SIGNING", "REWARD_SIGNED", "REWARD_SENT")
+FINISHED = "COMPLETED"
+STOPPED = ("REJECTED", "TIMEOUT", "REACHED_LIMIT", "FRAUD", "UNKNOWN")      # never in flight and never paid: each is a status of its own
 
 
 def stamp(t):
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
 
 
-def _page(offset):
+def _page(offset, source=SOURCE):
     def parse(d):
         items = as_list(d["items"], "items")
         for e in items:
@@ -41,30 +53,44 @@ def _page(offset):
             s = e["status"]
             need((isinstance(s, str) and s) or (isinstance(s, dict) and s.get("reason")), f"event {e['id']}: status {s!r}"[:200])
         return items, to_int(d["total"], "total")
-    return fetch(SOURCE.replace("=N", f"={offset}"), parse)
+    return fetch(source.replace("=N", f"={offset}"), parse)
 
 
-def _check(items, total):
-    ids = [int(e["id"]) for e in items]
-    need(len(set(ids)) == len(ids), f"{len(ids) - len(set(ids))} duplicate event ids")
-    need(ids == sorted(ids), "event ids are not ascending")
-    need(len(ids) == total, f"{len(ids)} events read, total says {total}")
+def _ids(items):
+    return [int(e["id"]) for e in items]
+
+
+def _fault(items, total):
+    """What is wrong with a list that was read, or None: every id is there once, and as many as the total says."""
+    twice = len(items) - len(set(_ids(items)))
+    if twice:
+        return f"{twice} duplicate event ids"
+    return None if len(items) == total else f"{len(items)} events read, total says {total}"
 
 
 def _read_all():
-    items, total = [], None
-    while total is None or len(items) < total:
-        page, total = _page(len(items))  # total may grow while paging: the last one counts
-        need(page or len(items) >= total, f"empty page at offset {len(items)} of {total}")
-        items += page
-    need(items, "the event list is empty")
-    _check(items, total)
-    return items
+    """The whole list, ascending by id. Its order can change between two pages, and then a page repeats an event or misses one: the list
+    is read again from the start, never put together from two reads."""
+    for _ in range(FULL_READS):
+        items, total = [], None
+        while total is None or len(items) < total:
+            page, total = _page(len(items))  # total may grow while paging: the last one counts
+            if not page:
+                break
+            items += page
+        need(items, "the event list is empty")
+        fault = _fault(items, total)
+        if not fault:
+            return sorted(items, key=lambda e: int(e["id"]))
+    raise BadReply(f"the event list was read {FULL_READS} times and was never whole, the last time: {fault}")
 
 
 def _cached():
+    """Our own file: written in ascending order, so anything else is a damaged file."""
     d = json.loads(CACHE.read_text())
-    _check(d["items"], int(d["total"]))
+    fault = _fault(d["items"], int(d["total"]))
+    need(not fault, f"event cache: {fault}")
+    need(_ids(d["items"]) == sorted(_ids(d["items"])), "event cache: event ids are not ascending")
     return d
 
 
@@ -97,6 +123,10 @@ def finished(e):
     return e["status"] == "COMPLETED"
 
 
+def in_flight(e):
+    return e["status"] in IN_FLIGHT
+
+
 # ---------------------------------------------------------------- a status of its own
 
 def one_line(text):
@@ -105,9 +135,11 @@ def one_line(text):
 
 
 def own_status(e):
-    """(word, reason) of a status that is an object, as in {"status": "Seized", "severity": "error", "reason": "..."}, else None.
-    A part that is missing, blank or no text is None."""
+    """(word, reason) of a status that is an object, as in {"status": "Seized", "severity": "error", "reason": "..."}, or one of the words in STOPPED,
+    which comes without a reason, else None. A part that is missing, blank or no text is None."""
     s = e["status"]
+    if s in STOPPED:
+        return s, None
     if not isinstance(s, dict):
         return None
     return tuple(one_line(s[k]) if isinstance(s.get(k), str) and s[k].strip() else None for k in ("status", "reason"))
@@ -129,7 +161,7 @@ def status_in_full(e):
 
 ABOUT = ("The status of every event in the Rosen event list at the last run of checks.run, so that the next run can say what changed. completed: ranges "
          "of event ids, first and last. other: the events with another status that is a word. own: the events for which the API gives a status with a "
-         f"reason. changes: the newest {CHANGES_KEPT} changes seen, of events that were completed or that have or had such a status.")
+         f"reason, or a word for a stopped event. changes: the newest {CHANGES_KEPT} changes seen, of events that were completed or that have or had such a status.")
 
 
 def ranges(ids):
@@ -191,7 +223,7 @@ def compare(memory, rows, window, seen):
     of its own, or when it is no longer in the list. processing to COMPLETED is the usual way and is left out.
     A status of its own whose word is the one of the plain status before or after it is written with "(with a reason)".
     `now` is None for an event that is no longer in the list. own: whether the API gives it a status of its own now."""
-    before = {i: (k, word) for k in ("other", "own") for word, ids in memory[k].items() for i in ids}
+    before = {i: ("own" if word in STOPPED else k, word) for k in ("other", "own") for word, ids in memory[k].items() for i in ids}
     today, out = {int(e["id"]): e for e in rows}, []
 
     def one(i, was):
@@ -211,23 +243,41 @@ def compare(memory, rows, window, seen):
     return sorted(out, key=lambda c: c["event"])
 
 
-def recheck(rows):
-    """Re-read the pages that hold an unfinished event, and everything after the last known event."""
-    start, rows = now(), list(rows)
-    offsets = {i // PAGE * PAGE for i, e in enumerate(rows) if not finished(e)}
+def _reread(rows, source, place):
+    """The rows with the pages read again that hold an unfinished event, and everything after the last known event. `source` is the list to ask
+    for, and `place` gives where an event stands in it. BadReply when a page that is read does not hold the events that stand there by our rows,
+    or when an event is repeated or the count is wrong. An event that vanished and a new one that stands in the same unread pages are not seen
+    until the next full read."""
+    rows = sorted(rows, key=place)
     offset = len(rows) // PAGE * PAGE
-    for o in sorted(offsets - {offset}):
-        page, _ = _page(o)
-        need([e["id"] for e in page] == [e["id"] for e in rows[o:o + PAGE]], f"the event list shifted at offset {o}")
+    for o in sorted({i // PAGE * PAGE for i, e in enumerate(rows) if not finished(e)} - {offset}):
+        page, _ = _page(o, source)
+        need(sorted(_ids(page)) == sorted(_ids(rows[o:o + PAGE])), f"other events than expected at offset {o}")
         rows[o:o + PAGE] = page
-    while True:
-        page, total = _page(offset)
-        known = [e["id"] for e in rows[offset:]]
-        need([e["id"] for e in page][:len(known)] == known, f"the event list shifted at offset {offset}")
-        need(page or offset >= total, f"empty page at offset {offset} of {total}")
-        rows[offset:] = page
-        offset += len(page)
-        if offset >= total:
+    last, rows, total = rows[offset:], rows[:offset], None
+    while total is None or len(rows) < total:
+        page, total = _page(len(rows), source)
+        if not page:
             break
-    _check(rows, total)
-    return rows, {"read_from": stamp(start), "read_to": stamp(now())}
+        rows += page
+    need(set(_ids(last)) <= set(_ids(rows[offset:])), f"other events than expected after offset {offset}")
+    fault = _fault(rows, total)
+    need(not fault, fault)
+    return sorted(rows, key=lambda e: int(e["id"]))
+
+
+def recheck(rows):
+    """The list as it is now: the pages that can have changed, or the whole list when those do not fit what we know or cannot be read.
+    The pages are asked for by time, then by id with the plain URL, the way a saved run holds the replies."""
+    start = now()
+    for source, place in ((BY_TIME, lambda e: (e["timestamp"], int(e["id"]))), (SOURCE, lambda e: int(e["id"]))):
+        try:
+            new = _reread(rows, source, place)
+            break
+        except (BadReply, SourceError, KeyError, TypeError):    # the last two: a row without a usable time
+            continue
+    else:
+        new = _read_all()
+    gone = sorted(set(_ids(rows)) - set(_ids(new)))
+    need(not gone, f"event {gone[0] if gone else None} is no longer in the event list")
+    return new, {"read_from": stamp(start), "read_to": stamp(now())}

@@ -4,7 +4,8 @@
                                                       state/alarms-seen.json, state/event-status.json, dashboard/status.json and
                                                       dashboard/history.json, and a dated copy of status.json in dashboard/readings/
     python3 -B -m checks.run --node URL               the same, with this machine's indexed Ergo node for what comes from Ergo's history
-    python3 -B -m checks.run --replay --out DIR [--reserves DIR] [--triggers DIR] [--payouts FILE] [--traffic FILE] [--reviewed FILE]
+    python3 -B -m checks.run --replay --out DIR [--reserves DIR] [--triggers DIR] [--payouts FILE] [--traffic FILE] [--watchers FILE]
+                              [--reviewed FILE]
                                                       the summary, the alarm memory, status.json and history.json from saved runs. No
                                                       request; writes alarms-seen.json, status.json and history.json in DIR, and nothing else
     python3 -B -m checks.run --review KEY --reason TEXT
@@ -23,6 +24,8 @@ The order, and why (`steps`; a list in another order is refused):
   triggers   the scan of Ergo and the trigger check
   reserves   directly after the scan: its allowance for running costs counts a payout only if the trigger is in the table, and a table
              more than an hour behind counts as "not measured"
+  watchers   after the reserves, whose prices its dollars are made with. It reads who is registered as a watcher of each chain, some 22 requests in
+             half a minute. It raises no alarm. A chain whose figures do not add up is "not read"
   traffic    last: nothing waits for it, and it must not stand between the scan and the reserves. It reads at most FETCH reward
              transactions a run. In a fresh copy it has thousands to read: it says how far it is, and it replaces its file when it has all
 A step that fails does not stop the next ones. Each says itself what it could not measure without it, and the run is not clean.
@@ -82,6 +85,9 @@ change says so where it is listed as cleared, if the list of the run shows the c
 alarm memory, so a run that is ended before that leaves the change for the next one to tell. A replay does not compare, and does not write the file. Without the file, or
 with a damaged one, the comparison is NOT CHECKED if there are signs of an earlier run, and the run goes on and writes a new one.
 
+Watchers, state/watchers.json: written whole by the step of that name (checks/watchers.py). A replay reads the file it is given and asks for nothing.
+Once a day the step looks for a new release of Rosen's contracts. If there is one, the summary and the page say so in one sentence, and no alarm rises.
+
 History, dashboard/history.json: brought up to date from this run and its alarm memory (checks/history.py). A file there that is not a
 history stays as it is, and the run says so.
 
@@ -95,6 +101,7 @@ The keys. The trigger check gives its own. The others are made here, from the sa
              baseline also the time the baseline was accepted, so after a new baseline the alarm is new. ROSE, THEN FELL compares with
              one earlier run, so it also has the time that run was read: the next one is another event.
              Left out: balances, differences, reasons. RUNNING COSTS NOT MEASURED is one line for several coins and is one alarm for each here
+  watchers   the chain, or "all" when none was read. These are only things not read
   An alarm of a kind this file does not know has its whole text in its key: it can look new when a figure in it changes, never old.
 
 Exit code: 0 clean; 2 an alarm is open that is not on the operator's list, new or not; 3 no such alarm, and something was not read or not
@@ -118,7 +125,7 @@ import sys
 import time
 
 from checks import events as event_list
-from checks import flows, history, payouts, plain, readings, reserves, retention, status, triggers
+from checks import flows, history, payouts, plain, readings, reserves, retention, status, triggers, watchers
 from checks.reserves import stamp, write_json
 from checks.triggers import age, seconds, when
 
@@ -126,6 +133,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 STATE = ROOT / "state"
 CUSTODY = STATE / "custody-by-chain.json"
 TRAFFIC = STATE / "traffic-by-chain.json"
+WATCHERS = STATE / "watchers.json"
 MEMORY = STATE / "alarms-seen.json"
 STATUS = ROOT / "dashboard/status.json"
 EVENTS = event_list.CACHE
@@ -133,6 +141,7 @@ STATUSES = "event-status.json"      # beside the alarm memory
 REPORTS = ROOT / ".cache/run"
 LOCK_FILE = ROOT / ".cache/run.lock"
 FRESH_H = status.VALID_H    # a source read longer than this before the end of the run counts as not read
+WATCH = "watchers"          # the step whose figures can be left out of the page alone
 AHEAD = 300                 # seconds a source, or the memory, may be ahead of the clock of this run
 FETCH = 200                 # requests for reward transactions in one run, retries included; at one a second the step stays under some minutes
 ALSO = " AND ALSO "         # between the texts of alarms that have one key
@@ -160,6 +169,7 @@ def steps(folder, node=None):
         Step("payouts", "every spend of the bridge wallets against the event list", ("-m", "checks.payouts"), ("events",), 45),
         Step("triggers", "the trigger scan and the trigger check", ("-m", "checks.triggers", "--save", str(folder / "triggers"), *on), ("events", "payouts"), 45),
         Step("reserves", "custody against what is owed", ("-m", "checks.reserves"), ("events", "triggers"), 45),
+        Step("watchers", "the registered watchers of each chain", ("-m", "checks.watchers"), (), 6, (0, 3)),
         Step("traffic", "traffic and fees", ("-m", "checks.flows", "--fetch", str(FETCH), "--backfill", *on), ("events",), 45, (0,)))
 
 
@@ -389,6 +399,16 @@ def payout_alarms(doc, known=plain.Known()):
     return out
 
 
+def watcher_alarms(doc):
+    """The chains whose watchers were not read. There is no other line about watchers: their figures raise no alarm."""
+    lost = {c: x["read_error"] for c, x in doc["chains"].items() if x["read_error"] is not None}
+    if len(lost) == len(doc["chains"]) and len(set(lost.values())) == 1:
+        return [Alarm("watchers", "NOT READ", clean(f"NOT READ the watchers of all chains: {next(iter(lost.values()))}"), "watchers/not-read/all", level=UNREAD,
+                      said=in_words(plain.of_watchers))]
+    return [Alarm("watchers", "NOT READ", clean(f"NOT READ the watchers of {c}: {why}"), f"watchers/not-read/{clean(c)}", chain=c, level=UNREAD, said=in_words(plain.of_watchers, c))
+            for c, why in lost.items()]
+
+
 def one_line_for_a_chain(alarms, found):
     """When the reserve check and the payout check both could not read a chain at all, the line of the reserve check says both."""
     lines, wallets = {a.chain: a for a in alarms if a.key.startswith("reserves/chain-not-read/")}, collections.Counter()
@@ -427,6 +447,7 @@ class Found:
     custody: dict = None
     payouts: dict = None
     traffic: dict = None
+    watchers: dict = None
     scan: dict = None           # the inputs of the trigger check
     scan_alarms: list = None
     scan_unread: list = None
@@ -496,10 +517,12 @@ def read_times(found):
         out["payouts"] = seconds(found.payouts["run"])
     if found.traffic:
         out["traffic"] = seconds(found.traffic["sources"]["events"]["read_from"])
+    if found.watchers:
+        out["watchers"] = seconds(found.watchers["read_to"])
     return out
 
 
-FIELDS = {"triggers": ("scan", "scan_alarms", "scan_unread"), "reserves": ("custody",), "payouts": ("payouts",), "traffic": ("traffic",)}
+FIELDS = {"triggers": ("scan", "scan_alarms", "scan_unread"), "reserves": ("custody",), "payouts": ("payouts",), "traffic": ("traffic",), "watchers": ("watchers",)}
 
 
 def drop_unusable(found, at):
@@ -577,6 +600,13 @@ def take(found, step, code, folder, before, started):
         if seconds(doc["generated_at"]) < int(started):
             raise ValueError("it did not write state/traffic-by-chain.json")
         found.traffic = doc
+    elif step.name == "watchers":
+        doc = watchers.load(WATCHERS)
+        if seconds(doc["generated"]) < int(started):
+            raise ValueError("it did not write state/watchers.json")
+        if doc["exit"] != code:
+            raise ValueError(f"it ended with exit {code}, and its file says {doc['exit']}")
+        found.watchers = doc
     read_times(found)       # raises when a time is missing
 
 
@@ -685,6 +715,8 @@ def load_memory(path):
 def not_looked_at(e, key, found):
     """Why this run could not have raised this alarm, or None if it could have, and so the alarm is gone."""
     source, thing = e["source"], key.split("/")
+    if source == "watchers":
+        return "the watchers were not read" if found.watchers is None else None
     if source == "triggers":
         if found.scan is None:
             return "the trigger check did not run"
@@ -972,6 +1004,10 @@ def read_lines(found):
             L.append(f"                the reward transactions of {lost} events are not read yet, so the fees and rewards earned are not whole")
         for word in sorted({x["status"] for x in found.traffic.get("events_with_own_status", ()) if not x["known_status"]}):
             L.append(f"                the Rosen API gives events the status {word}, which this monitor does not know: look at the traffic report")
+    if w := found.watchers:
+        read = [c for c in w["chains"].values() if c["read_error"] is None]
+        L.append(f"watchers        {sum(c['watchers'] for c in read)} registered on {len(read)} of {len(w['chains'])} chains"
+                 + (f", {w['source']}, blocks {w['blocks'][0]} to {w['blocks'][1]}" if w["source"] else ""))
     return ["Read:"] + [f"  {x}" for x in L or ["nothing"]]
 
 
@@ -1041,6 +1077,7 @@ def summary(found, groups, at, how, entries=None, listed=None, old_files=()):
         L += group_lines("NOT READ OR NOT CHECKED, this is not a clean result for them", groups.unread, lambda e: shown("??", e, (since(e),)))
     if found.notes:
         L.append(f"Steps: {'; '.join(found.notes)}")
+    L += [clean(x) for x in (watchers.notes(found.watchers) if found.watchers else [])]
     return L + list(old_files), code
 
 
@@ -1056,7 +1093,7 @@ def no_review(key):
     """Why an alarm with this key can never be reviewed, or None. What was not checked stays so whatever anybody writes about it, and what is wrong
     with the monitor's own files is no alarm about the bridge."""
     first, _, rest = key.partition("/")
-    if first == "run" or first in ("payouts", "reserves") and rest.startswith(NOT_CHECKED) or key == "triggers/could-not-read":
+    if first in ("run", "watchers") or first in ("payouts", "reserves") and rest.startswith(NOT_CHECKED) or key == "triggers/could-not-read":
         return "this is something that was not read or not checked, not an alarm"
     return "an alarm about the monitor's own files cannot be reviewed" if first == "triggers" else None
 
@@ -1189,10 +1226,17 @@ def sentences(alarms):
     return {key: in_words(plain.together, said) for key, said in same.items() if None not in said}
 
 
+def on_watchers(e, key):
+    """Whether an entry of the alarm memory is about watchers that were not read. The page says so in their own place: there it is no alarm, open or past."""
+    return e["source"] == WATCH or key == f"run/{WATCH}"
+
+
 def for_status(groups, entries=None, listed=None, said=None, known=plain.Known()):
     """The open alarms as the data file wants them. entries: the alarm memory, for the keys. listed: the list of reviewed alarms, for the reasons.
-    said: the short sentences, by key. known: the event list, for an alarm that has none because this run did not raise it."""
+    said: the short sentences, by key. known: the event list, for an alarm that has none because this run did not raise it.
+    Watchers that were not read are left out: the page says so in their own place, and nothing about them is an alarm there."""
     out, keys, letters = [], {id(e): k for k, e in (entries or {}).items()}, plain.Letters()
+    unread = [e for e in groups.unread if not on_watchers(e, keys.get(id(e)))]
 
     def in_short(e):
         key = keys.get(id(e))
@@ -1214,7 +1258,7 @@ def for_status(groups, entries=None, listed=None, said=None, known=plain.Known()
         if e["not_looked_at"]:      # another sentence follows
             reason = reason.removesuffix(".")
         return f". Reviewed {e['reviewed']}" + (f": {reason}" if reason else "")
-    for e in groups.new + groups.standing + groups.reviewed + groups.unread:
+    for e in groups.new + groups.standing + groups.reviewed + unread:
         text = e["text"].removeprefix(e["kind"]).lstrip(": ") + review(e) + (
             f". Not looked at in the last run: {e['not_looked_at']}" if e["not_looked_at"] else "")
         out.append({"kind": e["kind"], "chain": e["chain"] if e["chain"] in status.CHAINS else None, "asset": e["asset"], "since": e["first_seen"], "text": text}
@@ -1236,7 +1280,7 @@ def finish(found, reviewed_text, at, memory_path, status_path, how="", keep=prin
     own = lambda: [a for a in found.scan_alarms if reviewed_text is False or not a.startswith(BAD_LIST)]
     known = in_words(plain.Known, found.scan, found.payouts) or in_words(plain.Known, found.scan) or plain.Known()
     for name, there, make in (("triggers", found.scan, lambda: trigger_alarms(own(), found.scan_unread, known)), ("payouts", found.payouts, lambda: payout_alarms(found.payouts, known)),
-                              ("reserves", found.custody, lambda: reserve_alarms(found.custody, known))):
+                              ("reserves", found.custody, lambda: reserve_alarms(found.custody, known)), ("watchers", found.watchers, lambda: watcher_alarms(found.watchers))):
         if there is not None:
             try:
                 alarms += make()
@@ -1279,21 +1323,30 @@ def finish(found, reviewed_text, at, memory_path, status_path, how="", keep=prin
     if keep_memory:
         try:
             history.update(status_path.with_name("history.json"), found.custody or nothing_read("the reserve check gave no result", at),
-                           found.scan and found.scan["table"], entries, at)
+                           found.scan and found.scan["table"], {k: e for k, e in entries.items() if not on_watchers(e, k)}, at, found.watchers)
         except Exception as e:
             found.failed("history-file", f"history.json was not brought up to date, {type(e).__name__}: {e}. The page still has the file before")
             entries, groups = judged()
         try:
             try:
-                doc = status.build(found.custody or nothing_read("the reserve check gave no result", at), found.traffic, open_alarms(), at)
+                doc = status.build(found.custody or nothing_read("the reserve check gave no result", at), found.traffic, open_alarms(), at, found.watchers)
                 wrong = status.faults(doc)
             except Exception as e:
                 doc, wrong = None, [f"it could not be built, {type(e).__name__}: {e}"]
+            if wrong and found.watchers:        # a fault in the figures of the watchers must not cost those of the reserves
+                with contextlib.suppress(Exception):
+                    without = status.build(found.custody or nothing_read("the reserve check gave no result", at), found.traffic, [], at)
+                    if not status.faults(without):
+                        found.failed(WATCH, f"not shown, because they would not fit the contract of status.json: {'; '.join(wrong[:3])}")
+                        found.forget(WATCH)
+                        entries, groups = judged()
+                        doc = status.build(found.custody or nothing_read("the reserve check gave no result", at), found.traffic, open_alarms(), at)
+                        wrong = status.faults(doc)
             if wrong:
                 found.failed("status-file", f"status.json shows every coin as not read, because it would not fit its contract: {'; '.join(wrong[:3])}")
                 entries, groups = judged()
                 doc = status.build(nothing_read("the figures of this run did not fit the data contract", at), None, open_alarms(), at)
-            write_json(status_path, doc)
+            write_json(status_path, doc, status.lay)
             if live:
                 kept = readings.keep(status_path, at)
         except Exception as e:
@@ -1373,7 +1426,8 @@ def replay(args):
     found = Found()
     for name, given, load in (("payouts", args.payouts, lambda p: {"payouts": json.loads(pathlib.Path(p).read_text())}), ("triggers", args.triggers, load_scan),
                               ("reserves", args.reserves, lambda p: {"custody": load_reserves(p)}),
-                              ("traffic", args.traffic, lambda p: {"traffic": json.loads(pathlib.Path(p).read_text())})):
+                              ("traffic", args.traffic, lambda p: {"traffic": json.loads(pathlib.Path(p).read_text())}),
+                              ("watchers", args.watchers, lambda p: {"watchers": watchers.load(p)})):
         if given is None:
             found.failed(name, "not part of this replay")
             continue
@@ -1419,6 +1473,7 @@ def main(argv=None):
     ap.add_argument("--triggers", metavar="DIR", help="with --replay: a folder written by checks.triggers --save")
     ap.add_argument("--payouts", metavar="FILE", help="with --replay: a state/payout-replay file")
     ap.add_argument("--traffic", metavar="FILE", help="with --replay: a traffic-by-chain.json")
+    ap.add_argument("--watchers", metavar="FILE", help="with --replay: a watchers.json")
     ap.add_argument("--reviewed", metavar="FILE", help="with --replay: the list of reviewed alarms to use instead of the one the saved run had")
     ap.add_argument("--plan", action="store_true", help="list the old run files that the next live run would remove, and why. Removes nothing")
     ap.add_argument("--keep-all-days", metavar="N", type=whole_days, help=f"for how many days a live run keeps all old run files, {retention.KEEP_ALL_DAYS} without this option; also with --plan")
@@ -1429,7 +1484,7 @@ def main(argv=None):
         ap.error("--review and --reason go together")
     if args.reason is not None and not triggers.written(args.reason):
         ap.error("--reason is blank")
-    saved = [args.reserves, args.triggers, args.payouts, args.traffic, args.reviewed]
+    saved = [args.reserves, args.triggers, args.payouts, args.traffic, args.watchers, args.reviewed]
     if args.keep_all_days is not None:
         if args.replay or args.review is not None:
             ap.error("--keep-all-days goes with a live run or with --plan")
@@ -1439,12 +1494,12 @@ def main(argv=None):
             ap.error("--plan stands alone")
         return show_plan()
     if args.review is not None:
-        if args.node or args.out or args.traffic or args.reviewed or args.replay != any(saved[:3]):
+        if args.node or args.out or args.traffic or args.watchers or args.reviewed or args.replay != any(saved[:3]):
             ap.error("--review stands alone, or with --replay and at least one of --reserves, --triggers, --payouts")
         return review(args)
     if args.replay:
-        if args.node or not args.out or not any(saved[:4]):
-            ap.error("--replay needs --out and at least one of --reserves, --triggers, --payouts, --traffic, and takes no --node")
+        if args.node or not args.out or not any(saved[:5]):
+            ap.error("--replay needs --out and at least one of --reserves, --triggers, --payouts, --traffic, --watchers, and takes no --node")
         if any(pathlib.Path(args.out).resolve().is_relative_to(p.resolve()) for p in (STATE, STATUS.parent)):
             ap.error("--out: a replay does not write into state/ or dashboard/")
         if args.reviewed and not pathlib.Path(args.reviewed).is_file():

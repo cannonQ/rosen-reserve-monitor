@@ -16,10 +16,11 @@ Units. Event amounts and both fees are integers in the asset's `significantDecim
 token's own raw units for every asset of release 7.2.0 (checked in build_assets). That is proven per asset wherever
 the fee paid out on Ergo, in raw Ergo units, equals the fee charged in the event (`unit_proof`).
 
-Status. COMPLETED = completed; the string "processing" = in flight. An object with a status word and a reason is a status of its own that
-the Rosen API gives an event the bridge has stopped: "Invalid" = invalid, "Seized" = seized, any other word = "status WORD", and the report
-says that this monitor does not know it. Such an event is in no completed and no in-flight figure and in no earned sum. Each is listed with
-the API's reason, whole. Any other status raises.
+Status. COMPLETED = completed; the words in IN_FLIGHT of checks/events.py = in flight. An object with a status word and a reason is a status of
+its own that the Rosen API gives an event the bridge has stopped: "Invalid" = invalid, "Seized" = seized, any other word = "status WORD", and
+the report says that this monitor does not know it. The words in STOPPED of checks/events.py, which come without a reason, are "status WORD" too.
+Such an event is in no completed and no in-flight figure and in no earned sum. Each is listed with the API's reason, whole, if there is one.
+Any other status raises.
 
 Grouping of a reward transaction's outputs, in this order:
   1. bridge       output to an Ergo lock or cold wallet (change). Not income.
@@ -170,8 +171,10 @@ def event_state(e):
     s = e["status"]
     if s == "COMPLETED":
         return "completed"
-    if s == "processing":
+    if shared.in_flight(e):
         return "in_flight"
+    if s in shared.STOPPED:
+        return f"status {s}"
     if isinstance(s, dict) and all(shared.own_status(e)):
         word, _ = shared.own_status(e)
         return OWN.get(word) or f"status {word}"
@@ -1126,7 +1129,7 @@ def to_json(res, meta, table):
             "earned fees per asset: `events` were read, `events_not_read` were not. With events_not_read above 0 the figures are partial; with `events` 0 they are null, which means unknown, not zero.",
             "events_with_unplaced: measured events with an output that fits no group. Those amounts are in no sum; see the UNPLACED OUTPUT rows in `exceptions`.",
             "events_shared_tx: events whose reward transaction already counts for another event; not in the sums. invalid_not_read, seized_not_read: invalid and seized events whose transaction was not read.",
-            "events_with_own_status: every event to which the Rosen API gives a status with a reason, such as Invalid or Seized: the status word, the event, and the reason whole, in the API's own words. known_status false: a status this monitor does not know. Its events stand under \"status WORD\" in the counts and under events_other_status in earned_*.",
+            "events_with_own_status: every event to which the Rosen API gives a status with a reason, such as Invalid or Seized, or one of the words " + ", ".join(shared.STOPPED) + ": the status word, the event, and the reason whole, in the API's own words, or null when it gives none. known_status false: a status this monitor does not know. Its events stand under \"status WORD\" in the counts and under events_other_status in earned_*.",
             "measured_events: the event ids behind earned_*, as ranges, first and last.",
             "trigger_checked / trigger_failed / trigger_not_checked: measured events whose reward transaction was checked and spends the event's own trigger box / was checked and does not (NOT THIS EVENT in `exceptions`; its figures are still in the earned sums) / was not checked. Each measured event is in one of the three. Not checked means the cached record does not hold what the check needs (the older Bitcoin cache; --node reads those again).",
             "fee_receivers: key addresses that got part of a bridge fee, per asset, and each set of them with its period. Seen, controller not proven.",
