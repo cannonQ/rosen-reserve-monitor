@@ -10,6 +10,7 @@
     python3 -B -m checks.run --review KEY --reason TEXT
                                                       put one open alarm of any check on the list of reviewed alarms. No request
     python3 -B -m checks.run --plan                   list the old run files that the next live run would remove, and why. Removes nothing
+    python3 -B -m checks.run --keep-all-days N        a live run, or with --plan a plan, that keeps all run files for N days and not for 7
 
 Each check still works alone. This command starts them as separate programs, one after the
 other. So each check keeps its own exit code and its own state files, what one of them changes in memory cannot reach the next, one that
@@ -71,7 +72,7 @@ WAITING UNPAID have the number of waiting transfers as their size, and a review 
 number counts for any. --review takes the place of an entry only when the alarm is beyond the size in it. The old size, date and reason stay in it.
 
 Old run files: a live run removes them at its end, after the alarm memory is written (checks/retention.py has the rule and what is kept). A replay
-never does.
+never does. --keep-all-days changes only how long every file is kept. The last run of each day after that, and all that something still needs, stay.
 If there is no memory file, every alarm is new and the summary says so. It is NOT CHECKED if there are signs of an earlier run.
 
 Memory of event statuses, state/event-status.json. The Rosen API can change what it says about an old event, for example from COMPLETED to
@@ -1395,6 +1396,13 @@ def end_on_signals():
             signal.signal(s, lambda *_: sys.exit(3))
 
 
+def whole_days(text):
+    """The value of --keep-all-days. Below one day nothing would keep the runs of today."""
+    if not re.fullmatch(r"[1-9][0-9]{0,3}", text):
+        raise argparse.ArgumentTypeError("a whole number of days, 1 or more")
+    return int(text)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python3 -m checks.run", description="Every check in the right order, with a short summary.")
     ap.add_argument("--node", metavar="URL", help="read Ergo's history from this machine's indexed node instead of the public explorer")
@@ -1406,6 +1414,7 @@ def main(argv=None):
     ap.add_argument("--traffic", metavar="FILE", help="with --replay: a traffic-by-chain.json")
     ap.add_argument("--reviewed", metavar="FILE", help="with --replay: the list of reviewed alarms to use instead of the one the saved run had")
     ap.add_argument("--plan", action="store_true", help="list the old run files that the next live run would remove, and why. Removes nothing")
+    ap.add_argument("--keep-all-days", metavar="N", type=whole_days, help=f"for how many days a live run keeps all old run files, {retention.KEEP_ALL_DAYS} without this option; also with --plan")
     ap.add_argument("--review", metavar="KEY", help="put the open alarm with this key on the list of reviewed alarms; needs --reason. No request. With --replay, an alarm of the saved runs that are named")
     ap.add_argument("--reason", metavar="TEXT", help="why the alarm is set aside; kept with the entry")
     args = ap.parse_args(argv)
@@ -1414,6 +1423,10 @@ def main(argv=None):
     if args.reason is not None and not triggers.written(args.reason):
         ap.error("--reason is blank")
     saved = [args.reserves, args.triggers, args.payouts, args.traffic, args.reviewed]
+    if args.keep_all_days is not None:
+        if args.replay or args.review is not None:
+            ap.error("--keep-all-days goes with a live run or with --plan")
+        retention.KEEP_ALL_DAYS = args.keep_all_days
     if args.plan:
         if args.node or args.replay or args.out or args.review is not None or any(saved):
             ap.error("--plan stands alone")

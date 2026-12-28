@@ -1476,10 +1476,10 @@ class Live(Case):
             out.append(run.dataclasses.replace(s, argv=("-c", self.instead.get(s.name, "\n".join(lines)))))
         return tuple(out)
 
-    def go(self):
+    def go(self, *args):
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-            code = run.main([])
+            code = run.main(list(args))
         return code, out.getvalue()
 
     def test_a_clean_run(self):
@@ -1525,6 +1525,47 @@ class Live(Case):
         self.assertIn("Old run files: 3 removed (1 report folder, 1 folder of saved replies, 1 payout file), ", line)
         self.assertIn("can no longer be replayed. List: .cache/run/", line)
         self.assertIn("To remove: 0", self.command("--plan")[1])
+
+    def two_of_one_day(self):
+        """Two payout files of one day, two days old, and the newest one. -> the first two"""
+        noon = (int(self.at) // 86400 - 2) * 86400 + 43200
+        old = [self.dir / f"state/payout-replay-{run.compact(t)}.json" for t in (noon, noon + 3600)]
+        for p, t in zip(old, (noon, noon + 3600)):
+            p.write_text(json.dumps(payouts(at=t)))
+        return old
+
+    def test_a_shorter_time_for_all_run_files(self):
+        """--keep-all-days 1: of a day that is over only the last run stays. Without the option it is seven days, as before."""
+        with mock.patch.object(run.retention, "KEEP_ALL_DAYS", run.retention.KEEP_ALL_DAYS):
+            self.assertEqual(run.retention.KEEP_ALL_DAYS, 7)
+            first, last = self.two_of_one_day()
+            newest = self.dir / f"state/payout-replay-{run.compact(self.at)}.json"
+            newest.write_text(json.dumps(payouts(at=self.at)))
+            self.assertIn("To remove: 0", self.command("--plan")[1])
+            code, text = self.command("--plan", "--keep-all-days", "1")
+            self.assertEqual(code, 0, text)
+            self.assertIn("To remove: 1, ", text)
+            self.assertIn(f"  state/{first.name}  ", text)
+            run.retention.KEEP_ALL_DAYS = 7
+            newest.unlink()
+            self.scan["table"]["meta"]["scanned_to_time"] = self.at - 300
+            code, text = self.go("--keep-all-days", "1")
+            self.assertEqual((code, first.exists(), last.exists()), (0, False, True), text)
+
+    def test_the_shorter_time_does_not_touch_what_a_check_compares_with(self):
+        """The older file of the day has a payout that no newer file has: the trigger check still takes it from there."""
+        with mock.patch.object(run.retention, "KEEP_ALL_DAYS", run.retention.KEEP_ALL_DAYS):
+            first, last = self.two_of_one_day()
+            first.write_text(json.dumps(payouts(at=self.at - 2 * 86400, rows=[h(77)])))
+            self.scan["table"]["meta"]["scanned_to_time"] = self.at - 300
+            code, text = self.go("--keep-all-days", "1")
+            self.assertEqual((code, first.exists(), last.exists()), (0, True, True), text)
+
+    def test_the_time_for_all_run_files_is_a_whole_number_of_days(self):
+        with mock.patch.object(run.retention, "KEEP_ALL_DAYS", run.retention.KEEP_ALL_DAYS):
+            for args in (["0"], ["-1"], ["1.5"], ["x"], [""], ["1", "--replay", "--out", "o", "--payouts", "p"], ["1", "--review", "k", "--reason", "x"]):
+                self.assertEqual(self.command("--keep-all-days", *args), (2, ""), args)
+            self.assertEqual(run.retention.KEEP_ALL_DAYS, 7)
 
     def test_no_old_run_file_goes_without_the_memory_or_the_list(self):
         with mock.patch.object(run.retention, "clean_up", side_effect=AssertionError("called")):

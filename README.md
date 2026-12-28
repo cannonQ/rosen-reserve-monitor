@@ -147,6 +147,32 @@ The bridge's public list gives some transfers a status with a reason, such as In
 
 If a transfer that the traffic file counted is missing now and the public list does not say why, the run keeps the old file, names the transfer and gives the command that accepts the change: `python3 -B -m checks.flows --allow-fewer`.
 
+## Running it every hour on GitHub
+
+The file `.github/workflows/monitor.yml` runs the monitor on a machine of GitHub. It is started by hand, from the Actions tab. The hourly clock is in the file and is switched off.
+
+There are two branches. `main` is the code, the page, the baseline and the list of reviewed alarms. `live` is written by the hourly run and is what the page shows once GitHub Pages is set to it (step 4 below). Nobody else writes to it.
+
+Each run does this:
+
+1. It takes the code from `main` and the results of the last run from `live`. So an alarm keeps the date on which it was first seen. The first run finds no `live` and starts from the state on `main`.
+2. It adds the missing days to the price table, about once a day, and keeps the table on `live`. If the price source does not answer, the run goes on with the table as it is and says so.
+3. It runs `checks.run` against public sources. It keeps the files of all runs for 1 day, not 7, then the last run of each UTC day for 90 days, and any older file that a check still compares with.
+4. It looks for the NodeReal key in everything it is about to publish or to keep. If the key is there, the run stops and nothing is published.
+5. It adds one commit to `live`, with the page, the new results, the price table and the time of the reading.
+
+What the checks have read is kept between runs in GitHub's cache. If GitHub drops the cache, the next run takes longer, and the traffic figures are missing until the history is read again. A run on GitHub does not keep the replies that the reserve check saved, so that check cannot be repeated from the cache with `--replay`.
+
+To run your own:
+
+1. Fork this repository and turn on Actions in the fork.
+2. Add your own NodeReal key as a repository secret with the name `NODEREAL_API_KEY`. If there is none, the run still works and reports Binance payouts as not checked.
+3. Start the workflow "Monitor" by hand on the branch `main`. Tick `fill` the first time: it reads the whole traffic history before the run and can take some hours. If it does not finish, start it with `fill` again. It goes on where it stopped.
+4. In the settings of the repository, let GitHub Pages serve the branch `live`, folder `/ (root)`.
+5. Then turn on the clock: remove the `# ` in front of the two lines of `schedule` in the workflow file on `main`.
+
+When a run finds alarms, or could not read something, it still publishes, and the page says so. When a run crashes, is stopped or gives no reading, it is marked as failed and nothing is published. The page then keeps the last reading and marks it out of date after two hours. If somebody else has written to `live` during a run, that run fails too and changes nothing. The next run starts again from what is on `live`.
+
 ## Trusting the data in this repository
 
 This repository holds the monitor's table of the bridge's records (`state/ergo-scan/`), so a first run does not have to read three years of Ergo's history. You can take that table, check it, or build it yourself.

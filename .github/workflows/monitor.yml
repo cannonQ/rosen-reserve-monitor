@@ -1,0 +1,107 @@
+# One run of the monitor. It reads the code from the branch main and writes what it found to the branch live.
+# The steps are in tools/publish_live.py. The log of a run is public.
+name: Monitor
+
+on:
+  workflow_dispatch:
+    inputs:
+      fill:
+        description: Read the whole traffic history first. Takes some hours. Needed once, and again if the cache was lost.
+        type: boolean
+        default: false
+  # SCHEDULE, NOT ACTIVE: turned on in a later step, by removing the "# " in front of the next two lines.
+  # schedule:
+  #   - cron: "17 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: monitor-live
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  monitor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ inputs.fill && 350 || 55 }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: Take over the state of the last run from live
+        run: python3 -B -m tools.publish_live carry-in --live "$RUNNER_TEMP/live-before"
+
+      - name: Restore the cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache
+          key: monitor-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: monitor-
+
+      - name: Fill the traffic history
+        if: ${{ inputs.fill }}
+        timeout-minutes: 290
+        run: python3 -B -m tools.publish_live fill --minutes 280
+
+      - name: Save the cache after the fill
+        if: ${{ always() && inputs.fill }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache
+          key: monitor-${{ github.run_id }}-${{ github.run_attempt }}-fill
+
+      # Asks for prices only when the table ends before yesterday. It never stops a reading, also when it fails or takes too long.
+      - name: Bring the price table up to date
+        timeout-minutes: 5
+        continue-on-error: true
+        run: python3 -B -m tools.publish_live prices --out "$RUNNER_TEMP/said/prices.txt" --minutes 4
+
+      # The only step that has the key. All output goes to files, and nothing of it is printed, published or kept before the last
+      # command has looked for the key in all of it. Before that, everything that the run left running is ended.
+      # The cache of a run that was killed or ran out of time is not kept.
+      - name: Run the monitor, build the new tree, look for the key
+        id: monitor
+        env:
+          NODEREAL_API_KEY: ${{ secrets.NODEREAL_API_KEY }}
+        run: |
+          out="$RUNNER_TEMP/said"
+          tree="$RUNNER_TEMP/live-new"
+          mkdir -p "$out" "$tree" .cache
+          since=$(date +%s)
+          python3 -B -m tools.publish_live run-monitor --minutes 35 --summary "$out/summary.txt" --progress "$out/progress.txt" --code "$out/code.txt" || exit 1
+          code=$(cat "$out/code.txt")
+          echo "checks.run ended with exit $code"
+          python3 -B -m tools.publish_live trim-cache > "$out/cache.txt" 2>&1
+          publish=no
+          if python3 -B -m tools.publish_live stage --tree "$tree" --summary "$out/summary.txt" --code "$code" --since "$since" > "$out/stage.txt" 2>&1; then
+            publish=yes
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          swept=yes
+          if [ "$code" = 124 ] || [ "$code" = 137 ]; then
+            swept=no
+          fi
+          python3 -B -m tools.publish_live sweep "$out" "$tree" .cache state dashboard && echo "swept=$swept" >> "$GITHUB_OUTPUT"
+
+      # Ends red when the run gave no result, and then the next step does not run.
+      - name: Show what the run said
+        run: >-
+          python3 -B -m tools.publish_live report --summary "$RUNNER_TEMP/said/summary.txt" --progress "$RUNNER_TEMP/said/progress.txt"
+          --prices "$RUNNER_TEMP/said/prices.txt" --stage "$RUNNER_TEMP/said/stage.txt" --cache "$RUNNER_TEMP/said/cache.txt" --code "${{ steps.monitor.outputs.code }}" --publish "${{ steps.monitor.outputs.publish }}"
+
+      - name: Publish to live
+        run: python3 -B -m tools.publish_live publish --tree "$RUNNER_TEMP/live-new" --summary "$RUNNER_TEMP/said/summary.txt"
+
+      - name: Save the cache
+        if: ${{ always() && steps.monitor.outputs.swept == 'yes' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache
+          key: monitor-${{ github.run_id }}-${{ github.run_attempt }}

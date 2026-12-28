@@ -1,0 +1,292 @@
+"""Offline tests of .github/workflows/monitor.yml: its text, and its own commands run in throwaway folders with a stand-in for the monitor.
+No network.   python3 -m unittest tests.test_workflow"""
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import tempfile
+import textwrap
+import time
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+FILE = ROOT / ".github/workflows/monitor.yml"
+KEY = "Fake0Key1Fake2Key3Fake4Key5Fake6"
+SECRET = "NODEREAL_API_KEY: ${{ secrets.NODEREAL_API_KEY }}"
+TEXT = FILE.read_text()
+LINES = [x for x in TEXT.splitlines() if not x.lstrip().startswith("#")]      # what is active
+ACTIVE = "\n".join(LINES)
+
+
+def block(name, lines=LINES):
+    """The lines below a top-level key, without the empty ones."""
+    start = lines.index(f"{name}:") + 1
+    end = next((i for i in range(start, len(lines)) if lines[i] and not lines[i].startswith(" ")), len(lines))
+    return [x for x in lines[start:end] if x.strip()]
+
+
+def steps():
+    """[{"name", "text", "run"}] in order. run: the command, or None."""
+    out = []
+    for text in re.split(r"^      - name: ", ACTIVE, flags=re.M)[1:]:
+        first, _, rest = text.partition("        run: ")
+        how, _, body = rest.partition("\n")
+        body = textwrap.dedent(body).strip("\n")
+        out.append({"name": text.splitlines()[0], "text": text, "run": None if not rest else body if how == "|" else " ".join(body.split("\n")) if how == ">-" else how})
+    return out
+
+
+class Text(unittest.TestCase):
+    def test_only_a_person_starts_it(self):
+        self.assertEqual([x for x in block("on") if re.match(r"  \S", x)], ["  workflow_dispatch:"])
+        self.assertEqual([x.strip() for x in block("on") if re.match(r"      \S", x)], ["fill:"])
+        self.assertIn("        type: boolean\n        default: false", ACTIVE)
+        for word in ("pull_request", "push:", "issue", "comment", "workflow_run", "workflow_call", "repository_dispatch", "fork", "discussion", "watch", "release"):
+            self.assertNotIn(word, "\n".join(block("on")))
+        self.assertNotIn("pull_request", TEXT)
+
+    def test_the_schedule_is_there_and_not_active(self):
+        self.assertNotIn("schedule", ACTIVE)
+        self.assertNotIn("cron", ACTIVE)
+        self.assertRegex(TEXT, r'\n  # SCHEDULE, NOT ACTIVE: turned on in a later step[^\n]*\n  # schedule:\n  #   - cron: "17 \* \* \* \*"\n')
+
+    def test_what_it_may_do(self):
+        self.assertEqual(block("permissions"), ["  contents: write"])
+        self.assertEqual(TEXT.count("permissions"), 1)
+
+    def test_one_run_at_a_time(self):
+        self.assertEqual(block("concurrency"), ["  group: monitor-live", "  cancel-in-progress: false"])
+        self.assertEqual(TEXT.count("concurrency"), 1)
+
+    def test_the_time_limits(self):
+        self.assertIn("\n    timeout-minutes: ${{ inputs.fill && 350 || 55 }}\n", ACTIVE)
+        self.assertEqual(ACTIVE.count("runs-on:"), 1)
+        self.assertIn("    runs-on: ubuntu-24.04\n", ACTIVE)
+        fill = next(s for s in steps() if s["name"] == "Fill the traffic history")
+        own, limit = int(re.search(r"--minutes (\d+)", fill["run"])[1]), int(re.search(r"timeout-minutes: (\d+)", fill["text"])[1])
+        run = int(re.search(r" run-monitor --minutes (\d+) ", ACTIVE)[1])
+        self.assertTrue(own < limit and limit + 55 < 350 and run == 35 and run + 8 < 55, (own, limit, run))
+        prices = next(s for s in steps() if s["name"] == "Bring the price table up to date")
+        own, limit = int(re.search(r"--minutes (\d+)", prices["run"])[1]), int(re.search(r"timeout-minutes: (\d+)", prices["text"])[1])
+        self.assertTrue(2 <= own < limit and limit + run <= 40, (own, limit, run))
+
+    def test_the_actions_are_pinned(self):
+        used = re.findall(r"uses: *(.*)", TEXT)
+        self.assertEqual({x.split("@")[0] for x in used}, {"actions/checkout", "actions/cache/restore", "actions/cache/save"})
+        for x in used:
+            self.assertRegex(x, r"^[a-z/]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$")
+        self.assertEqual({x.split("@")[1] for x in used}, {"3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1", "55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0"})
+        self.assertIn("          ref: main\n", ACTIVE)
+
+    def test_the_key_is_in_one_env_and_in_no_command(self):
+        self.assertEqual([x.strip() for x in LINES if "secrets" in x or "NODEREAL" in x], [SECRET])
+        holder, = (s for s in steps() if "secrets" in s["text"])
+        self.assertIn(f"        env:\n          {SECRET}\n        run: |", holder["text"])
+        self.assertIn("checks.run", holder["run"])
+        self.assertNotRegex(TEXT, r"secrets\.(?!NODEREAL_API_KEY)|secrets\[|toJSON|github\.token")
+
+    def test_the_commands(self):
+        for s in steps():
+            if s["run"]:
+                with self.subTest(s["name"]):
+                    self.assertNotRegex(s["run"], r"NODEREAL|secrets|printenv|\benv\b|\bset\b|xtrace|bash -|git |--force|(^|\s)-f\b|curl|wget|pip|apt")
+                    self.assertFalse(set(re.findall(r"\$\{\{(.*?)\}\}", s["run"])) - {" steps.monitor.outputs.code ", " steps.monitor.outputs.publish "})
+        self.assertNotIn("set -x", TEXT)
+        self.assertEqual(block("defaults"), ["  run:", "    shell: bash"])       # GitHub then adds -eo pipefail
+        self.assertEqual(ACTIVE.count("shell:"), 1)
+        self.assertEqual(set(re.findall(r"\$\{\{(.*?)\}\}", ACTIVE)), {
+            " inputs.fill && 350 || 55 ", " github.run_id ", " github.run_attempt ", " inputs.fill ", " always() && inputs.fill ", " secrets.NODEREAL_API_KEY ",
+            " steps.monitor.outputs.code ", " steps.monitor.outputs.publish ", " always() && steps.monitor.outputs.swept == 'yes' "})
+        self.assertEqual([s["name"] for s in steps() if "continue-on-error" in s["text"]], ["Bring the price table up to date"])      # a reading does not wait for prices
+        push, = [x for x in (ROOT / "tools/publish_live.py").read_text().splitlines() if '"push"' in x]
+        self.assertNotRegex(push, r'force|"-f"|"\+|--mirror|--delete')
+
+    def test_the_order(self):
+        self.assertEqual([s["name"] for s in steps()], [
+            "Check out main", "Take over the state of the last run from live", "Restore the cache", "Fill the traffic history", "Save the cache after the fill",
+            "Bring the price table up to date", "Run the monitor, build the new tree, look for the key", "Show what the run said", "Publish to live", "Save the cache"])
+        run = steps()[6]["run"]
+        self.assertTrue(run.index(" run-monitor ") < run.index(" trim-cache ") < run.index(" stage ") < run.index(" sweep "))
+        self.assertEqual(run.splitlines()[-1], 'python3 -B -m tools.publish_live sweep "$out" "$tree" .cache state dashboard && echo "swept=$swept" >> "$GITHUB_OUTPUT"')
+        self.assertEqual(run.count("swept=$swept"), 1)
+
+    def test_the_cache(self):
+        by = {s["name"]: s["text"] for s in steps()}
+        self.assertIn("          restore-keys: monitor-\n", by["Restore the cache"])
+        for name in ("Restore the cache", "Save the cache", "Save the cache after the fill"):
+            self.assertIn("          path: .cache\n", by[name])
+            self.assertIn("          key: monitor-${{ github.run_id }}-", by[name])
+        self.assertIn("if: ${{ always() && steps.monitor.outputs.swept == 'yes' }}", by["Save the cache"])        # never one that may hold the key
+        self.assertIn("if: ${{ always() && inputs.fill }}", by["Save the cache after the fill"])
+        self.assertNotIn("if:", by["Publish to live"] + by["Show what the run said"])      # only after all before went well
+
+
+TOOL = '''"""Stands in for tools/price_history.py."""
+import json, os, sys
+assert "NODEREAL_API_KEY" not in os.environ
+if "dear" in os.environ["DO"].split():
+    sys.exit("words of the tool")
+path = "reference/prices-daily.json"
+table = json.load(open(path))
+table["prices"]["ergo:erg"]["9999-01-01"] = "3"
+json.dump(table, open(path, "w"))
+'''
+MONITOR = '''"""Stands in for the monitor."""
+import json, os, pathlib, signal, subprocess, sys, time
+do, key = os.environ["DO"].split(), os.environ.get("NODEREAL_API_KEY", "")
+assert sys.argv[1:] == ["--keep-all-days", "1"], sys.argv
+at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+if "nothing" not in do:
+    pathlib.Path("dashboard/status.json").write_text(json.dumps({"generated": at}))
+    pathlib.Path("state/alarms-seen.json").write_text(json.dumps({"last_run": at, "alarms": {}}))
+    pathlib.Path("dashboard/history.json").write_text(str(time.time_ns()))
+pathlib.Path(".cache/events").mkdir(exist_ok=True)
+pathlib.Path(".cache/events/all.json").write_text("{}")
+pathlib.Path(".cache/kept").write_text(key if "cache" in do else "x")
+if "state" in do:
+    pathlib.Path("state/event-status.json").write_text(key)
+replies = pathlib.Path(".cache/ws3/runs", time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()))
+replies.mkdir(parents=True)
+(replies / "events.json.gz").write_bytes(b"not looked at: it is gone before the sweep")
+pathlib.Path(".cache/run", replies.name).mkdir(parents=True)
+pathlib.Path(".cache/run", replies.name, "summary.txt").write_text("x")
+if "link" in do:
+    pathlib.Path("state", key + ".json").symlink_to("nowhere")
+if "locked" in do:
+    pathlib.Path("state", key + ".json").touch(0)
+print("1 of 5, events " + (key if "err" in do else ""), file=sys.stderr)
+if "leaves" in do:
+    late = "import pathlib, os, time; pathlib.Path('.cache/began').touch(); time.sleep(3); pathlib.Path('.cache/late').write_text(os.environ['NODEREAL_API_KEY'])"
+    subprocess.Popen([sys.executable, "-c", late], start_new_session=True)
+    while not pathlib.Path(".cache/began").exists():
+        time.sleep(0.01)
+    if "killed" in do:
+        os.kill(os.getpid(), signal.SIGKILL)
+print("Alarms: 0 new, 1 standing, 0 cleared, 2 reviewed\\n" + (key if "said" in do else ""))
+sys.exit(int(do[0]))
+'''
+
+
+class Commands(unittest.TestCase):
+    """The commands of the file itself, one after the other as GitHub runs them."""
+
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.dir = pathlib.Path(t.name)
+        self.env = {"PATH": os.environ["PATH"], "HOME": t.name, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull}
+        self.git(self.dir, "init", "-q", "--bare", "-b", "main", "origin.git")
+        self.origin, main = self.dir / "origin.git", self.dir / "main"
+        self.git(self.dir, "clone", "-q", self.origin.as_uri(), "main")
+        table = '{"prices": {"ergo:erg": {"2020-01-01": "1"}}, "assets": {"ergo:erg": {"name": "ERG"}}, "no_price": {}}'
+        real = [p.relative_to(ROOT).as_posix() for p in [*(ROOT / "readers").glob("*.py"), *(ROOT / "checks" / x for x in ("__init__.py", "events.py", "flows.py"))]]
+        files = {name: (ROOT / name).read_text() for name in real} | {"tools/price_history.py": TOOL, "reference/prices-daily.json": table, "index.html": "x", "LICENSE": "x", "dashboard/index.html": "page", "dashboard/status.json": "{}", "dashboard/history.json": "{}", "checks/run.py": MONITOR,
+                 "state/reserve-baseline.json": "{}", "state/trigger-reviewed.json": "{}", "state/alarms-seen.json": "{}", "state/ergo-scan/meta.json": "{}", ".gitignore": ".cache/\n",
+                 "tools/publish_live.py": (ROOT / "tools/publish_live.py").read_text()}
+        for name, text in files.items():
+            (main / name).parent.mkdir(parents=True, exist_ok=True)
+            (main / name).write_text(text)
+        self.git(main, "add", *files)
+        self.git(main, "commit", "-q", "-m", "x")
+        self.git(main, "push", "-q", "origin", "HEAD:main")
+
+    def git(self, folder, *args):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args], cwd=folder, env=self.env, capture_output=True, text=True, check=True).stdout
+
+    def job(self, do, key=KEY, warm=False):
+        """-> (green, whether the cache is saved, the log, the job summary)"""
+        n = len(list(self.dir.iterdir()))
+        root, temp = self.dir / f"runner-{n}", self.dir / f"temp-{n}"
+        temp.mkdir()
+        self.git(self.dir, "clone", "-q", "--depth=1", self.origin.as_uri(), root.name)
+        if warm:        # what a run before left in the cache
+            (root / ".cache/events").mkdir(parents=True)
+            (root / ".cache/events/all.json").write_text("{}")
+            for name in (".cache/ws3/runs/20200101T000000Z", ".cache/run/20200101T000000Z"):
+                (root / name).mkdir(parents=True)
+                (root / name / "summary.txt").write_text("x")
+        self.root, output, page = root, temp / "output", temp / "page"
+        output.touch()
+        page.touch()
+        log, outputs, green = "", {}, True
+        for s in steps():
+            if not s["run"] or "inputs.fill" in s["text"]:
+                continue
+            env = {"RUNNER_TEMP": str(temp), "GITHUB_OUTPUT": str(output), "GITHUB_STEP_SUMMARY": str(page), "DO": do} | ({"NODEREAL_API_KEY": key} if SECRET in s["text"] else {})
+            text = re.sub(r"\$\{\{ steps\.monitor\.outputs\.(\w+) \}\}", lambda m: outputs.get(m[1], ""), s["run"])
+            done = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", text], cwd=root, env=self.env | env, capture_output=True, text=True)
+            log += done.stdout + done.stderr
+            outputs = dict(x.split("=", 1) for x in output.read_text().splitlines())
+            if done.returncode:
+                green = False
+                break
+        return green, outputs.get("swept") == "yes", log, page.read_text()
+
+    def commits(self):
+        there = self.git(self.origin, "for-each-ref", "refs/heads/live")
+        return self.git(self.origin, "log", "--format=%s", "live").splitlines() if there else []
+
+    def test_the_three_results_are_green_and_published(self):
+        for n, code in enumerate(("0", "2", "3"), 1):
+            green, saved, log, page = self.job(code)
+            self.assertEqual((green, saved, len(self.commits())), (True, True, n), log)
+            self.assertRegex(self.commits()[0], r"^Reading of \d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC: 0 new, 1 standing, 0 cleared, 2 reviewed, 0 not checked$")
+            self.assertIn("Alarms: 0 new, 1 standing", page)
+            self.assertEqual("Something was not read or not checked" in page, code == "3")
+
+    def test_the_price_table(self):
+        table = lambda: self.git(self.origin, "show", "live:reference/prices-daily.json")
+        for do, warm, topped_up, line, said in (("0", False, False, False, "the cache has none yet"), ("0 dear", True, False, True, "words of the tool"),
+                                                ("0", True, True, False, "It ended 2020-01-01 and ends 9999-01-01 now"), ("0 dear", True, True, False, "No price was asked for")):
+            green, saved, log, page = self.job(do, warm=warm)
+            self.assertEqual((green, saved, "9999-01-01" in table(), "The price table was not brought up to date" in page), (True, True, topped_up, line), log)
+            self.assertIn(said, log)
+            self.assertNotIn("words of the tool", page)
+
+    def test_a_crash_is_red_and_publishes_nothing(self):
+        for do, why in (("1", "exit 1, which is no result"), ("124", "exit 124,"), ("137", "exit 137,"), ("3 nothing", "cannot be used"), ("2 nothing", "cannot be used")):
+            green, saved, log, page = self.job(do)
+            self.assertEqual((green, saved, self.commits()), (False, do not in ("124", "137"), []), log)       # a run that was cut off may have left half a file
+            self.assertIn("Nothing was published", page)
+            self.assertRegex(log, rf"::stop-commands::\w+\nSTOPPED: [^\n]*{why}")
+
+    def test_nothing_of_the_run_goes_on_after_it(self):
+        for do in ("2 leaves", "2 leaves killed"):
+            killed = "killed" in do
+            green, saved, log, _ = self.job(do)
+            self.assertEqual((green, saved, len(self.commits())), (not killed, not killed, 1), log)
+            self.assertIn(f"checks.run ended with exit {137 if killed else 2}\n", log)
+            self.assertTrue((self.root / ".cache/began").exists())
+            time.sleep(3.5)
+            self.assertFalse((self.root / ".cache/late").exists())
+
+    def test_the_saved_replies_are_not_carried(self):
+        green, saved, log, page = self.job("0", warm=True)
+        self.assertEqual((green, saved, list((self.root / ".cache/ws3/runs").iterdir())), (True, True, []), log)
+        self.assertEqual(len(list((self.root / ".cache/run").glob("*/summary.txt"))), 2)
+        for text in (log, page):
+            self.assertRegex(text, r"\nThe cache folder holds \d+ MB after this run\.\n")
+
+    def test_a_key_anywhere_stops_it_and_is_not_shown(self):
+        for do in ("2 said", "2 err", "2 state", "2 cache", "2 link", "1 said", "1 err", "3 nothing cache"):
+            green, saved, log, page = self.job(do)
+            self.assertEqual((green, saved, self.commits(), page), (False, False, [], ""), log)
+            self.assertIn("THE KEY IS IN", log)
+            self.assertNotIn(KEY, log)
+
+    @unittest.skipIf(os.geteuid() == 0, "root can open every file")
+    def test_a_file_that_cannot_be_opened_stops_it_and_is_not_shown(self):
+        green, saved, log, page = self.job("2 locked")
+        self.assertEqual((green, saved, self.commits(), page), (False, False, [], ""), log)
+        self.assertIn("(a file with the key in its name) could not be looked through", log)
+        self.assertNotIn(KEY, log)
+        self.assertNotIn("Traceback", log)
+
+    def test_without_a_key_it_still_works(self):
+        green, saved, log, _ = self.job("3", key="")
+        self.assertEqual((green, saved, len(self.commits())), (True, True, 1), log)
+
+
+if __name__ == "__main__":
+    unittest.main()
