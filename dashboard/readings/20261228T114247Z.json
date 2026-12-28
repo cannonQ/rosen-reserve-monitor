@@ -1,0 +1,5199 @@
+{
+ "schema": 1,
+ "sample": false,
+ "generated": "2026-12-28T11:42:59Z",
+ "read_from": "2026-12-28T11:41:02Z",
+ "read_to": "2026-12-28T11:42:47Z",
+ "valid_until": "2026-12-28T13:42:47Z",
+ "worst_first": [
+  "short",
+  "unresolved",
+  "not_read",
+  "short_explained",
+  "in_flight",
+  "covered"
+ ],
+ "bridge": {
+  "verdict": "short",
+  "chains_total": 9,
+  "chains_short": 1,
+  "chains_unresolved": 1,
+  "chains_not_read": 0,
+  "chains_short_explained": 4,
+  "chains_in_flight": 0,
+  "chains_covered": 3,
+  "assets_total": 57,
+  "assets_covered": 44,
+  "assets_nothing_bridged": 7,
+  "assets_in_flight": 0,
+  "assets_short": 1,
+  "assets_short_explained": 4,
+  "assets_unresolved": 1,
+  "assets_not_read": 0,
+  "assets_within_dust": 20,
+  "pending_count": 2,
+  "custody_value": {
+   "usd": "887559.51",
+   "text": "$887,559.51",
+   "complete": false,
+   "assets_unpriced": 31
+  },
+  "owed_value": {
+   "usd": "880360.48",
+   "text": "$880,360.48",
+   "complete": false,
+   "assets_unpriced": 31
+  },
+  "shortfall_value": {
+   "usd": "809.51",
+   "text": "$809.51",
+   "complete": true,
+   "assets_unpriced": 0
+  },
+  "shortfall_explained_value": {
+   "usd": "706.94",
+   "text": "$706.94",
+   "complete": true,
+   "assets_unpriced": 0
+  },
+  "shortfall_unexplained_value": {
+   "usd": "102.57",
+   "text": "$102.57",
+   "complete": true,
+   "assets_unpriced": 0
+  },
+  "unresolved_balance_if_owed_value": {
+   "usd": "-8845.75",
+   "text": "-$8,845.75",
+   "complete": true,
+   "assets_unpriced": 0
+  },
+  "pending_overdue": {
+   "count": 0,
+   "limit_hours": 72
+  },
+  "transfers_completed": 6092,
+  "traffic_value_completed": {
+   "usd": "32372557.32",
+   "text": "$32,372,557.32",
+   "complete": false,
+   "assets_unpriced": 8,
+   "is_minimum": true
+  },
+  "alarms_count": 18,
+  "sitting": {
+   "value": {
+    "usd": "878598.99",
+    "text": "$878,598.99",
+    "complete": false,
+    "assets_unpriced": 24
+   },
+   "by_chain": [
+    {
+     "chain": "ergo",
+     "value": {
+      "usd": "100427.74",
+      "text": "$100,427.74"
+     },
+     "percent": "11.43",
+     "complete": false
+    },
+    {
+     "chain": "cardano",
+     "value": {
+      "usd": "632322.05",
+      "text": "$632,322.05"
+     },
+     "percent": "71.97",
+     "complete": false
+    },
+    {
+     "chain": "bitcoin",
+     "value": {
+      "usd": "0.00",
+      "text": "$0.00"
+     },
+     "percent": "0.00",
+     "complete": true
+    },
+    {
+     "chain": "bitcoin-runes",
+     "value": {
+      "usd": "30.02",
+      "text": "$30.02"
+     },
+     "percent": "0.00",
+     "complete": false
+    },
+    {
+     "chain": "ethereum",
+     "value": {
+      "usd": "84247.40",
+      "text": "$84,247.40"
+     },
+     "percent": "9.59",
+     "complete": false
+    },
+    {
+     "chain": "binance",
+     "value": {
+      "usd": "61571.79",
+      "text": "$61,571.79"
+     },
+     "percent": "7.01",
+     "complete": false
+    },
+    {
+     "chain": "doge",
+     "value": {
+      "usd": "0.00",
+      "text": "$0.00"
+     },
+     "percent": "0.00",
+     "complete": true
+    },
+    {
+     "chain": "firo",
+     "value": {
+      "usd": "0.00",
+      "text": "$0.00"
+     },
+     "percent": "0.00",
+     "complete": true
+    },
+    {
+     "chain": "handshake",
+     "value": {
+      "usd": "0.00",
+      "text": "$0.00"
+     },
+     "percent": "0.00",
+     "complete": true
+    }
+   ]
+  }
+ },
+ "alarms": [
+  {
+   "kind": "TRIGGER SPENT, NO PAYOUT NAMED",
+   "chain": "ergo",
+   "asset": null,
+   "since": "2026-12-25T22:38:53Z",
+   "text": "event 6185 (39a33fa69bb9c03855727fce3caa684053b6874236753a17cc8ac928e37e60ce) bitcoin to ergo, trigger 726a41f3d481ec6d70d028ada86c320f39c982fe1a02bcb734b024f8a39b4106 of 2026-12-24 07:40, the Rosen API gives it the status Seized: the reward transaction 4085514d659519fb42de0e91c461d0c2ba0edf9090b6daefb0b439b21c3ffbd8 pays nothing to 9fR6955vFzeahng4j8jjG1ZfiWVMFpQvyprvAGJPAdcjRssDcrZ",
+   "plain": "Transfer 6185 (Bitcoin to Ergo) was closed on Ergo by transaction A, which paid the recipient nothing. Normally that transaction is the payout.",
+   "event": 6185,
+   "route": {
+    "from": "bitcoin",
+    "to": "ergo"
+   },
+   "txs": [
+    {
+     "label": "A",
+     "chain": "ergo",
+     "txid": "4085514d659519fb42de0e91c461d0c2ba0edf9090b6daefb0b439b21c3ffbd8",
+     "role": "closed the transfer on Ergo"
+    }
+   ],
+   "reviewed": null
+  },
+  {
+   "kind": "UNMATCHED SPEND",
+   "chain": "ergo",
+   "asset": null,
+   "since": "2026-12-25T22:38:53Z",
+   "text": "ergo 2026-12-25 19:32:02 4085514d659519fb42de0e91c461d0c2ba0edf9090b6daefb0b439b21c3ffbd8: no payout of an event matches it; it is the transaction that closed event 6185 on Ergo: 0.002000000 erg + 3000000 units of b5148908b9a52352a78c9f8596d376217ed992625deeb6849d6f9ebded024af7 to 2Eit2LFRqu2Mo33z3pYTJRHNCPZXtS2f68LNW668eK4nJNwXQZMTEW23dCLCxfBX9CZfhHCCt1AbFaprUWX4wG2LfPVrXjGSpZCB5oX3FQ23WXi1YB7LpWt5UCEbbauhPcpkVV7wr5EZAqcVqWR1ps3Tnt5nMH1a3cUCMugh1BJKcBr687wqjEscF3kYGkKAzHnVaB3bx9reqJf2fqtC9c77EsoxSpueQxVhHoPaYwVWfXcnaRQTTR81p5fQJ1bSLAsRcfoQjF8sM4dfMeDrDGwCMor8vQFzzTmdYRc51jtcaRevAQ2JiMNp8DUbJEevVPvtWhYGPiHA7EdFKsoUQHGhm6sa4v15XVUiZstbJ7sVDmPEX22peSTc4SQBPSBEUD3fRExknLTChW4nVjLZcUBgJQSDoDpakHR2v8EeSnpfrnwmnY4EoGAFyL17nVJBUjgjGDcbuV5tFPK752f3yJqGr7H5KvejJot2QjAmzdz9emhmEHoqVuho2wiJ5nF2S8PcCFwrsp38cgtvGfFvC6iHmKtp93MTEq66Bw5kKooD1vZDxTXHRnZNi3Y2Rz5VKBhMFi4BvRWu2k3MgDVebaxBVXfzPdVqjHr9xitdz6cP1Xrdu7dzuLLjfJNEh8RDGtGsdcizfeNZ3LCZVYb1fRyTKY7YNu7NB6wDKKPoCEszpxK1FhA2TDQ7HXQTxAr62h1Toe; 0.002000000 erg + 3000000 units of b5148908b9a52352a78c9f8596d376217ed992625deeb6849d6f9ebded024af7 to 2Eit2LFRqu2Mo33z3pYTJRHNCPZXtS2f68LNW668eK4nJNwXQZMTEW23dCLCxfBX9CZfhHCCt1AbFaprUWX4wG2LfPVrXjGSpZCB5oX3FQ23WXi1YB7LpWt5UCEbbauhPcpkVV7wr5EZAqcVqWR1ps3Tnt5nMH1a3cUCMugh1BJKcBr687wqjEscF3kYGkKAzHnVaB3bx9reqJf2fqtC9c77EsoxSpueQxVhHoPaYwVWfXcnaRQTTR81p5fQJ1bSLAsRcfoQjF8sM4dfMeDrDGwCMor8vQFzzTmdYRc51jtcaRevAQ2JiMNp8DUbJEevVPvtWhYGPiHA7EdFKsoUQHGhm6sa4v15XVUiZstbJ7sVDmPEX22peSTc4SQBPSBEUD3fRExknLTChW4nVjLZcUBgJQSDoDpakHR2v8EeSnpfrnwmnY4EoGAFyL17nVJBUjgjGDcbuV5tFPK752f3yJqGr7H5KvejJot2QjAmzdz9emhmEHoqVuho2wiJ5nF2S8PcCFwrsp38cgtvGfFvC6iHmKtp93MTEq66Bw5kKooD1vZDxTXHRnZNi3Y2Rz5VKBhMFi4BvRWu2k3MgDVebaxBVXfzPdVqjHr9xitdz6cP1Xrdu7dzuLLjfJNEh8RDGtGsdcizfeNZ3LCZVYb1fRyTKY7YNu7NB6wDKKPoCEszpxK1FhA2TDQ7HXQTxAr62h1Toe; 0.002000000 erg + 3000000 units of b5148908b9a52352a78c9f8596d376217ed992625deeb6849d6f9ebded024af7 to 2Eit2LFRqu2Mo33z3pYTJRHNCPZXtS2f68LNW668eK4nJNwXQZMTEW23dCLCxfBX9CZfhHCCt1AbFaprUWX4wG2LfPVrXjGSpZCB5oX3FQ23WXi1YB7LpWt5UCEbbauhPcpkVV7wr5EZAqcVqWR1ps3Tnt5nMH1a3cUCMugh1BJKcBr687wqjEscF3kYGkKAzHnVaB3bx9reqJf2fqtC9c77EsoxSpueQxVhHoPaYwVWfXcnaRQTTR81p5fQJ1bSLAsRcfoQjF8sM4dfMeDrDGwCMor8vQFzzTmdYRc51jtcaRevAQ2JiMNp8DUbJEevVPvtWhYGPiHA7EdFKsoUQHGhm6sa4v15XVUiZstbJ7sVDmPEX22peSTc4SQBPSBEUD3fRExknLTChW4nVjLZcUBgJQSDoDpakHR2v8EeSnpfrnwmnY4EoGAFyL17nVJBUjgjGDcbuV5tFPK752f3yJqGr7H5KvejJot2QjAmzdz9emhmEHoqVuho2wiJ5nF2S8PcCFwrsp38cgtvGfFvC6iHmKtp93MTEq66Bw5kKooD1vZDxTXHRnZNi3Y2Rz5VKBhMFi4BvRWu2k3MgDVebaxBVXfzPdVqjHr9xitdz6cP1Xrdu7dzuLLjfJNEh8RDGtGsdcizfeNZ3LCZVYb1fRyTKY7YNu7NB6wDKKPoCEszpxK1FhA2TDQ7HXQTxAr62h1Toe; 0.002000000 erg + 3000000 units of b5148908b9a52352a78c9f8596d376217ed992625deeb6849d6f9ebded024af7 to 2Eit2LFRqu2Mo33z3pYTJRHNCPZXtS2f68LNW668eK4nJNwXQZMTEW23dCLCxfBX9CZfhHCCt1AbFaprUWX4wG2LfPVrXjGSpZCB5oX3FQ23WXi1YB7LpWt5UCEbbauhPcpkVV7wr5EZAqcVqWR1ps3Tnt5nMH1a3cUCMugh1BJKcBr687wqjEscF3kYGkKAzHnVaB3bx9reqJf2fqtC9c77EsoxSpueQxVhHoPaYwVWfXcnaRQTTR81p5fQJ1bSLAsRcfoQjF8sM4dfMeDrDGwCMor8vQFzzTmdYRc51jtcaRevAQ2JiMNp8DUbJEevVPvtWhYGPiHA7EdFKsoUQHGhm6sa4v15XVUiZstbJ7sVDmPEX22peSTc4SQBPSBEUD3fRExknLTChW4nVjLZcUBgJQSDoDpakHR2v8EeSnpfrnwmnY4EoGAFyL17nVJBUjgjGDcbuV5tFPK752f3yJqGr7H5KvejJot2QjAmzdz9emhmEHoqVuho2wiJ5nF2S8PcCFwrsp38cgtvGfFvC6iHmKtp93MTEq66Bw5kKooD1vZDxTXHRnZNi3Y2Rz5VKBhMFi4BvRWu2k3MgDVebaxBVXfzPdVqjHr9xitdz6cP1Xrdu7dzuLLjfJNEh8RDGtGsdcizfeNZ3LCZVYb1fRyTKY7YNu7NB6wDKKPoCEszpxK1FhA2TDQ7HXQTxAr62h1Toe; and 6 more",
+   "plain": "Transaction A on Ergo spent from the bridge's wallet and is no known transfer's payout. It closed transfer 6185 (Bitcoin to Ergo).",
+   "event": 6185,
+   "route": {
+    "from": "bitcoin",
+    "to": "ergo"
+   },
+   "txs": [
+    {
+     "label": "A",
+     "chain": "ergo",
+     "txid": "4085514d659519fb42de0e91c461d0c2ba0edf9090b6daefb0b439b21c3ffbd8",
+     "role": "a spend that is no known payout"
+    }
+   ],
+   "reviewed": null
+  },
+  {
+   "kind": "UNEXPLAINED RISE",
+   "chain": "bitcoin",
+   "asset": "BTC",
+   "since": "2026-12-25T22:38:53Z",
+   "text": "bitcoin:BTC: -0.00212608 -> 0.00895612, up 0.01108220 since the baseline of 2026-12-24T18:25:41Z; the status is taken from the baseline balance until this is explained",
+   "plain": "BTC held by the bridge, less what it owes, rose by 0.0111 since the baseline of 2026-12-24, and that is not explained.",
+   "event": null,
+   "route": null,
+   "txs": [],
+   "reviewed": null
+  },
+  {
+   "kind": "UNPAID EVENT, NOT REVIEWED",
+   "chain": "bitcoin",
+   "asset": "BTC",
+   "since": "2026-12-25T22:38:53Z",
+   "text": "6185 bitcoin:BTC 0.01108220: the Rosen API gives it the status Seized; the API names no payout transaction",
+   "plain": "Rosen's list marks transfer 6185 (Bitcoin to Ergo), 0.0111 BTC, as Seized, and no confirmed payout for it is known.",
+   "event": 6185,
+   "route": {
+    "from": "bitcoin",
+    "to": "ergo"
+   },
+   "txs": [
+    {
+     "label": "B",
+     "chain": "bitcoin",
+     "txid": "fff80504bcb41d8efddd6871f14f1e0a0fb74c7a0ec7ad443e55e9fe635ac635",
+     "role": "the deposit"
+    }
+   ],
+   "reviewed": null
+  },
+  {
+   "kind": "TRIGGER SPENT, NO PAYOUT NAMED",
+   "chain": "bitcoin",
+   "asset": null,
+   "since": "2026-12-25T16:49:35Z",
+   "text": "event 5452 (dddab439a578d701b9add93ad165cb309d0bb5168a027c720bcbdc5e4f77cd2b) cardano to bitcoin, trigger 71cf82dbd2a1031d85b138507bae4cc4661c7dce7c52caf07ae6c422538eed12 of 2026-07-21 10:50, the Rosen API gives it the status Invalid: the reward transaction e4336a9d219fd43ae802229fccbf0216ebd8e8093e0451050066d91e72ae68a3 of 2026-07-27 18:05 names no payment. Reviewed 2026-12-25: Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
+   "plain": "Transfer 5452 (Cardano to Bitcoin) was closed on Ergo by transaction C, which names no payout. Normally it does.",
+   "event": 5452,
+   "route": {
+    "from": "cardano",
+    "to": "bitcoin"
+   },
+   "txs": [
+    {
+     "label": "C",
+     "chain": "ergo",
+     "txid": "e4336a9d219fd43ae802229fccbf0216ebd8e8093e0451050066d91e72ae68a3",
+     "role": "closed the transfer on Ergo"
+    }
+   ],
+   "reviewed": {
+    "on": "2026-12-25",
+    "reason": "Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain."
+   }
+  },
+  {
+   "kind": "TRIGGER SPENT, NO PAYOUT NAMED",
+   "chain": "bitcoin",
+   "asset": null,
+   "since": "2026-12-25T16:49:35Z",
+   "text": "event 5453 (509724978257463d2a065e4b7eb7b4b88b19db3aa60cf96f4e69c2bf2eb446bf) cardano to bitcoin, trigger 139279bc21cd71f398710a695df821788f2cd065899c788e54a281f44b88536e of 2026-07-21 11:05, the Rosen API gives it the status Invalid: the reward transaction f6c9881886715649ceb58e917fcb9f866b0377cd564e7a1ae6cab1712ee66fe5 of 2026-07-27 18:05 names no payment. Reviewed 2026-12-25: Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
+   "plain": "Transfer 5453 (Cardano to Bitcoin) was closed on Ergo by transaction D, which names no payout. Normally it does.",
+   "event": 5453,
+   "route": {
+    "from": "cardano",
+    "to": "bitcoin"
+   },
+   "txs": [
+    {
+     "label": "D",
+     "chain": "ergo",
+     "txid": "f6c9881886715649ceb58e917fcb9f866b0377cd564e7a1ae6cab1712ee66fe5",
+     "role": "closed the transfer on Ergo"
+    }
+   ],
+   "reviewed": {
+    "on": "2026-12-25",
+    "reason": "Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain."
+   }
+  },
+  {
+   "kind": "TRIGGER SPENT, NO PAYOUT NAMED",
+   "chain": "bitcoin",
+   "asset": null,
+   "since": "2026-12-25T16:49:35Z",
+   "text": "event 5454 (f8af47791a59faaf132f732466f7f42234d3a149bd6d98c187056b2e1e8ec499) cardano to bitcoin, trigger 61bb1b16e50ccdb87c439b065ad43d2a0ef77f411deb8d1b19dd93c587f857b3 of 2026-07-21 13:51, the Rosen API gives it the status Invalid: the reward transaction 6cd10554cc264081a2fb7ba3d5fcae8c23a8b193acb3455900c3e540ad62d156 of 2026-07-27 18:05 names no payment. Reviewed 2026-12-25: Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
+   "plain": "Transfer 5454 (Cardano to Bitcoin) was closed on Ergo by transaction E, which names no payout. Normally it does.",
+   "event": 5454,
+   "route": {
+    "from": "cardano",
+    "to": "bitcoin"
+   },
+   "txs": [
+    {
+     "label": "E",
+     "chain": "ergo",
+     "txid": "6cd10554cc264081a2fb7ba3d5fcae8c23a8b193acb3455900c3e540ad62d156",
+     "role": "closed the transfer on Ergo"
+    }
+   ],
+   "reviewed": {
+    "on": "2026-12-25",
+    "reason": "Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain."
+   }
+  },
+  {
+   "kind": "TRIGGER SPENT, NO PAYOUT NAMED",
+   "chain": "firo",
+   "asset": null,
+   "since": "2026-12-25T16:49:35Z",
+   "text": "event 6162 (c6afc5429031dcf13f1d7f07145fc314eccb569f32a37e60f71ef716aee208ae) ethereum to firo, trigger 990332449a7bfe024f89fa6fa50cd9ae6548149bd8c32736f13a114c43a24dd0 of 2026-12-20 10:00, the Rosen API gives it the status Seized: the reward transaction 109cbae7cc3a8925d340bd638615108244c7d37969ee11ac6a07e31d9f0be660 of 2026-12-22 23:22 names no payment. Reviewed 2026-12-25: Rosen marked it Seized on 2026-12-25. 28,000 rsFIRO taken in, nothing paid out.",
+   "plain": "Transfer 6162 (Ethereum to Firo) was closed on Ergo by transaction F, which names no payout. Normally it does.",
+   "event": 6162,
+   "route": {
+    "from": "ethereum",
+    "to": "firo"
+   },
+   "txs": [
+    {
+     "label": "F",
+     "chain": "ergo",
+     "txid": "109cbae7cc3a8925d340bd638615108244c7d37969ee11ac6a07e31d9f0be660",
+     "role": "closed the transfer on Ergo"
+    }
+   ],
+   "reviewed": {
+    "on": "2026-12-25",
+    "reason": "Rosen marked it Seized on 2026-12-25. 28,000 rsFIRO taken in, nothing paid out."
+   }
+  },
+  {
+   "kind": "PAYOUT WITH NO TRIGGER",
+   "chain": "binance",
+   "asset": null,
+   "since": "2026-12-25T16:49:35Z",
+   "text": "binance 0x262283f672ce12a073dc83973b08bae7499a9b29ca6da04035895de441684449 of 2026-09-27 21:48 names event 533f4ea1aaf4a85f2b71ac5bc5d38d6106a2fdc995c8024e14237f5a771557a5, which has no trigger box on Ergo. Reviewed 2026-12-25: The payout names a transfer that is not in Rosen's list. Cause not found.",
+   "plain": "Transaction G on Binance names a transfer that has no record on Ergo. Every payout should have one.",
+   "event": null,
+   "route": null,
+   "txs": [
+    {
+     "label": "G",
+     "chain": "binance",
+     "txid": "0x262283f672ce12a073dc83973b08bae7499a9b29ca6da04035895de441684449",
+     "role": "names the transfer"
+    }
+   ],
+   "reviewed": {
+    "on": "2026-12-25",
+    "reason": "The payout names a transfer that is not in Rosen's list. Cause not found."
+   }
+  },
+  {
+   "kind": "PAYOUT WITH NO TRIGGER",
+   "chain": "binance",
+   "asset": null,
+   "since": "2026-12-25T16:49:35Z",
+   "text": "binance 0x4704355e56ff6a5f9707d24d6648f5256b8b330a220480eb285b43cd8dac1afe of 2026-10-01 14:29 names event 7de86c5a433f2acbd448d427077fdf9ce051becf93d92f4c4c54c715ea6a45ec, which has no trigger box on Ergo. Reviewed 2026-12-25: The payout names a transfer that is not in Rosen's list. Cause not found.",
+   "plain": "Transaction H on Binance names a transfer that has no record on Ergo. Every payout should have one.",
+   "event": null,
+   "route": null,
+   "txs": [
+    {
+     "label": "H",
+     "chain": "binance",
+     "txid": "0x4704355e56ff6a5f9707d24d6648f5256b8b330a220480eb285b43cd8dac1afe",
+     "role": "names the transfer"
+    }
+   ],
+   "reviewed": {
+    "on": "2026-12-25",
+    "reason": "The payout names a transfer that is not in Rosen's list. Cause not found."
+   }
+  },
+  {
+   "kind": "TRIGGER SPENT, PAYOUT NOT FOUND",
+   "chain": "firo",
+   "asset": null,
+   "since": "2026-12-25T16:49:35Z",
+   "text": "event 6162 (c6afc5429031dcf13f1d7f07145fc314eccb569f32a37e60f71ef716aee208ae) ethereum to firo, trigger 990332449a7bfe024f89fa6fa50cd9ae6548149bd8c32736f13a114c43a24dd0 of 2026-12-20 10:00, the Rosen API gives it the status Seized: spent by reward transaction 109cbae7cc3a8925d340bd638615108244c7d37969ee11ac6a07e31d9f0be660 of 2026-12-22 23:22, and no payout on firo is matched to it; payment named on Ergo: none. Reviewed 2026-12-25: Rosen marked it Seized on 2026-12-25. 28,000 rsFIRO taken in, nothing paid out.",
+   "plain": "Transfer 6162 (Ethereum to Firo) was closed on Ergo by transaction F. This monitor could not match a payout on Firo to the transfer.",
+   "event": 6162,
+   "route": {
+    "from": "ethereum",
+    "to": "firo"
+   },
+   "txs": [
+    {
+     "label": "F",
+     "chain": "ergo",
+     "txid": "109cbae7cc3a8925d340bd638615108244c7d37969ee11ac6a07e31d9f0be660",
+     "role": "closed the transfer on Ergo"
+    }
+   ],
+   "reviewed": {
+    "on": "2026-12-25",
+    "reason": "Rosen marked it Seized on 2026-12-25. 28,000 rsFIRO taken in, nothing paid out."
+   }
+  },
+  {
+   "kind": "DEPOSIT NOT TO A LOCK WALLET",
+   "chain": "bitcoin",
+   "asset": null,
+   "since": "2026-12-25T16:49:35Z",
+   "text": "event 5454 (f8af47791a59faaf132f732466f7f42234d3a149bd6d98c187056b2e1e8ec499) cardano to bitcoin, trigger 61bb1b16e50ccdb87c439b065ad43d2a0ef77f411deb8d1b19dd93c587f857b3 of 2026-07-21 13:51, the Rosen API gives it the status Invalid: source transaction 40111edeb538fe0e957ab048a0952f0ea21d472e8cb34bc536eb5768a57b2a0b: none of its outputs goes to the bridge's lock wallet. Reviewed 2026-12-25: Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
+   "plain": "The deposit of transfer 5454 (Cardano to Bitcoin), transaction I, paid nothing to the bridge's wallet on Cardano.",
+   "event": 5454,
+   "route": {
+    "from": "cardano",
+    "to": "bitcoin"
+   },
+   "txs": [
+    {
+     "label": "I",
+     "chain": "cardano",
+     "txid": "40111edeb538fe0e957ab048a0952f0ea21d472e8cb34bc536eb5768a57b2a0b",
+     "role": "the deposit"
+    }
+   ],
+   "reviewed": {
+    "on": "2026-12-25",
+    "reason": "Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain."
+   }
+  },
+  {
+   "kind": "DEPOSIT NOT TO A LOCK WALLET",
+   "chain": "bitcoin",
+   "asset": null,
+   "since": "2026-12-25T16:49:35Z",
+   "text": "event 5453 (509724978257463d2a065e4b7eb7b4b88b19db3aa60cf96f4e69c2bf2eb446bf) cardano to bitcoin, trigger 139279bc21cd71f398710a695df821788f2cd065899c788e54a281f44b88536e of 2026-07-21 11:05, the Rosen API gives it the status Invalid: source transaction 89d631b2ccf0c74f3574159590e60320a1ec048122e3be1ada93eed21cc333cd: none of its outputs goes to the bridge's lock wallet. Reviewed 2026-12-25: Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
+   "plain": "The deposit of transfer 5453 (Cardano to Bitcoin), transaction J, paid nothing to the bridge's wallet on Cardano.",
+   "event": 5453,
+   "route": {
+    "from": "cardano",
+    "to": "bitcoin"
+   },
+   "txs": [
+    {
+     "label": "J",
+     "chain": "cardano",
+     "txid": "89d631b2ccf0c74f3574159590e60320a1ec048122e3be1ada93eed21cc333cd",
+     "role": "the deposit"
+    }
+   ],
+   "reviewed": {
+    "on": "2026-12-25",
+    "reason": "Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain."
+   }
+  },
+  {
+   "kind": "DEPOSIT NOT TO A LOCK WALLET",
+   "chain": "bitcoin",
+   "asset": null,
+   "since": "2026-12-25T16:49:35Z",
+   "text": "event 5452 (dddab439a578d701b9add93ad165cb309d0bb5168a027c720bcbdc5e4f77cd2b) cardano to bitcoin, trigger 71cf82dbd2a1031d85b138507bae4cc4661c7dce7c52caf07ae6c422538eed12 of 2026-07-21 10:50, the Rosen API gives it the status Invalid: source transaction df215b3c56ce7044d51dfafdf3a45631e08207b2b5278edc97697430b3f6eb1f: none of its outputs goes to the bridge's lock wallet. Reviewed 2026-12-25: Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
+   "plain": "The deposit of transfer 5452 (Cardano to Bitcoin), transaction K, paid nothing to the bridge's wallet on Cardano.",
+   "event": 5452,
+   "route": {
+    "from": "cardano",
+    "to": "bitcoin"
+   },
+   "txs": [
+    {
+     "label": "K",
+     "chain": "cardano",
+     "txid": "df215b3c56ce7044d51dfafdf3a45631e08207b2b5278edc97697430b3f6eb1f",
+     "role": "the deposit"
+    }
+   ],
+   "reviewed": {
+    "on": "2026-12-25",
+    "reason": "Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain."
+   }
+  },
+  {
+   "kind": "DUPLICATE PAYOUT",
+   "chain": "firo",
+   "asset": null,
+   "since": "2026-12-25T16:49:35Z",
+   "text": "firo 2026-12-19 12:57:21 867241842662c690281d438eeaaa763fd5a2cf5657cc4f894a81685d6f441f84 event 6148 (1317a75c3da6bf14de997ee7fa5a43fa042018369f3aec7d6af94f51ab47f135): paid 81.83888096 FIRO to aANGjWAZ421yv6v4aZx3mEk1FuFv8cUgwr again; the event's recorded payment is 6cf4c024a60a2fb7783866235bdbb513fe7da85173da96903a8fd4da7dbc5c4a at 2026-12-19 12:57:21; this one is not recorded. Reviewed 2026-12-26: Duplicate payout. Rosen's public update (official Discord) says Firo was paid twice.",
+   "plain": "Transfer 6148 (Ethereum to Firo) should be paid once. Transaction L and transaction M both paid its recipient on Firo.",
+   "event": 6148,
+   "route": {
+    "from": "ethereum",
+    "to": "firo"
+   },
+   "txs": [
+    {
+     "label": "L",
+     "chain": "firo",
+     "txid": "6cf4c024a60a2fb7783866235bdbb513fe7da85173da96903a8fd4da7dbc5c4a",
+     "role": "the payout in Rosen's list"
+    },
+    {
+     "label": "M",
+     "chain": "firo",
+     "txid": "867241842662c690281d438eeaaa763fd5a2cf5657cc4f894a81685d6f441f84",
+     "role": "the other payout"
+    }
+   ],
+   "reviewed": {
+    "on": "2026-12-26",
+    "reason": "Duplicate payout. Rosen's public update (official Discord) says Firo was paid twice."
+   }
+  },
+  {
+   "kind": "DUPLICATE PAYOUT",
+   "chain": "firo",
+   "asset": null,
+   "since": "2026-12-25T16:49:35Z",
+   "text": "firo 2026-12-19 23:27:35 0cb237748c778fc64fe5e55e6079d4b21e5e32e197c435104856d340eca08b69 event 6155 (fb4a21f7d8f8f425490bb634ec575ea7a0446d4b4842bccbc8d4a6e6f6401b9b): paid 16,493.71242047 FIRO to aANGjWAZ421yv6v4aZx3mEk1FuFv8cUgwr; the event's recorded payment is 1f71843cfea38fa830f83ef03acfadc0973fc64ac554e85402c6a9f0f37ce709 at 2026-12-20 02:43:55; this one is not recorded and came first. Reviewed 2026-12-26: Duplicate payout. Rosen's public update (official Discord) says Firo was paid twice.",
+   "plain": "Transfer 6155 (Ethereum to Firo) should be paid once. Transaction N and transaction O both paid its recipient on Firo.",
+   "event": 6155,
+   "route": {
+    "from": "ethereum",
+    "to": "firo"
+   },
+   "txs": [
+    {
+     "label": "N",
+     "chain": "firo",
+     "txid": "1f71843cfea38fa830f83ef03acfadc0973fc64ac554e85402c6a9f0f37ce709",
+     "role": "the payout in Rosen's list"
+    },
+    {
+     "label": "O",
+     "chain": "firo",
+     "txid": "0cb237748c778fc64fe5e55e6079d4b21e5e32e197c435104856d340eca08b69",
+     "role": "the other payout"
+    }
+   ],
+   "reviewed": {
+    "on": "2026-12-26",
+    "reason": "Duplicate payout. Rosen's public update (official Discord) says Firo was paid twice."
+   }
+  },
+  {
+   "kind": "DUPLICATE PAYOUT",
+   "chain": "bitcoin",
+   "asset": null,
+   "since": "2026-12-25T16:49:35Z",
+   "text": "bitcoin 2026-12-23 14:28:47 9bcc6dd72692d3e1ff1810244749fa3d387bd298f5522cdc5e3529e7b5b51f87 event 6176 (0d15d87811fd13a8daf8c7ea142089aa8b21c0e5260d129e323670c598e83628): paid 0.00100546 BTC to bc1qza9df6nslp6346860x0x24gd2w78rq04zeuf4s again; the event's recorded payment is aac88311cc012f8bdbca8fa654750f02392dce54fd7fe220975cac9ce67debe6 at 2026-12-23 14:28:47; this one is not recorded. Reviewed 2026-12-26: Duplicate payout. Rosen's own status text on transfer 6185 says the bridge paid Bitcoin double on this transfer.",
+   "plain": "Transfer 6176 (Ergo to Bitcoin) should be paid once. Transaction P and transaction Q both paid its recipient on Bitcoin.",
+   "event": 6176,
+   "route": {
+    "from": "ergo",
+    "to": "bitcoin"
+   },
+   "txs": [
+    {
+     "label": "P",
+     "chain": "bitcoin",
+     "txid": "aac88311cc012f8bdbca8fa654750f02392dce54fd7fe220975cac9ce67debe6",
+     "role": "the payout in Rosen's list"
+    },
+    {
+     "label": "Q",
+     "chain": "bitcoin",
+     "txid": "9bcc6dd72692d3e1ff1810244749fa3d387bd298f5522cdc5e3529e7b5b51f87",
+     "role": "the other payout"
+    }
+   ],
+   "reviewed": {
+    "on": "2026-12-26",
+    "reason": "Duplicate payout. Rosen's own status text on transfer 6185 says the bridge paid Bitcoin double on this transfer."
+   }
+  },
+  {
+   "kind": "NOT READ",
+   "chain": "ethereum",
+   "asset": null,
+   "since": "2026-12-25T16:49:35Z",
+   "text": "payouts on ethereum: cold wallet 0xc7ffbc04430945a9a71b894b02faeedd1043aaec: NotAvailable: contract wallet, history not supported",
+   "plain": "The payout history of the bridge's cold wallet on Ethereum could not be read, so its payouts are not checked and nothing is claimed about them.",
+   "event": null,
+   "route": null,
+   "txs": [],
+   "reviewed": null
+  }
+ ],
+ "chains": [
+  {
+   "order": 1,
+   "key": "ergo",
+   "name": "Ergo",
+   "badge": "ERG",
+   "verdict": "short_explained",
+   "verdict_line": "ERG is balanced once tx fees of 93.2 are counted. If events 5565, 5968 are owed, ERG is 113.2 below what is owed: 20.0 beyond the tx fees. 14 of 21 assets are balanced. Balanced once tx fees are counted: 1. Nothing bridged: 7.",
+   "card_line": "",
+   "assets_total": 21,
+   "assets_covered": 13,
+   "assets_nothing_bridged": 7,
+   "assets_in_flight": 0,
+   "assets_short": 0,
+   "assets_short_explained": 1,
+   "assets_unresolved": 0,
+   "assets_not_read": 0,
+   "assets_within_dust": 0,
+   "assets_in_flight_names": [],
+   "assets_short_names": [],
+   "assets_short_explained_names": [
+    "ERG"
+   ],
+   "assets_unresolved_names": [],
+   "assets_not_read_names": [],
+   "custody_value": {
+    "usd": "614693.16",
+    "text": "$614,693.16",
+    "complete": false,
+    "assets_unpriced": 12
+   },
+   "owed_value": {
+    "usd": "614586.51",
+    "text": "$614,586.51",
+    "complete": false,
+    "assets_unpriced": 12
+   },
+   "shortfall_value": {
+    "usd": "14.29",
+    "text": "$14.29",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_explained_value": {
+    "usd": "14.29",
+    "text": "$14.29",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_unexplained_value": {
+    "usd": "0.00",
+    "text": "$0.00",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "custody_coin": {
+    "name": "ERG",
+    "text": "2,714,919.516040630",
+    "short": "2,714,919.5"
+   },
+   "custody_share": {
+    "percent": "69.26"
+   },
+   "sitting": {
+    "value": {
+     "usd": "614586.51",
+     "text": "$614,586.51",
+     "complete": false,
+     "assets_unpriced": 5
+    },
+    "by_chain": [
+     {
+      "chain": "cardano",
+      "value": {
+       "usd": "605110.61",
+       "text": "$605,110.61"
+      },
+      "percent": "98.46"
+     },
+     {
+      "chain": "bitcoin-runes",
+      "value": {
+       "usd": "9.93",
+       "text": "$9.93"
+      },
+      "percent": "0.00"
+     },
+     {
+      "chain": "ethereum",
+      "value": {
+       "usd": "4192.08",
+       "text": "$4,192.08"
+      },
+      "percent": "0.68"
+     },
+     {
+      "chain": "binance",
+      "value": {
+       "usd": "5273.88",
+       "text": "$5,273.88"
+      },
+      "percent": "0.86"
+     }
+    ]
+   },
+   "pending_count": 0,
+   "pending_oldest_since": null,
+   "read_error": null,
+   "watchers": {
+    "count": null,
+    "source": "not read"
+   },
+   "traffic": {
+    "deposits": {
+     "count": 3335
+    },
+    "withdrawals": {
+     "count": 1858
+    },
+    "value_completed": {
+     "usd": "28849398.24",
+     "text": "$28,849,398.24",
+     "complete": false,
+     "assets_unpriced": 6,
+     "is_minimum": true
+    },
+    "bridge_fee_value": {
+     "usd": "163798.66",
+     "text": "$163,798.66",
+     "complete": false,
+     "assets_unpriced": 6,
+     "is_minimum": true
+    },
+    "network_fee_value": {
+     "usd": "9131.29",
+     "text": "$9,131.29",
+     "complete": false,
+     "assets_unpriced": 6,
+     "is_minimum": true
+    },
+    "basis": "at the price on the day of each transfer"
+   },
+   "rewards": {
+    "token": "RSN and eRSN",
+    "watchers": {
+     "text": "438,853.693 RSN + 2,050,627.741 eRSN",
+     "short": "438,853.7 RSN + 2,050,627.7 eRSN"
+    },
+    "guards": {
+     "text": "188,160.506 RSN + 879,038.275 eRSN",
+     "short": "188,160.5 RSN + 879,038.3 eRSN"
+    },
+    "watchers_percent": "69.995",
+    "guards_percent": "30.005"
+   },
+   "assets": [
+    {
+     "key": "ergo:Troll",
+     "name": "Troll",
+     "decimals": 0,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "303,247,602,793",
+      "short": "303,247,602,793.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "303,247,602,793",
+       "short": "303,247,602,793.0"
+      },
+      "by_chain": [
+       {
+        "chain": "cardano",
+        "amount": {
+         "text": "303,247,602,793",
+         "short": "303,247,602,793.0"
+        },
+        "percent": "100.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "0.000000004666112523305862",
+      "text": "$0.000000004666112523305862",
+      "price_time": "2026-12-28T11:36:22Z",
+      "short": "less than $0.0001"
+     },
+     "cause": null,
+     "custody_value": {
+      "usd": "1414.99",
+      "text": "$1,414.99",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "1414.99",
+      "text": "$1,414.99",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": null
+    },
+    {
+     "key": "ergo:GIF",
+     "name": "GIF",
+     "decimals": 6,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "232,953,077,402.086726",
+      "short": "232,953,077,402.1"
+     },
+     "circulating": {
+      "total": {
+       "text": "232,953,077,402.086726",
+       "short": "232,953,077,402.1"
+      },
+      "by_chain": [
+       {
+        "chain": "ethereum",
+        "amount": {
+         "text": "231,099,952,243.383682",
+         "short": "231,099,952,243.4"
+        },
+        "percent": "99.20"
+       },
+       {
+        "chain": "cardano",
+        "amount": {
+         "text": "1,853,125,158.703044",
+         "short": "1,853,125,158.7"
+        },
+        "percent": "0.80"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0.000000",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "ergo:GluonW GAUC",
+     "name": "GluonW GAUC",
+     "decimals": 9,
+     "status": "nothing bridged",
+     "within_dust": false,
+     "custody": {
+      "text": "0.000000000",
+      "short": "0.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "0.000000000",
+       "short": "0.0"
+      },
+      "by_chain": []
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0.000000000",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "ergo:WALRUS",
+     "name": "WALRUS",
+     "decimals": 0,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "174,382",
+      "short": "174,382.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "174,382",
+       "short": "174,382.0"
+      },
+      "by_chain": [
+       {
+        "chain": "cardano",
+        "amount": {
+         "text": "174,382",
+         "short": "174,382.0"
+        },
+        "percent": "100.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "0.0012874102723172513",
+      "text": "$0.0012874102723172513",
+      "price_time": "2026-12-28T11:36:22Z",
+      "short": "$0.0013"
+     },
+     "cause": null,
+     "custody_value": {
+      "usd": "224.50",
+      "text": "$224.50",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "224.50",
+      "text": "$224.50",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": null
+    },
+    {
+     "key": "ergo:Bober",
+     "name": "Bober",
+     "decimals": 3,
+     "status": "nothing bridged",
+     "within_dust": false,
+     "custody": {
+      "text": "0.000",
+      "short": "0.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "0.000",
+       "short": "0.0"
+      },
+      "by_chain": []
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0.000",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "ergo:ERG",
+     "name": "ERG",
+     "decimals": 9,
+     "status": "short, explained",
+     "within_dust": false,
+     "custody": {
+      "text": "2,714,919.516040630",
+      "short": "2,714,919.5"
+     },
+     "circulating": {
+      "total": {
+       "text": "2,715,012.732270212",
+       "short": "2,715,012.7"
+      },
+      "by_chain": [
+       {
+        "chain": "cardano",
+        "amount": {
+         "text": "2,654,480.156868803",
+         "short": "2,654,480.2"
+        },
+        "percent": "97.77"
+       },
+       {
+        "chain": "binance",
+        "amount": {
+         "text": "33,390.793505759",
+         "short": "33,390.8"
+        },
+        "percent": "1.23"
+       },
+       {
+        "chain": "ethereum",
+        "amount": {
+         "text": "27,077.006587131",
+         "short": "27,077.0"
+        },
+        "percent": "1.00"
+       },
+       {
+        "chain": "bitcoin-runes",
+        "amount": {
+         "text": "64.775308519",
+         "short": "64.8"
+        },
+        "percent": "0.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "-93.216229582",
+      "short": "-93.2"
+     },
+     "balance_if_owed": {
+      "text": "-113.218229582",
+      "short": "-113.2"
+     },
+     "owed_events": [
+      5565,
+      5968
+     ],
+     "price": {
+      "usd": "0.1533466028567824",
+      "text": "$0.1533466028567824",
+      "price_time": "2026-12-28T11:22:52Z",
+      "short": "$0.1533"
+     },
+     "cause": {
+      "established": true,
+      "text": "Equal once tx fees are counted: payout costs on Ergo (0.2 ERG added to each payout, box minimums, network fees) and 3.50 sent out with no transfer, less 248.10 other receipts, 20.00 of it from the rejected transfers 5565 and 5968. See the T-chart.",
+      "chart": "reference/erg-tchart.md"
+     },
+     "custody_value": {
+      "usd": "416323.68",
+      "text": "$416,323.68",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "416337.98",
+      "text": "$416,337.98",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": {
+      "usd": "14.29",
+      "text": "$14.29",
+      "complete": true,
+      "assets_unpriced": 0
+     }
+    },
+    {
+     "key": "ergo:SigUSD",
+     "name": "SigUSD",
+     "decimals": 2,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "169.66",
+      "short": "169.7"
+     },
+     "circulating": {
+      "total": {
+       "text": "169.66",
+       "short": "169.7"
+      },
+      "by_chain": [
+       {
+        "chain": "cardano",
+        "amount": {
+         "text": "169.66",
+         "short": "169.7"
+        },
+        "percent": "100.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.00",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0.00",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "1.0028733992165295",
+      "text": "$1.0028733992165295",
+      "price_time": "2026-12-28T11:36:22Z",
+      "short": "$1.0029"
+     },
+     "cause": null,
+     "custody_value": {
+      "usd": "170.15",
+      "text": "$170.15",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "170.15",
+      "text": "$170.15",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": null
+    },
+    {
+     "key": "ergo:SPF",
+     "name": "SPF",
+     "decimals": 6,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "2,460.694631",
+      "short": "2,460.7"
+     },
+     "circulating": {
+      "total": {
+       "text": "2,460.694631",
+       "short": "2,460.7"
+      },
+      "by_chain": [
+       {
+        "chain": "cardano",
+        "amount": {
+         "text": "2,460.694631",
+         "short": "2,460.7"
+        },
+        "percent": "100.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0.000000",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "0.00011582350096534011",
+      "text": "$0.00011582350096534011",
+      "price_time": "2026-12-28T11:36:22Z",
+      "short": "$0.0001"
+     },
+     "cause": null,
+     "custody_value": {
+      "usd": "0.29",
+      "text": "$0.29",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "0.29",
+      "text": "$0.29",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": null
+    },
+    {
+     "key": "ergo:QUACKS",
+     "name": "QUACKS",
+     "decimals": 6,
+     "status": "nothing bridged",
+     "within_dust": false,
+     "custody": {
+      "text": "0.000000",
+      "short": "0.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "0.000000",
+       "short": "0.0"
+      },
+      "by_chain": []
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0.000000",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "ergo:USE",
+     "name": "USE",
+     "decimals": 6,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "34,333.873000",
+      "short": "34,333.9"
+     },
+     "circulating": {
+      "total": {
+       "text": "34,333.873000",
+       "short": "34,333.9"
+      },
+      "by_chain": [
+       {
+        "chain": "cardano",
+        "amount": {
+         "text": "34,333.681",
+         "short": "34,333.7"
+        },
+        "percent": "100.00"
+       },
+       {
+        "chain": "binance",
+        "amount": {
+         "text": "0.192",
+         "short": "0.1920"
+        },
+        "percent": "0.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0.000000",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "ergo:COS",
+     "name": "COS",
+     "decimals": 0,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "23,599,261,985",
+      "short": "23,599,261,985.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "23,599,261,985",
+       "short": "23,599,261,985.0"
+      },
+      "by_chain": [
+       {
+        "chain": "cardano",
+        "amount": {
+         "text": "23,599,261,985",
+         "short": "23,599,261,985.0"
+        },
+        "percent": "100.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "ergo:MEW",
+     "name": "MEW",
+     "decimals": 2,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "774,837,096.58",
+      "short": "774,837,096.6"
+     },
+     "circulating": {
+      "total": {
+       "text": "774,837,096.58",
+       "short": "774,837,096.6"
+      },
+      "by_chain": [
+       {
+        "chain": "cardano",
+        "amount": {
+         "text": "774,829,803.89",
+         "short": "774,829,803.9"
+        },
+        "percent": "100.00"
+       },
+       {
+        "chain": "bitcoin-runes",
+        "amount": {
+         "text": "7,292.69",
+         "short": "7,292.7"
+        },
+        "percent": "0.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.00",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0.00",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "ergo:COMET",
+     "name": "COMET",
+     "decimals": 0,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "5,767,609,563",
+      "short": "5,767,609,563.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "5,767,609,563",
+       "short": "5,767,609,563.0"
+      },
+      "by_chain": [
+       {
+        "chain": "cardano",
+        "amount": {
+         "text": "5,684,801,865",
+         "short": "5,684,801,865.0"
+        },
+        "percent": "98.56"
+       },
+       {
+        "chain": "ethereum",
+        "amount": {
+         "text": "82,807,698",
+         "short": "82,807,698.0"
+        },
+        "percent": "1.44"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "0.00000019349105170875378",
+      "text": "$0.00000019349105170875378",
+      "price_time": "2026-12-28T11:36:22Z",
+      "short": "less than $0.0001"
+     },
+     "cause": null,
+     "custody_value": {
+      "usd": "1115.98",
+      "text": "$1,115.98",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "1115.98",
+      "text": "$1,115.98",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": null
+    },
+    {
+     "key": "ergo:ErgOne",
+     "name": "ErgOne",
+     "decimals": 8,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "43,007.76444004",
+      "short": "43,007.8"
+     },
+     "circulating": {
+      "total": {
+       "text": "43,007.76444004",
+       "short": "43,007.8"
+      },
+      "by_chain": [
+       {
+        "chain": "cardano",
+        "amount": {
+         "text": "22,173.33565038",
+         "short": "22,173.3"
+        },
+        "percent": "51.56"
+       },
+       {
+        "chain": "binance",
+        "amount": {
+         "text": "20,834.42878966",
+         "short": "20,834.4"
+        },
+        "percent": "48.44"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.00000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0.00000000",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "0.007368370622020243",
+      "text": "$0.007368370622020243",
+      "price_time": "2026-12-28T11:36:22Z",
+      "short": "$0.0074"
+     },
+     "cause": null,
+     "custody_value": {
+      "usd": "316.90",
+      "text": "$316.90",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "316.90",
+      "text": "$316.90",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": null
+    },
+    {
+     "key": "ergo:EPOS",
+     "name": "EPOS",
+     "decimals": 4,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "14,974,948.0084",
+      "short": "14,974,948.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "14,974,948.0084",
+       "short": "14,974,948.0"
+      },
+      "by_chain": [
+       {
+        "chain": "binance",
+        "amount": {
+         "text": "14,974,948.0084",
+         "short": "14,974,948.0"
+        },
+        "percent": "100.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.0000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0.0000",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "ergo:Paideia",
+     "name": "Paideia",
+     "decimals": 4,
+     "status": "nothing bridged",
+     "within_dust": false,
+     "custody": {
+      "text": "0.0000",
+      "short": "0.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "0.0000",
+       "short": "0.0"
+      },
+      "by_chain": []
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.0000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0.0000",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "ergo:GluonW GAU",
+     "name": "GluonW GAU",
+     "decimals": 9,
+     "status": "nothing bridged",
+     "within_dust": false,
+     "custody": {
+      "text": "0.000000000",
+      "short": "0.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "0.000000000",
+       "short": "0.0"
+      },
+      "by_chain": []
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0.000000000",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "ergo:RSN",
+     "name": "RSN",
+     "decimals": 3,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "51,295,988.018",
+      "short": "51,295,988.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "51,264,191.789",
+       "short": "51,264,191.8"
+      },
+      "by_chain": [
+       {
+        "chain": "cardano",
+        "amount": {
+         "text": "51,257,911.942",
+         "short": "51,257,911.9"
+        },
+        "percent": "99.99"
+       },
+       {
+        "chain": "ethereum",
+        "amount": {
+         "text": "6,279.847",
+         "short": "6,279.8"
+        },
+        "percent": "0.01"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "31,796.229",
+      "short": "31,796.2"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "0.003803936378940611",
+      "text": "$0.003803936378940611",
+      "price_time": "2026-12-28T11:36:22Z",
+      "short": "$0.0038"
+     },
+     "cause": null,
+     "custody_value": {
+      "usd": "195126.67",
+      "text": "$195,126.67",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "195005.72",
+      "text": "$195,005.72",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": null
+    },
+    {
+     "key": "ergo:AHT",
+     "name": "AHT",
+     "decimals": 4,
+     "status": "nothing bridged",
+     "within_dust": false,
+     "custody": {
+      "text": "0.0000",
+      "short": "0.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "0.0000",
+       "short": "0.0"
+      },
+      "by_chain": []
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.0000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0.0000",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "ergo:SigRSV",
+     "name": "SigRSV",
+     "decimals": 0,
+     "status": "nothing bridged",
+     "within_dust": false,
+     "custody": {
+      "text": "0",
+      "short": "0.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "0",
+       "short": "0.0"
+      },
+      "by_chain": []
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "ergo:CYPX",
+     "name": "CYPX",
+     "decimals": 4,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "435.3644",
+      "short": "435.4"
+     },
+     "circulating": {
+      "total": {
+       "text": "435.3644",
+       "short": "435.4"
+      },
+      "by_chain": [
+       {
+        "chain": "cardano",
+        "amount": {
+         "text": "435.3644",
+         "short": "435.4"
+        },
+        "percent": "100.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.0000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0.0000",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "0.000008169152213785158",
+      "text": "$0.000008169152213785158",
+      "price_time": "2026-12-28T11:36:22Z",
+      "short": "less than $0.0001"
+     },
+     "cause": null,
+     "custody_value": {
+      "usd": "0.00",
+      "text": "less than $0.01",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "0.00",
+      "text": "less than $0.01",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": null
+    }
+   ]
+  },
+  {
+   "order": 2,
+   "key": "cardano",
+   "name": "Cardano",
+   "badge": "ADA",
+   "verdict": "short_explained",
+   "verdict_line": "ADA is balanced once tx fees of 5,611.3 are counted. All 23 assets are balanced. Balanced once tx fees are counted: 14.",
+   "card_line": "",
+   "assets_total": 23,
+   "assets_covered": 22,
+   "assets_nothing_bridged": 0,
+   "assets_in_flight": 0,
+   "assets_short": 0,
+   "assets_short_explained": 1,
+   "assets_unresolved": 0,
+   "assets_not_read": 0,
+   "assets_within_dust": 13,
+   "assets_in_flight_names": [],
+   "assets_short_names": [],
+   "assets_short_explained_names": [
+    "ADA"
+   ],
+   "assets_unresolved_names": [],
+   "assets_not_read_names": [],
+   "custody_value": {
+    "usd": "15195.66",
+    "text": "$15,195.66",
+    "complete": false,
+    "assets_unpriced": 15
+   },
+   "owed_value": {
+    "usd": "15888.30",
+    "text": "$15,888.30",
+    "complete": false,
+    "assets_unpriced": 15
+   },
+   "shortfall_value": {
+    "usd": "692.64",
+    "text": "$692.64",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_explained_value": {
+    "usd": "692.64",
+    "text": "$692.64",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_unexplained_value": {
+    "usd": "0.00",
+    "text": "$0.00",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "custody_coin": {
+    "name": "ADA",
+    "text": "116,470.868548",
+    "short": "116,470.9"
+   },
+   "custody_share": {
+    "percent": "1.71"
+   },
+   "sitting": {
+    "value": {
+     "usd": "15888.30",
+     "text": "$15,888.30",
+     "complete": false,
+     "assets_unpriced": 15
+    },
+    "by_chain": [
+     {
+      "chain": "ergo",
+      "value": {
+       "usd": "14945.24",
+       "text": "$14,945.24"
+      },
+      "percent": "94.06"
+     },
+     {
+      "chain": "bitcoin-runes",
+      "value": {
+       "usd": "20.08",
+       "text": "$20.08"
+      },
+      "percent": "0.13"
+     },
+     {
+      "chain": "ethereum",
+      "value": {
+       "usd": "356.90",
+       "text": "$356.90"
+      },
+      "percent": "2.25"
+     },
+     {
+      "chain": "binance",
+      "value": {
+       "usd": "566.08",
+       "text": "$566.08"
+      },
+      "percent": "3.56"
+     }
+    ]
+   },
+   "pending_count": 0,
+   "pending_oldest_since": null,
+   "read_error": null,
+   "watchers": {
+    "count": null,
+    "source": "not read"
+   },
+   "traffic": {
+    "deposits": {
+     "count": 1981
+    },
+    "withdrawals": {
+     "count": 3386
+    },
+    "value_completed": {
+     "usd": "30716093.51",
+     "text": "$30,716,093.51",
+     "complete": false,
+     "assets_unpriced": 7,
+     "is_minimum": true
+    },
+    "bridge_fee_value": {
+     "usd": "173418.05",
+     "text": "$173,418.05",
+     "complete": false,
+     "assets_unpriced": 7,
+     "is_minimum": true
+    },
+    "network_fee_value": {
+     "usd": "9662.38",
+     "text": "$9,662.38",
+     "complete": false,
+     "assets_unpriced": 7,
+     "is_minimum": true
+    },
+    "basis": "at the price on the day of each transfer"
+   },
+   "rewards": {
+    "token": "RSN and eRSN",
+    "watchers": {
+     "text": "452,569.099 RSN + 2,133,399.724 eRSN",
+     "short": "452,569.1 RSN + 2,133,399.7 eRSN"
+    },
+    "guards": {
+     "text": "194,039.210 RSN + 914,513.192 eRSN",
+     "short": "194,039.2 RSN + 914,513.2 eRSN"
+    },
+    "watchers_percent": "69.995",
+    "guards_percent": "30.005"
+   },
+   "assets": [
+    {
+     "key": "cardano:SUNDAE",
+     "name": "SUNDAE",
+     "decimals": 6,
+     "status": "covered",
+     "within_dust": true,
+     "custody": {
+      "text": "0.000000",
+      "short": "0.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "0.000001",
+       "short": "<0.0001"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "0.000001",
+         "short": "<0.0001"
+        },
+        "percent": "100.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "-0.000001",
+      "short": "-<0.0001"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "cardano:IAG",
+     "name": "IAG",
+     "decimals": 6,
+     "status": "covered",
+     "within_dust": true,
+     "custody": {
+      "text": "493.764457",
+      "short": "493.8"
+     },
+     "circulating": {
+      "total": {
+       "text": "493.764458",
+       "short": "493.8"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "493.764458",
+         "short": "493.8"
+        },
+        "percent": "100.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "-0.000001",
+      "short": "-<0.0001"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "0.030004792523559944",
+      "text": "$0.030004792523559944",
+      "price_time": "2026-12-28T11:22:52Z",
+      "short": "$0.0300"
+     },
+     "cause": null,
+     "custody_value": {
+      "usd": "14.82",
+      "text": "$14.82",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "14.82",
+      "text": "$14.82",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": null
+    },
+    {
+     "key": "cardano:BTN",
+     "name": "BTN",
+     "decimals": 6,
+     "status": "covered",
+     "within_dust": true,
+     "custody": {
+      "text": "425.800000",
+      "short": "425.8"
+     },
+     "circulating": {
+      "total": {
+       "text": "425.800001",
+       "short": "425.8"
+      },
+      "by_chain": [
+       {
+        "chain": "ethereum",
+        "amount": {
+         "text": "394.098928",
+         "short": "394.1"
+        },
+        "percent": "92.55"
+       },
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "31.701073",
+         "short": "31.7"
+        },
+        "percent": "7.45"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "-0.000001",
+      "short": "-<0.0001"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "0.01502453445813927",
+      "text": "$0.01502453445813927",
+      "price_time": "2026-12-28T11:34:49Z",
+      "short": "$0.0150"
+     },
+     "cause": null,
+     "custody_value": {
+      "usd": "6.40",
+      "text": "$6.40",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "6.40",
+      "text": "$6.40",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": null
+    },
+    {
+     "key": "cardano:sOADA",
+     "name": "sOADA",
+     "decimals": 6,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "0.000001",
+      "short": "<0.0001"
+     },
+     "circulating": {
+      "total": {
+       "text": "0.000001",
+       "short": "<0.0001"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "0.000001",
+         "short": "<0.0001"
+        },
+        "percent": "100.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0.000000",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "cardano:LQ",
+     "name": "LQ",
+     "decimals": 6,
+     "status": "covered",
+     "within_dust": true,
+     "custody": {
+      "text": "199.362776",
+      "short": "199.4"
+     },
+     "circulating": {
+      "total": {
+       "text": "199.362777",
+       "short": "199.4"
+      },
+      "by_chain": [
+       {
+        "chain": "ethereum",
+        "amount": {
+         "text": "153.982036",
+         "short": "154.0"
+        },
+        "percent": "77.24"
+       },
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "45.380741",
+         "short": "45.4"
+        },
+        "percent": "22.76"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "-0.000001",
+      "short": "-<0.0001"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "0.01927336765478648",
+      "text": "$0.01927336765478648",
+      "price_time": "2026-12-28T11:38:13Z",
+      "short": "$0.0193"
+     },
+     "cause": null,
+     "custody_value": {
+      "usd": "3.84",
+      "text": "$3.84",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "3.84",
+      "text": "$3.84",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": null
+    },
+    {
+     "key": "cardano:SNEK",
+     "name": "SNEK",
+     "decimals": 0,
+     "status": "covered",
+     "within_dust": true,
+     "custody": {
+      "text": "833,602",
+      "short": "833,602.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "833,603",
+       "short": "833,603.0"
+      },
+      "by_chain": [
+       {
+        "chain": "ethereum",
+        "amount": {
+         "text": "471,752",
+         "short": "471,752.0"
+        },
+        "percent": "56.59"
+       },
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "361,851",
+         "short": "361,851.0"
+        },
+        "percent": "43.41"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "-1",
+      "short": "-1.0000"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "0.0003126742735883091",
+      "text": "$0.0003126742735883091",
+      "price_time": "2026-12-28T11:22:52Z",
+      "short": "$0.0003"
+     },
+     "cause": null,
+     "custody_value": {
+      "usd": "260.65",
+      "text": "$260.65",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "260.65",
+      "text": "$260.65",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": null
+    },
+    {
+     "key": "cardano:OADA",
+     "name": "OADA",
+     "decimals": 6,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "41.249050",
+      "short": "41.2"
+     },
+     "circulating": {
+      "total": {
+       "text": "41.249050",
+       "short": "41.2"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "41.249050",
+         "short": "41.2"
+        },
+        "percent": "100.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0.000000",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "cardano:INDY",
+     "name": "INDY",
+     "decimals": 6,
+     "status": "covered",
+     "within_dust": true,
+     "custody": {
+      "text": "347.240000",
+      "short": "347.2"
+     },
+     "circulating": {
+      "total": {
+       "text": "347.240001",
+       "short": "347.2"
+      },
+      "by_chain": [
+       {
+        "chain": "ethereum",
+        "amount": {
+         "text": "332.397467",
+         "short": "332.4"
+        },
+        "percent": "95.73"
+       },
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "14.842534",
+         "short": "14.8"
+        },
+        "percent": "4.27"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "-0.000001",
+      "short": "-<0.0001"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "0.09333571275882037",
+      "text": "$0.09333571275882037",
+      "price_time": "2026-12-28T11:38:13Z",
+      "short": "$0.0933"
+     },
+     "cause": null,
+     "custody_value": {
+      "usd": "32.41",
+      "text": "$32.41",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "32.41",
+      "text": "$32.41",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": null
+    },
+    {
+     "key": "cardano:NIKEPIG",
+     "name": "NIKEPIG",
+     "decimals": 0,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "1",
+      "short": "1.0000"
+     },
+     "circulating": {
+      "total": {
+       "text": "1",
+       "short": "1.0000"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "1",
+         "short": "1.0000"
+        },
+        "percent": "100.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "cardano:MNT",
+     "name": "MNT",
+     "decimals": 6,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "6,000,000.000001",
+      "short": "6,000,000.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "6,000,000.000001",
+       "short": "6,000,000.0"
+      },
+      "by_chain": [
+       {
+        "chain": "ethereum",
+        "amount": {
+         "text": "5,969,802.113984",
+         "short": "5,969,802.1"
+        },
+        "percent": "99.50"
+       },
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "30,197.886017",
+         "short": "30,197.9"
+        },
+        "percent": "0.50"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0.000000",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "cardano:PALM",
+     "name": "PALM",
+     "decimals": 6,
+     "status": "covered",
+     "within_dust": true,
+     "custody": {
+      "text": "3,766,777,071.889857",
+      "short": "3,766,777,071.9"
+     },
+     "circulating": {
+      "total": {
+       "text": "3,766,777,071.889858",
+       "short": "3,766,777,071.9"
+      },
+      "by_chain": [
+       {
+        "chain": "binance",
+        "amount": {
+         "text": "3,756,529,799.068838",
+         "short": "3,756,529,799.1"
+        },
+        "percent": "99.73"
+       },
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "10,247,272.821020",
+         "short": "10,247,272.8"
+        },
+        "percent": "0.27"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "-0.000001",
+      "short": "-<0.0001"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "cardano:SUGAR",
+     "name": "SUGAR",
+     "decimals": 0,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "130,530",
+      "short": "130,530.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "130,530",
+       "short": "130,530.0"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "122,126",
+         "short": "122,126.0"
+        },
+        "percent": "93.56"
+       },
+       {
+        "chain": "ethereum",
+        "amount": {
+         "text": "8,404",
+         "short": "8,404.0"
+        },
+        "percent": "6.44"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "cardano:SOCKZ",
+     "name": "SOCKZ",
+     "decimals": 0,
+     "status": "covered",
+     "within_dust": true,
+     "custody": {
+      "text": "0",
+      "short": "0.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "1",
+       "short": "1.0000"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "1",
+         "short": "1.0000"
+        },
+        "percent": "100.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "-1",
+      "short": "-1.0000"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "cardano:BANA",
+     "name": "BANA",
+     "decimals": 4,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "0.0001",
+      "short": "0.0001"
+     },
+     "circulating": {
+      "total": {
+       "text": "0.0001",
+       "short": "0.0001"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "0.0001",
+         "short": "0.0001"
+        },
+        "percent": "100.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.0000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0.0000",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "cardano:MIN",
+     "name": "MIN",
+     "decimals": 6,
+     "status": "covered",
+     "within_dust": true,
+     "custody": {
+      "text": "46,768.831629",
+      "short": "46,768.8"
+     },
+     "circulating": {
+      "total": {
+       "text": "46,768.831630",
+       "short": "46,768.8"
+      },
+      "by_chain": [
+       {
+        "chain": "ethereum",
+        "amount": {
+         "text": "40,916.527612",
+         "short": "40,916.5"
+        },
+        "percent": "87.49"
+       },
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "5,852.304018",
+         "short": "5,852.3"
+        },
+        "percent": "12.51"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "-0.000001",
+      "short": "-<0.0001"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "0.0017969765975409076",
+      "text": "$0.0017969765975409076",
+      "price_time": "2026-12-28T11:22:52Z",
+      "short": "$0.0018"
+     },
+     "cause": null,
+     "custody_value": {
+      "usd": "84.04",
+      "text": "$84.04",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "84.04",
+      "text": "$84.04",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": null
+    },
+    {
+     "key": "cardano:DIS",
+     "name": "DIS",
+     "decimals": 8,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "14,424,091.05215967",
+      "short": "14,424,091.1"
+     },
+     "circulating": {
+      "total": {
+       "text": "14,424,091.05215967",
+       "short": "14,424,091.1"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "13,791,712.64078277",
+         "short": "13,791,712.6"
+        },
+        "percent": "95.62"
+       },
+       {
+        "chain": "ethereum",
+        "amount": {
+         "text": "632,378.41137690",
+         "short": "632,378.4"
+        },
+        "percent": "4.38"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.00000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0.00000000",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "cardano:HUNT",
+     "name": "HUNT",
+     "decimals": 6,
+     "status": "covered",
+     "within_dust": true,
+     "custody": {
+      "text": "15,070.369695",
+      "short": "15,070.4"
+     },
+     "circulating": {
+      "total": {
+       "text": "15,070.369696",
+       "short": "15,070.4"
+      },
+      "by_chain": [
+       {
+        "chain": "ethereum",
+        "amount": {
+         "text": "12,557.187971",
+         "short": "12,557.2"
+        },
+        "percent": "83.32"
+       },
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "2,513.181725",
+         "short": "2,513.2"
+        },
+        "percent": "16.68"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "-0.000001",
+      "short": "-<0.0001"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "cardano:VYFI",
+     "name": "VYFI",
+     "decimals": 6,
+     "status": "covered",
+     "within_dust": true,
+     "custody": {
+      "text": "0.000000",
+      "short": "0.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "0.000001",
+       "short": "<0.0001"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "0.000001",
+         "short": "<0.0001"
+        },
+        "percent": "100.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "-0.000001",
+      "short": "-<0.0001"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "cardano:ADA",
+     "name": "ADA",
+     "decimals": 6,
+     "status": "short, explained",
+     "within_dust": false,
+     "custody": {
+      "text": "116,470.868548",
+      "short": "116,470.9"
+     },
+     "circulating": {
+      "total": {
+       "text": "122,082.128540",
+       "short": "122,082.1"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "116,813.850614",
+         "short": "116,813.9"
+        },
+        "percent": "95.68"
+       },
+       {
+        "chain": "binance",
+        "amount": {
+         "text": "4,585.960101",
+         "short": "4,586.0"
+        },
+        "percent": "3.76"
+       },
+       {
+        "chain": "ethereum",
+        "amount": {
+         "text": "519.621025",
+         "short": "519.6"
+        },
+        "percent": "0.43"
+       },
+       {
+        "chain": "bitcoin-runes",
+        "amount": {
+         "text": "162.696800",
+         "short": "162.7"
+        },
+        "percent": "0.13"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "-5,611.259992",
+      "short": "-5,611.3"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "0.12343767559999999",
+      "text": "$0.12343767559999999",
+      "price_time": "2026-12-28T11:42:38Z",
+      "short": "$0.1234"
+     },
+     "cause": {
+      "established": true,
+      "text": "Equal once payout fees are counted: fees 11,495.4 (3.4 ADA on each of 3,381 payouts) plus 20.4 other costs, less 5,920.4 other receipts, is the 5,595.4. See the T-chart.",
+      "chart": "reference/ada-tchart.md"
+     },
+     "custody_value": {
+      "usd": "14376.89",
+      "text": "$14,376.89",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "15069.53",
+      "text": "$15,069.53",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": {
+      "usd": "692.64",
+      "text": "$692.64",
+      "complete": true,
+      "assets_unpriced": 0
+     }
+    },
+    {
+     "key": "cardano:SPLASH",
+     "name": "SPLASH",
+     "decimals": 6,
+     "status": "covered",
+     "within_dust": true,
+     "custody": {
+      "text": "0.000000",
+      "short": "0.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "0.000001",
+       "short": "<0.0001"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "0.000001",
+         "short": "<0.0001"
+        },
+        "percent": "100.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "-0.000001",
+      "short": "-<0.0001"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "cardano:HOSKY",
+     "name": "HOSKY",
+     "decimals": 0,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "131,798,530,140",
+      "short": "131,798,530,140.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "131,798,530,140",
+       "short": "131,798,530,140.0"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "121,734,858,062",
+         "short": "121,734,858,062.0"
+        },
+        "percent": "92.36"
+       },
+       {
+        "chain": "ethereum",
+        "amount": {
+         "text": "10,063,672,078",
+         "short": "10,063,672,078.0"
+        },
+        "percent": "7.64"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "0.000000003160958237986704",
+      "text": "$0.000000003160958237986704",
+      "price_time": "2026-12-28T11:38:13Z",
+      "short": "less than $0.0001"
+     },
+     "cause": null,
+     "custody_value": {
+      "usd": "416.61",
+      "text": "$416.61",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "416.61",
+      "text": "$416.61",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": null
+    },
+    {
+     "key": "cardano:O",
+     "name": "O",
+     "decimals": 6,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "0.000001",
+      "short": "<0.0001"
+     },
+     "circulating": {
+      "total": {
+       "text": "0.000001",
+       "short": "<0.0001"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "0.000001",
+         "short": "<0.0001"
+        },
+        "percent": "100.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0.000000",
+      "short": "0.0"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "cardano:NIGHT",
+     "name": "NIGHT",
+     "decimals": 6,
+     "status": "covered",
+     "within_dust": true,
+     "custody": {
+      "text": "0.000000",
+      "short": "0.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "0.000001",
+       "short": "<0.0001"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "0.000001",
+         "short": "<0.0001"
+        },
+        "percent": "100.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "-0.000001",
+      "short": "-<0.0001"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    }
+   ]
+  },
+  {
+   "order": 3,
+   "key": "bitcoin",
+   "name": "Bitcoin",
+   "badge": "BTC",
+   "verdict": "short",
+   "verdict_line": "BTC is short by 0.0021. The cause is partly established. That is the figure of the baseline. Today BTC is 0.0090 above what is owed, after a rise that is not explained.",
+   "card_line": "Short 0.0021 BTC by the baseline. Today 0.0090 above what is owed.",
+   "assets_total": 1,
+   "assets_covered": 0,
+   "assets_nothing_bridged": 0,
+   "assets_in_flight": 0,
+   "assets_short": 1,
+   "assets_short_explained": 0,
+   "assets_unresolved": 0,
+   "assets_not_read": 0,
+   "assets_within_dust": 0,
+   "assets_in_flight_names": [],
+   "assets_short_names": [
+    "BTC"
+   ],
+   "assets_short_explained_names": [],
+   "assets_unresolved_names": [],
+   "assets_not_read_names": [],
+   "custody_value": {
+    "usd": "93887.02",
+    "text": "$93,887.02",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "owed_value": {
+    "usd": "93454.93",
+    "text": "$93,454.93",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_value": {
+    "usd": "102.57",
+    "text": "$102.57",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_explained_value": {
+    "usd": "0.00",
+    "text": "$0.00",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_unexplained_value": {
+    "usd": "102.57",
+    "text": "$102.57",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "custody_coin": {
+    "name": "BTC",
+    "text": "1.94606709",
+    "short": "1.9461"
+   },
+   "custody_share": {
+    "percent": "10.58"
+   },
+   "sitting": {
+    "value": {
+     "usd": "93454.93",
+     "text": "$93,454.93",
+     "complete": true,
+     "assets_unpriced": 0
+    },
+    "by_chain": [
+     {
+      "chain": "ergo",
+      "value": {
+       "usd": "66385.86",
+       "text": "$66,385.86"
+      },
+      "percent": "71.04"
+     },
+     {
+      "chain": "cardano",
+      "value": {
+       "usd": "27069.07",
+       "text": "$27,069.07"
+      },
+      "percent": "28.96"
+     },
+     {
+      "chain": "ethereum",
+      "value": {
+       "usd": "0.00",
+       "text": "less than $0.01"
+      },
+      "percent": "0.00"
+     }
+    ]
+   },
+   "pending_count": 0,
+   "pending_oldest_since": null,
+   "read_error": null,
+   "watchers": {
+    "count": null,
+    "source": "not read"
+   },
+   "traffic": {
+    "deposits": {
+     "count": 110
+    },
+    "withdrawals": {
+     "count": 119
+    },
+    "value_completed": {
+     "usd": "1566503.57",
+     "text": "$1,566,503.57",
+     "complete": true,
+     "assets_unpriced": 0
+    },
+    "bridge_fee_value": {
+     "usd": "9055.42",
+     "text": "$9,055.42",
+     "complete": true,
+     "assets_unpriced": 0
+    },
+    "network_fee_value": {
+     "usd": "213.76",
+     "text": "$213.76",
+     "complete": true,
+     "assets_unpriced": 0
+    },
+    "basis": "at the price on the day of each transfer"
+   },
+   "rewards": {
+    "token": "RSN and eRSN",
+    "watchers": {
+     "text": "17,157.830 RSN + 118,682.992 eRSN",
+     "short": "17,157.8 RSN + 118,683.0 eRSN"
+    },
+    "guards": {
+     "text": "7,354.842 RSN + 50,871.226 eRSN",
+     "short": "7,354.8 RSN + 50,871.2 eRSN"
+    },
+    "watchers_percent": "69.997",
+    "guards_percent": "30.003"
+   },
+   "assets": [
+    {
+     "key": "bitcoin:BTC",
+     "name": "BTC",
+     "decimals": 8,
+     "status": "short",
+     "within_dust": false,
+     "custody": {
+      "text": "1.94606709",
+      "short": "1.9461"
+     },
+     "circulating": {
+      "total": {
+       "text": "1.93711097",
+       "short": "1.9371"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "1.37602994",
+         "short": "1.3760"
+        },
+        "percent": "71.04"
+       },
+       {
+        "chain": "cardano",
+        "amount": {
+         "text": "0.56108102",
+         "short": "0.5611"
+        },
+        "percent": "28.96"
+       },
+       {
+        "chain": "ethereum",
+        "amount": {
+         "text": "0.00000001",
+         "short": "<0.0001"
+        },
+        "percent": "0.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.00000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0.00895612",
+      "short": "0.0090"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "48244.490623",
+      "text": "$48,244.490623",
+      "price_time": "2026-12-28T11:42:38Z",
+      "short": "$48,244.49"
+     },
+     "cause": {
+      "established": "partly",
+      "text": "Short by 212,608 sats: miner fees, the duplicate payout of 2026-12-23 (100,697 sats) and one spend with no transfer (100,000 sats).",
+      "chart": null
+     },
+     "custody_value": {
+      "usd": "93887.02",
+      "text": "$93,887.02",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "93454.93",
+      "text": "$93,454.93",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": {
+      "usd": "102.57",
+      "text": "$102.57",
+      "complete": true,
+      "assets_unpriced": 0
+     }
+    }
+   ]
+  },
+  {
+   "order": 4,
+   "key": "bitcoin-runes",
+   "name": "Bitcoin Runes",
+   "badge": "RUN",
+   "verdict": "covered",
+   "verdict_line": "All 7 assets are balanced. Balanced once tx fees are counted: 7.",
+   "card_line": "",
+   "assets_total": 7,
+   "assets_covered": 7,
+   "assets_nothing_bridged": 0,
+   "assets_in_flight": 0,
+   "assets_short": 0,
+   "assets_short_explained": 0,
+   "assets_unresolved": 0,
+   "assets_not_read": 0,
+   "assets_within_dust": 7,
+   "assets_in_flight_names": [],
+   "assets_short_names": [],
+   "assets_short_explained_names": [],
+   "assets_unresolved_names": [],
+   "assets_not_read_names": [],
+   "custody_value": {
+    "usd": "153.14",
+    "text": "$153.14",
+    "complete": false,
+    "assets_unpriced": 4
+   },
+   "owed_value": {
+    "usd": "153.14",
+    "text": "$153.14",
+    "complete": false,
+    "assets_unpriced": 4
+   },
+   "shortfall_value": {
+    "usd": "0.00",
+    "text": "$0.00",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_explained_value": {
+    "usd": "0.00",
+    "text": "$0.00",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_unexplained_value": {
+    "usd": "0.00",
+    "text": "$0.00",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "custody_coin": null,
+   "custody_share": {
+    "percent": "0.02"
+   },
+   "sitting": {
+    "value": {
+     "usd": "153.14",
+     "text": "$153.14",
+     "complete": false,
+     "assets_unpriced": 4
+    },
+    "by_chain": [
+     {
+      "chain": "ergo",
+      "value": {
+       "usd": "76.99",
+       "text": "$76.99"
+      },
+      "percent": "50.28"
+     },
+     {
+      "chain": "cardano",
+      "value": {
+       "usd": "76.08",
+       "text": "$76.08"
+      },
+      "percent": "49.68"
+     },
+     {
+      "chain": "ethereum",
+      "value": {
+       "usd": "0.07",
+       "text": "$0.07"
+      },
+      "percent": "0.05"
+     }
+    ]
+   },
+   "pending_count": 0,
+   "pending_oldest_since": null,
+   "read_error": null,
+   "watchers": {
+    "count": null,
+    "source": "not read"
+   },
+   "traffic": {
+    "deposits": {
+     "count": 8
+    },
+    "withdrawals": {
+     "count": 8
+    },
+    "value_completed": {
+     "usd": "769.15",
+     "text": "$769.15",
+     "complete": true,
+     "assets_unpriced": 0
+    },
+    "bridge_fee_value": {
+     "usd": "152.21",
+     "text": "$152.21",
+     "complete": true,
+     "assets_unpriced": 0
+    },
+    "network_fee_value": {
+     "usd": "11.59",
+     "text": "$11.59",
+     "complete": true,
+     "assets_unpriced": 0
+    },
+    "basis": "at the price on the day of each transfer"
+   },
+   "rewards": {
+    "token": "eRSN",
+    "watchers": {
+     "text": "9,961.008 eRSN",
+     "short": "9,961.0 eRSN"
+    },
+    "guards": {
+     "text": "4,269.313 eRSN",
+     "short": "4,269.3 eRSN"
+    },
+    "watchers_percent": "69.998",
+    "guards_percent": "30.002"
+   },
+   "assets": [
+    {
+     "key": "bitcoin-runes:DOG•GO•TO•THE•MOON",
+     "name": "DOG•GO•TO•THE•MOON",
+     "decimals": 5,
+     "status": "covered",
+     "within_dust": true,
+     "custody": {
+      "text": "126,658.05416",
+      "short": "126,658.1"
+     },
+     "circulating": {
+      "total": {
+       "text": "126,658.05417",
+       "short": "126,658.1"
+      },
+      "by_chain": [
+       {
+        "chain": "cardano",
+        "amount": {
+         "text": "69,786.17294",
+         "short": "69,786.2"
+        },
+        "percent": "55.10"
+       },
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "56,871.88123",
+         "short": "56,871.9"
+        },
+        "percent": "44.90"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.00000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "-0.00001",
+      "short": "-<0.0001"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "0.000582322929",
+      "text": "$0.000582322929",
+      "price_time": "2026-12-28T11:42:38Z",
+      "short": "$0.0006"
+     },
+     "cause": null,
+     "custody_value": {
+      "usd": "73.76",
+      "text": "$73.76",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "73.76",
+      "text": "$73.76",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": null
+    },
+    {
+     "key": "bitcoin-runes:GIZMO•IMAGINARY•KITTEN",
+     "name": "GIZMO•IMAGINARY•KITTEN",
+     "decimals": 8,
+     "status": "covered",
+     "within_dust": true,
+     "custody": {
+      "text": "61,579.45114504",
+      "short": "61,579.5"
+     },
+     "circulating": {
+      "total": {
+       "text": "61,579.45114505",
+       "short": "61,579.5"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "37,213.73986043",
+         "short": "37,213.7"
+        },
+        "percent": "60.43"
+       },
+       {
+        "chain": "cardano",
+        "amount": {
+         "text": "24,365.71128462",
+         "short": "24,365.7"
+        },
+        "percent": "39.57"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.00000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "-0.00000001",
+      "short": "-<0.0001"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "bitcoin-runes:MAGIC•INTERNET•MONEY",
+     "name": "MAGIC•INTERNET•MONEY",
+     "decimals": 0,
+     "status": "covered",
+     "within_dust": true,
+     "custody": {
+      "text": "285,156",
+      "short": "285,156.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "285,157",
+       "short": "285,157.0"
+      },
+      "by_chain": [
+       {
+        "chain": "cardano",
+        "amount": {
+         "text": "145,064",
+         "short": "145,064.0"
+        },
+        "percent": "50.87"
+       },
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "140,093",
+         "short": "140,093.0"
+        },
+        "percent": "49.13"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "-1",
+      "short": "-1.0000"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "0.000244321697250796",
+      "text": "$0.000244321697250796",
+      "price_time": "2026-12-28T11:22:52Z",
+      "short": "$0.0002"
+     },
+     "cause": null,
+     "custody_value": {
+      "usd": "69.67",
+      "text": "$69.67",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "69.67",
+      "text": "$69.67",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": null
+    },
+    {
+     "key": "bitcoin-runes:BILLION•DOLLAR•CAT",
+     "name": "BILLION•DOLLAR•CAT",
+     "decimals": 0,
+     "status": "covered",
+     "within_dust": true,
+     "custody": {
+      "text": "0",
+      "short": "0.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "1",
+       "short": "1.0000"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "1",
+         "short": "1.0000"
+        },
+        "percent": "100.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "-1",
+      "short": "-1.0000"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "bitcoin-runes:UNCOMMON•GOODS",
+     "name": "UNCOMMON•GOODS",
+     "decimals": 0,
+     "status": "covered",
+     "within_dust": true,
+     "custody": {
+      "text": "0",
+      "short": "0.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "1",
+       "short": "1.0000"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "1",
+         "short": "1.0000"
+        },
+        "percent": "100.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "-1",
+      "short": "-1.0000"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "bitcoin-runes:LIQUIDIUM•TOKEN",
+     "name": "LIQUIDIUM•TOKEN",
+     "decimals": 2,
+     "status": "covered",
+     "within_dust": true,
+     "custody": {
+      "text": "0.00",
+      "short": "0.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "0.01",
+       "short": "0.0100"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "0.01",
+         "short": "0.0100"
+        },
+        "percent": "100.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.00",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "-0.01",
+      "short": "-0.0100"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": null,
+     "cause": null,
+     "custody_value": null,
+     "owed_value": null,
+     "shortfall_value": null
+    },
+    {
+     "key": "bitcoin-runes:PUPS•WORLD•PEACE",
+     "name": "PUPS•WORLD•PEACE",
+     "decimals": 18,
+     "status": "covered",
+     "within_dust": true,
+     "custody": {
+      "text": "4,200.000000000000000000",
+      "short": "4,200.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "4,200.000000001000000000",
+       "short": "4,200.0"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "4,169.735348871",
+         "short": "4,169.7"
+        },
+        "percent": "99.28"
+       },
+       {
+        "chain": "ethereum",
+        "amount": {
+         "text": "30.264651130",
+         "short": "30.3"
+        },
+        "percent": "0.72"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000000000000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "-0.000000001000000000",
+      "short": "-<0.0001"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "0.002313874242568436",
+      "text": "$0.002313874242568436",
+      "price_time": "2026-12-28T11:23:08Z",
+      "short": "$0.0023"
+     },
+     "cause": null,
+     "custody_value": {
+      "usd": "9.72",
+      "text": "$9.72",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "9.72",
+      "text": "$9.72",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": null
+    }
+   ]
+  },
+  {
+   "order": 5,
+   "key": "ethereum",
+   "name": "Ethereum",
+   "badge": "ETH",
+   "verdict": "covered",
+   "verdict_line": "Balanced.",
+   "card_line": "",
+   "assets_total": 1,
+   "assets_covered": 1,
+   "assets_nothing_bridged": 0,
+   "assets_in_flight": 0,
+   "assets_short": 0,
+   "assets_short_explained": 0,
+   "assets_unresolved": 0,
+   "assets_not_read": 0,
+   "assets_within_dust": 0,
+   "assets_in_flight_names": [],
+   "assets_short_names": [],
+   "assets_short_explained_names": [],
+   "assets_unresolved_names": [],
+   "assets_not_read_names": [],
+   "custody_value": {
+    "usd": "3920.35",
+    "text": "$3,920.35",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "owed_value": {
+    "usd": "3201.31",
+    "text": "$3,201.31",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_value": {
+    "usd": "0.00",
+    "text": "$0.00",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_explained_value": {
+    "usd": "0.00",
+    "text": "$0.00",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_unexplained_value": {
+    "usd": "0.00",
+    "text": "$0.00",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "custody_coin": {
+    "name": "ETH",
+    "text": "2.552795179611286530",
+    "short": "2.5528"
+   },
+   "custody_share": {
+    "percent": "0.44"
+   },
+   "sitting": {
+    "value": {
+     "usd": "3201.31",
+     "text": "$3,201.31",
+     "complete": true,
+     "assets_unpriced": 0
+    },
+    "by_chain": [
+     {
+      "chain": "ergo",
+      "value": {
+       "usd": "3138.28",
+       "text": "$3,138.28"
+      },
+      "percent": "98.03"
+     },
+     {
+      "chain": "cardano",
+      "value": {
+       "usd": "63.02",
+       "text": "$63.02"
+      },
+      "percent": "1.97"
+     }
+    ]
+   },
+   "pending_count": 0,
+   "pending_oldest_since": null,
+   "read_error": null,
+   "watchers": {
+    "count": null,
+    "source": "not read"
+   },
+   "traffic": {
+    "deposits": {
+     "count": 239
+    },
+    "withdrawals": {
+     "count": 289
+    },
+    "value_completed": {
+     "usd": "1526035.68",
+     "text": "$1,526,035.68",
+     "complete": false,
+     "assets_unpriced": 4,
+     "is_minimum": true
+    },
+    "bridge_fee_value": {
+     "usd": "9432.87",
+     "text": "$9,432.87",
+     "complete": false,
+     "assets_unpriced": 4,
+     "is_minimum": true
+    },
+    "network_fee_value": {
+     "usd": "611.66",
+     "text": "$611.66",
+     "complete": false,
+     "assets_unpriced": 4,
+     "is_minimum": true
+    },
+    "basis": "at the price on the day of each transfer"
+   },
+   "rewards": {
+    "token": "eRSN",
+    "watchers": {
+     "text": "542,855.674 eRSN",
+     "short": "542,855.7 eRSN"
+    },
+    "guards": {
+     "text": "232,668.074 eRSN",
+     "short": "232,668.1 eRSN"
+    },
+    "watchers_percent": "69.999",
+    "guards_percent": "30.001"
+   },
+   "assets": [
+    {
+     "key": "ethereum:ETH",
+     "name": "ETH",
+     "decimals": 18,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "2.552795179611286530",
+      "short": "2.5528"
+     },
+     "circulating": {
+      "total": {
+       "text": "2.084580713000000000",
+       "short": "2.0846"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "2.043542054",
+         "short": "2.0435"
+        },
+        "percent": "98.03"
+       },
+       {
+        "chain": "cardano",
+        "amount": {
+         "text": "0.041038659",
+         "short": "0.0410"
+        },
+        "percent": "1.97"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000000000000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0.468214466611286530",
+      "short": "0.4682"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "1535.7081423",
+      "text": "$1,535.7081423",
+      "price_time": "2026-12-28T11:42:38Z",
+      "short": "$1,535.71"
+     },
+     "cause": null,
+     "custody_value": {
+      "usd": "3920.35",
+      "text": "$3,920.35",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "3201.31",
+      "text": "$3,201.31",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": null
+    }
+   ]
+  },
+  {
+   "order": 6,
+   "key": "binance",
+   "name": "Binance",
+   "badge": "BNB",
+   "verdict": "covered",
+   "verdict_line": "Balanced.",
+   "card_line": "",
+   "assets_total": 1,
+   "assets_covered": 1,
+   "assets_nothing_bridged": 0,
+   "assets_in_flight": 0,
+   "assets_short": 0,
+   "assets_short_explained": 0,
+   "assets_unresolved": 0,
+   "assets_not_read": 0,
+   "assets_within_dust": 0,
+   "assets_in_flight_names": [],
+   "assets_short_names": [],
+   "assets_short_explained_names": [],
+   "assets_unresolved_names": [],
+   "assets_not_read_names": [],
+   "custody_value": {
+    "usd": "466.89",
+    "text": "$466.89",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "owed_value": {
+    "usd": "444.52",
+    "text": "$444.52",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_value": {
+    "usd": "0.00",
+    "text": "$0.00",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_explained_value": {
+    "usd": "0.00",
+    "text": "$0.00",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_unexplained_value": {
+    "usd": "0.00",
+    "text": "$0.00",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "custody_coin": {
+    "name": "BNB",
+    "text": "1.023983041300000000",
+    "short": "1.0240"
+   },
+   "custody_share": {
+    "percent": "0.05"
+   },
+   "sitting": {
+    "value": {
+     "usd": "444.52",
+     "text": "$444.52",
+     "complete": true,
+     "assets_unpriced": 0
+    },
+    "by_chain": [
+     {
+      "chain": "ergo",
+      "value": {
+       "usd": "441.26",
+       "text": "$441.26"
+      },
+      "percent": "99.27"
+     },
+     {
+      "chain": "cardano",
+      "value": {
+       "usd": "3.26",
+       "text": "$3.26"
+      },
+      "percent": "0.73"
+     }
+    ]
+   },
+   "pending_count": 0,
+   "pending_oldest_since": null,
+   "read_error": null,
+   "watchers": {
+    "count": null,
+    "source": "not read"
+   },
+   "traffic": {
+    "deposits": {
+     "count": 249
+    },
+    "withdrawals": {
+     "count": 281
+    },
+    "value_completed": {
+     "usd": "942208.01",
+     "text": "$942,208.01",
+     "complete": false,
+     "assets_unpriced": 3,
+     "is_minimum": true
+    },
+    "bridge_fee_value": {
+     "usd": "6555.84",
+     "text": "$6,555.84",
+     "complete": false,
+     "assets_unpriced": 3,
+     "is_minimum": true
+    },
+    "network_fee_value": {
+     "usd": "393.85",
+     "text": "$393.85",
+     "complete": false,
+     "assets_unpriced": 3,
+     "is_minimum": true
+    },
+    "basis": "at the price on the day of each transfer"
+   },
+   "rewards": {
+    "token": "eRSN",
+    "watchers": {
+     "text": "328,386.106 eRSN",
+     "short": "328,386.1 eRSN"
+    },
+    "guards": {
+     "text": "140,751.350 eRSN",
+     "short": "140,751.4 eRSN"
+    },
+    "watchers_percent": "69.998",
+    "guards_percent": "30.002"
+   },
+   "assets": [
+    {
+     "key": "binance:BNB",
+     "name": "BNB",
+     "decimals": 18,
+     "status": "covered",
+     "within_dust": false,
+     "custody": {
+      "text": "1.023983041300000000",
+      "short": "1.0240"
+     },
+     "circulating": {
+      "total": {
+       "text": "0.974913349000000000",
+       "short": "0.9749"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "0.967760203",
+         "short": "0.9678"
+        },
+        "percent": "99.27"
+       },
+       {
+        "chain": "cardano",
+        "amount": {
+         "text": "0.007153146",
+         "short": "0.0072"
+        },
+        "percent": "0.73"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.000000000000000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "0.049069692300000000",
+      "short": "0.0491"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "455.9581541",
+      "text": "$455.9581541",
+      "price_time": "2026-12-28T11:42:38Z",
+      "short": "$455.96"
+     },
+     "cause": null,
+     "custody_value": {
+      "usd": "466.89",
+      "text": "$466.89",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "444.52",
+      "text": "$444.52",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": null
+    }
+   ]
+  },
+  {
+   "order": 7,
+   "key": "doge",
+   "name": "Doge",
+   "badge": "DOG",
+   "verdict": "short_explained",
+   "verdict_line": "DOGE is balanced once tx fees of 0.0073 are counted.",
+   "card_line": "",
+   "assets_total": 1,
+   "assets_covered": 0,
+   "assets_nothing_bridged": 0,
+   "assets_in_flight": 0,
+   "assets_short": 0,
+   "assets_short_explained": 1,
+   "assets_unresolved": 0,
+   "assets_not_read": 0,
+   "assets_within_dust": 0,
+   "assets_in_flight_names": [],
+   "assets_short_names": [],
+   "assets_short_explained_names": [
+    "DOGE"
+   ],
+   "assets_unresolved_names": [],
+   "assets_not_read_names": [],
+   "custody_value": {
+    "usd": "70.48",
+    "text": "$70.48",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "owed_value": {
+    "usd": "70.48",
+    "text": "$70.48",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_value": {
+    "usd": "0.00",
+    "text": "less than $0.01",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_explained_value": {
+    "usd": "0.00",
+    "text": "less than $0.01",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_unexplained_value": {
+    "usd": "0.00",
+    "text": "$0.00",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "custody_coin": {
+    "name": "DOGE",
+    "text": "1,495.05917660",
+    "short": "1,495.1"
+   },
+   "custody_share": {
+    "percent": "0.01"
+   },
+   "sitting": {
+    "value": {
+     "usd": "70.48",
+     "text": "$70.48",
+     "complete": true,
+     "assets_unpriced": 0
+    },
+    "by_chain": [
+     {
+      "chain": "ergo",
+      "value": {
+       "usd": "70.48",
+       "text": "$70.48"
+      },
+      "percent": "100.00"
+     }
+    ]
+   },
+   "pending_count": 0,
+   "pending_oldest_since": null,
+   "read_error": null,
+   "watchers": {
+    "count": null,
+    "source": "not read"
+   },
+   "traffic": {
+    "deposits": {
+     "count": 4
+    },
+    "withdrawals": {
+     "count": 2
+    },
+    "value_completed": {
+     "usd": "621.78",
+     "text": "$621.78",
+     "complete": true,
+     "assets_unpriced": 0
+    },
+    "bridge_fee_value": {
+     "usd": "57.59",
+     "text": "$57.59",
+     "complete": true,
+     "assets_unpriced": 0
+    },
+    "network_fee_value": {
+     "usd": "6.74",
+     "text": "$6.74",
+     "complete": true,
+     "assets_unpriced": 0
+    },
+    "basis": "at the price on the day of each transfer"
+   },
+   "rewards": {
+    "token": "eRSN",
+    "watchers": {
+     "text": "1,642.178 eRSN",
+     "short": "1,642.2 eRSN"
+    },
+    "guards": {
+     "text": "703.937 eRSN",
+     "short": "703.9 eRSN"
+    },
+    "watchers_percent": "69.996",
+    "guards_percent": "30.004"
+   },
+   "assets": [
+    {
+     "key": "doge:DOGE",
+     "name": "DOGE",
+     "decimals": 8,
+     "status": "short, explained",
+     "within_dust": false,
+     "custody": {
+      "text": "1,495.05917660",
+      "short": "1,495.1"
+     },
+     "circulating": {
+      "total": {
+       "text": "1,495.06650800",
+       "short": "1,495.1"
+      },
+      "by_chain": [
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "1,495.066508",
+         "short": "1,495.1"
+        },
+        "percent": "100.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 0,
+      "amount": {
+       "text": "0.00000000",
+       "short": "0.0"
+      },
+      "oldest_since": null
+     },
+     "balance": {
+      "text": "-0.00733140",
+      "short": "-0.0073"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "0.0471432819",
+      "text": "$0.0471432819",
+      "price_time": "2026-12-28T11:42:38Z",
+      "short": "$0.0471"
+     },
+     "cause": {
+      "established": true,
+      "text": "Short by 0.0073314 DOGE, less than 1 coin: payout fees. Pass.",
+      "chart": null
+     },
+     "custody_value": {
+      "usd": "70.48",
+      "text": "$70.48",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "70.48",
+      "text": "$70.48",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": {
+      "usd": "0.00",
+      "text": "less than $0.01",
+      "complete": true,
+      "assets_unpriced": 0
+     }
+    }
+   ]
+  },
+  {
+   "order": 8,
+   "key": "firo",
+   "name": "Firo",
+   "badge": "FIR",
+   "verdict": "unresolved",
+   "verdict_line": "FIRO is balanced on today's figures. FIRO is short 16,023.6 if event 6162 is owed.",
+   "card_line": "Balanced today. Short 16,023.6 FIRO if event 6162 is owed.",
+   "assets_total": 1,
+   "assets_covered": 0,
+   "assets_nothing_bridged": 0,
+   "assets_in_flight": 0,
+   "assets_short": 0,
+   "assets_short_explained": 0,
+   "assets_unresolved": 1,
+   "assets_not_read": 0,
+   "assets_within_dust": 0,
+   "assets_in_flight_names": [],
+   "assets_short_names": [],
+   "assets_short_explained_names": [],
+   "assets_unresolved_names": [
+    "FIRO"
+   ],
+   "assets_not_read_names": [],
+   "custody_value": {
+    "usd": "137306.44",
+    "text": "$137,306.44",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "owed_value": {
+    "usd": "130694.92",
+    "text": "$130,694.92",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_value": {
+    "usd": "0.00",
+    "text": "$0.00",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_explained_value": {
+    "usd": "0.00",
+    "text": "$0.00",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_unexplained_value": {
+    "usd": "0.00",
+    "text": "$0.00",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "custody_coin": {
+    "name": "FIRO",
+    "text": "248,723.12566328",
+    "short": "248,723.1"
+   },
+   "custody_share": {
+    "percent": "15.47"
+   },
+   "sitting": {
+    "value": {
+     "usd": "129038.78",
+     "text": "$129,038.78",
+     "complete": true,
+     "assets_unpriced": 0
+    },
+    "by_chain": [
+     {
+      "chain": "ergo",
+      "value": {
+       "usd": "12242.15",
+       "text": "$12,242.15"
+      },
+      "percent": "9.49"
+     },
+     {
+      "chain": "ethereum",
+      "value": {
+       "usd": "79698.36",
+       "text": "$79,698.36"
+      },
+      "percent": "61.76"
+     },
+     {
+      "chain": "binance",
+      "value": {
+       "usd": "37098.28",
+       "text": "$37,098.28"
+      },
+      "percent": "28.75"
+     }
+    ]
+   },
+   "pending_count": 1,
+   "pending_oldest_since": "2026-12-28T05:34:35Z",
+   "read_error": null,
+   "watchers": {
+    "count": null,
+    "source": "not read"
+   },
+   "traffic": {
+    "deposits": {
+     "count": 147
+    },
+    "withdrawals": {
+     "count": 138
+    },
+    "value_completed": {
+     "usd": "1127090.82",
+     "text": "$1,127,090.82",
+     "complete": true,
+     "assets_unpriced": 0
+    },
+    "bridge_fee_value": {
+     "usd": "5961.93",
+     "text": "$5,961.93",
+     "complete": true,
+     "assets_unpriced": 0
+    },
+    "network_fee_value": {
+     "usd": "4.18",
+     "text": "$4.18",
+     "complete": true,
+     "assets_unpriced": 0
+    },
+    "basis": "at the price on the day of each transfer"
+   },
+   "rewards": {
+    "token": "eRSN",
+    "watchers": {
+     "text": "518,307.536 eRSN",
+     "short": "518,307.5 eRSN"
+    },
+    "guards": {
+     "text": "222,137.415 eRSN",
+     "short": "222,137.4 eRSN"
+    },
+    "watchers_percent": "69.999",
+    "guards_percent": "30.001"
+   },
+   "assets": [
+    {
+     "key": "firo:FIRO",
+     "name": "FIRO",
+     "decimals": 8,
+     "status": "short if unpaid deposits are owed",
+     "within_dust": false,
+     "custody": {
+      "text": "248,723.12566328",
+      "short": "248,723.1"
+     },
+     "circulating": {
+      "total": {
+       "text": "233,746.71876448",
+       "short": "233,746.7"
+      },
+      "by_chain": [
+       {
+        "chain": "ethereum",
+        "amount": {
+         "text": "144,369.22985237",
+         "short": "144,369.2"
+        },
+        "percent": "61.76"
+       },
+       {
+        "chain": "binance",
+        "amount": {
+         "text": "67,201.50695951",
+         "short": "67,201.5"
+        },
+        "percent": "28.75"
+       },
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "22,175.98195260",
+         "short": "22,176.0"
+        },
+        "percent": "9.49"
+       }
+      ]
+     },
+     "pending": {
+      "count": 1,
+      "amount": {
+       "text": "3,000.00000000",
+       "short": "3,000.0"
+      },
+      "oldest_since": "2026-12-28T05:34:35Z"
+     },
+     "balance": {
+      "text": "11,976.40689880",
+      "short": "11,976.4"
+     },
+     "balance_if_owed": {
+      "text": "-16,023.59310120",
+      "short": "-16,023.6"
+     },
+     "owed_events": [
+      6162
+     ],
+     "price": {
+      "usd": "0.5520453257869273",
+      "text": "$0.5520453257869273",
+      "price_time": "2026-12-28T11:22:52Z",
+      "short": "$0.5520"
+     },
+     "cause": {
+      "established": "partly",
+      "text": "Not a real surplus. Transfer 6162 took in 28,000 rsFIRO and paid nothing out; Rosen marked it Seized on 2026-12-25. Two duplicate payouts took out 16,575.55 FIRO. Rosen's public update says the held amount covers the overpayment.",
+      "chart": null
+     },
+     "custody_value": {
+      "usd": "137306.44",
+      "text": "$137,306.44",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "130694.92",
+      "text": "$130,694.92",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": null
+    }
+   ]
+  },
+  {
+   "order": 9,
+   "key": "handshake",
+   "name": "Handshake",
+   "badge": "HNS",
+   "verdict": "short_explained",
+   "verdict_line": "HNS is balanced once tx fees of 0.1225 are counted.",
+   "card_line": "",
+   "assets_total": 1,
+   "assets_covered": 0,
+   "assets_nothing_bridged": 0,
+   "assets_in_flight": 0,
+   "assets_short": 0,
+   "assets_short_explained": 1,
+   "assets_unresolved": 0,
+   "assets_not_read": 0,
+   "assets_within_dust": 0,
+   "assets_in_flight_names": [],
+   "assets_short_names": [],
+   "assets_short_explained_names": [
+    "HNS"
+   ],
+   "assets_unresolved_names": [],
+   "assets_not_read_names": [],
+   "custody_value": {
+    "usd": "21866.37",
+    "text": "$21,866.37",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "owed_value": {
+    "usd": "21866.37",
+    "text": "$21,866.37",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_value": {
+    "usd": "0.00",
+    "text": "less than $0.01",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_explained_value": {
+    "usd": "0.00",
+    "text": "less than $0.01",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "shortfall_unexplained_value": {
+    "usd": "0.00",
+    "text": "$0.00",
+    "complete": true,
+    "assets_unpriced": 0
+   },
+   "custody_coin": {
+    "name": "HNS",
+    "text": "12,765,627.987968",
+    "short": "12,765,628.0"
+   },
+   "custody_share": {
+    "percent": "2.46"
+   },
+   "sitting": {
+    "value": {
+     "usd": "21761.02",
+     "text": "$21,761.02",
+     "complete": true,
+     "assets_unpriced": 0
+    },
+    "by_chain": [
+     {
+      "chain": "ergo",
+      "value": {
+       "usd": "3127.47",
+       "text": "$3,127.47"
+      },
+      "percent": "14.37"
+     },
+     {
+      "chain": "ethereum",
+      "value": {
+       "usd": "0.00",
+       "text": "less than $0.01"
+      },
+      "percent": "0.00"
+     },
+     {
+      "chain": "binance",
+      "value": {
+       "usd": "18633.55",
+       "text": "$18,633.55"
+      },
+      "percent": "85.63"
+     }
+    ]
+   },
+   "pending_count": 1,
+   "pending_oldest_since": "2026-12-28T06:38:38Z",
+   "read_error": null,
+   "watchers": {
+    "count": null,
+    "source": "not read"
+   },
+   "traffic": {
+    "deposits": {
+     "count": 19
+    },
+    "withdrawals": {
+     "count": 11
+    },
+    "value_completed": {
+     "usd": "16393.87",
+     "text": "$16,393.87",
+     "complete": false,
+     "assets_unpriced": 1,
+     "is_minimum": true
+    },
+    "bridge_fee_value": {
+     "usd": "151.05",
+     "text": "$151.05",
+     "complete": false,
+     "assets_unpriced": 1,
+     "is_minimum": true
+    },
+    "network_fee_value": {
+     "usd": "0.32",
+     "text": "$0.32",
+     "complete": false,
+     "assets_unpriced": 1,
+     "is_minimum": true
+    },
+    "basis": "at the price on the day of each transfer"
+   },
+   "rewards": {
+    "token": "eRSN",
+    "watchers": {
+     "text": "32,286.053 eRSN",
+     "short": "32,286.1 eRSN"
+    },
+    "guards": {
+     "text": "13,837.376 eRSN",
+     "short": "13,837.4 eRSN"
+    },
+    "watchers_percent": "69.999",
+    "guards_percent": "30.001"
+   },
+   "assets": [
+    {
+     "key": "handshake:HNS",
+     "name": "HNS",
+     "decimals": 6,
+     "status": "short, explained",
+     "within_dust": false,
+     "custody": {
+      "text": "12,765,627.987968",
+      "short": "12,765,628.0"
+     },
+     "circulating": {
+      "total": {
+       "text": "12,704,124.110505",
+       "short": "12,704,124.1"
+      },
+      "by_chain": [
+       {
+        "chain": "binance",
+        "amount": {
+         "text": "10,878,301.271247",
+         "short": "10,878,301.3"
+        },
+        "percent": "85.63"
+       },
+       {
+        "chain": "ergo",
+        "amount": {
+         "text": "1,825,822.839257",
+         "short": "1,825,822.8"
+        },
+        "percent": "14.37"
+       },
+       {
+        "chain": "ethereum",
+        "amount": {
+         "text": "0.000001",
+         "short": "<0.0001"
+        },
+        "percent": "0.00"
+       }
+      ]
+     },
+     "pending": {
+      "count": 1,
+      "amount": {
+       "text": "61,504.000000",
+       "short": "61,504.0"
+      },
+      "oldest_since": "2026-12-28T06:38:38Z"
+     },
+     "balance": {
+      "text": "-0.122537",
+      "short": "-0.1225"
+     },
+     "balance_if_owed": null,
+     "owed_events": null,
+     "price": {
+      "usd": "0.0017129100336761493",
+      "text": "$0.0017129100336761493",
+      "price_time": "2026-12-28T11:22:52Z",
+      "short": "$0.0017"
+     },
+     "cause": {
+      "established": true,
+      "text": "Short by 0.103287 HNS, less than 1 coin: payout fees. Pass.",
+      "chart": null
+     },
+     "custody_value": {
+      "usd": "21866.37",
+      "text": "$21,866.37",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "owed_value": {
+      "usd": "21866.37",
+      "text": "$21,866.37",
+      "complete": true,
+      "assets_unpriced": 0
+     },
+     "shortfall_value": {
+      "usd": "0.00",
+      "text": "less than $0.01",
+      "complete": true,
+      "assets_unpriced": 0
+     }
+    }
+   ]
+  }
+ ]
+}

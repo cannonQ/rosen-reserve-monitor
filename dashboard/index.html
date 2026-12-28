@@ -121,6 +121,8 @@
     overflow-wrap: anywhere;
   }
   .grid > *, .summary-grid > * { min-width: 0; }
+  /* The banner of an old or an earlier reading has a way back in it. */
+  .stale-banner .btn { display: inline-block; margin-left: 6px; font-weight: 400; letter-spacing: 0; }
   .stale-banner {
     background: var(--c-not-read);
     color: var(--on-not-read);
@@ -144,6 +146,11 @@
   }
   .masthead-title { font-size: 15px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; }
   .masthead-meta { font-size: 12px; color: var(--muted); }
+  /* The list of kept readings. 16 px letters on a phone: with smaller ones some phones zoom in when a list is touched. */
+  .reading-pick { font-size: 12px; max-width: 100%; }
+  .reading-pick select { font: inherit; max-width: 100%; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); padding: 4px 6px; }
+  .reading-pick select:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  @media (max-width: 690px) { .reading-pick { flex-basis: 100%; } .reading-pick select { font-size: 16px; } }
   .sample-tag {
     display: inline-block;
     border: 1.5px solid var(--ink);
@@ -193,6 +200,8 @@
   .v-not_read { border: 2px dashed var(--c-not-read); background: var(--bg-not-read); box-shadow: none; }
   .v-in_flight { border: 2px solid var(--c-in-flight); background: var(--bg-in-flight); }
   .v-short_explained, .v-covered { border: 1.5px solid var(--rule); background: var(--paper); }
+  /* Any state of a reading that is not current: the word stays, the colour goes. */
+  .v-old { border: 1.5px dashed var(--c-not-read); background: var(--paper); box-shadow: none; }
 
   .card-top {
     display: flex;
@@ -242,6 +251,9 @@
   .stamp.s-not_read { color: var(--c-not-read); border-style: dashed; background: var(--paper); }
   .stamp.s-in_flight { color: var(--c-in-flight); background: var(--paper); }
   .stamp.s-short_explained, .stamp.s-covered { color: var(--c-covered); background: var(--bg-covered); }
+  .stamp.s-old { color: var(--c-not-read); border-style: dashed; background: var(--bg-not-read); }
+  .stamp-lg { flex-wrap: wrap; justify-content: center; }
+  .stamp-time { font-weight: 400; letter-spacing: 0; text-transform: none; }
 
   .card-metrics {
     padding: 8px 12px 4px;
@@ -331,6 +343,10 @@
   .bar-none > span { flex: none; padding: 0 4px; background: var(--bg-not-read); }
   .bar-none.unread { border: 2px dashed var(--c-not-read); }
   .sit-more { margin: 0 0 14px; font-size: 13px; }
+  .tokens { margin: 6px 0; }
+  .tokens summary { cursor: pointer; padding: 12px 0; color: var(--muted); }
+  .tokens summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .tokens h3 { display: inline; margin: 0; font-size: 12px; text-transform: uppercase; }
   .sit-more summary { cursor: pointer; margin-top: 6px; }
   .sit-more summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
   .sit-more table.stack { table-layout: auto; font-size: 12px; }
@@ -706,10 +722,15 @@ function exactTitle(obj) { const shown = shortText(obj); return hasText(shown) &
 // The amount of a coin in a table cell.
 function fmtCoin(obj) { return obj && hasText(obj.text) ? `<span class="mono"${exactTitle(obj)}>${esc(shortText(obj))}</span>` : "Not read"; }
 
-// The look follows the state, the symbol and the words follow the state as shown.
-function renderStamp(verdict, shown, large) {
+// How a reading is drawn: "live"; "old", its time is over and nothing else is wrong with it; "past", an earlier one the reader chose;
+// "blank", it cannot be used and no figure of it is drawn. This is the one place that gives a state its look: only "live" has the colours.
+function lookOf(verdict, how) { return how === "live" ? VERDICT_META[safeVerdict(verdict)].cls : how === "blank" ? "not_read" : "old"; }
+
+// The look follows the state, the symbol and the words follow the state as shown. The bridge's own stamp has a time when it is not live.
+function renderStamp(verdict, shown, how, large, readTo) {
   const m = VERDICT_META[safeVerdict(shown)];
-  return `<div class="stamp ${large ? "stamp-lg" : ""} s-${VERDICT_META[safeVerdict(verdict)].cls} sans"><span>${m.symbol} ${m.label}</span></div>`;
+  const time = large && (how === "old" || how === "past") ? `<span class="stamp-time">as of ${esc(stampTime(readTo))}</span>` : "";
+  return `<div class="stamp ${large ? "stamp-lg" : ""} s-${lookOf(verdict, how)} sans"><span>${m.symbol} ${m.label}</span>${time}</div>`;
 }
 
 // Preview only when the address query is exactly "?preview".
@@ -778,9 +799,10 @@ const SAMPLE_DATA = {
 
 const RELOAD_MS = 60000;
 const LOAD_TIMEOUT_MS = 30000;
-const REASON_NO_FILE = "status.json could not be loaded.";
-const REASON_BAD_FILE = "status.json was loaded but is not in the expected form.";
-const REASON_OLDER_FILE = "The status.json offered is older than the last one read.";
+const REASON_NO_FILE = "The reading could not be loaded.";
+const REASON_BAD_FILE = "The reading file is damaged.";
+const REASON_OLDER_FILE = "The reading offered is older than the last one shown.";
+const NOTHING_SHOWN = "Nothing is shown.";
 const MAX_AHEAD_MS = 5 * 60 * 1000;
 // Longest time a reading may count as current: the reserve check's own window. The status writer normally sets a much shorter one.
 const MAX_VALID_MS = 24 * 60 * 60 * 1000;
@@ -791,8 +813,12 @@ let state = {
   judged: null,       // the verdicts worked out from it, see judge()
   builtIn: false,     // true when data is the built-in sample (preview only)
   view: null,         // null for the landing page, or a chain key
-  stale: false,
-  failed: false,
+  readings: [],       // the kept readings a reader can choose, newest first, see readReadings(). Empty: there is no list
+  readingsFor: null,  // the status file the list was read beside, by its generated time
+  chosen: "",         // the name of the chosen earlier reading, or "" for the latest
+  past: null,         // that reading: null while it loads, { data, judged }, or { bad: true }
+  failed: false,      // the last load brought nothing that can be used
+  refused: false,     // a damaged file came, and no good one since. Then nothing is drawn, also not the last good one
   reason: "",
   simMode: "live",
   history: null,      // what history.json gives, see readHistory(); null when it was not read
@@ -800,7 +826,9 @@ let state = {
   look: { span: "month", coin: {}, open: {} }   // what the reader chose in the history section, and which tables are open
 };
 let loadNumber = 0;
-let drawnUnread = null;
+let pickNumber = 0;
+let drawnMark = null;
+let drawnHtml = null;
 let announced = null;
 
 // A full UTC time from the file in milliseconds, or null.
@@ -811,18 +839,49 @@ function fullTime(v) {
   return Number.isNaN(parsed) ? null : parsed;
 }
 
-// Why the data is stale, or "" when it is fresh.
-function staleReason(d) {
-  const validUntil = fullTime(d.valid_until), readTo = fullTime(d.read_to), now = Date.now();
-  if (validUntil === null || now > validUntil) return "The current time is past valid_until, or valid_until is missing.";
-  if (readTo === null) return "The time of the reading is missing.";
-  if (readTo - now > MAX_AHEAD_MS) return "The time of the reading is ahead of this device's clock.";
-  if (validUntil - readTo > MAX_VALID_MS) return "valid_until is more than 24 hours after the reading.";
+// What is wrong with the times of a reading, or "". That its time is over is not a fault.
+function timeFault(d) {
+  const validUntil = fullTime(d.valid_until), readTo = fullTime(d.read_to);
+  if (readTo === null) {
+    // A run that read nothing writes a file with its own time and without that of a reading.
+    const made = fullTime(d.generated), unread = (d.read_to === null || d.read_to === undefined) && made !== null && made - Date.now() <= MAX_AHEAD_MS;
+    return unread ? "The last run could not read the chains." : "The time of the reading is missing.";
+  }
+  if (validUntil === null) return "The reading does not say how long it counts.";
+  if (readTo - Date.now() > MAX_AHEAD_MS) return "The time of the reading is ahead of this device's clock.";
+  if (validUntil - readTo > MAX_VALID_MS) return "The reading says that it counts for more than 24 hours.";
+  if (validUntil <= readTo) return "The reading says that it ended before it was made.";
   return "";
 }
 
-function isStaleNow() {
-  return (isPreview && state.simMode === "stale") || !state.data || staleReason(state.data) !== "";
+// How the latest reading is drawn now: "live", "old" or "blank", see lookOf(). A load that fails or brings an older file changes nothing here: the held reading goes by its own time.
+function latestHow() {
+  if (!state.data || state.refused || timeFault(state.data)) return "blank";
+  return Date.now() > fullTime(state.data.valid_until) || (isPreview && state.simMode === "stale") ? "old" : "live";
+}
+
+// How long ago a time was, in words.
+function agoText(ms) {
+  const minutes = Math.floor((Date.now() - ms) / 60000), hours = Math.floor(minutes / 60);
+  return minutes < 1 ? "less than a minute ago" : minutes < 60 ? `${many(minutes, "minute")} ago` : hours < 48 ? `${many(hours, "hour")} ago` : `${many(Math.floor(hours / 24), "day")} ago`;
+}
+
+function oldWords(d) { return `Last reading ${minuteText(d.read_to)}, ${agoText(fullTime(d.read_to))}. ${state.failed ? "A newer one could not be loaded." : "There is no newer reading."}`; }
+
+// The texts of a file say "today" of the day of the reading. Of a reading that is not live they are printed in words that stay true.
+function dayWords(v, how) {
+  return how === "live" || typeof v !== "string" ? v
+    : v.replace(/\btoday(?=['\u2019]s\b)/g, "that day").replace(/\bToday(?=['\u2019]s\b)/g, "That day").replace(/\btoday\b/g, "then").replace(/\bToday\b/g, "Then");
+}
+
+// True when the chosen reading is the latest one too, and that one is current.
+function isLatestToo() { return state.chosen !== "" && latestHow() === "live" && readingName(state.data.read_to) === state.chosen; }
+
+// What the clock alone can change on the page. On an earlier reading that is only the word on whether it is the latest one too.
+function clockMark() {
+  if (state.chosen) return isLatestToo() ? "past, latest too" : "past";
+  const how = latestHow();
+  return how === "old" ? oldWords(state.data) : how;
 }
 
 // True when the offered file was made before the held one, by generated, else by read_to.
@@ -879,10 +938,10 @@ function judge(d) {
 function tryAllPages(d, judged) {
   historyDrawn = false; // it has its own guard and cannot stop the page
   try {
-    for (const unread of [false, true]) {
-      const shown = drawable(d, unread);
-      part(renderLanding(shown, judged, unread));
-      shown.chains.forEach(c => part(renderChain(shown, judged, c, unread)));
+    for (const how of ["live", "old", "blank"]) {
+      const shown = drawable(d, how);
+      part(renderLanding(shown, judged, how));
+      shown.chains.forEach(c => part(renderChain(shown, judged, c, how)));
     }
   } finally { historyDrawn = true; }
 }
@@ -952,25 +1011,123 @@ async function loadStatus() {
     state.data = good;
     state.judged = judged;
     state.builtIn = false;
-    state.failed = false;
+    state.failed = state.refused = false;
   } else if (isPreview && error.absent && (!state.data || state.builtIn)) {
     state.data = shiftSampleTimes(SAMPLE_DATA);
     state.judged = judge(state.data);
     state.builtIn = true;
-    state.failed = false;
+    state.failed = state.refused = false;
   } else {
     state.failed = true;
     state.reason = [REASON_BAD_FILE, REASON_OLDER_FILE].includes(error.message) ? error.message : REASON_NO_FILE;
+    // Without a file, or with an older one, the held reading stays. The preview's load error is that of a page that holds nothing.
+    if (state.reason === REASON_BAD_FILE || (isPreview && state.simMode === "fail")) state.refused = true;
   }
   render();
+  // The list of readings changes only with a run too. The first one is asked for at the start of the page.
+  if (good && state.readingsFor !== good.generated) {
+    if (state.readingsFor !== null) loadReadings();
+    state.readingsFor = good.generated;
+  }
   // The history changes only with a run, so it is read again only when a new status file came, or when it is missing.
   if (good && (!state.history || state.historyFor !== good.generated)) await loadHistory(mine, good.generated);
 }
 
-// Runs on its own timer, so an open page goes stale on time even if every reload fails or hangs.
+// Runs on its own timer, so an open page turns old on time, and its age goes on, even if every reload fails or hangs.
 function checkClock() {
-  if (state.data && (state.failed || isStaleNow()) !== drawnUnread) render();
+  if (state.data && clockMark() !== drawnMark) render();
 }
+
+// ---- the earlier readings a reader can choose
+
+// The name of a kept reading: its time. Nothing else from the address or from the list ever goes into a request.
+const READING_NAME = /^\d{8}T\d{6}Z$/;
+function readingName(v) { const t = fullTime(v); return t === null ? "" : new Date(t).toISOString().replace(/[-:]|\.\d+/g, ""); }
+
+// The entries of the list that can be used, newest first. An entry in another form is left out.
+function readReadings(d) {
+  const seen = new Set();
+  return d.readings.filter(isObject).map(x => ({ name: readingName(x.time), file: x.file, time: x.time, verdict: x.verdict, alarms: x.alarms }))
+    .filter(x => READING_NAME.test(x.name) && x.file === `${x.name}.json` && !seen.has(x.name) && seen.add(x.name))
+    .sort((a, z) => (a.name < z.name ? 1 : -1));
+}
+
+// Without a list there is no choice, and the page is as it is without one. A list that was read before stays when a later read fails.
+async function loadReadings() {
+  if (isPreview) return;
+  try { state.readings = readReadings(await fetchFile("readings/index.json", "no-cache", d => isObject(d) && d.schema === 1 && Array.isArray(d.readings))); } catch (e) { /* no choice */ }
+  if (state.chosen && !state.past) {
+    if (state.readings.some(x => x.name === state.chosen)) return loadPast(state.chosen);
+    state.chosen = "";
+    putReadingInAddress("", true);
+  }
+  render();
+}
+
+// Loads the chosen reading. It has to pass every check that the latest one does, and to be the one its name says.
+async function loadPast(name) {
+  const mine = ++pickNumber;
+  let past = { bad: true };
+  try {
+    const data = await fetchFile(`readings/${name}.json`, "no-cache", isExpectedShape), judged = judge(data);
+    tryAllPages(data, judged);
+    if (!timeFault(data) && readingName(data.read_to) === name) past = { data, judged };
+  } catch (e) { /* it cannot be shown */ }
+  if (mine !== pickNumber || state.chosen !== name) return;
+  state.past = past;
+  render();
+}
+
+// The name in the address when it has the form of one, else "". Whether there is such a reading, the list says.
+function readingFromAddress() {
+  const v = new URLSearchParams(window.location.search).get("reading");
+  return !isPreview && v !== null && READING_NAME.test(v) ? v : "";
+}
+
+// Puts the choice into the address and leaves the chain in it as it is.
+function putReadingInAddress(name, instead) {
+  const query = new URLSearchParams(window.location.search);
+  if (name) query.set("reading", name); else query.delete("reading");
+  const text = query.toString();
+  window.history[instead ? "replaceState" : "pushState"](null, "", window.location.pathname + (text ? `?${text}` : "") + window.location.hash);
+}
+
+function showReadingOf(name) {
+  pickNumber++;
+  state.chosen = state.readings.some(x => x.name === name) ? name : "";
+  state.past = null;
+  render();
+  if (state.chosen) return loadPast(state.chosen);
+}
+
+function chooseReading(name) {
+  if (!state.readings.some(x => x.name === name)) name = "";
+  if (name === state.chosen) return;
+  putReadingInAddress(name, false);
+  return showReadingOf(name);
+}
+
+// Back and forward in the browser.
+function followReading() {
+  const name = readingFromAddress();
+  if (name === state.chosen) return;
+  state.view = viewFromAddress();
+  if (name && !state.readings.some(x => x.name === name)) putReadingInAddress("", true); // it is no longer in the list
+  showReadingOf(name);
+}
+
+// The list, grouped by UTC day. Every text of it is data. The latest reading is not in it a second time, unless it was chosen there.
+function readingPicker() {
+  if (!state.readings.length) return "";
+  const days = new Map(), latest = latestHow() === "blank" ? "" : readingName(state.data.read_to);
+  state.readings.filter(x => x.name !== latest || x.name === state.chosen).forEach(x => { const day = x.name.replace(/^(\d{4})(\d\d)(\d\d).*/, "$1-$2-$3"); days.set(day, [...(days.get(day) || []), x]); });
+  const words = x => [`${Number(x.name.slice(6, 8))} ${MONTHS[x.name.slice(4, 6) - 1]} ${x.name.slice(9, 11)}:${x.name.slice(11, 13)}`, typeof x.verdict === "string" ? esc(x.verdict.slice(0, 30)) : "", isCount(x.alarms) ? many(x.alarms, "alarm") : ""].filter(Boolean).join(" · ");
+  const known = !state.chosen || state.readings.some(x => x.name === state.chosen);
+  return `<label class="reading-pick">Reading <select data-reading="1"><option value="">Latest</option>${known ? "" : `<option value="${state.chosen}" selected="selected">${minuteText(state.past && state.past.data && state.past.data.read_to)}</option>`}${[...days].map(([day, list]) =>
+    `<optgroup label="${day} UTC">${list.map(x => `<option value="${x.name}"${x.name === state.chosen ? ` selected="selected"` : ""}>${words(x)}</option>`).join("")}</optgroup>`).join("")}</select></label>`;
+}
+
+const BACK_TO_LATEST = `<button type="button" class="btn" data-latest="1">Back to latest</button>`;
 
 function setSimMode(mode) {
   state.simMode = mode;
@@ -1007,8 +1164,18 @@ function focusOn(el) {
   el.focus({ preventScroll: true });
 }
 
+// The way back from an earlier reading. The focus goes to the list, which stands on every page that has one.
+function followLatest(ev) {
+  if (!ev.target.closest("[data-latest]")) return false;
+  chooseReading("");
+  const list = document.getElementById("app").querySelector("[data-reading]");
+  if (list) list.focus({ preventScroll: true });
+  return true;
+}
+
 // The alarm count under the bridge stamp opens the table lower on the page and leads to it.
 function followAlarmLink(ev) {
+  if (followLatest(ev)) return;
   if (!ev.target.closest("[data-alarm-link]")) return;
   ev.preventDefault();
   const app = document.getElementById("app"), list = app.querySelector("[data-alarm-list]");
@@ -1042,10 +1209,10 @@ function chainMark(c) {
   return look ? `<svg viewBox="${look.view}" fill="${look.logo}" ${hasText(c.name) ? 'aria-hidden="true"' : `role="img" aria-label="${esc(c.key)}"`}>${look.mark}</svg>` : chainBadge(c);
 }
 
-// What the page may draw. When the data is stale or a load failed, only names, times and the
-// open alarms are carried over. No other value from the old file can reach the page.
-function drawable(d, unread) {
-  if (!unread) return d;
+// What the page may draw. A reading that cannot be used is not drawn at all, see readingShown(). Should one get here all the same,
+// only names, times and the open alarms are carried over, and no other value from the file can reach the page.
+function drawable(d, how) {
+  if (how !== "blank") return d;
   return {
     sample: d.sample, read_from: d.read_from, read_to: d.read_to, valid_until: d.valid_until,
     alarms: d.alarms,
@@ -1075,22 +1242,33 @@ function bridgedCount(c, coin) {
   return Number.isInteger(c.assets_total) && Number.isInteger(c.assets_nothing_bridged) && n > 0 ? n : 0;
 }
 
+// Whose prices the dollars of a reading are at. "Today" is only true of a live one.
+function pricesWords(how) { return how === "live" ? "at today's prices" : "at that day's prices"; }
+
 // What a chain holds, in two parts: the amount of its own coin with the number of other assets, and the value of all of it.
 // Without an amount of the chain's own coin, the number of assets stands in its place. Assets with nothing bridged are not counted.
-function custodyParts(c) {
+function custodyParts(c, how) {
   const coin = isObject(c.custody_coin) && hasText(c.custody_coin.text) && hasText(c.custody_coin.name) ? c.custody_coin : null;
   const priced = isObject(c.custody_value) && hasText(c.custody_value.text);
   const n = bridgedCount(c, coin);
   return [coin ? `<strong class="mono"${exactTitle(coin)}>${esc(shortText(coin))} ${esc(coin.name)}</strong>${n ? ` and ${many(n, "other asset")}` : ""}` : priced && n ? many(n, "asset") : "—",
-    priced ? `worth ${fmtUsd(c.custody_value, " at today's prices")}` : coin ? "value not known" : ""];
+    priced ? `worth ${fmtUsd(c.custody_value, ` ${pricesWords(how)}`)}` : coin ? "value not known" : ""];
 }
 
-function renderBanner(html) { return `<div class="stale-banner sans">⊘ ${html}</div>`; }
+function renderBanner(html, plain) { return `<div class="stale-banner sans">${plain ? "" : "⊘ "}${html}</div>`; }
+
+// The one banner over every view that says how the reading stands. Nothing over a live one.
+function standingBanner(d, how) {
+  if (how === "live") return "";
+  if (how === "old") return renderBanner(esc(oldWords(d)), true);
+  if (how === "past") return renderBanner(`You are looking at the reading of ${esc(minuteText(d.read_to))}. ${isLatestToo() ? "This is also the latest reading." : "Not current."} ${BACK_TO_LATEST}`, true);
+  return renderBanner(`${esc(state.failed ? state.reason || REASON_NO_FILE : timeFault(d))} ${NOTHING_SHOWN}`);
+}
 
 function renderNotice(banner, line) {
   return `<main class="sheet">
     ${renderBanner(banner)}
-    <header class="masthead sans"><div class="masthead-title">Independent Bridge Monitor</div></header>
+    <header class="masthead sans"><div class="masthead-title">Independent Bridge Monitor</div>${readingPicker()}</header>
     <p class="sans">${line}</p>
   </main>`;
 }
@@ -1100,14 +1278,20 @@ function renderLoading() {
 }
 
 function renderNoData() {
-  return renderNotice(`DATA LOAD FAILED — ${esc(state.reason || REASON_NO_FILE)} No chain is shown as balanced.`,
-    "Waiting for a valid <code>status.json</code> file.");
+  return renderNotice(`${esc(state.reason || REASON_NO_FILE)} ${NOTHING_SHOWN}`, "This page tries again every 60 seconds.");
+}
+
+function renderBadPast() {
+  return renderNotice(`This reading cannot be shown. ${BACK_TO_LATEST}`, "The other readings can still be chosen.");
 }
 
 // Fixed text only: this must work whatever is wrong with the data.
 function renderDrawError() {
-  return renderNotice("NOT READ. The data could not be shown. No chain is shown as balanced.",
-    `This page tries again every 60 seconds.${state.view === null ? "" : ` <a class="btn" href="#" data-home="1">← All Chains</a>`}`);
+  return `<main class="sheet">
+    ${renderBanner(`The page could not be drawn. ${NOTHING_SHOWN}`)}
+    <header class="masthead sans"><div class="masthead-title">Independent Bridge Monitor</div></header>
+    <p class="sans">This page tries again every 60 seconds.${state.chosen ? ` ${BACK_TO_LATEST}` : ""}${state.view === null ? "" : ` <a class="btn" href="#" data-home="1">← All Chains</a>`}</p>
+  </main>`;
 }
 
 // Where a transaction can be looked up: chain key, then what stands before and after the id in the address.
@@ -1199,6 +1383,12 @@ function renderAlarms(d, alarms, id, heading) {
     </div>`;
 }
 
+// Behind the number of alarms in the line over their table.
+function alarmsWhen(d, how) {
+  if (how === "live") return "";
+  return how === "past" ? ` at the reading of <span class="mono">${esc(minuteText(d.read_to))}</span>` : ` ${lastReadingNote(d)}`;
+}
+
 function lastReadingNote(d) {
   return `from the last reading (<span class="mono">${hasText(d.read_to) ? esc(d.read_to) : "time not known"}</span>). They may have changed since`;
 }
@@ -1263,8 +1453,8 @@ function custodyLegend(chains) {
   ).join("");
 }
 
-function renderCustodyByChainBar(chains, forceNotRead, b) {
-  if (forceNotRead) return `<div class="stat-note">Custody-by-chain bar unavailable (data stale / not read).</div>`;
+function renderCustodyByChainBar(chains, how, b) {
+  if (how === "blank") return `<div class="stat-note">The bars are not shown, because the reading cannot be used.</div>`;
   const included = chains.filter(c => custodyShare(c) !== null);
   const excluded = chains.filter(c => custodyShare(c) === null);
   const segs = included.map(c => {
@@ -1284,12 +1474,12 @@ function renderCustodyByChainBar(chains, forceNotRead, b) {
   return `<div class="block-pair">
     <div class="block-label sans">Held in custody, by chain</div>
     ${more ? `${legend}<div style="height:8px"></div>${row}` : row + legend}
-    ${more && row ? part(renderSittingByChain(chains)) : ""}
-  </div>${more ? part(renderSittingTotals(chains, b)) : ""}`;
+    ${more && row ? part(renderSittingByChain(chains, how)) : ""}
+  </div>${more ? part(renderSittingTotals(chains, b, how)) : ""}`;
 }
 
-// The second bar: one block under each segment of the custody bar, cut by the chains that chain's coins sit on now.
-function renderSittingByChain(chains) {
+// The second bar: one block under each segment of the custody bar, cut by the chains that chain's coins sit on.
+function renderSittingByChain(chains, how) {
   const blocks = chains.filter(c => custodyShare(c) > 0).map(c => {
     const s = sittingOf(c), none = words => `<div class="bar-none sans${s ? "" : " unread"}" title="${txt(c.name)} coins: ${words}"><span>${words}</span></div>`;
     const inside = !s ? none("not read") : s.by_chain.map(p => {
@@ -1298,12 +1488,12 @@ function renderSittingByChain(chains) {
     }).join("") || none(nothingWords(s));
     return `<div class="bar-block" style="width:${custodyShare(c)}%"><div class="bar-fill">${inside}</div></div>`;
   }).join("");
-  return `<div class="block-label sans" style="margin-top:18px;border-top:1px solid var(--rule-soft);padding-top:14px">Where each chain's coins sit now</div>
+  return `<div class="block-label sans" style="margin-top:18px;border-top:1px solid var(--rule-soft);padding-top:14px">Where each chain's coins sit${how === "live" ? " now" : ""}</div>
     <div class="bar-row bar-sit">${blocks}</div>`;
 }
 
 // The third bar, by the chain the coins sit on, its legend with every chain, and the table of both bars.
-function renderSittingTotals(chains, b) {
+function renderSittingTotals(chains, b, how) {
   const s = sittingOf(b), all = chains.map(c => c.key);
   const entry = (block, key) => block && block.by_chain.find(p => p.chain === key);
   const extra = [...new Set([...chains.map(sittingOf), s].flatMap(x => x ? x.by_chain.map(p => p.chain) : []))].filter(k => !all.includes(k));
@@ -1336,7 +1526,7 @@ function renderSittingTotals(chains, b) {
     <div class="block-label sans">What sits on each chain</div>
     <div class="bar-row">${segs || `<div class="bar-none sans${s ? "" : " unread"}" title="${s ? nothingWords(s) : "not read"}"><span>${s ? nothingWords(s) : "not read"}</span></div>`}</div>
     <div class="bar-legend sans">${legend}</div>
-    <div class="stat-note sans" style="margin-top:6px">In dollars at today's prices.${left}</div>
+    <div class="stat-note sans" style="margin-top:6px">In dollars ${pricesWords(how)}.${left}</div>
   </div>
   <div class="sit-more sans">${table("sitting", "Where the coins sit, as a table", [["Coins of"], ...cols.map(k => [`on ${txt(nameOf(k))}`, 1]), ["In all", 1]], rows,
     cols.length < keys.length ? whole ? "A chain with no coins on it has no column." : "A chain with no priced coins on it has no column." : "", true)}</div>`;
@@ -1347,12 +1537,13 @@ function renderSittingTotals(chains, b) {
 // for. A file without a usable one gives the whole line. A long name may break at its dots.
 const CARD_MAX = 66;
 const CARD_START = { short: /^Short/, unresolved: /^(Balanced today\. )?Short/, not_read: /^Not read/ };
-function cardLine(c) {
+function cardLine(c, how) {
   const start = CARD_START[c.verdict], own = typeof c.card_line === "string" && [...c.card_line].length <= CARD_MAX && (!start || start.test(c.card_line));
-  return own && !hasText(c.card_line) ? "" : bdi(own ? c.card_line : c.verdict_line).replace(/\u2022/g, "$&<wbr>");
+  return own && !hasText(c.card_line) ? "" : bdi(dayWords(own ? c.card_line : c.verdict_line, how)).replace(/\u2022/g, "$&<wbr>");
 }
 
-function renderLanding(d, judged, forceUnread) {
+function renderLanding(d, judged, how) {
+  const forceUnread = how === "blank";
   const b = d.bridge;
   const sampleBadge = sampleTag(d);
 
@@ -1363,11 +1554,11 @@ function renderLanding(d, judged, forceUnread) {
     const inFlight = inFlightText(c, forceUnread);
     const pendingLine = inFlight ? `<div class="sans">${inFlight}</div>` : "";
     const line = forceUnread
-      ? "Not read — data is stale or could not be loaded."
+      ? "Not read. The reading cannot be used."
       : judged.chains.get(c).differs ? DISAGREES
-      : (unknown ? "Not read. The file gives a state this page does not know." : cardLine(c));
-    const [held, worth] = forceUnread || unknown ? ["—", ""] : custodyParts(c);
-    return `<a class="passport-card v-${v}" href="${esc(chainAddress(c.key))}" data-chain="${esc(c.key)}">
+      : (unknown ? "Not read. The file gives a state this page does not know." : cardLine(c, how));
+    const [held, worth] = forceUnread || unknown ? ["—", ""] : custodyParts(c, how);
+    return `<a class="passport-card v-${lookOf(v, how)}" href="${esc(chainAddress(c.key))}" data-chain="${esc(c.key)}">
       <div class="card-top">
         <div class="medallion sans" style="${chainFill(c)}">${chainMark(c)}</div>
         <div>
@@ -1376,7 +1567,7 @@ function renderLanding(d, judged, forceUnread) {
         </div>
         <span class="card-open sans">Open →</span>
       </div>
-      ${part(renderStamp(v, shown))}
+      ${part(renderStamp(v, shown, how))}
       <div class="card-metrics sans">
         <div>Custody: ${held}</div>
         ${worth ? `<div>${worth.replace(/^./, x => x.toUpperCase())}</div>` : ""}
@@ -1390,18 +1581,20 @@ function renderLanding(d, judged, forceUnread) {
     .map((n, i) => n === 0 ? null : `${n} ${VERDICT_META[SHOWN_ORDER[i]].prose}`)
     .filter(Boolean);
   const verdictLine = forceUnread
-    ? "Data is stale or could not be loaded — every chain is shown as Not Read."
+    ? "The reading cannot be used. Every chain is shown as not read."
     : judged.counts ? `${d.chains.length} chains: ${verdictParts.join(", ")}` : `${bdi(b.chains_total)} chains: counts not read`;
 
   const alarmCount = Array.isArray(d.alarms) ? d.alarms.length : null;
   const alarmsDiffer = !forceUnread && alarmCount !== null && hasText(b.alarms_count) && b.alarms_count !== alarmCount;
   const alarmsNote = alarmsDiffer ? `, the file's count (${bdi(b.alarms_count)}) and list differ` : "";
+  // Whose alarms they are, when they are not the ones open now.
+  const ofWhen = how === "live" ? "" : how === "past" ? " at that reading" : " at the last reading";
   // The count under the bridge stamp. Old data with an empty list says nothing about alarms open now.
   const alarmWords = alarmCount === null || (forceUnread && alarmCount === 0) ? "alarms not read"
-    : `${alarmCount} open alarm${alarmCount === 1 ? "" : "s"}${forceUnread ? " at the last reading" : ""}${alarmsNote}`;
+    : `${alarmCount} open alarm${alarmCount === 1 ? "" : "s"}${ofWhen}${alarmsNote}`;
   const alarmsHtml = !Array.isArray(d.alarms) ? ALARMS_MISSING
     : d.alarms.length === 0 && !alarmsDiffer ? ""
-    : renderAlarms(d, d.alarms, "alarms", many(alarmCount, "open alarm") + (forceUnread ? ` ${lastReadingNote(d)}` : alarmsNote));
+    : renderAlarms(d, d.alarms, "alarms", many(alarmCount, "open alarm") + (alarmsWhen(d, how) + (forceUnread ? "" : alarmsNote)));
 
   const topNotes = [
     alarmsHtml ? `<a class="btn" href="#" data-alarm-link="1">${alarmWords}</a>` : alarmWords,
@@ -1413,13 +1606,14 @@ function renderLanding(d, judged, forceUnread) {
   ].filter(Boolean).join(" · ");
 
   return `<main class="sheet">
-    ${forceUnread ? renderBanner(`${state.failed ? `DATA LOAD FAILED — ${esc(state.reason || REASON_NO_FILE)}` : `DATA IS STALE — ${staleReason(d) || "Simulated in the preview."}`} No chain is shown as balanced.`) : ""}
+    ${standingBanner(d, how)}
     ${!forceUnread && judged.differs ? renderBanner(`${DISAGREES} Each state is shown at the worst the file supports.`) : ""}
     <header class="masthead sans">
       <div class="masthead-title">Independent Bridge Monitor ${sampleBadge}</div>
       <div class="masthead-meta">Reading: <span class="mono">${txt(d.read_to)}</span> · Valid until: <span class="mono">${hasText(d.valid_until) ? esc(d.valid_until) : "missing"}</span></div>
+      ${readingPicker()}
     </header>
-    <div class="top-verdict">${part(forceUnread ? renderStamp("not_read", "not_read", true) : renderStamp(judged.verdict, judged.shown, true))}</div>
+    <div class="top-verdict">${part(forceUnread ? renderStamp("not_read", "not_read", how, true) : renderStamp(judged.verdict, judged.shown, how, true, d.read_to))}</div>
     <div class="top-notes sans">${topNotes}</div>
     <section class="grid">${cards}</section>
     <section class="verdict-box">
@@ -1433,7 +1627,7 @@ function renderLanding(d, judged, forceUnread) {
       <div><div class="stat-label">Below what is owed (All / Tx fees / Short)</div><div class="stat-val">${fmtUsd(b.shortfall_value)}</div><div class="stat-note">${forceUnread ? "—" : `Tx fees: ${fmtUsd(b.shortfall_explained_value)} · Short: ${fmtUsd(b.shortfall_unexplained_value)}`}</div>${forceUnread ? "" : `<div class="stat-note">Only coins below what is owed, by more than dust. No surplus is set against it.</div>`}</div>
       <div><div class="stat-label">Completed Transfers</div><div class="stat-val mono">${txt(b.transfers_completed)}</div><div class="stat-note">${fmtUsd(b.traffic_value_completed)}</div></div>
     </section>
-    ${part(renderCustodyByChainBar(sorted, forceUnread, b))}
+    ${part(renderCustodyByChainBar(sorted, how, b))}
     ${part(historyPart(() => renderBridgeHistory(d)))}
   </main>`;
 }
@@ -1445,7 +1639,8 @@ function owedEvents(a) {
   return Array.isArray(ids) && ids.length && ids.every(Number.isInteger) ? ` (event${ids.length === 1 ? "" : "s"} ${ids.join(", ")})` : "";
 }
 
-function renderAssetBlock(d, chain, asset, v, forceUnread) {
+function renderAssetBlock(d, chain, asset, v, how) {
+  const forceUnread = how === "blank";
   // A status this page does not know, or a balanced asset without its figures, is drawn as not read: name only, no amounts.
   const a = (v === "not_read" && asset.status !== "not read") ? { name: asset.name, status: "not read" } : asset;
   const label = v === "not_read" ? "NOT READ" : String(statusWords(a)).toUpperCase();
@@ -1471,7 +1666,7 @@ function renderAssetBlock(d, chain, asset, v, forceUnread) {
     </div>` : "";
 
   const causeHtml = (a.cause && hasText(a.cause.text))
-    ? `<div class="cause-box sans"><strong>Cause, as recorded with the baseline (${a.cause.established === true ? "established" : a.cause.established === "partly" ? "partly established" : "not established"}):</strong> ${bdi(a.cause.text)}${chartLink(a)}</div>` : "";
+    ? `<div class="cause-box sans"><strong>Cause, as recorded with the baseline (${a.cause.established === true ? "established" : a.cause.established === "partly" ? "partly established" : "not established"}):</strong> ${bdi(dayWords(a.cause.text, how))}${chartLink(a)}</div>` : "";
 
   const pendingCount = a.pending ? a.pending.count : null;
   const showPending = pendingCount !== 0;
@@ -1479,10 +1674,10 @@ function renderAssetBlock(d, chain, asset, v, forceUnread) {
   const priceHtml = forceUnread || a !== asset ? ""
     : (a.price && hasText(a.price.text) ? `<span class="stat-note mono"${exactTitle(a.price)}>(${esc(shortText(a.price))})</span>` : `<span class="stat-note">(unpriced)</span>`);
 
-  return `<div class="asset-block v-${v}">
+  return `<div class="asset-block v-${lookOf(v, how)}">
     <div class="asset-head">
       <div><strong style="font-size:16px">${txt(a.name)}</strong> ${priceHtml}</div>
-      <div class="stamp s-${v} sans" style="margin:0">${VERDICT_META[v].symbol} ${esc(label)}</div>
+      <div class="stamp s-${lookOf(v, how)} sans" style="margin:0">${VERDICT_META[v].symbol} ${esc(label)}</div>
     </div>
     ${blockHtml}
     ${causeHtml}
@@ -1498,7 +1693,8 @@ function renderAssetBlock(d, chain, asset, v, forceUnread) {
   </div>`;
 }
 
-function renderChain(d, judged, c, forceUnread) {
+function renderChain(d, judged, c, how) {
+  const forceUnread = how === "blank";
   const own = forceUnread ? null : judged.chains.get(c);
   const v = own ? own.verdict : "not_read", shown = own ? own.shown : v;
   const differs = own !== null && own.differs;
@@ -1515,12 +1711,13 @@ function renderChain(d, judged, c, forceUnread) {
   // The columns after the name and the status. On a phone the first of them is in sight, and a note names the others.
   const figures = [["Held", a => fmtCoin(a.custody)], ["Owed", a => a.circulating ? fmtCoin(a.circulating.total) : "—"], ["Diff", a => fmtCoin(a.balance)], ["Value", a => fmtUsd(a.custody_value)]];
   const later = figures.slice(1).map(([head]) => head);
+  const plainId = ("tokens of " + c.key).replace(HIDDEN_CHARS, "\uFFFD");
   const plainTable = plain.length ? `
-    <h3 class="sans" style="font-size:12px;text-transform:uppercase;color:var(--muted);margin:14px 0 6px">Balanced &amp; Nothing Bridged</h3>
+    <details class="tokens" data-more="${esc(plainId)}"${state.look.open[plainId] ? ` open="open"` : ""}><summary data-summary="${esc(plainId)}"><h3 class="sans">Tokens - Balanced (${plain.length})</h3></summary>
     <div class="table-scroll coins-box" data-coins="1"><table class="ledger coins">
       <thead><tr class="sans"><th>Asset</th><th class="coin-status">Status</th>${figures.map(([head]) => `<th class="num">${head}</th>`).join("")}</tr></thead>
       <tbody>${plain.map(a => `<tr><td><div class="coin-name"><strong>${txt(a.name).replace(/\u2022/g, "$&<wbr>")}</strong><div class="coin-state sans">${statusWords(a)}</div></div></td><td class="sans coin-status">${statusWords(a)}</td>${figures.map(([, show]) => `<td class="num">${show(a)}</td>`).join("")}</tr>`).join("")}</tbody>
-    </table></div><div class="stat-note sans coins-note">Scroll the table sideways for ${later.slice(0, -1).join(", ")} and ${later[later.length - 1]}.</div>` : "";
+    </table></div><div class="stat-note sans coins-note">Scroll the table sideways for ${later.slice(0, -1).join(", ")} and ${later[later.length - 1]}.</div></details>` : "";
   const noAssets = assets.length ? "" : `<p class="sans">Assets: not read.</p>`;
 
   const rw = isObject(c.rewards) ? c.rewards : {};
@@ -1548,30 +1745,31 @@ function renderChain(d, judged, c, forceUnread) {
   const inFlight = inFlightText(c, forceUnread);
   const alarmsHtml = !Array.isArray(d.alarms) ? ALARMS_MISSING
     : alarms.length === 0 ? ""
-    : renderAlarms(d, alarms, ("alarms of " + c.key).replace(HIDDEN_CHARS, "\uFFFD"), `${many(alarms.length, "open alarm")} for ${bdi(c.name)}${forceUnread ? ` ${lastReadingNote(d)}` : ""}`);
+    : renderAlarms(d, alarms, ("alarms of " + c.key).replace(HIDDEN_CHARS, "\uFFFD"), `${many(alarms.length, "open alarm")} for ${bdi(c.name)}${alarmsWhen(d, how)}`);
 
   return `<main class="sheet">
-    ${forceUnread ? renderBanner(`${state.failed ? `DATA LOAD FAILED — ${esc(state.reason || REASON_NO_FILE)}` : "DATA IS STALE —"} Chain status cannot be verified.`) : ""}
+    ${standingBanner(d, how)}
     ${differs ? renderBanner(`${DISAGREES} This chain is shown at the worst state the file supports.`) : ""}
     <header class="masthead sans">
       <div class="masthead-title">Independent Bridge Monitor ${sampleBadge}</div>
       <a class="btn" href="#" data-home="1">← All ${forceUnread ? "" : `${d.chains.length} `}Chains</a>
+      ${readingPicker()}
     </header>
     <div class="l2-head">
       <div style="display:flex;align-items:center;gap:12px;flex:1 1 300px;min-width:0px">
         <div class="medallion sans" style="width:46px;height:46px;font-size:17px;${chainFill(c)}">${chainMark(c)}</div>
         <div>
           <h1 style="margin:0;font-size:26px">${txt(c.name)}</h1>
-          <div class="sans" style="font-size:13px;color:var(--muted)">${assetCount(c, forceUnread)} · Custody: ${forceUnread || unknown ? "—" : custodyParts(c).filter(Boolean).join(", ")}</div>
+          <div class="sans" style="font-size:13px;color:var(--muted)">${assetCount(c, forceUnread)} · Custody: ${forceUnread || unknown ? "—" : custodyParts(c, how).filter(Boolean).join(", ")}</div>
           ${inFlight ? `<div class="sans" style="font-size:13px;color:var(--muted)">${inFlight}</div>` : ""}
         </div>
       </div>
-      ${part(renderStamp(v, shown))}
+      ${part(renderStamp(v, shown, how))}
     </div>
-    <p style="margin:0 0 14px;font-size:15px">${forceUnread ? "Not read — data is stale or unavailable." : differs ? DISAGREES : unknown ? "Not read. The file gives a state this page does not know." : bdi(c.verdict_line)}</p>
-    ${hasText(c.read_error) ? `<div class="alarm-box sans"><strong>Read Error:</strong> ${bdi(c.read_error)}</div>` : ""}
+    <p style="margin:0 0 14px;font-size:15px">${forceUnread ? "Not read. The reading cannot be used." : differs ? DISAGREES : unknown ? "Not read. The file gives a state this page does not know." : bdi(dayWords(c.verdict_line, how))}</p>
+    ${hasText(c.read_error) ? `<div class="alarm-box sans"><strong>Read Error:</strong> ${bdi(dayWords(c.read_error, how))}</div>` : ""}
 
-    ${nonPlain.map(a => part(renderAssetBlock(d, c, a, verdictOf(a), forceUnread))).join("")}
+    ${nonPlain.map(a => part(renderAssetBlock(d, c, a, verdictOf(a), how))).join("")}
     ${plainTable}
     ${noAssets}
 
@@ -1693,6 +1891,7 @@ function historyPart(draw) {
 // Words and figures. Sums are made of whole numbers only.
 function dayText(ms) { return new Date(ms).toISOString().slice(0, 10); }
 function minuteText(v) { const t = fullTime(v); return t === null ? "time not known" : `${new Date(t).toISOString().slice(0, 16).replace("T", " ")} UTC`; }
+function stampTime(v) { const t = fullTime(v); if (t === null) return "time not known"; const x = new Date(t); return `${x.getUTCDate()} ${MONTHS[x.getUTCMonth()]} ${x.toISOString().slice(11, 16)} UTC`; }
 function times(n) { return n === 1 ? "once" : n === 2 ? "twice" : `${commas(n)} times`; }
 function commas(text) { const [, sign, whole, rest] = String(text).match(/^(-?)(\d+)(.*)$/); return sign + whole.replace(/\B(?=(\d{3})+$)/g, ",") + rest; }
 // The amounts of history.json are exact and have no short form beside them. This gives it, by the rule of short_text() in checks/status.py and
@@ -2133,6 +2332,7 @@ function listenToHistory() {
     svg.setAttribute("aria-label", c.says[c.now]);
   });
   app.addEventListener("change", ev => {
+    if (ev.target.closest("[data-reading]")) { chooseReading(ev.target.value); return; }
     const span = ev.target.closest("[data-span]"), coin = ev.target.closest("[data-coin]");
     if (span && Object.prototype.hasOwnProperty.call(SPANS, ev.target.value)) state.look.span = ev.target.value;
     else if (coin) state.look.coin[coin.getAttribute("data-coin")] = ev.target.value;
@@ -2143,6 +2343,7 @@ function listenToHistory() {
   app.addEventListener("toggle", ev => {
     const id = ev.target.getAttribute && ev.target.getAttribute("data-more");
     if (id && !openForPrint.has(id) && Boolean(state.look.open[id]) !== ev.target.open) state.look.open[id] = ev.target.open;
+    if (id && id.startsWith("tokens of ") && ev.target.open) fitCoins(); // a closed table has no width to fit to
   }, true);
   // A print has the small print in it. Afterwards every part is as the reader left it.
   const howParts = () => [...app.querySelectorAll("[data-more]")].filter(el => el.getAttribute("data-more").startsWith("how-"));
@@ -2155,29 +2356,38 @@ function listenToHistory() {
   window.addEventListener("resize", () => { if (state.history && drawnWidth && chartWidth() !== drawnWidth) render(); });
 }
 
+// The reading on the page: the chosen earlier one, or the latest. null when there is none to draw. One that cannot be used is none.
+function readingShown() {
+  if (state.chosen) return state.past && !state.past.bad ? { data: state.past.data, judged: state.past.judged, how: "past" } : null;
+  const how = latestHow();
+  return how === "blank" ? null : { data: state.data, judged: state.judged, how };
+}
+
 // Chooses the page for the current state. Returns its HTML or throws.
 function pageHtml() {
-  if (!state.data) return state.failed ? renderNoData() : renderLoading();
-  const unread = state.failed || state.stale;
+  const on = readingShown();
+  if (!on) return state.chosen ? (state.past ? renderBadPast() : renderNotice("LOADING. The earlier reading is on its way.", "One moment.")) : state.failed ? renderNoData()
+    : state.data ? renderNotice(`${esc(timeFault(state.data))} ${NOTHING_SHOWN}`, "This page tries again every 60 seconds.") : renderLoading();
   let chain = null;
   if (state.view !== null) {
-    chain = findChain(state.data.chains, state.view);
+    chain = findChain(on.data.chains, state.view);
     if (!chain) {
       // The chain is not in this file: go back to the landing page and drop it from the address.
       state.view = null;
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
   }
-  const d = drawable(state.data, unread);
-  return chain ? renderChain(d, state.judged, findChain(d.chains, chain.key), unread) : renderLanding(d, state.judged, unread);
+  const d = drawable(on.data, on.how);
+  return chain ? renderChain(d, on.judged, findChain(d.chains, chain.key), on.how) : renderLanding(d, on.judged, on.how);
 }
 
 // The state in a few words, for the browser tab and for screen readers.
 function stateWords() {
-  if (!state.data) return state.failed ? "Load failed" : "Loading";
-  if (state.failed) return "Load failed, not read";
-  if (state.stale) return "Data is stale, not read";
-  return `Bridge ${VERDICT_META[state.judged.shown].label.toLowerCase()}`;
+  const on = readingShown();
+  if (state.chosen && !on) return state.past ? "This reading cannot be shown" : "Loading";
+  if (!on) return state.failed ? "Load failed" : state.data ? "Not read, the reading cannot be used" : "Loading";
+  const words = `ridge ${VERDICT_META[on.judged.shown].label.toLowerCase()}`;
+  return on.how === "live" ? `B${words}` : `${on.how === "old" ? "Old reading" : "Reading"} of ${minuteText(on.data.read_to)}: b${words}`;
 }
 
 // Written only when it changes, so a screen reader is not told the same thing at every reload.
@@ -2209,10 +2419,10 @@ function fitCoins() {
 
 function render() {
   let html, words;
+  const before = charts;
   try {
-    state.stale = isStaleNow();
     charts = {};
-    drawnUnread = state.failed || state.stale;
+    drawnMark = clockMark();
     html = part(pageHtml());
     words = stateWords();
   } catch (e) {
@@ -2220,9 +2430,17 @@ function render() {
     words = "Not read, the data could not be shown";
   }
   const app = document.getElementById("app");
+  // A reload that changes nothing leaves the page alone. Else a list that the reader has open would close every minute.
+  if (html === drawnHtml) {
+    charts = before;
+    fitCoins();
+    announce(words);
+    return;
+  }
+  drawnHtml = html;
   // A reload replaces the page, so put the keyboard focus back where it was.
   const focused = document.activeElement;
-  const kept = ["data-chain", "data-home", "data-alarm-link", "data-alarm-list", "data-span", "data-coin", "data-chart", "data-summary", "data-tx"];
+  const kept = ["data-chain", "data-home", "data-alarm-link", "data-alarm-list", "data-span", "data-coin", "data-chart", "data-summary", "data-tx", "data-reading"];
   const mark = focused && app.contains(focused) ? kept.find(k => focused.hasAttribute(k)) : undefined;
   const onHeading = focused && app.contains(focused) && focused.tagName === "H1";
   const value = mark ? focused.getAttribute(mark) : null;
@@ -2256,16 +2474,20 @@ function buildToolbar() {
 
 function start() {
   state.view = viewFromAddress();
+  state.chosen = readingFromAddress();
+  if (!state.chosen && !isPreview && new URLSearchParams(window.location.search).has("reading")) putReadingInAddress("", true);
   render();
   buildToolbar();
   // Cards and the "All Chains" link are plain links to "#key" and "#", so this one listener opens every page.
   window.addEventListener("hashchange", followAddress);
+  window.addEventListener("popstate", followReading);
   document.getElementById("app").addEventListener("click", followAlarmLink);
   listenToHistory();
   document.addEventListener("visibilitychange", checkClock);
   setInterval(checkClock, 1000);
   setInterval(loadStatus, RELOAD_MS);
   loadStatus();
+  loadReadings();
 }
 
 start();
