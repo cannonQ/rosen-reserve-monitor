@@ -1,7 +1,7 @@
 {
  "about": "The status of every event in the Rosen event list at the last run of checks.run, so that the next run can say what changed. completed: ranges of event ids, first and last. other: the events with another status that is a word. own: the events for which the API gives a status with a reason. changes: the newest 500 changes seen, of events that were completed or that have or had such a status.",
- "read_from": "2026-12-28T09:23:40Z",
- "read_to": "2026-12-28T09:24:43Z",
+ "read_from": "2026-12-28T11:13:39Z",
+ "read_to": "2026-12-28T11:14:40Z",
  "completed": [
   [
    1,
@@ -77,20 +77,21 @@
   ],
   [
    6186,
-   6198
+   6200
   ],
   [
-   6200,
-   6200
+   6202,
+   6202
+  ],
+  [
+   6204,
+   6204
   ]
  ],
  "other": {
   "processing": [
-   6199,
    6201,
-   6202,
-   6203,
-   6204
+   6203
   ]
  },
  "own": {
