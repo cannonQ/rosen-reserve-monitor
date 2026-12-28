@@ -1526,6 +1526,62 @@ class Live(Case):
         self.assertIn("can no longer be replayed. List: .cache/run/", line)
         self.assertIn("To remove: 0", self.command("--plan")[1])
 
+    def kept(self):
+        """The files in the folder of the kept readings, and the names on the list."""
+        folder = self.dir / "dashboard/readings"
+        return {p.name for p in folder.iterdir()} if folder.exists() else None, [x["file"] for x in json.loads((folder / "index.json").read_text())["readings"]] if folder.exists() else None
+
+    def test_a_live_run_keeps_its_reading_for_the_page(self):
+        code, text = self.go()
+        name = f"{run.compact(self.at)}.json"       # the time of the reading, not that of the end of the run
+        self.assertEqual((code, self.kept()), (0, ({name, "index.json"}, [name])), text)
+        self.assertEqual((self.dir / "dashboard/readings" / name).read_bytes(), self.status.read_bytes())
+        entry, = json.loads((self.dir / "dashboard/readings/index.json").read_text())["readings"]
+        page = self.page()
+        self.assertEqual((entry["time"], entry["alarms"], entry["verdict"]), (page["read_to"], page["bridge"]["alarms_count"], run.readings.stamp_word(page)))
+        self.assertNotIn("Kept readings", text)
+
+    def test_a_plan_a_review_and_a_run_that_is_no_reading_keep_none(self):
+        self.command("--plan")
+        self.command("--review", "k", "--reason", "x")
+        self.assertIsNone(self.kept()[0])
+        self.instead["reserves"] = "import sys; sys.exit(1)"
+        code, text = self.go()
+        self.assertEqual((code, self.page()["read_to"]), (3, None), text)
+        self.assertIn("Kept readings of the page: this run has no time of a reading", text)
+        self.assertIsNone(self.kept()[0])
+
+    def test_a_reading_that_cannot_be_kept_does_not_change_the_result(self):
+        (self.dir / "dashboard/readings").write_text("a file in the way")
+        code, text = self.go()
+        self.assertEqual(code, 0, text)
+        self.assertIn("Kept readings of the page: this one was not kept", text)
+        self.assertNotIn(str(self.dir), text)
+
+    def test_seven_days_of_readings_stay_also_with_the_shorter_time_for_run_files(self):
+        with mock.patch.object(run.retention, "KEEP_ALL_DAYS", run.retention.KEEP_ALL_DAYS):
+            self.scan["table"]["meta"]["scanned_to_time"] = self.at - 300
+            self.go()
+            folder, page = self.dir / "dashboard/readings", self.page()
+            noon = lambda days: (self.at // 86400 - days) * 86400 + 43200
+            put = lambda t: (folder / f"{run.compact(t)}.json").write_text(json.dumps(page | {"read_to": R.stamp(t)}))
+            young, old = [noon(n) + x for n in (2, 5) for x in (0, 60)], [noon(9) + x for x in (0, 60)]
+            for t in young + old:
+                put(t)
+            code, text = self.command("--plan", "--keep-all-days", "1")
+            self.assertIn("Kept readings of the page: 1 file to remove, ", text)
+            self.assertIn(f"  dashboard/readings/{run.compact(old[0])}.json  ", text)
+            self.assertEqual(len(self.kept()[0]), 8)
+            (self.dir / "state/payout-replay-new.json").unlink()
+            (self.dir / "state/reserves-new.json").unlink()
+            code, text = self.go_later("--keep-all-days", "1")
+            self.assertEqual(run.retention.KEEP_ALL_DAYS, 1)
+            self.assertIn("Kept readings of the page: 1 removed, ", text)
+            files, names = self.kept()
+            self.assertEqual({f"{run.compact(t)}.json" for t in young + old[1:]} - files, set())
+            self.assertNotIn(f"{run.compact(old[0])}.json", files)
+            self.assertEqual(files, {*names, "index.json"})
+
     def two_of_one_day(self):
         """Two payout files of one day, two days old, and the newest one. -> the first two"""
         noon = (int(self.at) // 86400 - 2) * 86400 + 43200
@@ -1861,9 +1917,9 @@ class Live(Case):
         self.assertIn("There are signs of an earlier run", text)
         self.assertEqual(self.memory.exists(), True)
 
-    def go_later(self):
+    def go_later(self, *args):
         with mock.patch.object(run, "now", lambda: self.at + 2):       # another folder for its reports
-            return self.go()
+            return self.go(*args)
 
     def test_a_memory_written_under_a_wrong_clock_is_written_again(self):
         self.go()
@@ -1992,6 +2048,12 @@ class Replay(Case):
         written = (out / "history.json").read_bytes()
         self.assertIn("0 new, 1 standing", self.go("--out", out, "--triggers", folder, "--payouts", folder / "p", "--traffic", folder / "t")[1])
         self.assertEqual((out / "history.json").read_bytes(), written)      # the same run twice
+
+    def test_only_a_live_run_keeps_a_reading_for_the_page(self):
+        for live in (False, True):
+            code, text, _ = self.end(**self.clean(), live=live)
+            self.assertIsNotNone(json.loads(self.status.read_text())["read_to"], text)        # there is a reading to keep
+            self.assertEqual(((self.dir / "readings/index.json").exists(), "Kept readings" in text), (live, False), text)
 
     def test_the_list_of_the_saved_run_or_another(self):
         folder, out = self.saved(), self.dir / "out"

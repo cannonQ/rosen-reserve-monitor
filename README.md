@@ -70,7 +70,9 @@ It writes its results into `state/` and the page's two data files into `dashboar
 cd dashboard && python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Then open `http://127.0.0.1:8000/`. The page loads nothing from outside its own folder. A reading counts for two hours. After that the page says that its data is stale and shows every chain as "not read". So a fresh copy shows no balances until you run `checks.run`. The alarms of the last reading and the history are still shown.
+Then open `http://127.0.0.1:8000/`. The page loads nothing from outside its own folder. A reading counts for two hours. After that the page still shows it, with its time and age at the top and every label in grey. After a new run the page shows the new reading. If the file is damaged or has a wrong time, the page shows no figures and says why. It does the same if the file cannot be loaded when the page opens. A page that is already open keeps its last sound reading when a load fails, and marks it as old in time.
+
+The list at the top of the page opens an earlier reading. The page then says which reading it is, and whether it is also the latest one. The list is there once a run has kept a reading.
 
 Each check also runs alone:
 
@@ -101,6 +103,8 @@ For an alarm in a saved file that you name, add for example `--replay --payouts 
 ### Old run files
 
 Each run leaves about 45 MB: its reports, the replies it saved and two files in `state/`. A run of `checks.run` keeps all of them for 7 days, then the last run of each UTC day for 90 days, then none. It keeps an older file if a check still compares with it, if it is the source of an open alarm or of a reviewed alarm of the payout check or the reserve check, or if it is named in this repository. The summary says how many were removed. The page keeps its history of those runs, but they can no longer be replayed.
+
+Each run also keeps a copy of its reading for the page, in `dashboard/readings/`. All of the last 7 days stay, then the last reading of each UTC day. This rule is the same on GitHub, also when old run files are kept for fewer days. The folder is not in the code of this repository. On GitHub it is on the branch `live`.
 
 ```
 python3 -B -m checks.run --plan                  # list what the next run would remove, and why; removes nothing
@@ -160,7 +164,7 @@ Each run does this:
 2. It adds the missing days to the price table, about once a day, and keeps the table on `live`. If the price source does not answer, the run goes on with the table as it is and says so.
 3. It runs `checks.run` against public sources. It keeps the files of all runs for 1 day, not 7, then the last run of each UTC day for 90 days, and any older file that a check still compares with.
 4. It looks for the NodeReal key in everything it is about to publish or to keep. If the key is there, the run stops and nothing is published.
-5. It adds one commit to `live`, with the page, the new results, the price table and the time of the reading.
+5. It adds one commit to `live`, with the page, the new results, the kept readings, the price table and the time of the reading.
 
 What the checks have read is kept between runs in GitHub's cache. If GitHub drops the cache, the next run takes longer, and the traffic figures are missing until the history is read again. A run on GitHub does not keep the replies that the reserve check saved, so that check cannot be repeated from the cache with `--replay`.
 
@@ -172,7 +176,7 @@ To run your own:
 4. In the settings of the repository, let GitHub Pages serve the branch `live`, folder `/ (root)`.
 5. Then turn on the clock: in a fork GitHub keeps scheduled runs off until you enable the workflow "Monitor" in the Actions tab. To stop the clock later, put `# ` in front of the two lines of `schedule` in the workflow file on `main`.
 
-When a run finds alarms, or could not read something, it still publishes, and the page says so. When a run crashes, is stopped or gives no reading, it is marked as failed and nothing is published. The page then keeps the last reading and marks it out of date after two hours. If somebody else has written to `live` during a run, that run fails too and changes nothing. The next run starts again from what is on `live`.
+When a run finds alarms, or could not read something, it still publishes, and the page says so. When a run crashes, is stopped or gives no reading, it is marked as failed and nothing is published. The page then keeps the last reading and marks it as old after two hours. If somebody else has written to `live` during a run, that run fails too and changes nothing. The next run starts again from what is on `live`.
 
 ## Trusting the data in this repository
 

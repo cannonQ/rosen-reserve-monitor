@@ -54,8 +54,9 @@ function find(owner, sel, doc) {
 }
 
 // Opens the page as a browser would. "reply" says what status.json gives: an object, "404", "down", "hang" (answers only when
-// answerLate is called, or fails when the page stops waiting), "cut" (the answer breaks off) or {raw:"..."}.
-async function open({ search = "", hash = "", reply = file(), history = "404", wait = true } = {}) {
+// answerLate is called, or fails when the page stops waiting), "cut" (the answer breaks off) or {raw:"..."}. "readings" says the same for the list of
+// kept readings, and "kept" for each of them by its name.
+async function open({ search = "", hash = "", reply = file(), history = "404", readings = "404", kept = {}, wait = true } = {}) {
   const els = {}, timers = [], on = {}, asked = [];
   const el = id => els[id] || (els[id] = {
     id, innerHTML: "", handlers: {}, classes: new Set(),
@@ -65,7 +66,7 @@ async function open({ search = "", hash = "", reply = file(), history = "404", w
   });
   const doc = { title: "", getElementById: el, querySelectorAll: () => [], addEventListener: (t, f) => { on[t] = f; }, activeElement: null };
   if (/id="preview-toolbar"[^>]*hidden/.test(HTML)) el("preview-toolbar").classes.add("hidden");
-  const p = { now: NOW, reply, history, asked, timers, waits: new Map(), scrolls: 0, draws: 0 };
+  const p = { now: NOW, reply, history, readings, kept, stack: [], asked, timers, waits: new Map(), scrolls: 0, draws: 0 };
   let page = "";
   Object.defineProperty(el("app"), "innerHTML", { get: () => page, set: h => { page = h; p.draws++; els.app.seenIn = null; if (doc.activeElement && doc.activeElement.owner === els.app) doc.activeElement = null; } });
   const location = { search, hash, pathname: "/index.html" };
@@ -76,7 +77,8 @@ async function open({ search = "", hash = "", reply = file(), history = "404", w
     setInterval: (f, ms) => timers.push({ f, ms }), setTimeout: (f, ms) => { p.waits.set(p.waits.size + 1, { f, ms }); return p.waits.size; }, clearTimeout: id => p.waits.set(id, null),
     fetch: async (url, opt) => {
       asked.push({ url, cache: opt && opt.cache });
-      const r = url === "history.json" ? p.history : p.reply; // the same kinds of answer for both files
+      const own = (url.match(/^readings\/(.*)\.json$/) || [])[1]; // the same kinds of answer for every file
+      const r = url === "history.json" ? p.history : own === "index" ? p.readings : own !== undefined ? (Object.prototype.hasOwnProperty.call(p.kept, own) ? p.kept[own] : "404") : p.reply;
       if (r === "down") throw new TypeError("network");
       if (r === "hang") return new Promise((ok, no) => {
         if (opt && opt.signal) opt.signal.addEventListener("abort", () => no(new Error("stopped")));
@@ -90,7 +92,8 @@ async function open({ search = "", hash = "", reply = file(), history = "404", w
   box.location = location;
   box.addEventListener = (t, f) => { const before = on[t]; on[t] = before ? e => { before(e); f(e); } : f; };
   box.scrollTo = () => { p.scrolls++; };
-  box.history = { replaceState: (a, b, url) => { p.replaced = url; location.hash = (url.match(/#.*/) || [""])[0]; } };
+  const goTo = url => { location.hash = (url.match(/#.*/) || [""])[0]; location.search = (url.match(/\?[^#]*/) || [""])[0]; };
+  box.history = { replaceState: (a, b, url) => { p.replaced = url; goTo(url); }, pushState: (a, b, url) => { p.stack.push(location.pathname + location.search + location.hash); p.pushed = url; goTo(url); } };
   vm.createContext(box);
   vm.runInContext("var parse = s => JSON.parse(s);", box);
   vm.runInContext(SCRIPT + "\n;globalThis.inside={state,render,SAMPLE_DATA,ORDER_PALETTE,CHAIN_LOOKS,esc,pctNum,part,coinText,shortAmount};", box);
@@ -106,6 +109,9 @@ async function open({ search = "", hash = "", reply = file(), history = "404", w
     settle: async () => { for (let i = 0; i < 4; i++) await tick(); return p.html(); },
     reload: async r => { if (r !== undefined) p.reply = r; timers.filter(t => t.ms === 60000).forEach(t => t.f()); return p.settle(); },
     clockOnly: () => { timers.filter(t => t.ms !== 60000).forEach(t => t.f()); return p.html(); },
+    back: () => { goTo(p.stack.pop()); on.popstate(); return p.settle(); },
+    address: () => location.search + location.hash,
+    pick: name => { const s = p.find("[data-reading]")[0]; el("app").handlers.change({ target: { value: name, closest: q => q === "[data-reading]" ? s : null } }); return p.settle(); },
     go: h => { location.hash = h ? "#" + encodeURIComponent(h) : ""; if (on.hashchange) on.hashchange(); return p.html(); },
     sim: async m => { const b = { getAttribute: () => m }; el("preview-toolbar").handlers.click({ target: { closest: () => b } }); return p.settle(); }
   });
@@ -162,7 +168,15 @@ async function check(id, says, fn) {
   results.push(!why);
   console.log(`${why ? "FAIL" : "PASS"} ${id}: ${says}${why ? "\n     why: " + why : ""}`);
 }
-// Every amount and count text in the file that must not be seen on a stale page.
+// The banners of a page without a usable reading, and the one over an old reading of the sample.
+const NO_LOAD = /⊘ The reading could not be loaded\. Nothing is shown\./, DAMAGED = /⊘ The reading file is damaged\. Nothing is shown\./, NO_END = /⊘ The reading does not say how long it counts\. Nothing is shown\./;
+const OLD_BANNER = /class="stale-banner sans">Last reading 2026-12-24 12:00 UTC, (\d+ (?:minute|hour|day)s?|less than a minute) ago\. There is no newer reading\.<\/div>/;
+const OLD_FAILED = /class="stale-banner sans">Last reading 2026-12-24 12:00 UTC, (\d+ (?:minute|hour|day)s?|less than a minute) ago\. A newer one could not be loaded\.<\/div>/;
+// Every stamp, card frame and coin frame that has the look of a live state, also the grey one of a live "not read".
+const liveLooks = h => [...h.matchAll(/class="(?:stamp|passport-card|asset-block) [^"]*"/g)].map(m => m[0]).filter(c => !/ [sv]-old\b/.test(c) || /[sv]-(short|unresolved|not_read|in_flight|short_explained|covered)\b/.test(c));
+// A file that says nothing about how long it counts: it cannot be used, whatever the clock says.
+const endless = d => { delete d.valid_until; return d; };
+// Every amount and count text in the file that must not be seen on a page without a usable reading.
 function figures(d) {
   const out = new Set();
   (function walk(v, k) {
@@ -173,39 +187,41 @@ function figures(d) {
   })([d.bridge, d.chains], "");
   return [...out].filter(s => s.length > 1);
 }
+// The words of a file on a page of an old or earlier reading.
+const thatDay = t => t.replace(/\btoday's/g, "that day's").replace(/\btoday\b/g, "then").replace(/\bToday\b/g, "Then");
 const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, "") + " "; return list.filter(s => new RegExp("(^|[^\\d.,])" + s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[^\\d])").test(t)); };
+
+// What of the file "d" is on a page that may show its notice only: cards, stamps, names, alarms, bars, history, figures. "" when nothing is.
+const leftOf = (h, d = SAMPLE) => {
+  const t = text(h), names = d.chains.filter(Boolean).flatMap(c => [c.name, ...(Array.isArray(c.assets) ? c.assets : []).map(a => a && a.name)]).filter(n => typeof n === "string" && new RegExp(`(^|[^\\w])${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\w])`).test(t));
+  const alarms = (d.alarms || []).filter(a => t.includes(a.text) || t.includes(a.plain));
+  return [cards(h) && "cards", stamps(h).length && "stamps", names.length && "names " + names, alarms.length && "alarms", /alarm-box|open alarm|data-chain|data-more|bar-row|leg-item|summary-grid|class="hist|<svg|\$\d/.test(h) && "a part of the page",
+    seen(h, figures(d)).length && "figures " + seen(h, figures(d)), count(h, /class="stale-banner/g) !== 1 && "not one banner"].filter(Boolean).join("; ");
+};
+// The ways a load can bring no file at all. "hang" is stopped by the page's own time limit.
+const NO_FILE = ["down", "404", "cut", "hang"];
+const failTo = async (p, how) => { const h = await p.reload(how); return how === "hang" ? p.waitOver() : h; };
 
 (async () => {
   // Item 1
-  for (const [id, how] of [["1a", "stale"], ["1b", "failed"]]) {
-    await check(id, `${how} data: on every chain page all stamps are NOT READ, no figure from the file is left, traffic, fees, watchers and rewards are dashes`, async want => {
-      const d = file(x => { x.alarms = []; }), figs = figures(d), p = await open({ reply: d });
-      want(figs.length > 80, "too few figures to look for: " + figs.length);
-      if (how === "stale") p.now = NOW + 3600e3; else p.reply = "down";
-      await p.reload();
-      for (const c of d.chains) {
-        const h = p.go(c.key), t = text(h);
-        want(t.includes(c.name) && blocks(h).length === c.assets.length, c.key + ": wrong page or missing assets");
-        want(c.assets.every(a => /NOT READ/.test(block(h, a.name))), c.key + ": an asset is not NOT READ");
-        want(stamps(h).every(s => s === "not_read"), c.key + ": stamps " + stamps(h));
-        want(!/unpriced|cause-box|Read Error/.test(h), c.key + ": cause, price or read error left");
-        want(!seen(h, figs).length, c.key + ": figures left: " + seen(h, figs));
-        want(/Deposits \/ Withdrawals — \/ — Completed Value — Bridge \/ Network Fees — \/ — Watchers —/.test(t), c.key + ": traffic not dashed: " + t.slice(-400));
-        want(/Watchers: — Guards: —/.test(t) && !/width:[1-9][\d.]*%/.test(h), c.key + ": rewards not dashed");
-        want(/class="stale-banner/.test(h), c.key + ": no banner");
-      }
-    });
-  }
-  await check("1c", "stale landing page: nine not-read cards, no figure from the file, not even the number of assets", async want => {
-    const d = file(x => { x.alarms = []; }), p = await open({ reply: d }); p.now = NOW + 3600e3;
-    const h = await p.reload();
-    want(cards(h) === 9 && cardStates(h).every(s => s === "not_read") && stamps(h).every(s => s === "not_read"), "states " + stamps(h));
-    want(!seen(h, figures(d)).length, "left: " + seen(h, figures(d)));
-    want(!/\d+ assets?\b/.test(text(h)), "asset counts left");
+  await check("1a", "a reload that brings a reading that cannot be used, a damaged one or one that cannot be drawn: every chain page is the notice and nothing else, no stamp, no name, no alarm and no figure of it or of the one before", async want => {
+    const d = file(), figs = figures(d), p = await open({ reply: d });
+    want(figs.length > 80, "too few figures to look for: " + figs.length); want(leftOf(p.html()) !== "", "leftOf sees nothing on a whole page");
+    for (const [n, f, banner] of [["no end", endless(clone(d)), NO_END], ["damaged", { raw: "{" }, DAMAGED], ["cannot be drawn", file(x => { x.chains[0].assets.push(null); }), DAMAGED]]) {
+      await p.reload(f); for (const c of d.chains) { const h = p.go(c.key); want(banner.test(h) && !leftOf(h), `${n}, ${c.key}: ${text(h).slice(0, 90)} | ${leftOf(h)}`); }
+      p.go(""); want(liveLooks(await p.reload(file())).length > 0, n + ": no recovery");
+    }
   });
-  await check("1d", "open alarms stay listed when stale or failed, on both views, under a heading that gives the last reading's time", async want => {
-    for (const bad of ["stale", "failed"]) {
-      const p = await open(); if (bad === "stale") p.now = NOW + 3600e3; else p.reply = "404";
+  await check("1b", "a failed reload changes nothing on any chain page while the held reading is current: the same page to the letter, in its live look, without a banner", async want => {
+    for (const how of NO_FILE) { const p = await open(), was = SAMPLE.chains.map(c => p.go(c.key)); await failTo(p, how); want(p.inside.state.failed, how + ": the load did not fail");
+      SAMPLE.chains.forEach((c, i) => { const h = p.go(c.key); want(h === was[i] && liveLooks(h).length > 0 && !/stale-banner/.test(h), `${how}, ${c.key}: ${text(h).slice(0, 90)}`); }); }
+  });
+  await check("1c", "the landing page of a reading that cannot be used is the notice and nothing else, as the first file and after a good one: no card, stamp, chain, alarm, bar or figure, not even the number of assets", async want => {
+    for (const p of [await open({ reply: endless(file()) }), await open()]) { const h = await p.reload(endless(file())); want(NO_END.test(h) && !leftOf(h), leftOf(h)); want(!/\d+ assets?\b/.test(text(h)), "asset counts left"); want(text(h) === "⊘ The reading does not say how long it counts. Nothing is shown. Independent Bridge Monitor This page tries again every 60 seconds.", text(h)); }
+  });
+  await check("1d", "open alarms stay listed when the reading is old, also while reloads fail, on both views, under a heading that gives the last reading's time; a failed load leaves those of a current one as they are; a reading that cannot be used lists none", async want => {
+    for (const bad of ["old", "old, failed"]) {
+      const p = await open(); p.now = NOW + 3600e3; if (bad !== "old") p.reply = "404";
       let t = text(await p.reload());
       want(/2 open alarms from the last reading \( 2026-12-24T12:00:05Z \)/.test(t), bad + ": no heading");
       want(t.includes(SAMPLE.alarms[0].text) && t.includes(SAMPLE.alarms[1].text), bad + ": alarm lost on landing");
@@ -214,38 +230,40 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
       want(!t.includes(SAMPLE.alarms[1].text), bad + ": another chain's alarm shown");
     }
     const p = await open(); want(!/last reading/.test(p.html()), "fresh page says last reading");
+    const t = text(await p.reload("404")); want(/2 open alarms\. Show/.test(t) && !/last reading/.test(t) && SAMPLE.alarms.every(a => t.includes(a.text)), "failed, still current");
+    for (const v of ["", "birch"]) { p.go(v); const h = await p.reload(endless(file())); want(!/alarm/.test(h) && !SAMPLE.alarms.some(a => text(h).includes(a.text) || text(h).includes(a.plain)), "alarms of a reading that cannot be used " + v); }
   });
 
   // Item 2
-  const isError = h => /could not be shown/.test(h) && /stale-banner/.test(h) && !cards(h) && !stamps(h).length;
-  await check("2a", "an error while drawing replaces the page with the could-not-be-shown banner", async want => {
+  const isError = h => /The page could not be drawn\. Nothing is shown\./.test(h) && /stale-banner/.test(h) && !cards(h) && !stamps(h).length;
+  await check("2a", "an error while drawing replaces the page with the could-not-be-drawn banner", async want => {
     const p = await open(); want(/s-covered/.test(p.html()), "no good page first");
     p.box.encodeURIComponent = () => { throw new Error("broken"); }; p.now = NOW + 3600e3;
     want(isError(p.clockOnly()), text(p.html()).slice(0, 80)); want(/^Not read/.test(p.live()) && /^Not read/.test(p.doc.title), "title or status line: " + p.live());
     p.box.encodeURIComponent = encodeURIComponent; p.now = NOW;
     want(cards(await p.reload(file())) === 9, "page does not recover with the next good file");
   });
-  await check("2b", "a file that cannot be drawn is refused, on the landing page and on a chain page: the last good file's alarms and chains stay", async want => {
+  await check("2b", "a file that cannot be drawn is refused, on the landing page and on a chain page: neither it nor the last good one is drawn, also not after a further failure, until a good file comes", async want => {
     for (const [n, f] of [["an empty asset entry", d => d.chains[0].assets.push(null)], ["a key that cannot be an address", d => { d.chains[1].key = "\ud800"; }]]) for (const hash of ["", "#birch"]) {
-      const p = await open({ hash }), h = await p.reload(file(f)), t = text(h);
-      want(/DATA LOAD FAILED/.test(t) && stamps(h).every(s => s === "not_read") && t.includes(SAMPLE.alarms[0].text), `${n} ${hash}: ${t.slice(0, 90)}`);
-      if (!hash) want(/not in the expected form/.test(t) && cards(h) === 9, n + ": cards " + cards(h));
-      want(text(await p.reload("down")).includes(SAMPLE.alarms[0].text), n + ": alarm gone at the next failure");
+      const p = await open({ hash }), h = await p.reload(file(f));
+      want(DAMAGED.test(h) && !leftOf(h), `${n} ${hash}: ${text(h).slice(0, 90)} | ${leftOf(h)}`);
+      const next = await p.reload("down"); want(NO_LOAD.test(next) && !leftOf(next), n + ": after the next failure " + leftOf(next));
       want(/s-short /.test(await p.reload(file())), n + ": no recovery");
-      want(!cards((await open({ reply: file(f) })).html()), n + " as first file");
+      const first = (await open({ reply: file(f) })).html(); want(DAMAGED.test(first) && !leftOf(first), n + " as first file");
     }
   });
-  await check("2c", "an open page goes stale by the clock alone, when reloads fail, hang or never run", async want => {
-    for (const r of [null, "hang"]) {
-      const p = await open(); if (r) { p.reply = r; await p.reload(); }
+  await check("2c", "an open page turns from current to old by the clock alone, when reloads hang or never run: the figures stay, every live look goes; more time alone never blanks it", async want => {
+    const hold = async p => { p.reply = "hang"; await p.reload(); };
+    for (const hash of ["", "#birch", "#alder"]) for (const r of [null, hold]) {
+      const p = await open({ hash }); if (r) await r(p);
       want(p.timers.some(t => t.ms <= 5000), "no separate clock timer");
-      want(/s-covered/.test(p.clockOnly()), "went stale too early");
-      p.now = Date.parse(SAMPLE.valid_until) + 1000;
-      const h = p.clockOnly();
-      want(/DATA IS STALE/.test(h) && cardStates(h).every(s => s === "not_read"), "still fresh after valid_until");
+      p.now = Date.parse(SAMPLE.valid_until); const before = p.clockOnly(); want(!/stale-banner/.test(before) && liveLooks(before).length > 0, hash + " went old too early");
+      for (const [later, ago] of [[1000, "30 minutes"], [90 * 60e3, "2 hours"], [400 * 864e5, "400 days"]]) {
+        p.now = Date.parse(SAMPLE.valid_until) + later; const h = p.clockOnly();
+        want((h.match(OLD_BANNER) || [])[1] === ago && !liveLooks(h).length, `${hash} after ${ago}: ${text(h).slice(0, 90)} ${liveLooks(h)}`);
+        want(seen(h, figures(SAMPLE)).length > (hash ? 5 : 40) && seen(h, figures(SAMPLE).map(thatDay)).join() === seen(before, figures(SAMPLE)).map(thatDay).join(), hash + " figures lost");
+      }
     }
-    const p = await open({ hash: "#birch" }); p.now = Date.parse(SAMPLE.valid_until) + 1000;
-    want(stamps(p.clockOnly()).every(s => s === "not_read"), "chain page still fresh");
   });
   await check("2d", "the clock timer still works after a drawing error", async want => {
     const p = await open(); p.box.encodeURIComponent = () => { throw new Error("broken"); }; p.inside.render(); want(isError(p.html()), "no error page");
@@ -285,7 +303,7 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
   await check("4a", "without ?preview and with no status.json: load-failed banner, no cards, no sample chain, no toolbar", async want => {
     for (const s of ["", "?x=1", "?nopreview", "?preview=0", "?preview=false", "?preview=1", "?a=1&preview", "?PREVIEW"]) for (const r of ["404", "down"]) {
       const p = await open({ search: s, reply: r }), h = p.html();
-      want(/DATA LOAD FAILED/.test(h) && !cards(h) && !stamps(h).length, s + r + ": " + text(h).slice(0, 80));
+      want(NO_LOAD.test(h) && !cards(h) && !stamps(h).length, s + r + ": " + text(h).slice(0, 80));
       want(!NAMES.some(x => h.includes(x)), "sample chain drawn");
       want(p.toolbar().innerHTML === "" && p.toolbar().classes.has("hidden"), "toolbar shown");
       await p.reload(); want(!cards(p.html()), "cards after the second failure");
@@ -304,11 +322,12 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
   await check("4c", "with ?preview, a real status.json is drawn instead, and later failures never bring the sample back", async want => {
     const p = await open({ search: "?preview", reply: file(d => { d.sample = false; d.chains[0].name = "RealOne"; }) });
     want(/RealOne/.test(p.html()) && !/SAMPLE DATA/.test(p.html()), "real file not drawn");
-    const h = await p.reload("down"); want(/RealOne/.test(h) && !/Alder/.test(h) && /DATA LOAD FAILED/.test(h), "sample came back");
+    for (const r of ["down", "404"]) { const h = await p.reload(r); want(/RealOne/.test(h) && !/Alder|SAMPLE DATA/.test(h) && !/stale-banner/.test(h), "sample came back: " + r); }
+    const h = await p.reload({ raw: "{" }); want(DAMAGED.test(h) && !leftOf(h) && !/RealOne/.test(h), "after a damaged file"); const n = await p.reload("404"); want(NO_LOAD.test(n) && !leftOf(n), "sample came back after both");
   });
-  await check("4d", "the preview buttons work: stale, load error and back to normal", async want => {
+  await check("4d", "the preview buttons work: an old reading with its figures and no live look, a load error, and back to normal", async want => {
     const p = await open({ search: "?preview", reply: "404" });
-    want(/DATA IS STALE/.test(await p.sim("stale")), "stale"); want(/DATA LOAD FAILED/.test(await p.sim("fail")), "fail");
+    const h = await p.sim("stale"); want(/Last reading 2026-12-24 12:05 UTC, less than a minute ago\. There is no newer reading\./.test(h) && !liveLooks(h).length && cards(h) === 9 && h.includes("1,840,250.0 ALD"), "stale: " + text(h).slice(0, 90)); const f = await p.sim("fail"); want(NO_LOAD.test(f) && !leftOf(f), "fail");
     want(/s-covered/.test(await p.sim("live")), "live");
   });
   await check("4e", "the built-in sample equals the sample file, value for value and field for field", async want => {
@@ -316,8 +335,8 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
     let n = 0; (function walk(a, b, at) { if (a && typeof a === "object") { want(b && typeof b === "object" && Array.isArray(a) === Array.isArray(b) && (!Array.isArray(a) || a.length === b.length), "shape differs at " + at); want(Object.keys(a).sort().join() === Object.keys(b).sort().join(), "fields differ at " + at); for (const k of Object.keys(a)) walk(a[k], b[k], at + "/" + k); } else { n++; want(a === b, `${at}: ${a} is not ${b}`); } })(own, SAMPLE, "");
     want(n > 800, "only " + n + " values compared");
   });
-  await check("4f", "the only requests are status.json with cache no-store, once at the start and every 60 seconds, and history.json beside it; the page holds no picture and no data: address but its empty icon", async want => {
-    const p = await open(); await p.reload(); const own = p.asked.filter(a => a.url !== "history.json"); want(own.length === 2 && own.every(a => a.url === "status.json" && a.cache === "no-store") && p.asked.length === 4, JSON.stringify(p.asked));
+  await check("4f", "the only requests are status.json with cache no-store, once at the start and every 60 seconds, and history.json and the list of kept readings beside it; the page holds no picture and no data: address but its empty icon", async want => {
+    const p = await open(); await p.reload(); const own = p.asked.filter(a => a.url === "status.json"); want(own.length === 2 && own.every(a => a.cache === "no-store") && p.asked.map(a => a.url).sort().join() === "history.json,history.json,readings/index.json,status.json,status.json", JSON.stringify(p.asked));
     want(p.timers.filter(t => t.ms === 60000).length === 1, "no 60 second timer");
     want(!/<image\b/i.test(HTML) && !/data:[a-z]+\//i.test(HTML), "a picture or a data: address");
     const named = [...HTML.matchAll(/\b(src|srcset|href|action|poster)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi)].map(m => m[2]).filter(v => !["\"data:,\"", "\"#\"", "\"${esc(chainAddress(c.key))}\"", "\"${esc(url)}\""].includes(v));
@@ -345,12 +364,12 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
     want(/<h1[^>]*>Alder/.test(p.go(key)), "chain does not open");
   });
   await check("6b", "markup in every text of the file at once never becomes a tag, an attribute or a style", async want => {
-    const evil = `"><img src=x onerror='alert(1)'>;color:red`, keep = new Set(["key", "chain", "verdict", "status", "valid_until"]);
+    const evil = `"><img src=x onerror='alert(1)'>;color:red`, keep = new Set(["key", "chain", "verdict", "status", "read_to", "valid_until"]);
     const d = clone(SAMPLE); (function walk(o) { for (const k of Object.keys(o)) { if (o[k] && typeof o[k] === "object") walk(o[k]); else if (typeof o[k] === "string" && !keep.has(k)) o[k] = evil; } })(d);
     d.chains.forEach(c => { c.order = evil; }); d.chains[1].verdict = evil; d.chains[0].assets[0].status = evil;
-    const p = await open({ reply: d }), okAttr = new Set(["class", "style", "title", "href", "data-chain", "data-home", "data-alarm-link", "data-alarm-list", "data-more", "data-summary", "data-label", "colspan"]);
+    const p = await open({ reply: d }), okAttr = new Set(["class", "style", "title", "href", "data-chain", "data-home", "data-alarm-link", "data-alarm-list", "data-more", "data-summary", "data-label", "data-coins", "colspan"]);
     for (const v of ["", ...SAMPLE.chains.map(c => c.key)]) {
-      const h = p.go(v); want(!isError(h) && h.includes("&lt;img"), "view not drawn: " + v); want(!/<img|onerror='/.test(h), "tag got in: " + v);
+      const h = p.go(v); want(!isError(h) && !/stale-banner sans">⊘ (?!The file disagrees)/.test(h) && stamps(h).length > 0 && h.includes("&lt;img"), "view not drawn: " + v); want(!/<img|onerror='/.test(h), "tag got in: " + v);
       for (const [, attrs] of h.matchAll(/<\w+((?:\s+[\w-]+="[^"]*")*)\s*\/?>/g)) for (const m of attrs.matchAll(/([\w-]+)="([^"]*)"/g)) {
         want(okAttr.has(m[1]), "attribute " + m[1]); if (m[1] === "style") want(!/red|img/.test(m[2]), "style " + m[2]);
       }
@@ -413,28 +432,32 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
   });
 
   // The states, the amounts and the loading of the file
-  await check("S1", "valid JSON of the wrong shape, and broken JSON, count as a failed load: last good chains not read, or no cards", async want => {
+  await check("S1", "valid JSON of the wrong shape, and broken JSON, are a damaged file: the notice and nothing else, as first file, after a good one and in the preview", async want => {
     const bad = { "no chains": file(d => { delete d.chains; }), "chains not a list": file(d => { d.chains = {}; }), "empty chains": file(d => { d.chains = []; }), "no bridge": file(d => { delete d.bridge; }), "schema 2": file(d => { d.schema = 2; }), "no schema": file(d => { delete d.schema; }), "a chain is null": file(d => { d.chains[3] = null; }), "same key twice": file(d => { d.chains[1].key = "alder"; }), "null": { raw: "null" }, "list": { raw: "[]" }, "text": { raw: '"x"' }, "broken": { raw: '{"schema":1,' } };
     for (const k of Object.keys(bad)) {
       const p = await open(); let h = await p.reload(bad[k]);
-      want(/DATA LOAD FAILED/.test(h) && /not in the expected form/.test(h) && cards(h) === 9 && cardStates(h).every(s => s === "not_read"), k + " after a good file: " + text(h).slice(0, 80));
-      h = (await open({ reply: bad[k] })).html(); want(/DATA LOAD FAILED/.test(h) && !cards(h), k + " as first file");
-      h = (await open({ search: "?preview", reply: bad[k] })).html(); want(/DATA LOAD FAILED/.test(h) && !cards(h), k + " in preview drew something");
+      want(DAMAGED.test(h) && !leftOf(h), k + " after a good file: " + text(h).slice(0, 80) + leftOf(h));
+      h = (await open({ reply: bad[k] })).html(); want(DAMAGED.test(h) && !leftOf(h), k + " as first file");
+      h = (await open({ search: "?preview", reply: bad[k] })).html(); want(DAMAGED.test(h) && !leftOf(h), k + " in preview drew something");
     }
   });
-  await check("S2", "a failed reload keeps the real chains in the not-read look, never the sample, and recovers", async want => {
-    const real = file(d => { d.sample = false; d.chains.forEach((c, i) => { c.key = REAL_KEYS[i]; c.name = "Real " + i; }); }), p = await open({ reply: real });
-    for (const r of ["down", "404"]) { const h = await p.reload(r); want(cards(h) === 9 && cardStates(h).every(s => s === "not_read") && /Real 0/.test(h) && !/Alder|SAMPLE DATA/.test(h) && /DATA LOAD FAILED/.test(h), r); }
-    want(/s-covered/.test(await p.reload(real)), "no recovery");
+  await check("S2", "a failed reload keeps the real chains as they are drawn, never the sample; after a damaged file nothing is drawn, and a good one recovers", async want => {
+    const real = file(d => { d.sample = false; d.chains.forEach((c, i) => { c.key = REAL_KEYS[i]; c.name = "Real " + i; }); }), p = await open({ reply: real }), was = p.html();
+    for (const r of NO_FILE) { const h = await failTo(p, r); want(h === was && cards(h) === 9 && /Real 0/.test(h) && !/Alder|SAMPLE DATA/.test(h), r); }
+    const h = await p.reload({ raw: "{" }); want(DAMAGED.test(h) && !leftOf(h, real), "damaged: " + leftOf(h, real));
+    want(await p.reload(real) === was, "no recovery");
   });
-  await check("S3", "valid_until past, missing, null, not a time or without a time zone is stale", async want => {
-    for (const v of ["2026-12-24T12:04:59Z", undefined, null, "", "soon", 9999999999999, "2027", "2027-01-01T00:00:00"]) { const h = (await open({ reply: file(d => { d.valid_until = v; }) })).html(); want(/DATA IS STALE/.test(h) && cardStates(h).every(s => s === "not_read") && stamps(h).every(s => s === "not_read"), String(v)); }
-    for (const v of ["2026-12-24T12:05:01Z", "2026-12-24T12:05:01.5+00:00"]) want(!/stale-banner/.test((await open({ reply: file(d => { d.valid_until = v; }) })).html()), "fresh time refused " + v);
-    for (const v of ["2026-12-24T12:05:01Z", "2026-12-24T12:05:00Z"]) { const p = await open({ reply: file(d => { d.valid_until = v; }) }); p.now = Date.parse(v) + 500; want(/DATA IS STALE/.test(p.clockOnly()), "half a second past " + v); }
+  await check("S3", "only a reading whose times are sound can be old: valid_until past draws it as old; missing, null, not a time, without a time zone, over 24 hours after the reading or before it, or a reading ahead of the clock, draws nothing of it, now and at any later time", async want => {
+    const figs = figures(SAMPLE), blank = (h, words, n) => { want(h.includes(`⊘ ${words} Nothing is shown.</div>`) && count(h, /stale-banner/g) === 1, n + ": banner " + text(h).slice(0, 110)); want(!leftOf(h), n + ": left " + leftOf(h)); };
     const timed = (r, v) => file(d => { d.read_to = r; d.valid_until = v; });
-    for (const [n, r, v] of [["read_to missing", undefined, "2026-12-24T12:30:05Z"], ["read_to null", null, "2026-12-24T12:30:05Z"], ["read_to without a zone", "2026-12-24T12:00:05", "2026-12-24T12:30:05Z"], ["read_to over 5 minutes ahead", "2026-12-24T12:10:01Z", "2026-12-24T12:30:05Z"], ["read two hours ahead", "2026-12-24T14:00:00Z", "2026-12-24T14:30:00Z"], ["valid over 24 hours", "2026-12-24T12:00:00Z", "2026-12-25T12:00:01Z"], ["valid until 2099", "2026-12-20T00:00:00Z", "2099-01-01T00:00:00Z"]]) {
-      const h = (await open({ reply: timed(r, v) })).html(); want(/DATA IS STALE/.test(h) && stamps(h).every(s => s === "not_read"), n);
-    }
+    { const h = (await open({ reply: timed("2026-12-24T12:00:05Z", "2026-12-24T12:04:59Z") })).html(); want((h.match(OLD_BANNER) || [])[1] === "4 minutes" && !liveLooks(h).length && seen(h, figs).length > 40, "past"); }
+    for (const v of [undefined, null, "", "soon", 9999999999999, "2027", "2027-01-01T00:00:00"]) for (const later of [0, 40 * 864e5]) { const p = await open({ reply: file(d => { d.valid_until = v; }) }); p.now += later; p.clockOnly(); blank(await p.reload(), "The reading does not say how long it counts.", `${v} after ${later}`); }
+    for (const v of ["2026-12-24T12:05:01Z", "2026-12-24T12:05:01.5+00:00"]) want(!/stale-banner/.test((await open({ reply: file(d => { d.valid_until = v; }) })).html()), "fresh time refused " + v);
+    for (const v of ["2026-12-24T12:05:01Z", "2026-12-24T12:05:00Z"]) { const p = await open({ reply: file(d => { d.valid_until = v; }) }); p.now = Date.parse(v) + 500; want(OLD_BANNER.test(p.clockOnly()) && !liveLooks(p.html()).length, "half a second past " + v); }
+    const MISSING = "The time of the reading is missing.", UNREAD = "The last run could not read the chains.", AHEAD = "The time of the reading is ahead of this device's clock.".replace("'", "&#39;"), LONG = "The reading says that it counts for more than 24 hours.", BACKWARDS = "The reading says that it ended before it was made.";
+    for (const [n, r, v, words] of [["read_to missing", undefined, "2026-12-24T12:30:05Z", UNREAD], ["read_to null", null, "2026-12-24T12:30:05Z", UNREAD], ["a run that read nothing", null, null, UNREAD], ["read_to not a time", "soon", "2026-12-24T12:30:05Z", MISSING], ["read_to without a zone", "2026-12-24T12:00:05", "2026-12-24T12:30:05Z", MISSING], ["read_to missing, over", undefined, "2026-12-24T12:01:00Z", UNREAD], ["read_to over 5 minutes ahead", "2026-12-24T12:10:01Z", "2026-12-24T12:30:05Z", AHEAD], ["read two hours ahead", "2026-12-24T14:00:00Z", "2026-12-24T14:30:00Z", AHEAD], ["valid over 24 hours", "2026-12-24T12:00:00Z", "2026-12-25T12:00:01Z", LONG], ["valid until 2099", "2026-12-20T00:00:00Z", "2099-01-01T00:00:00Z", LONG], ["valid over 24 hours, over", "2026-12-20T00:00:00Z", "2026-12-24T00:00:00Z", LONG], ["ended before it was made", "2026-12-24T12:00:00Z", "2026-12-24T11:00:00Z", BACKWARDS]])
+      { blank((await open({ reply: timed(r, v) })).html(), words, n); const p = await open({ hash: "#birch" }); blank(await p.reload(timed(r, v)), words, n + ", over a good one"); }
+    for (const g of [undefined, null, "", "soon", 5, "2026-12-24T12:00:30", "2026-12-24T22:00:00Z"]) blank((await open({ reply: file(d => { d.read_to = null; d.generated = g; }) })).html(), MISSING, "no read_to, generated " + g);
     want(!/stale-banner/.test((await open({ reply: timed("2026-12-24T12:10:00Z", "2026-12-24T12:30:00Z") })).html()), "5 minutes ahead refused");
     want(!/stale-banner/.test((await open({ reply: timed("2026-12-24T12:00:00Z", "2026-12-25T12:00:00Z") })).html()), "24 hours refused");
   });
@@ -446,10 +469,10 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
       const a = p.go("alder"); want(/NOT READ/.test(block(a, "ALD")) && !/\d,\d/.test(block(a, "ALD")) && !/All 4 assets are balanced/.test(a), w + " asset"); want(/^v-not_read/.test(block(p.go("birch"), "Pebble")), w + " Pebble");
     }
   });
-  await check("S5", "the six states each draw with their own symbol and words; the two balanced ones share one calm look and the other four have their own border style, in light and dark", async want => {
+  await check("S5", "the six states each draw with their own symbol and words; the two balanced ones share one calm look and the other four have their own border style, as has a reading that is not current, in light and dark", async want => {
     const p = await open(), h = p.html(), say = { Birch: "short ▲ SHORT", Elm: "unresolved ◆ UNRESOLVED", Juniper: "not_read ⊘ NOT READ", Dogwood: "short_explained ≈ BALANCED, TX FEES", Cedar: "in_flight ◩ IN FLIGHT", Alder: "covered ≈ BALANCED, TX FEES", Fir: "covered ● BALANCED" };
     for (const n of Object.keys(say)) { const [v, ...w] = say[n].split(" "); want(card(h, n).startsWith("v-" + v + '"') && card(h, n).includes(`<span>${w.join(" ")}</span>`), n); }
-    const borders = [...CSS.matchAll(/\.v-(\w+) \{ border: ([^;]+);/g)].map(m => m[2]); want(borders.length === 5 && new Set(borders).size === 5, "borders " + borders);
+    const borders = [...CSS.matchAll(/\.v-(\w+) \{ border: ([^;]+);/g)].map(m => m[2]); want(borders.length === 6 && new Set(borders).size === 6 && /\n  \.v-old \{ border: 1\.5px dashed var\(--c-not-read\)/.test(CSS), "borders " + borders);
     want(CSS.includes(".v-short_explained, .v-covered { border: 1.5px solid var(--rule); background: var(--paper); }") && CSS.includes(".stamp.s-short_explained, .stamp.s-covered { color: var(--c-covered); background: var(--bg-covered); }") && CSS.includes(".hist .s-fill-short_explained, .hist .s-fill-covered { fill: var(--c-covered); background: var(--c-covered); }") && count(CSS, /short_explained/g) === 3 && !/var\(--(c|bg)-short-exp\)/.test(CSS), "the two balanced states do not share one look");
     want(count(CSS, /--c-(short|unresolved|not-read|short-exp|in-flight|covered):/g) === 12, "a state colour is missing in light or dark");
     want(cardStates(h).join() === SAMPLE.chains.map(c => c.verdict).join(), "a card's state differs from the file");
@@ -505,9 +528,10 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
       want(/^(<path( fill-rule="evenodd")? d="[MmLlHhVvCcSsAaZz\d\s.,-]+"\/>|<circle cx="[\d.]+" cy="[\d.]+" r="[\d.]+"\/>)+$/.test(mark), k + " holds something other than plain shapes"); }
     want(size < 20000, "size " + size);
   });
-  await check("S11d", "on stale data the real chains keep their logos and colours, with no figure beside them", async want => {
-    const d = realChains(), p = await open({ reply: d }); p.now = NOW + 90 * 864e5; const h = p.clockOnly(); want(/stale-banner/.test(h) && cards(h) === 9, "not stale");
-    for (const k of REAL_KEYS) { const [style, mark] = medallion(card(h, "N-" + k)); want(style.startsWith("background:" + CHAIN_COLOURS[k]) && mark.startsWith("<svg "), k); } want(!seen(h, figures(d)).length, "figures " + seen(h, figures(d)));
+  await check("S11d", "the real chains keep their logos and colours on an old reading; on one that cannot be used no chain is drawn, by name or logo", async want => {
+    const d = realChains(), p = await open({ reply: d }); p.now = NOW + 3600e3; const h = p.clockOnly(); want(OLD_BANNER.test(h) && cards(h) === 9, "drawn");
+    for (const k of REAL_KEYS) { const [style, mark] = medallion(card(h, "N-" + k)); want(style.startsWith("background:" + CHAIN_COLOURS[k]) && mark.startsWith("<svg "), k); }
+    const n = await p.reload(endless(clone(d))); want(NO_END.test(n) && !leftOf(n, d) && !/<svg|medallion|N-/.test(n), "left: " + leftOf(n, d));
   });
   await check("S11e", "the logos fill their discs, which keep a border in the page's own ink, so a disc shows on light and dark; the discs keep their colours in high contrast mode; a print keeps the colour behind logos, bars and legend; no other rule names a disc or a drawing", async want => {
     want(/\.medallion \{[^}]*border: 1\.5px solid var\(--ink\)/.test(CSS) && /\.leg-swatch \{[^}]*border: 1px solid var\(--ink\)/.test(CSS) && /\.bar-row \{[^}]*border: 1\.5px solid var\(--rule\)/.test(CSS), "border");
@@ -569,16 +593,20 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
     for (const v of [null, undefined, "1", 1.5, -1, 0, 2]) want(headline((await open({ reply: file(d => { d.bridge.chains_short = v; }) })).html()) === "9 chains: counts not read", "chains_short " + v);
     want(headline((await open({ reply: file(d => { d.bridge.chains_total = null; }) })).html()) === "— chains: counts not read", "no total");
   });
-  await check("C3", "an older file never replaces a newer one: the held file stays, marked failed, until a newer one or a page reload", async want => {
-    const old = calm(d => { d.read_to = "2026-12-24T11:40:00Z"; d.generated = "2026-12-24T11:40:10Z"; d.valid_until = "2026-12-24T12:10:00Z"; });
+  await check("C3", "an older file never replaces a newer one and is never drawn: it counts as a failed load, so a current held reading stays the same to the letter and an old one stays old, with the word that a newer one could not be loaded; a newer file or a page reload is taken", async want => {
+    const old = calm(d => { d.read_to = "2026-12-24T11:40:00Z"; d.generated = "2026-12-24T11:40:10Z"; d.valid_until = "2026-12-24T12:10:00Z"; d.chains[0].name = "Offered"; d.chains[0].custody_coin = { name: "ALD", text: "777,777.123456", short: "777,777.1" }; });
+    const ofOld = h => /777,777|Offered|11:40/.test(h), views = ["", ...SAMPLE.chains.map(c => c.key)];
     for (const [n, held, offered] of [["by generated", file(), old], ["by read_to", file(d => { delete d.generated; }), old], ["by read_to, generated bad", file(), { ...old, generated: "soon" }]]) {
-      const p = await open({ reply: held }), h = await p.reload(offered), t = text(h);
-      want(/DATA LOAD FAILED/.test(t) && /offered is older than the last one read/.test(t) && cardStates(h).every(s => s === "not_read") && t.includes(SAMPLE.alarms[0].text) && t.includes("2026-12-24T12:00:05Z"), n + ": " + t.slice(0, 120));
-      want(top(await p.reload(held)) === "short", n + ": the held file is refused when offered again");
+      const p = await open({ reply: held }), was = views.map(v => p.go(v)); p.go(""); const drawn = p.draws; await p.reload(offered); await p.reload(offered); want(p.inside.state.failed && p.draws === drawn, n + ": drawn again");
+      views.forEach((v, i) => { const h = p.go(v); want(h === was[i] && liveLooks(h).length > 0 && !/stale-banner/.test(h) && !ofOld(h), `${n} ${v}: ${text(h).slice(0, 120)}`); });
+      p.now = Date.parse(SAMPLE.valid_until) + 1;
+      for (const again of [false, true]) { p.go(""); p.clockOnly(); if (again) await p.reload(offered); for (const v of views) { const h = p.go(v); want(OLD_FAILED.test(h) && count(h, /stale-banner/g) === 1 && !liveLooks(h).length && stamps(h).length > 0 && !ofOld(h), `${n}, old ${v}: ${text(h).slice(0, 120)}`); } }
+      p.go(""); want(OLD_BANNER.test(await p.reload(held)), n + ": the held file is refused when offered again"); want(OLD_FAILED.test(await p.reload(offered)), n + ": over an old one"); p.now = NOW;
       want(top(await p.reload(calm(d => { d.generated = "2026-12-24T12:01:00Z"; d.read_to = "2026-12-24T12:00:50Z"; }))) === "covered", n + ": a newer file is refused");
     }
+    { const p = await open(); await p.reload({ raw: "{" }); const h = await p.reload(old); want(!leftOf(h) && !leftOf(h, old), "an older file after a damaged one brings something back: " + leftOf(h)); }
     want(top((await open({ reply: old })).html()) === "covered", "a page reload does not take the older file");
-    const p = await open({ search: "?preview", reply: "404" }); want(!/LOAD FAILED/.test(await p.reload(file())), "the built-in sample counts as a newer file");
+    const p = await open({ search: "?preview", reply: "404" }); want(!/stale-banner/.test(await p.reload(file())), "the built-in sample counts as a newer file");
   });
 
   // Alarms, contrast, limits, focus and the status line
@@ -595,7 +623,7 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
   await check("C6", "every stamp and the banner reach a contrast of 4.5 in light and dark", async want => {
     const vars = t => Object.fromEntries([...t.matchAll(/--([\w-]+):\s*(#\w{6})/g)].map(m => [m[1], m[2]])), at = CSS.indexOf("@media (prefers-color-scheme: dark)"), light = vars(CSS.slice(0, at)), dark = { ...light, ...vars(CSS.slice(at)) };
     const lum = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4).reduce((x, c, i) => x + c * [.2126, .7152, .0722][i], 0);
-    const rules = [...CSS.matchAll(/(\.stamp\.s-\w+|\.stale-banner) \{([^}]*)\}/g)].filter(m => !/#000/.test(m[2])); want(rules.length === 6, "rules " + rules.length);
+    const rules = [...CSS.matchAll(/(\.stamp\.s-\w+|\.stale-banner) \{([^}]*)\}/g)].filter(m => !/#000/.test(m[2])); want(rules.length === 7, "rules " + rules.length);
     for (const [mode, v] of [["light", light], ["dark", dark]]) for (const [, name, rule] of rules) {
       const pick = re => v[(rule.match(re) || [])[1]], fg = pick(/(?:^|[\s;])color: var\(--([\w-]+)\)/), bg = pick(/background: var\(--([\w-]+)\)/); want(fg && bg, name + ": colours not found");
       const [a, z] = [lum(fg), lum(bg)].sort((x, y) => y - x), ratio = (a + .05) / (z + .05); want(ratio >= 4.5, `${name} ${mode} ${ratio.toFixed(2)}`);
@@ -626,7 +654,8 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
     const drawn = p.draws; want(p.click(p.find("[data-alarm-link]")[0]) && p.draws === drawn, "the link leaves the page"); const list = p.find("[data-alarm-list]")[0]; want(list.scrolled && p.doc.activeElement === list, "does not lead to the list");
     want(!p.click(p.find("[data-chain]")[0]), "a card's own link is stopped");
     want(under((await open({ reply: file(d => { delete d.alarms; }) })).html()) === "alarms not read", "list missing"); want(under((await open({ reply: calm() })).html()) === "0 open alarms", "none open");
-    want(under(await p.reload("down")) === "2 open alarms at the last reading", "failed"); const q = await open({ reply: calm() }); want(under(await q.reload("down")) === "alarms not read", "failed with an empty list");
+    want(under(await p.reload("down")) === "2 open alarms", "failed, still current"); p.now = NOW + 3600e3; want(under(p.clockOnly()) === "2 open alarms at the last reading", "failed and old"); const q = await open({ reply: calm() }); want(under(await q.reload("down")) === "0 open alarms", "failed with an empty list");
+    want(!/alarm/.test(await p.reload(endless(file()))), "a number of alarms from a reading that cannot be used");
   });
   await check("C11", "long unbroken text can break, and grid items can shrink", async want => { want(/\.sheet \{[^}]*overflow-wrap: anywhere/.test(CSS) && /\.grid > \*, \.summary-grid > \* \{ min-width: 0; \}/.test(CSS), "rule missing"); });
   await check("C12", "a chain whose key is landing opens like any other", async want => {
@@ -636,7 +665,8 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
     want(/<div id="live-state"[^>]*role="status"><\/div>\s*<div id="app">/.test(HTML), "no status line"); want(!/display:\s*none|visibility:\s*hidden/.test((CSS.match(/\.live-state \{([^}]*)\}/) || [])[1] || "display: none"), "hidden from screen readers");
     const p = await open(); let writes = 0, now = p.live(); Object.defineProperty(p.box.document.getElementById("live-state"), "textContent", { get: () => now, set: v => { now = v; writes++; } });
     want(p.live() === "Bridge short" && /^Bridge short \|/.test(p.doc.title), "short: " + p.doc.title); await p.reload(); await p.reload(); want(writes === 0, "written again with no change");
-    await p.reload("down"); want(/^Load failed/.test(p.live()) && /^Load failed/.test(p.doc.title), "failed"); await p.reload(file()); p.now += 3600e3; p.clockOnly(); want(/stale/.test(p.live()) && /stale/.test(p.doc.title) && writes === 3, "stale, writes " + writes);
+    await p.reload("down"); want(p.live() === "Bridge short" && writes === 0, "a failed load over a current reading: " + p.live()); const f = await open({ reply: "down" }); want(/^Load failed/.test(f.live()) && /^Load failed/.test(f.doc.title), "first load failed");
+    await p.reload(endless(file())); want(p.live() === "Not read, the reading cannot be used" && p.doc.title.startsWith(p.live() + " |"), "cannot be used: " + p.live()); await p.reload(file()); p.now += 3600e3; p.clockOnly(); const old = "Old reading of 2026-12-24 12:00 UTC: bridge short"; want(p.live() === old && p.doc.title.startsWith(old + " |") && writes === 3, "old, writes " + writes + ": " + p.live()); p.now += 5 * 864e5; p.clockOnly(); want(writes === 3, "said again as it ages");
   });
   await check("C14", "focus goes to the heading of a chain page, to the card just left on the way back, and stays put when the page is redrawn", async want => {
     const p = await open(), at = () => p.doc.activeElement; p.go("cedar"); want(at() && at().tagName === "H1" && p.find("h1")[0] === at(), "opening"); await p.reload(); want(p.find("h1")[0] === at(), "heading lost on redraw");
@@ -646,17 +676,18 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
   });
 
   // Loading, the clock, and what must not be hidden
-  await check("L1", "a load that hangs is stopped after 30 seconds and counts as failed; an answer that breaks off is a failed load, not a bad file", async want => {
-    const p = await open(); p.reply = "hang"; await p.reload(); want([...p.waits.values()].filter(Boolean).map(w => w.ms).join() === "30000", "wait " + JSON.stringify([...p.waits.values()]));
-    want(/DATA LOAD FAILED/.test(await p.waitOver()), "still waiting"); const h = await (await open()).reload("cut"); want(/status\.json could not be loaded/.test(h) && !/expected form/.test(h), "broke off");
+  await check("L1", "a load that hangs is stopped after 30 seconds and counts as failed; an answer that breaks off is a failed load, not a bad file; as the first load both give the notice, over a sound reading neither changes the page", async want => {
+    const p = await open(), was = p.html(); p.reply = "hang"; await p.reload(); want([...p.waits.values()].filter(Boolean).map(w => w.ms).join() === "30000", "wait " + JSON.stringify([...p.waits.values()])); want(p.html() === was && !p.inside.state.failed, "changed while it hangs");
+    want(await p.waitOver() === was && p.inside.state.failed, "still waiting, or the page changed"); const q = await open(); want(await q.reload("cut") === was && q.inside.state.failed, "broke off");
+    const f = await open({ reply: "hang" }); want(/LOADING/.test(f.html()), "not loading"); for (const h of [await f.waitOver(), (await open({ reply: "cut" })).html()]) want(NO_LOAD.test(h) && !/damaged/.test(h) && !leftOf(h), "first load: " + text(h).slice(0, 90));
   });
   await check("L2", "the clock runs every second and when the page is shown again, and does not redraw a failed page that has not changed", async want => {
-    const p = await open(); want(p.timers.filter(t => t.ms === 1000).length === 1, "clock timer"); p.now = Date.parse(SAMPLE.valid_until) + 1; want(/DATA IS STALE/.test(p.event("visibilitychange")), "not checked when shown again");
-    const q = await open(); await q.reload("down"); const n = q.draws; q.clockOnly(); want(q.draws === n, "redrawn");
+    const p = await open(); want(p.timers.filter(t => t.ms === 1000).length === 1, "clock timer"); p.now = Date.parse(SAMPLE.valid_until) + 1; want(OLD_BANNER.test(p.event("visibilitychange")), "not checked when shown again");
+    for (const reply of [file(), "down", endless(file())]) { const q = await open({ reply }); await q.reload("down"); const n = q.draws; q.clockOnly(); want(q.draws === n, "redrawn"); }
   });
   await check("L3", "no rule or style hides the banner, the alarm box, a stamp or the bridge's stamp", async want => {
     for (const [, sel, rule] of CSS.replace(/\/\*[^]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/stale-banner|alarm-box|stamp|top-verdict|top-notes|verdict-box|passport-card|\.sheet|\.grid|#app/.test(sel)) want(!/display:\s*none|visibility:\s*(hidden|collapse)|opacity:|font-size:\s*0|(^|[\s;])(max-)?(height|width):\s*0|clip|text-indent|position:/.test(rule), sel.trim());
-    const p = await open(); for (const h of [p.html(), p.go("birch"), await p.reload("down")]) want(!/style="[^"]*(display:\s*none|visibility|opacity)/.test(h) && !/class="[^"]*\b(hidden|live-state)\b/.test(h), "hidden in the page");
+    const p = await open(); for (const h of [p.html(), p.go("birch"), await p.reload("down"), await p.reload(endless(file()))]) want(!/style="[^"]*(display:\s*none|visibility|opacity)/.test(h) && !/class="[^"]*\b(hidden|live-state)\b/.test(h), "hidden in the page");
   });
   await check("L4", "landing page: stamp from the bridge, each card's line, in-flight count, reading time, alarm times and totals, each in its place", async want => {
     const h = (await open()).html(), t = text(h); want(top((await open({ reply: calm(d => { d.bridge.verdict = "unresolved"; }) })).html()) === "unresolved", "bridge stamp");
@@ -674,7 +705,7 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
         if (b && a.price) want(b.includes(`(${a.price.short})`), a.key + " price"); if (b && a.circulating) for (const x of a.circulating.by_chain) want(b.includes(`: ${x.amount.short.replace("<", "&lt;")} (${x.percent === "0.00" ? "less than 0.01" : x.percent}%)`), a.key + " destination"); if (row) want(row.endsWith(a.custody_value ? a.custody_value.text : "—"), a.key + " value " + row); }
     }
     for (const pend of [null, undefined, {}, { count: null }]) { const b = text(block((await open({ hash: "#birch", reply: file(d => { d.chains[1].assets[1].pending = pend; }) })).html(), "Pebble")); want(/In flight Not read/.test(b) && /less in flight/.test(b), "in flight missing: " + b); }
-    const h = await p.reload("down"); want(/Chain status cannot be verified/.test(h), "banner words");
+    const h = await p.reload(endless(file())); want(NO_END.test(h) && !leftOf(h), "without a usable reading: " + leftOf(h));
   });
   await check("L6", "an ampersand in the file stays an ampersand, and cannot write a character by its code", async want => { const { esc } = (await open()).inside; want(esc("a & &lt;b&gt;") === "a &amp; &amp;lt;b&amp;gt;", esc("a & &lt;b&gt;")); });
 
@@ -691,14 +722,15 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
   const cell = (row, name) => (row.match(new RegExp(`<td data-label="${name}">([^]*?)</td>`)) || ["", "MISSING"])[1];
   const links = h => [...h.matchAll(/<a href="(https?:[^"]*)"([^>]*)>([^<]*)<\/a>/g)].map(m => ({ url: m[1], attrs: m[2], words: m[3] }));
   const isOpen = (h, id) => { const m = h.match(new RegExp(`<details data-more="${id}"( open="open")?>`)); return m ? !!m[1] : null; };
+  const tokens = h => { const at = h.indexOf('<details class="tokens"'); return at < 0 ? "" : h.slice(at, h.indexOf("</details>", at) + 10); };
   const turn = (p, id, open) => p.app.handlers.toggle({ target: { getAttribute: () => id, open } });
 
-  await check("T1", "the open alarms are one line with a closed toggle, on the landing page and on a chain page, fresh and stale", async want => {
+  await check("T1", "the open alarms are one line with a closed toggle, on the landing page and on a chain page, fresh and old", async want => {
     const p = await open(), line = h => text((alarmBox(h).match(/<summary[^>]*>([^]*?)<\/summary>/) || ["", ""])[1]);
     want(isOpen(p.html(), "alarms") === false && line(p.html()) === "2 open alarms. Show the table Hide the table", "landing: " + line(p.html())); want(count(p.html(), /<details[^>]* open=/g) === 0, "something is open");
     want(isOpen(p.go("birch"), "alarms of birch") === false && line(p.html()) === "1 open alarm for Birch. Show the table Hide the table", "chain page: " + line(p.html())); want(alarmBox(p.go("alder")) === "", "a chain without alarms");
     want(/details\[open\] > summary > \.when-shut, details:not\(\[open\]\) > summary > \.when-open \{ display: none; \}/.test(CSS), "both hints show at once");
-    p.now = NOW + 3600e3; for (const [v, id] of [["", "alarms"], ["birch", "alarms of birch"]]) want(isOpen(p.go(v), id) === false && rowsOf(p.html()).length > 0, "stale: " + id);
+    p.now = NOW + 3600e3; for (const [v, id] of [["", "alarms"], ["birch", "alarms of birch"]]) want(isOpen(p.go(v), id) === false && rowsOf(p.html()).length > 0 && OLD_BANNER.test(p.html()), "old: " + id);
   });
   await check("T2", "what the reader opened stays open over reloads, a new file and a failed load, each on its own; closing it stays too", async want => {
     const p = await open(), row = p.find("[data-more]").map(e => e.getAttribute("data-more")).filter(k => /^alarm /.test(k)); want(row.length === 2 && new Set(row).size === 2, "row toggles " + row); // the first of the two has a transaction, so a new text does not close it
@@ -755,12 +787,13 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
     want(cards(p.html()) === 9 && r.length === 2 && r.every(x => ["In plain words", "Transfer", "Transactions", "Reviewed"].every(k => cell(x, k) === "—")), "cells"); r.forEach((x, i) => want(x.includes(`<bdi>${old.alarms[i].text}</bdi>`), "full text"));
     for (const x of [5, "x", true, [], [null, 5, "x"], {}]) { const h = (await open({ reply: only(alarm({ plain: x === "x" ? null : x, event: null, route: x, txs: x, reviewed: x })) })).html(); want(cards(h) === 9 && cell(rowsOf(h)[0], "Transactions") === "—" && cell(rowsOf(h)[0], "Reviewed") === "—" && !BAD_WORD.test(text(h)), JSON.stringify(x)); }
   });
-  await check("T9", "custody on a card and on a chain page: the coin, the other assets and today's value; without the coin the number of assets; stale, a dash", async want => {
+  await check("T9", "custody on a card and on a chain page: the coin, the other assets and today's value; without the coin the number of assets; the same on an old reading, at the prices of its day, also after a failed load; without a usable reading, no line", async want => {
     const p = await open({ reply: file(d => { delete d.chains[1].custody_coin; d.chains[2].custody_coin = null; d.chains[4].custody_value = null; d.chains[6].custody_coin = { name: "HAW", text: null }; }) }), h = p.html();
     const say = { Alder: ["1,840,250.0 ALD and 2 other assets", "orth at least $2,099,800.74 at today's prices (2 unpriced)"], Birch: ["5 assets", "orth at least $24,932.60 at today's prices (3 unpriced)"], Cedar: ["1 asset", "orth $308,800.00 at today's prices"], Dogwood: ["3,998,200.0 DGW and 1 other asset", "orth at least $539,757.00 at today's prices (1 unpriced)"], Elm: ["95,000.0 ELM", "alue not known"], Hawthorn: ["1 asset", "orth $48,000.00 at today's prices"], "Black Walnut": ["3.1000 BWN", "orth $388.00 at today's prices"] };
     for (const [n, [held, worth]] of Object.entries(say)) { const big = worth[0] === "o" ? "W" : "V", key = SAMPLE.chains.find(c => c.name === n).key, t = text(card(h, n)); want(t.includes(`Custody: ${held} ${big}${worth}`), n + ": " + t); const c = text(p.go(key)); want(c.includes(`Custody: ${held} , ${big.toLowerCase()}${worth}`) || c.includes(`Custody: ${held}, ${big.toLowerCase()}${worth}`), n + " page: " + (c.match(/Custody:.{0,140}/) || [])[0]); }
     want(/Custody: — Not read/.test(text(card(h, "Juniper"))), "Juniper: " + text(card(h, "Juniper")));
-    p.go(""); p.now = NOW + 3600e3; const s = await p.reload(); for (const n of NAMES) want(/Custody: — Not read/.test(text(card(s, n))) && !/today/.test(card(s, n)), "stale " + n); want(/Custody: — ⊘ NOT READ/.test(text(p.go("alder"))), "stale page");
+    p.go(""); p.now = NOW + 3600e3; const o = await p.reload(); for (const n of NAMES) want(OLD_BANNER.test(o) && text("<a " + card(o, n)) === text("<a " + card(h, n)).replace("at today's prices", "at that day's prices").replace("Balanced today.", "Balanced then."), "old " + n + ": " + text(card(o, n))); want(!/today's prices/.test(o + p.go("birch")), "today on an old reading"); p.go("");
+    const s = await p.reload("down"); for (const n of NAMES) want(OLD_FAILED.test(s) && card(s, n) === card(o, n), "failed " + n); want(/Custody: 1,840,250\.0 ALD/.test(text(p.go("alder"))), "failed page"); for (const v of ["", "alder"]) { p.go(v); want(!/Custody/.test(await p.reload(endless(file()))), "a line without a usable reading"); }
   });
   await check("T9b", "the number of assets on the custody line leaves out those with nothing bridged and the coin itself, by the list or else by the counts, and is never zero", async want => {
     const line = async (i, f) => { const p = await open({ reply: file(d => f(d.chains[i])) }), c = SAMPLE.chains[i], on = h => (text(h).match(/Custody: (.*?) ?,? [Ww]orth/) || ["", "no line"])[1], a = on(card(p.html(), c.name)), z = on(p.go(c.key)); want(a === z, `card "${a}", page "${z}"`); return a; };
@@ -911,11 +944,11 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
     for (const hash of ["", "#birch", "#alder"]) { const h = (await open({ hash, history: d })).html(); want(/<svg/.test(h) && h.includes("&lt;img"), "not drawn " + hash); want(!/<img|onerror='/.test(h) && !/\son\w+="/.test(h.replace(/&quot;/g, "")), "markup got in " + hash);
       for (const m of h.matchAll(/ (d|x|y|x1|x2|y1|y2|width|height|cx|cy|r)="([^"]*)"/g)) want(/^[-\d. MLVHQZ]+$/.test(m[2]), `${m[1]}=${m[2]}`); }
   });
-  await check("H12", "the history is read again only with a new status file or when it is missing; a failed read is never drawn as the old one; it stays when the status goes stale", async want => {
+  await check("H12", "the history is read again only with a new status file or when it is missing; a failed read is never drawn as the old one; it stays when the reading turns old", async want => {
     const p = await open({ history: past() }), n = () => p.asked.filter(a => a.url === "history.json").length;
     want(n() === 1 && p.asked[1].cache === "no-cache", "first read"); await p.reload(); await p.reload(); want(n() === 1, "read without a new status: " + n());
     const next = file(d => { d.generated = "2026-12-24T12:01:30Z"; }); p.history = "404"; want(/History not read/.test(await p.reload(next)) && n() === 2, "a failed read"); p.history = past(); want(/<svg/.test(await p.reload(next)) && n() === 3, "no new try");
-    p.now = NOW + 5 * 3600e3; const h = p.clockOnly(); want(/DATA IS STALE/.test(h) && /<svg/.test(h) && /Not read since then/.test(hist(h)), "stale"); const q = await open({ reply: "404", history: past() }); want(!q.asked.some(a => a.url === "history.json") && !/<svg/.test(q.html()), "drawn without a status file");
+    p.now = NOW + 5 * 3600e3; const h = p.clockOnly(); want(OLD_BANNER.test(h) && /<svg/.test(h) && /Not read since then/.test(hist(h)), "old"); const q = await open({ reply: "404", history: past() }); want(!q.asked.some(a => a.url === "history.json") && !/<svg/.test(q.html()), "drawn without a status file");
     const slow = await open({ history: "hang" }), late = slow.answerLate; slow.history = past(); await slow.reload(next); want(/3 alarms|2 alarms/.test(text(slow.html())), "the newer answer"); late(past(h => { h.alarms.rows = []; })); want(!/No alarm has been logged/.test(await slow.settle()), "a late answer replaced a newer one");
   });
   await check("H13", "sample tag from the history's own mark; open tables stay open and focus stays on a chart and a choice when the page is redrawn; keys and focus have a style", async want => {
@@ -1007,7 +1040,7 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
   const oldFile = change => file(d => { d.sample = false; d.chains.forEach(c => { delete c.card_line; }); d.chains[0].verdict_line = "All 4 assets covered. 1 is short by dust."; d.chains[3].verdict_line = "DGW is short by 1,800. The cause is established."; if (change) change(d); });
   await check("BAL1", "a coin: exact is balanced, off by dust or short with an established cause is balanced, tx fees, and one with transfers in flight is balanced, transfers in flight", async want => {
     const p = await open({ reply: oldFile() }), h = p.go("alder"), row = n => (text(h).match(new RegExp(n + " (balanced, tx fees|balanced|nothing bridged|covered[^\\d]*)")) || [])[1];
-    want(row("ALD") === "balanced" && row("Fern") === "balanced, tx fees", `Alder: ${row("ALD")} / ${row("Fern")}`); want(/>Balanced &amp; Nothing Bridged</.test(h), "table heading");
+    want(row("ALD") === "balanced" && row("Fern") === "balanced, tx fees", `Alder: ${row("ALD")} / ${row("Fern")}`); want(/>Tokens - Balanced \(4\)</.test(h), "table heading");
     want(stampWords(block(p.go("dogwood"), "DGW")).join() === "≈ BALANCED, TX FEES", "DGW: " + stampWords(block(p.html(), "DGW")));
     want(stampWords(block(p.go("birch"), "Acorn")).join() === "◩ BALANCED, TRANSFERS IN FLIGHT" && stampWords(block(p.html(), "Pebble")).join() === "▲ SHORT", "Birch"); want(stampWords(block(p.go("elm"), "ELM")).join() === "◆ SHORT IF UNPAID DEPOSITS ARE OWED", "Elm");
     for (const cause of [{ established: "partly", text: "x" }, false]) { const q = await open({ reply: file(d => { d.chains[1].assets.find(a => a.name === "Pebble").cause = cause; }) }), got = stampWords(block(q.go("birch"), "Pebble")).join(); want(got === "▲ SHORT", `a short coin with the cause ${JSON.stringify(cause)}: ${got}`); }
@@ -1037,7 +1070,7 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
       want(stampWords(h).length === 10 && headline(h) === "9 chains: " + says, `${headline(h)} but the stamps say ${says}`);
     }
   });
-  await check("BAL5", "no view says covered, dust or short, explained of a coin, in its text, titles or labels: also for a file in the old words, and stale, failed, loading or not drawn; only sentences of the file are printed as given, and the tile for coins below what is owed has its one note", async want => {
+  await check("BAL5", "no view says covered, dust or short, explained of a coin, in its text, titles or labels: also for a file in the old words, and an old reading, failed, loading or not drawn; only sentences of the file are printed as given, and the tile for coins below what is owed has its one note", async want => {
     const OLD = /covered|\bdust\b|short,? explained|short with|cause established|\bexpl\b|unexpl\b|shortfall/i;
     const own = (h, d) => { let t = h; for (const c of (d && d.chains) || []) if (c.verdict_line) t = t.split(c.verdict_line).join(""); return text(t.replace(/<(?:"[^"]*"|[^">])*>/g, m => m + [...m.matchAll(/(?:title|aria-label|data-label)="([^"]*)"/g)].map(x => ` ${x[1]} `).join(""))) + " " + [...t.matchAll(/(?:title|aria-label|data-label)="([^"]*)"/g)].map(x => x[1]).join(" "); };
     const kept = clone(HIST), TILE_NOTE = "Only coins below what is owed, by more than dust. No surplus is set against it."; // seen once, and only on the landing page
@@ -1045,10 +1078,10 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
       const p = await open({ reply, history: kept }); let n = 0;
       const look = (h, what) => { n++; const m = own(h, reply).match(OLD); want(!m, `${what}: "${m && own(h, reply).slice(Math.max(0, m.index - 30), m.index + 30)}"`); };
       want(p.html().split(TILE_NOTE).length === 2, "the note on the tile for coins below what is owed"); look(p.html().replace(TILE_NOTE, ""), "landing"); for (const c of reply.chains) look(p.go(c.key), c.key); want(!OLD.test(p.live() + p.doc.title), "title " + p.live());
-      p.go(""); p.now = NOW + 3600e3; look(p.clockOnly(), "stale"); look(p.go("alder"), "stale chain"); p.go(""); p.now = NOW; look(await p.reload("down"), "failed"); want(n === 13, "views " + n);
+      p.go(""); p.now = NOW + 3600e3; look(p.clockOnly().replace(TILE_NOTE, ""), "old"); want(OLD_BANNER.test(p.html()), "not old"); look(p.go("alder"), "old chain"); p.go(""); p.now = NOW; look((await p.reload("down")).replace(TILE_NOTE, ""), "failed"); look(await p.reload(endless(clone(reply))), "cannot be used"); want(n === 14, "views " + n);
     }
     want(!OLD.test(own((await open({ reply: "down" })).html())) && !OLD.test(own((await open({ reply: "hang" })).html())), "no data");
-    const p = await open(); p.box.encodeURIComponent = () => { throw new Error("broken"); }; p.inside.render(); want(!OLD.test(own(p.html())) && /No chain is shown as balanced/.test(p.html()), "not drawn");
+    const p = await open(); p.box.encodeURIComponent = () => { throw new Error("broken"); }; p.inside.render(); want(!OLD.test(own(p.html())) && isError(p.html()), "not drawn");
     want(/All 4 assets covered\. 1 is short by dust\./.test((await open({ reply: oldFile() })).html()), "a sentence of the file was changed"); want(!/covered|dust|short with/i.test(SAMPLE.chains.map(c => c.verdict_line).join()), "the sample's own sentences");
   });
   await check("BAL6", "the history: a balanced reading below zero is said to be balanced, tx fees, in the read-out, the legend and the table, and an exact one balanced", async want => {
@@ -1142,9 +1175,10 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
       if (where === "percent") want(bars(h).blocks[0].slices[0].unread && bars(h).sitting[0].unread, at + ": drawn");
     }
   });
-  await check("BAR8", "on stale data and after a failed load all three bars, their legend and their table are gone and the one line on the custody bar stands", async want => {
-    for (const how of ["stale", "failed"]) { const d = file(x => { x.alarms = []; }), p = await open({ reply: d }); turn(p, "sitting", true); if (how === "stale") p.now = NOW + 3600e3; else p.reply = "down"; const h = await p.reload();
-      want(/Custody-by-chain bar unavailable \(data stale \/ not read\)\./.test(h) && !/bar-row|bar-seg|bar-block|bar-none|leg-item|"sitting"/.test(h), how + ": a bar is left"); want(!seen(h, figures(d)).length, how + ": figures " + seen(h, figures(d))); }
+  await check("BAR8", "on a reading that cannot be used all three bars, their legend, their table and their titles are gone; after a failed load and on an old reading they are all there", async want => {
+    { const p = await open(), b = bars(p.html()), t = sitTable(p.html()); p.now = NOW + 3600e3; const h = await p.reload(); want(OLD_BANNER.test(h) && b.custody.length === 7 && JSON.stringify(bars(h)) === JSON.stringify(b) && JSON.stringify(sitTable(h)) === JSON.stringify(t) && text(h).includes("In dollars at that day's prices."), "old: a bar changed"); }
+    { const p = await open(), was = p.html(); turn(p, "sitting", true); for (const how of NO_FILE) { const h = await failTo(p, how); want(JSON.stringify(bars(h)) === JSON.stringify(bars(was)) && JSON.stringify(sitTable(h)) === JSON.stringify(sitTable(was)) && bars(h).custody.length === 7, how + ": a bar changed"); }
+      const h = await p.reload(endless(file())); want(!/bar-row|bar-seg|bar-block|bar-none|leg-item|"sitting"|custody/i.test(h) && !leftOf(h), "cannot be used: " + leftOf(h)); }
   });
   await check("BAR9", "the bars' styles: a block has the padding and border of the segment above it, a label of its table on a phone has room for a chain's name, the ground between blocks is light in light and dark, print and high contrast mode keep the colours, the custody legend stands above its bar, each bar has its title and the table its own, and the line under them says what is left out", async want => {
     const rule = s => { const i = CSS.indexOf("\n  " + s + " {"); return i < 0 ? "" : CSS.slice(i, CSS.indexOf("}", i)); }, seg = rule(".bar-seg"), block = rule(".bar-block");
@@ -1214,11 +1248,11 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
     for (const words of [REPO + "reference/erg-tchart.md", "reference/erg-tchart.md"]) { const h = await page(c => { c.text = words; c.chart = null; }); want(!links(h).length && cause(h).includes(`<bdi>${words}</bdi></div>`), "a cause text was made a link"); const g = await page(c => { c.text = words; c.chart = "reference/moss-tchart.md"; }); want(links(g).length === 1 && links(g)[0].url === REPO + "reference/moss-tchart.md", "the address is not from the path"); }
     const odd = await page(() => {}, a => { a.name = `"><b x="`; }); want(links(odd).length === 1 && odd.includes('aria-label="T-chart of &quot;&gt;&lt;b x=&quot;"'), "a coin's name in the link's name");
     want(!links(await page(() => {}, a => { a.cause.text = null; })).length, "a link without a cause text"); want(/\.cause-box a:focus-visible \{ outline: 3px solid/.test(CSS), "no focus style");
-    const p = await open(); want(!links(p.html()).length, "a link on the landing page"); for (const c of SAMPLE.chains) want(links(p.go(c.key)).filter(l => l.words === "T-chart").length === (c.key === "dogwood" ? 1 : 0), "sample, " + c.key); p.now = NOW + 3600e3; p.go("dogwood"); want(!links(p.clockOnly()).length, "a link on stale data");
+    const p = await open(); want(!links(p.html()).length, "a link on the landing page"); for (const c of SAMPLE.chains) want(links(p.go(c.key)).filter(l => l.words === "T-chart").length === (c.key === "dogwood" ? 1 : 0), "sample, " + c.key); p.go("dogwood"); want(!links(await p.reload(endless(file()))).length, "a link without a reading");
   });
 
   // What a reader asked for after looking at the page on a phone, 2026-12-27
-  await check("P1", "a card prints the file's line for cards, of at most 66 characters, and the chain's own page the whole line; an empty one leaves a balanced card without a foot; without a usable one the card has the whole line; it is text, and gone when stale", async want => {
+  await check("P1", "a card prints the file's line for cards, of at most 66 characters, and the chain's own page the whole line; an empty one leaves a balanced card without a foot; without a usable one the card has the whole line; it is text, the same on an old reading, and gone without a usable one", async want => {
     const LINE = "Short 4,200.0 Pebble. 1 more, see the page.", whole = SAMPLE.chains[1].verdict_line, on = async v => foot((await open({ reply: file(d => { d.chains[1].card_line = v; }) })).html(), "Birch");
     const p = await open({ reply: file(d => { d.chains[1].card_line = LINE; }) }); want(foot(p.html(), "Birch") === LINE, "card: " + foot(p.html(), "Birch")); want(text(p.go("birch")).includes(whole), "the chain's own page is cut short");
     for (const v of ["Short " + "x".repeat(60), "Short " + "\u{1F600}".repeat(60), "Short: 1 asset. See the page."]) want(await on(v) === v, "not shown: " + v);
@@ -1228,7 +1262,7 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
     for (const [i, good, bad] of [[4, ["Short 3.0 E if event 7 is owed.", "Balanced today. Short 3.0 E if event 7 is owed."], ["", " ", "Balanced.", "Balanced today.", "Not read: E."]], [7, ["Not read: JUN.", "Not read. This chain could not be checked."], ["", "Balanced.", "Short 1.0 JUN."]], [0, ["", "Not checked: 48.5 ADA lower, may be a payout."], []], [2, ["", "Not checked: 1 asset. See the page."], []], [3, [""], []]])
       for (const v of [...good, ...bad]) { const c = SAMPLE.chains[i], got = foot((await open({ reply: file(d => { d.chains[i].card_line = v; }) })).html(), c.name); want(got === (good.includes(v) ? v || null : c.verdict_line), `${c.key} ${JSON.stringify(v)}: ${got}`); }
     const evil = (await open({ reply: file(d => { d.chains[1].card_line = `Short <img src=x onerror='alert(1)'>`; }) })).html(); want(!/<img/.test(evil) && card(evil, "Birch").includes("&lt;img"), "markup got in");
-    p.go(""); p.now = NOW + 3600e3; want(/^Not read/.test(foot(p.clockOnly(), "Birch")), "stale");
+    p.go(""); p.now = NOW + 3600e3; const o = p.clockOnly(); want(OLD_BANNER.test(o) && foot(o, "Birch") === LINE && foot(o, "Alder") === null, "old: " + foot(o, "Birch")); want(foot(await p.reload("down"), "Birch") === LINE, "failed"); want(foot(await p.reload(endless(file())), "Birch") === null && !p.html().includes("card-foot"), "gone");
     const own = (await open({ search: "?preview", reply: "404" })).html(); want(foot(own, "Birch") === "Short 4,200.0 Pebble. Cause not established." && foot(own, "Alder") === null, "the built-in sample: " + foot(own, "Birch"));
   });
   await check("P1b", "a balanced card, of whatever kind, has no foot, so no text, line or gap for one; the way in stands in the head of the card, inside its one link", async want => {
@@ -1273,7 +1307,7 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
     for (const [k, says] of [["shortfall_value", "at least $461.40 (3 unpriced) Tx fees: $243.00 · Short: $218.40"], ["shortfall_explained_value", "$461.40 Tx fees: at least $243.00 (3 unpriced) · Short: $218.40"], ["shortfall_unexplained_value", "$461.40 Tx fees: $243.00 · Short: at least $218.40 (3 unpriced)"]]) { const got = await tile(b => { Object.assign(b[k], { complete: false, assets_unpriced: 3 }); }); want(got === says, k + ": " + got); }
   });
   await check("P3", "the number of open alarms stands in two places on the front page, the button and the line over the table, and not under the headline, where the balance if owed stays", async want => {
-    for (const how of ["fresh", "stale"]) { const p = await open(); if (how === "stale") p.now = NOW + 3600e3; const h = p.clockOnly(), box = text((h.match(/<section class="verdict-box">([^]*?)<\/section>/) || ["", ""])[1]); want(count(text(h), /open alarms?/gi) === 2, how + ": " + count(text(h), /open alarms?/gi)); want(/Unresolved balance if owed: /.test(box) && !/alarm/i.test(box), how + ": " + box); }
+    for (const how of ["fresh", "old"]) { const p = await open(); if (how === "old") p.now = NOW + 3600e3; const h = p.clockOnly(), box = text((h.match(/<section class="verdict-box">([^]*?)<\/section>/) || ["", ""])[1]); want(count(text(h), /open alarms?/gi) === 2, how + ": " + count(text(h), /open alarms?/gi)); want(/Unresolved balance if owed: /.test(box) && !/alarm/i.test(box), how + ": " + box); }
   });
   await check("P4", "chains with exactly no wrapped coins on them are named once, in page order, in the last entry of the third legend only; a real share that rounds to zero is less than 0.01% and one of exactly nothing 0.0%", async want => {
     const third = h => h.slice(h.indexOf(">What sits on each chain<")).split('<div class="stat-note')[0], entries = h => third(h).split('<span class="leg-item">').slice(1).map(text);
@@ -1370,6 +1404,187 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
     const open_ = (await open({ hash: "#birch", history: past(d => { d.reserves.coins[1].runs[2][1] = "unresolved"; }) })).html(); want(legend(open_, "difference") === "k1: Held less owed|kl: Down to the lowest of the day|kz: Zero, held equals owed|s-fill-short: ▲ SHORT|s-fill-unresolved: ◆ UNRESOLVED|s-fill-not_read: ⊘ NOT READ|s-fill-none: · NO STATE KEPT", "an unresolved coin: " + legend(open_, "difference"));
     for (const x of [h, other]) want(count(hist(x), /class="bar-legend"/g) === count(hist(x), /data-readout=/g), "a legend that is not over a chart"); for (const k of ["k1", "k2", "kl", "kz"]) want(new RegExp(`\\.hist \\.${k} \\{[^}]*background: var\\(--(h1|h2|muted)\\)`).test(CSS), "no colour for " + k);
     want(legend((await open({ history: past() })).html(), "speed") === "k1: Half closed within|k0: The bridge was quiet, under the chart", "waits");
+  });
+
+  // An old reading: drawn whole, and never in the look of a live one
+  const VIEWS = ["", ...SAMPLE.chains.map(c => c.key)];
+  await check("O1", "no stamp, card or coin has the look of a live state once the reading is past its time, whatever its states are, on every view, also as the first file; the words stay", async want => {
+    const mixes = { sample: file(), calm: calm(), "all short": file(d => { d.chains.forEach(c => { c.verdict = "short"; c.assets.forEach(a => { a.status = "short"; }); }); }), disagrees: calm(d => { d.chains[5].assets[0].status = "short"; }), unknown: file(d => { d.chains.forEach(c => { c.verdict = "new word"; }); d.bridge.verdict = 7; }) };
+    for (const [n, reply] of Object.entries(mixes)) {
+      const p = await open({ reply }), live = VIEWS.map(v => p.go(v)); want(live.every(h => liveLooks(h).length === count(h, /class="(stamp|passport-card|asset-block) /g)), n + ": the live page"); p.go("");
+      p.now = Date.parse(SAMPLE.valid_until) + 1; const q = await open({ reply, wait: false }); q.now = p.now; await q.settle(); p.clockOnly();
+      for (const [i, v] of VIEWS.entries()) for (const x of [p, q]) { const h = x.go(v); want(OLD_BANNER.test(h) && !liveLooks(h).length && stamps(h).length > 0 && stamps(h).every(k => k === "old"), `${n} ${v}: ${liveLooks(h)}`); want(stampWords(h).map(w => w.replace(/ as of .*/, "")).join() === stampWords(live[i]).join(), `${n} ${v}: words ${stampWords(h)}`); }
+    }
+    for (const k of ["\\.stamp\\.s-old", "\\.v-old"]) { const rule = (CSS.match(new RegExp(`${k} \\{([^}]*)\\}`)) || ["", ""])[1]; want(/dashed/.test(rule) && [...rule.matchAll(/var\(--([\w-]+)\)/g)].every(m => ["c-not-read", "bg-not-read", "paper"].includes(m[1])) && !/#/.test(rule), k + " " + rule); }
+    want(count(SCRIPT, /s-\$\{|v-\$\{/g) === 4 && count(SCRIPT, /[sv]-\$\{lookOf\(/g) === 4, "a look that does not come from lookOf()");
+  });
+  await check("O2", "the age of an old reading: minutes under an hour, hours under 48, then days, one without an s; it goes on by the page's own timer and draws nothing in between", async want => {
+    const min = 60e3, p = await open({ reply: file(d => { d.valid_until = "2026-12-24T12:00:30Z"; }) }), at = Date.parse(SAMPLE.read_to);
+    for (const [ms, words] of [[59e3, "less than a minute"], [min, "1 minute"], [2 * min - 1, "1 minute"], [59 * min + 59e3, "59 minutes"], [60 * min, "1 hour"], [119 * min, "1 hour"], [6 * 60 * min, "6 hours"], [48 * 60 * min - 1, "47 hours"], [48 * 60 * min, "2 days"], [73 * 60 * min, "3 days"]]) for (const v of ["", "birch"]) { p.go(v); p.now = at + ms; want((p.clockOnly().match(OLD_BANNER) || [])[1] === words, `${ms} ${v}: ${text(p.html()).slice(0, 80)}`); }
+    p.now = at + 5 * min; p.clockOnly(); const n = p.draws; p.now += 40e3; p.clockOnly(); want(p.draws === n, "drawn again with no change"); p.now += 20e3; p.clockOnly(); want(p.draws === n + 1, "not drawn as the minute changes");
+  });
+  await check("O3", "the bridge's stamp on an old reading says as of when; no other stamp does, a live one never does, and a balanced card gets no sentence", async want => {
+    const p = await open({ reply: calm() }), live = p.html(); want(!/as of/.test(live), "a live stamp has a time"); p.now = NOW + 3600e3; const h = p.clockOnly();
+    want(topWords(h) === "≈ BALANCED, TX FEES as of 24 Dec 12:00 UTC", topWords(h)); want(count(h, /as of/g) === 1 && !/as of/.test(p.go("alder")), "another stamp has a time"); for (const n of NAMES) want(foot(h, n) === null, n + ": " + foot(h, n));
+    want(/\.stamp-time \{[^}]*text-transform: none/.test(CSS) && /\.stamp-lg \{ flex-wrap: wrap;/.test(CSS), "the time on the stamp has no style");
+  });
+  await check("O4", "a reload that brings nothing new leaves the page as it is, so a list that is open stays open; one that brings something draws it", async want => {
+    const p = await open({ history: past() }), n = p.draws, at = press(p, "count", "Home"); await p.reload(); await p.reload(); want(p.draws === n && p.find("[data-readout]").find(e => e.getAttribute("data-readout") === "count").textContent === at, "drawn again"); want(press(p, "count", "ArrowRight") !== at, "the chart forgot where the reader was");
+    want(/Newer/.test(await p.reload(file(d => { d.chains[0].name = "Newer"; }))) && p.draws === n + 1, "a change is not drawn");
+  });
+
+  // The list of earlier readings
+  const NEWEST = "20261224T120005Z", ONE = "20261224T080005Z", TWO = "20261223T214500Z", THREE = "20261223T010000Z";
+  const isoOf = n => n.replace(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/, "$1-$2-$3T$4:$5:$6Z");
+  // An earlier reading: the calm sample with times, a figure and a name of its own.
+  const earlier = (name, change) => calm(d => { const t = Date.parse(isoOf(name)), z = ms => new Date(ms).toISOString().replace(".000", ""); Object.assign(d, { read_to: isoOf(name), read_from: z(t - 6e4), generated: z(t + 1e4), valid_until: z(t + 72e5) }); d.chains[0].custody_coin = { name: "ALD", text: "777,777.123456", short: "777,777.1" }; d.chains[0].name = "Alder of " + name; if (change) change(d); });
+  const line = (name, verdict = "balanced, tx fees", alarms = 0, more) => ({ time: isoOf(name), file: name + ".json", verdict, alarms, ...more });
+  const listOf = (...rows) => ({ schema: 1, readings: rows }), LIST = listOf(line(TWO, "short", 4), line(NEWEST, "short", 2), line(THREE, "not read", 12), line(ONE, "balanced", 1));
+  const KEPT = { [NEWEST]: file(), [ONE]: earlier(ONE), [TWO]: earlier(TWO, d => { d.alarms = clone(SAMPLE.alarms); d.bridge.alarms_count = 2; }), [THREE]: earlier(THREE) };
+  const past_ = more => open({ readings: LIST, kept: KEPT, ...more });
+  const picker = h => (h.match(/<label class="reading-pick">[^]*?<\/label>/) || [""])[0];
+  const options = h => [...picker(h).matchAll(/<option value="([^"]*)"( selected="selected")?>([^<]*)<\/option>/g)].map(m => [m[1], m[3], Boolean(m[2])]);
+  const chosen = h => (options(h).find(o => o[2]) || [""])[0];
+  const pastBanner = (name, also) => `<div class="stale-banner sans">You are looking at the reading of ${isoOf(name).slice(0, 16).replace("T", " ")} UTC. ${also ? "This is also the latest reading." : "Not current."} <button type="button" class="btn" data-latest="1">Back to latest</button></div>`;
+  const askedFor = p => p.asked.map(a => a.url).filter(u => u.startsWith("readings/") && u !== "readings/index.json");
+
+  await check("R1", "without a list, or with an empty or broken one, there is no choice, and the page is the same to the letter; no error is shown", async want => {
+    for (const hash of ["", "#birch"]) { const plain = (await open({ hash })).html(); want(!/<select data-reading|reading-pick/.test(plain), "a choice without a list");
+      for (const readings of ["404", "down", "cut", "hang", { raw: "{" }, { raw: "null" }, { raw: "[]" }, listOf(), { schema: 2, readings: LIST.readings }, { schema: 1 }, { schema: 1, readings: {} }, { schema: 1, readings: "x" }, listOf(null, 5, "x", [], {})]) want((await open({ hash, readings, kept: KEPT })).html() === plain, `${hash} ${JSON.stringify(readings).slice(0, 60)}`); }
+  });
+  await check("R2", "the list: Latest first and chosen, then the readings newest first whatever the order in the file, grouped by UTC day, each with its day, time, word and number of alarms, so the closed list says which day; the latest reading itself is not offered a second time, but the last good one is when the latest cannot be used; on the front page, a chain page and a page without a usable reading", async want => {
+    const p = await past_(), rows = [["", "Latest", true], [NEWEST, "24 Dec 12:00 · short · 2 alarms", false], [ONE, "24 Dec 08:00 · balanced · 1 alarm", false], [TWO, "23 Dec 21:45 · short · 4 alarms", false], [THREE, "23 Dec 01:00 · not read · 12 alarms", false]];
+    const same = (h, newest) => JSON.stringify(options(h)) === JSON.stringify(rows.filter(o => newest || o[0] !== NEWEST).map((o, i) => i ? o : [o[0], o[1], false])) && [...picker(h).matchAll(/<optgroup label="([^"]*)">([^]*?)<\/optgroup>/g)].map(m => `${m[1]}:${count(m[2], /<option/g)}`).join() === `2026-12-24 UTC:${newest ? 2 : 1},2026-12-23 UTC:2` && picker(h).indexOf("Latest") < picker(h).indexOf("<optgroup") && /<header[^]*class="reading-pick"[^]*<\/header>/.test(h);
+    want(same(p.html()), "front page " + JSON.stringify(options(p.html()))); want(same(p.go("birch")), "chain page"); want(same(await p.reload("down")), "failed"); want(same(p.go("")) && liveLooks(p.html()).length > 0, "failed, front page"); const none = await past_({ reply: "404" }); want(same(none.html(), true) && NO_LOAD.test(none.html()), "no file at all");
+    const bad = await p.reload({ raw: "{" }); want(DAMAGED.test(bad) && same(bad, true), "the last good one is not offered beside a damaged file"); want(same(await p.reload(file())), "offered twice after the recovery"); const end = await p.reload(endless(file())); want(NO_END.test(end) && same(end, true), "not offered beside one without an end");
+    const older = await past_({ reply: file() }); older.now = NOW + 864e5; want(same(older.clockOnly()) && OLD_BANNER.test(older.html()), "an old reading");
+    want(/\.reading-pick select:focus-visible \{ outline: 3px/.test(CSS) && /\.reading-pick select \{[^}]*max-width: 100%/.test(CSS), "style");
+  });
+  await check("R3", "picking a reading draws the whole page from its file, on every view, with its banner and no live look; the chain stays in the address; the way back by the button and by the browser", async want => {
+    const p = await past_({ hash: "#alder" }), latest = p.html(); let h = await p.pick(TWO);
+    want(p.address() === `?reading=${TWO}#alder` && askedFor(p).join() === `readings/${TWO}.json`, p.address() + " " + askedFor(p)); want(h.includes(`<h1 style="margin:0;font-size:26px">Alder of ${TWO}</h1>`) && h.includes("777,777.1 ALD") && chosen(h) === TWO, "chain page not from the file");
+    for (const v of VIEWS) { h = p.go(v); want(h.includes(pastBanner(TWO)) && count(h, /stale-banner/g) === 1 && !liveLooks(h).length && stamps(h).length > 0 && chosen(h) === TWO, v + ": " + text(h).slice(0, 100)); want(!/today's prices/.test(h) && p.address() === `?reading=${TWO}` + (v ? "#" + v : ""), v + " address " + p.address()); }
+    h = p.go(""); want(topWords(h) === "≈ BALANCED, TX FEES as of 23 Dec 21:45 UTC" && headline(h) === "9 chains: 1 balanced with tx fees, 8 balanced" && cards(h) === 9 && /2 open alarms at that reading/.test(text(h)) && /2 open alarms at the reading of 2026-12-23 21:45 UTC \./.test(text(h)), "front page: " + topWords(h) + headline(h)); want(p.live() === "Reading of 2026-12-23 21:45 UTC: bridge balanced, tx fees", p.live());
+    h = await p.pick(ONE); want(h.includes(pastBanner(ONE)) && /Alder of 20261224T080005Z/.test(h) && !h.includes(TWO + "</h2>"), "a second pick");
+    want((await p.back()).includes(pastBanner(TWO)) && p.address() === `?reading=${TWO}`, "browser back");
+    p.go("alder"); const b = p.find("[data-latest]")[0]; p.click(b); h = await p.settle(); want(h === latest && p.address() === "#alder" && p.doc.activeElement === p.find("[data-reading]")[0], "the way back: " + p.address()); want(h.includes('<option value="">Latest') && !chosen(h) && liveLooks(h).length > 0, "Latest is not live again");
+    h = await p.pick(TWO); h = await p.pick(""); want(h === latest && p.address() === "#alder", "Latest in the list");
+  });
+  await check("R4", "a reading that fails any check of the page cannot be shown, and nothing of it is; the way back works", async want => {
+    const wrong = { "missing": "404", "broken off": "cut", "down": "down", "not JSON": { raw: "{" }, "no chains": earlier(ONE, d => { d.chains = []; }), "schema": earlier(ONE, d => { d.schema = 2; }), "cannot be judged": earlier(ONE, d => { d.chains[0].assets.push(null); }), "cannot be drawn": earlier(ONE, d => { d.chains[1].key = "\ud800"; }), "another reading": earlier(TWO), "no end": earlier(ONE, d => { delete d.valid_until; }), "no time": earlier(ONE, d => { delete d.read_to; }),
+      "end without a zone": earlier(ONE, d => { d.valid_until = "2026-12-24T10:00:05"; }), "too long": earlier(ONE, d => { d.valid_until = "2026-12-30T10:00:05Z"; }), "ended before": earlier(ONE, d => { d.valid_until = "2026-12-24T07:00:05Z"; }) };
+    for (const [n, f] of Object.entries(wrong)) for (const hash of ["", "#alder"]) { const p = await past_({ hash, kept: { [ONE]: f } }), latest = p.html(), h = await p.pick(ONE);
+      want(text(h).startsWith("⊘ This reading cannot be shown. Back to latest Independent Bridge Monitor") && !cards(h) && !stamps(h).length && !/Alder|\$|777/.test(h) && chosen(h) === ONE, `${n} ${hash}: ${text(h).slice(0, 120)}`); want(p.live() === "This reading cannot be shown", p.live()); p.click(p.find("[data-latest]")[0]); want(await p.settle() === latest, n + ": no way back"); }
+    const ahead = "20261224T130000Z", p = await past_({ readings: listOf(line(ahead)), kept: { [ahead]: earlier(ahead) } }); want(/This reading cannot be shown/.test(await p.pick(ahead)), "a reading ahead of the clock");
+  });
+  await check("R5", "?reading= in the address opens that reading of that chain; any other value, or one that is not in the list, is the latest without an error, and no request is made of it", async want => {
+    for (const hash of ["", "#alder"]) { const p = await past_({ search: `?reading=${TWO}`, hash }), h = p.html(); want(h.includes(pastBanner(TWO)) && h.includes(`Alder of ${TWO}`) && p.address() === `?reading=${TWO}${hash}` && !p.stack.length, "not opened: " + p.address()); }
+    { const p = await past_({ search: `?reading=${TWO}`, wait: false }); want(/LOADING/.test(p.html()) && !stamps(p.html()).length, "the latest flashes up"); }
+    { const p = await past_({ search: `?a=1&reading=${TWO}&b=2` }); want(p.html().includes(pastBanner(TWO)), "beside other words"); p.click(p.find("[data-latest]")[0]); want(p.address() === "?a=1&b=2", "other words lost: " + p.address()); }
+    const plain = (await past_({ hash: "#birch" })).html();
+    for (const v of ["", "20261222T000000Z", "../status", "%2e%2e", "..%2f..%2fstatus", "%2e%2e/status.json", "https://evil.example/x.json", "//evil.example/x", "index", "index.json", TWO + ".json", TWO + "/..", TWO + "%00", " " + TWO, TWO.toLowerCase(), "20261223T214500", "99999999T999999Z", "constructor", "%E0%A4%A", "<b>", "null"]) { const p = await past_({ search: "?reading=" + v, hash: "#birch" });
+      want(p.html() === plain && p.address() === "#birch", `${v}: ${p.address()} ${text(p.html()).slice(0, 60)}`); want(p.asked.every(a => ["status.json", "history.json", "readings/index.json"].includes(a.url)), v + " asked for " + p.asked.map(a => a.url)); }
+    for (const v of ["../status", "index", TWO + ".json"]) { const p = await past_({ search: "?reading=" + v, hash: "#birch", readings: "hang", wait: false }); want(/Birch/.test(await p.settle()), v + ": the page waits for the list"); }
+    for (const readings of ["404", { raw: "{" }, "down"]) { const p = await past_({ search: `?reading=${TWO}`, hash: "#birch", readings }); want(p.html() === (await open({ hash: "#birch" })).html() && p.address() === "#birch" && !askedFor(p).length, "without a list"); }
+    { const p = await past_({ search: "?preview" }); want(!picker(p.html()) && !p.asked.some(a => /readings/.test(a.url)), "a list in the preview"); }
+  });
+  await check("R6", "an entry of the list is data: only a file named by its own time is offered, markup stays text, and a bad entry hides none of the others", async want => {
+    const NOT_LATEST = "20261224T110005Z", evil = `"><img src=x onerror='alert(1)'></option></select>`, bad = [line(TWO, "short", 1, { file: "../status.json" }), line(TWO, "short", 1, { file: "https://evil.example/x.json" }), line(TWO, "short", 1, { file: ONE + ".json" }), line(TWO, "short", 1, { file: evil }), line(TWO, "short", 1, { time: evil }), line(TWO, "short", 1, { time: null }), line(TWO, "short", 1, { file: ["x"] }), line(TWO, "short", 1, { file: TWO + ".json/../x" }), line(TWO, "short", 1, { file: TWO + ".json\n" }), { time: "+012026-12-23T21:45:00Z", file: "x.json" }];
+    const p = await past_({ readings: listOf(...bad, line(ONE, evil, evil), line(THREE, { a: 1 }, -1), line(THREE, "again", 5), line(NOT_LATEST, "x".repeat(500), 1e3)) }), h = p.html();
+    want(options(h).map(o => o[0]).join() === ["", NOT_LATEST, ONE, THREE].join(), "offered: " + options(h).map(o => o[0])); want(!/<img|onerror='/.test(h) && picker(h).includes("&lt;img") && count(h, /<\/select>/g) === count(h, /<select /g), "markup got in"); want(options(h)[3][1] === "23 Dec 01:00" && options(h)[1][1] === `24 Dec 11:00 · ${"x".repeat(30)} · 1,000 alarms`, JSON.stringify(options(h)));
+    for (const v of ["../status", evil, "https://evil.example/x", TWO]) { await p.pick(v); want(!askedFor(p).length && p.html() === h && p.address() === "", "picked " + v); }
+  });
+  await check("R7", "an earlier reading does not change with the clock: nothing on it is counted to now, apart from the note on the age of the history", async want => {
+    for (const hash of ["", "#alder", "#birch"]) { const p = await past_({ search: `?reading=${TWO}`, hash, history: past() }), h = p.html(), rest = x => x.replace(hist(x), ""); want(!/\bago\b/.test(h) && /<svg/.test(hist(h)) && h.includes("2026-10-31"), "a time counted to now, or no history"); const n = p.draws; p.now += 40 * 864e5; p.clockOnly(); want(p.draws === n, "redrawn by the clock"); p.inside.render(); want(rest(p.html()) === rest(h) && p.html().includes(pastBanner(TWO)), hash + " changed with the clock"); }
+  });
+  await check("R8", "a chosen reading stays while the latest one is reloaded, turns old or fails; the list is read again with a new status file only; a late answer for an earlier pick is not drawn", async want => {
+    const p = await past_({ search: `?reading=${TWO}` }), h = p.html(), lists = () => p.asked.filter(a => a.url === "readings/index.json").length; await p.reload(); await p.reload("down"); want(p.html() === h && lists() === 1, "changed by a reload: " + lists());
+    p.readings = listOf(line("20261224T120400Z"), ...LIST.readings); await p.reload(file(d => { d.generated = "2026-12-24T12:04:10Z"; d.read_to = "2026-12-24T12:04:00Z"; })); want(lists() === 2 && options(p.html()).length === 5 && p.html().includes(pastBanner(TWO)), "the new list"); want(askedFor(p).length === 1, "the reading is loaded again");
+    p.readings = "down"; await p.reload(file(d => { d.generated = "2026-12-24T12:04:50Z"; })); want(lists() === 3 && options(p.html()).length === 5, "a failed read takes the list away");
+    const q = await past_({ kept: { ...KEPT, [ONE]: "hang" } }); await q.pick(ONE); want(/LOADING/.test(q.html()) && !stamps(q.html()).length, "drawn while it loads"); const late = q.answerLate; await q.pick(TWO); late(KEPT[ONE]); want((await q.settle()).includes(pastBanner(TWO)), "a late answer replaced the pick");
+    const s = await past_({ kept: { ...KEPT, [ONE]: "hang" } }); await s.pick(ONE); const slow = s.answerLate; await s.pick(""); slow(KEPT[ONE]); want(!/You are looking/.test(await s.settle()) && liveLooks(s.html()).length > 0, "a late answer replaced the latest");
+  });
+  await check("R9", "a chain that the chosen reading does not have leads to its front page, still with the choice; keyboard focus stays on the list over a pick", async want => {
+    const p = await past_({ hash: "#birch", kept: { ...KEPT, [ONE]: earlier(ONE, d => { d.chains.splice(1, 1); d.bridge.chains_total = 8; }) } }); p.find("[data-reading]")[0].focus(); const h = await p.pick(ONE); want(cards(h) === 8 && p.address() === `?reading=${ONE}` && h.includes(pastBanner(ONE)), p.address()); want(p.doc.activeElement === p.find("[data-reading]")[0], "focus lost");
+    p.box.encodeURIComponent = () => { throw new Error("broken"); }; p.inside.render(); want(isError(p.html()) && p.find("[data-latest]").length === 1, "no way back when it cannot be drawn");
+  });
+
+  await check("R10", "the latest reading opened by its own link: grey as any earlier one, still in the list, and the banner says that it is also the latest; when it is past its time, or a newer one has come, the banner says not current", async want => {
+    const LATER = "2026-12-24T12:04:00Z", later = file(d => { d.read_to = LATER; d.generated = "2026-12-24T12:04:10Z"; });
+    for (const hash of ["", "#birch"]) {
+      const p = await past_({ search: `?reading=${NEWEST}`, hash }), h = p.html(); want(h.includes(pastBanner(NEWEST, true)) && !/Not current/.test(h) && !liveLooks(h).length && stamps(h).length > 0 && chosen(h) === NEWEST, hash + ": " + text(h).slice(0, 120));
+      want(p.html() === await p.reload("down"), "changed by a failed reload"); const n = p.draws; p.now = Date.parse(SAMPLE.valid_until); p.clockOnly(); want(p.draws === n, "drawn before its time is over");
+      p.now += 1; const o = p.clockOnly(); want(o.includes(pastBanner(NEWEST)) && !/also the latest/.test(o) && p.draws === n + 1, hash + " past its time: " + text(o).slice(0, 120));
+      const q = await past_({ search: `?reading=${NEWEST}`, hash }); want((await q.reload(later)).includes(pastBanner(NEWEST)) && !/also the latest/.test(q.html()), "a newer one has come");
+      const b = await past_({ search: `?reading=${NEWEST}`, hash }); want((await b.reload({ raw: "{" })).includes(pastBanner(NEWEST)), "the latest cannot be used");
+      q.click(q.find("[data-latest]")[0]); await q.settle(); want(options(q.html()).some(x => x[0] === NEWEST) && liveLooks(q.html()).length > 0, "the way back");
+    }
+    const t = await past_({ search: `?reading=${TWO}` }); want(t.html().includes(pastBanner(TWO)) && !/also the latest/.test(t.html()), "said of another reading");
+  });
+  await check("R11", "an earlier reading that is shown does not change on any view when the background reload of the latest fails, before and after that one is past its time; nor when it brings a file that cannot be used", async want => {
+    for (const how of NO_FILE) { const p = await past_({ search: `?reading=${TWO}` }), was = VIEWS.map(v => p.go(v)); p.go(""); const n = p.draws; await failTo(p, how); p.now = NOW + 3600e3; p.clockOnly(); await failTo(p, how); want(p.inside.state.failed && p.draws === n, how + ": drawn again"); want(VIEWS.every((v, i) => p.go(v) === was[i]), how + ": changed"); }
+    { const p = await past_({ search: `?reading=${TWO}` }), h = p.html(), n = p.draws; await p.reload(earlier(ONE)); want(p.inside.state.failed && p.html() === h && p.draws === n, "changed by an older latest file"); }
+    const p = await past_({ search: `?reading=${TWO}` }); for (const f of [{ raw: "{" }, endless(file())]) { const h = await p.reload(f); want(h.includes(pastBanner(TWO)) && !/⊘ The reading/.test(h) && cards(h) === 9, "a bad latest file"); }
+  });
+
+  // A reload that fails, and one that brings a bad file, over a sound reading
+  await check("O5", "a reload that fails or hangs never blanks a sound reading: while it is current every view is the same to the letter, live, with no word about the failure, however often it fails", async want => {
+    for (const how of NO_FILE) { const p = await open({ history: past() }), was = VIEWS.map(v => p.go(v)); p.go(""); const n = p.draws; for (let i = 0; i < 3; i++) await failTo(p, how); want(p.inside.state.failed && p.draws === n, how + ": drawn again");
+      VIEWS.forEach((v, i) => { const h = p.go(v); want(h === was[i] && liveLooks(h).length > 0 && !/stale-banner|could not be loaded/.test(h), `${how} ${v}: ${text(h).slice(0, 90)}`); }); want(p.live() === "Bridge short", p.live()); }
+  });
+  await check("O6", "the held reading turns old at its own time while reloads fail, with no live look on any view, and the banner then says that a newer one could not be loaded; when a load works again it says that there is none, or draws the new one", async want => {
+    for (const how of NO_FILE) { const p = await open(); await failTo(p, how); p.now = Date.parse(SAMPLE.valid_until); want(liveLooks(p.clockOnly()).length > 0 && !/stale-banner/.test(p.html()), how + ": old too early"); p.now += 1;
+      for (const again of [false, true]) { p.go(""); p.clockOnly(); if (again) await failTo(p, how); for (const v of VIEWS) { const h = p.go(v); want((h.match(OLD_FAILED) || [])[1] === "30 minutes" && count(h, /stale-banner/g) === 1 && !liveLooks(h).length && stamps(h).length > 0, `${how} ${v}: ${text(h).slice(0, 120)} ${liveLooks(h)}`); } }
+      p.go(""); want(OLD_BANNER.test(await p.reload(file())), how + ": the same file again"); want(OLD_FAILED.test(await failTo(p, how)), how + ": fails again");
+      const h = await p.reload(file(d => { d.read_to = "2026-12-24T12:29:00Z"; d.generated = "2026-12-24T12:29:10Z"; d.valid_until = "2026-12-24T14:29:00Z"; })); want(!/stale-banner/.test(h) && liveLooks(h).length > 0, how + ": the new one"); }
+    const p = await open(); p.now = NOW + 3600e3; p.clockOnly(); want(OLD_BANNER.test(await p.reload("hang")), "said before the load has failed"); want(OLD_FAILED.test(await p.waitOver()), "not said after it");
+  });
+  await check("O7", "a reload that brings a bad file is not a failed one: the notice for its cause and nothing else, on every view and also over an old reading, and a load that then fails does not bring the held reading back", async want => {
+    const bad = [["damaged", { raw: "{" }, DAMAGED], ["schema", file(d => { d.schema = 2; }), DAMAGED], ["cannot be drawn", file(d => { d.chains[1].key = "\ud800"; }), DAMAGED], ["no end", endless(file()), NO_END], ["ahead", file(d => { d.read_to = "2026-12-24T22:00:00Z"; d.generated = "2026-12-24T22:00:10Z"; d.valid_until = "2026-12-24T23:59:00Z"; }), /ahead of this device&#39;s clock\. Nothing is shown\./]];
+    for (const [n, f, banner] of bad) for (const old of [false, true]) { const p = await open({ history: past() }); if (old) { p.now = NOW + 3600e3; p.clockOnly(); } await p.reload(f);
+      for (const v of VIEWS) { const h = p.go(v); want(banner.test(h) && !leftOf(h), `${n} ${old} ${v}: ${text(h).slice(0, 90)} | ${leftOf(h)}`); } for (const how of NO_FILE) { const h = await failTo(p, how); want(NO_LOAD.test(h) && !leftOf(h), `${n}, then ${how}: ${leftOf(h)}`); } p.clockOnly(); want(!leftOf(p.html()), n + ": back by the clock"); }
+    for (const how of NO_FILE) { const p = await open({ reply: how }), h = how === "hang" ? await p.waitOver() : p.html(); want(text(h) === "⊘ The reading could not be loaded. Nothing is shown. Independent Bridge Monitor This page tries again every 60 seconds.", "first load, " + how + ": " + text(h)); }
+  });
+
+  await check("O8", "an old and an earlier reading never say today, or where coins sit now, outside the history and the alarms: the texts of the file say then and that day's, a live one says them as given, and no card text gets longer", async want => {
+    const LINE = "Short 0.0021 BIR by the baseline. Today 0.0090 above what is owed.", FULL = "BIR is short by 0.0021. That is the figure of the baseline. Today BIR is 0.0090 above what is owed.";
+    const words = d => { Object.assign(d.chains[1], { card_line: LINE, verdict_line: FULL }); d.chains[1].assets.forEach(a => { a.cause = { text: "Today's fee, as of today.", established: true }; }); d.chains[2].card_line = "Not checked: 1 asset lower today."; Object.assign(d.chains[7], { read_error: "Not reached today." }); };
+    const own = h => text(h.replace(hist(h), " ").replace(/<div class="alarm-box sans" data-alarm-list[^]*?(<\/table><\/details>\s*<\/div>|<\/strong>[^<]*<\/div>)/g, " ")), SAYS_NOW = /\btoday\b|\bsit now\b/i;
+    const kept = file(d => { const t = Date.parse(isoOf(TWO)), z = ms => new Date(ms).toISOString().replace(".000", ""); Object.assign(d, { read_to: isoOf(TWO), read_from: z(t - 6e4), generated: z(t + 1e4), valid_until: z(t + 72e5) }); words(d); });
+    const live = await past_({ reply: file(words), kept: { [TWO]: kept }, history: past() }); let h = live.html();
+    want(foot(h, "Birch") === LINE && foot(h, "Elm") === "Balanced today. Short 14,000.0 ELM if event 90388 is owed." && text(h).includes("Where each chain's coins sit now"), "live front page"); want(text(live.go("birch")).includes(FULL) && live.html().includes("Today&#39;s fee, as of today."), "live chain page"); live.go("");
+    const old = await past_({ reply: file(words), kept: { [TWO]: kept }, history: past() }); old.now = NOW + 3600e3; old.clockOnly(); await live.pick(TWO);
+    for (const [n, p] of [["old", old], ["earlier", live]]) { for (const v of VIEWS) { const t = own(p.go(v)); want(t.length > 300 && !SAYS_NOW.test(t), `${n} ${v}: ${(t.match(/.{0,40}(today|sit now).{0,20}/i) || [""])[0]}`); }
+      h = p.go(""); want(foot(h, "Birch") === LINE.replace("Today", "Then") && foot(h, "Elm") === "Balanced then. Short 14,000.0 ELM if event 90388 is owed." && foot(h, "Cedar") === "Not checked: 1 asset lower then." && />Where each chain's coins sit<\/div>/.test(h), n + ": " + foot(h, "Birch") + foot(h, "Elm")); for (const c of kept.chains) want((foot(h, c.name) || "").length <= Math.max(c.card_line.length, 0), n + ": longer, " + c.name);
+      want(text(p.go("birch")).includes(FULL.replace("Today", "Then")) && text(p.html()).includes("That day's fee, as of then."), n + " birch"); want(text(p.go("elm")).includes("ELM is balanced on that day's figures. ELM is short"), n + " elm"); want(text(p.go("juniper")).includes("Read Error: Not reached then."), n + " juniper"); }
+  });
+
+  await check("TK1", "a chain page has its balanced tokens and those with nothing bridged in one section, closed on a fresh load, headed Tokens - Balanced with the number of its rows; the heading is the summary, and the table and its note are inside", async want => {
+    for (const how of ["live", "old"]) { const p = await open(); if (how === "old") p.now = NOW + 3600e3; p.clockOnly(); let n = 0;
+      for (const c of SAMPLE.chains) { const h = p.go(c.key), s = tokens(h), plain = c.assets.filter(a => ["covered", "nothing bridged"].includes(a.status)); want(!/Nothing Bridged</.test(h), "the old heading"); if (!plain.length) { want(!s, c.key + ": an empty section"); continue; } n++;
+        want(isOpen(h.replace('class="tokens" ', ""), "tokens of " + c.key) === false && s.includes(`<summary data-summary="tokens of ${c.key}"><h3 class="sans">Tokens - Balanced (${plain.length})</h3></summary>`), `${how} ${c.key}: ${s.slice(0, 200)}`);
+        want(count(h, /data-coins="1"/g) === 1 && s.includes('data-coins="1"') && s.includes("coins-note") && count(s, /class="coin-name"/g) === plain.length && plain.every(a => s.includes(`<strong>${a.name}</strong>`)), `${how} ${c.key}: rows`); }
+      want(n > 4, "sections " + n); }
+    want(/\.tokens summary \{ cursor: pointer; padding: 12px 0;/.test(CSS) && /\.tokens summary:focus-visible \{ outline: 3px/.test(CSS) && !/\.tokens[^{]*\{[^}]*(list-style|display: (none|flex|block))/.test(CSS), "style");
+    const odd = await open({ reply: file(d => { d.chains[0].key = `a"><i\u202e`; }) }); const o = odd.go(`a"><i\u202e`); want(tokens(o).length > 0 && !/\u202e|<i\b/.test(o), "a key broke out");
+  });
+  await check("TK2", "the section stays as the reader left it over a reload, a new file, a failed load and the page's own timer, on that chain only; opening it fits the names to the width", async want => {
+    for (const later of [0, 3600e3]) { const p = await open({ hash: "#alder" }), is = () => /<details class="tokens" [^>]*open="open">/.test(p.html()); p.now += later; p.clockOnly(); want(!is(), "open at first");
+      const redrawn = async (on, n = 0) => { const next = file(d => { d.generated = `2026-12-24T12:01:${30 + n}Z`; d.chains[0].name = "Alder " + n; }); for (const f of [() => p.reload(), () => p.reload(next), () => p.reload("down"), () => { p.now += 61e3; p.clockOnly(); p.inside.render(); }]) { await f(); want(is() === on, `${on ? "closed" : "opened"} by a redraw: ${f}`); } };
+      await redrawn(false, 1); let fits = 0; const real = p.app.querySelectorAll; p.app.querySelectorAll = s => { if (s === "[data-coins]") fits++; return real(s); }; turn(p, "tokens of alder", true); want(fits === 1, "not fitted when opened"); p.app.querySelectorAll = real;
+      await redrawn(true, 2); p.go("birch"); want(!is(), "another chain's section opened with it"); p.go("alder"); turn(p, "tokens of alder", false); await redrawn(false, 3); }
+  });
+  await check("TK3", "no token that is short, unresolved, in flight, short with a cause or not read is inside the section: each has its own block outside it, in sight; what is inside is balanced or has nothing bridged", async want => {
+    const p = await open(); let outside = 0; for (const c of SAMPLE.chains) { const h = p.go(c.key), s = tokens(h), rest = h.replace(s, ""); for (const a of c.assets.filter(x => !["covered", "nothing bridged"].includes(x.status))) { outside++; want(!s.includes(`<strong>${a.name}</strong>`) && block(rest, a.name), `${c.key} ${a.name}`); }
+      want([...s.matchAll(/class="sans coin-status">([^<]*)</g)].every(m => ["balanced", "balanced, tx fees", "nothing bridged"].includes(m[1])) && !/asset-block|class="stamp|alarm-box/.test(s), c.key + ": something else inside"); }
+    want(outside >= 5 && block(p.go("birch"), "Pebble") && !tokens(p.html()).includes("Pebble") && block(p.go("elm"), "ELM") && !tokens(p.html()), "the short and the unresolved one: " + outside);
+  });
+
+  await check("FW1", "the short address leads to the page with the chain and a well-formed ?reading= as they are, and with no other query", async want => {
+    const root = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"), code = root.slice(root.indexOf("<script>") + 8, root.indexOf("</script>"));
+    const to = (search, hash = "") => { let url = null; vm.runInNewContext(code, { location: { search, hash, replace: u => { url = u; } } }); return url; };
+    want(to("") === "dashboard/" && to("", "#firo") === "dashboard/#firo", "plain"); want(to(`?reading=${TWO}`, "#firo") === `dashboard/?reading=${TWO}#firo` && to(`?reading=${TWO}`) === `dashboard/?reading=${TWO}`, "the reading is dropped: " + to(`?reading=${TWO}`, "#firo"));
+    for (const v of ["?preview", "?reading=", "?reading=../x", `?reading=${TWO}&x=1`, `?a=1&reading=${TWO}`, `?reading=${TWO}\n`, `?reading=${TWO.toLowerCase()}`, "?reading=https://evil.example/x"]) want(to(v, "#firo") === "dashboard/#firo", "passed on: " + v);
   });
 
   const bad = results.filter(r => !r).length;

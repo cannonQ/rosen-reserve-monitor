@@ -11,7 +11,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from checks import reserves as R, status  # noqa: E402
+from checks import readings, reserves as R, status  # noqa: E402
 
 SNAPSHOT = json.loads((ROOT / "tests/fixtures/reserves/snapshot-2026-12-24.json").read_text())
 WALLETS = json.loads((ROOT / "wallets.json").read_text())["wallets"]
@@ -956,7 +956,7 @@ const head = src.slice(src.indexOf('"use strict"'), src.indexOf("const results =
   .replace(/const NOW = [^;]+;/, "const NOW = Date.parse(process.argv[2]);");
 new Function("require", "process", "doc", head + `
 (async () => {
-  const p = await open({ reply: doc }), out = { top: top(p.html()), cards: cardStates(p.html()), landing: text(p.html()), chains: {} };
+  const p = await open({ reply: doc }), out = { top: top(p.html()), word: topWords(p.html()), cards: cardStates(p.html()), landing: text(p.html()), chains: {} };
   let bad = BAD_WORD.test(text(p.html()));
   for (const c of doc.chains) { const h = p.go(c.key); out.chains[c.key] = text(h); bad = bad || BAD_WORD.test(text(h)); }
   out.bad = bad; console.log(JSON.stringify(out));
@@ -987,13 +987,41 @@ class Page(unittest.TestCase):
         self.assertIn("1 open alarm", got["landing"])
         self.assertIn("Watchers Not read", got["chains"]["ergo"])
 
-    def test_the_page_calls_it_stale_in_time(self):
+    def test_the_list_of_kept_readings_has_the_word_of_the_stamp(self):
+        """checks/readings.py works out the word on the bridge's stamp for the list. It is the one the page draws."""
+        live = json.loads((ROOT / "dashboard/status.json").read_text())
+        seen = set()
+        for doc in (live, status.build(custody(), traffic(), [], AT), status.build(custody(unread("doge")), traffic(), [], AT)):
+            for verdicts, exact in ((None, False), ("covered", False), ("covered", True), ("in_flight", False), ("not_read", False)):
+                doc = copy.deepcopy(doc)
+                doc["bridge"]["assets_within_dust"] *= not exact
+                if verdicts:
+                    doc["bridge"]["verdict"] = verdicts
+                    for c in doc["chains"]:
+                        c["verdict"] = verdicts
+                        c["assets_within_dust"] *= not exact
+                        one = {"status": "covered", "within_dust": False, "custody": {"text": "1"}, "balance": {"text": "0"}, "circulating": {"total": {"text": "1"}, "by_chain": []}}
+                        c["assets"] = [a | one for a in c["assets"]] or [{"name": "A", "symbol": "A"} | one]     # a chain with no coin is not read, whatever it says
+                        c["assets_total"] = len(c["assets"])
+                got = on_page(doc, doc["read_to"])["word"]
+                self.assertEqual(got[2:], readings.stamp_word(doc).upper())
+                seen.add(got[2:])
+        self.assertGreaterEqual(len(seen), 4, seen)
+
+    def test_the_page_calls_it_old_in_time(self):
         doc = status.build(custody(), traffic(), [], AT)
         late = R.stamp(R.seconds(doc["valid_until"]) + 1)
-        self.assertEqual(set(on_page(doc, late)["cards"]), {"not_read"})
+        fresh, old = on_page(doc, doc["valid_until"]), on_page(doc, late)
+        self.assertNotIn("old", fresh["cards"])
+        self.assertEqual((set(old["cards"]), old["top"]), ({"old"}, "old"))         # no card and no stamp has the look of a live one
+        self.assertRegex(old["landing"], r"^Last reading \d{4}-\d\d-\d\d \d\d:\d\d UTC, \d+ (hour|minute)s? ago\. There is no newer reading\.")
+        self.assertRegex(old["word"], rf"^{re.escape(fresh['word'])} as of \d+ \w+ \d\d:\d\d UTC$")
         assets, _ = R.load_assets(SNAPSHOT["tokens"])
         failed = status.build(json.loads(json.dumps(R.failure_doc(assets, "down", "2026-12-24T18:40:00Z", None))), None, [ALARM], AT)
-        self.assertEqual(set(on_page(failed, "2026-12-24T18:45:00Z")["cards"]), {"not_read"})
+        self.assertIsNone(failed["read_to"])        # a run that read nothing has no time of a reading: the page says so and draws nothing of the file
+        got = on_page(failed, "2026-12-24T18:45:00Z")
+        said = "⊘ The last run could not read the chains. Nothing is shown. Independent Bridge Monitor This page tries again every 60 seconds."
+        self.assertEqual((got["cards"], {got["landing"], *got["chains"].values()}), ([], {said}))
 
 
 if __name__ == "__main__":

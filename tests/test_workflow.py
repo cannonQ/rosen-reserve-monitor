@@ -1,5 +1,6 @@
 """Offline tests of .github/workflows/monitor.yml: its text, and its own commands run in throwaway folders with a stand-in for the monitor.
 No network.   python3 -m unittest tests.test_workflow"""
+import json
 import os
 import pathlib
 import re
@@ -138,9 +139,15 @@ do, key = os.environ["DO"].split(), os.environ.get("NODEREAL_API_KEY", "")
 assert sys.argv[1:] == ["--keep-all-days", "1"], sys.argv
 at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 if "nothing" not in do:
-    pathlib.Path("dashboard/status.json").write_text(json.dumps({"generated": at}))
+    pathlib.Path("dashboard/status.json").write_text(json.dumps({"generated": at, "read_to": None if "unread" in do else at}))
     pathlib.Path("state/alarms-seen.json").write_text(json.dumps({"last_run": at, "alarms": {}}))
     pathlib.Path("dashboard/history.json").write_text(str(time.time_ns()))
+    kept = pathlib.Path("dashboard/readings", at.replace("-", "").replace(":", "") + ".json")
+    kept.parent.mkdir(exist_ok=True)
+    kept.write_text(key if "kept" in do else at)
+    pathlib.Path("dashboard/readings/index.json").write_text(json.dumps(sorted(p.name for p in kept.parent.glob("2*.json"))))
+if "unlisted" in do:
+    pathlib.Path("dashboard/readings/notes.txt").write_text(key)
 pathlib.Path(".cache/events").mkdir(exist_ok=True)
 pathlib.Path(".cache/events/all.json").write_text("{}")
 pathlib.Path(".cache/kept").write_text(key if "cache" in do else "x")
@@ -182,7 +189,7 @@ class Commands(unittest.TestCase):
         table = '{"prices": {"ergo:erg": {"2020-01-01": "1"}}, "assets": {"ergo:erg": {"name": "ERG"}}, "no_price": {}}'
         real = [p.relative_to(ROOT).as_posix() for p in [*(ROOT / "readers").glob("*.py"), *(ROOT / "checks" / x for x in ("__init__.py", "events.py", "flows.py"))]]
         files = {name: (ROOT / name).read_text() for name in real} | {"tools/price_history.py": TOOL, "reference/prices-daily.json": table, "index.html": "x", "LICENSE": "x", "dashboard/index.html": "page", "dashboard/status.json": "{}", "dashboard/history.json": "{}", "checks/run.py": MONITOR,
-                 "state/reserve-baseline.json": "{}", "state/trigger-reviewed.json": "{}", "state/alarms-seen.json": "{}", "state/ergo-scan/meta.json": "{}", ".gitignore": ".cache/\n",
+                 "state/reserve-baseline.json": "{}", "state/trigger-reviewed.json": "{}", "state/alarms-seen.json": "{}", "state/ergo-scan/meta.json": "{}", ".gitignore": (ROOT / ".gitignore").read_text(),
                  "tools/publish_live.py": (ROOT / "tools/publish_live.py").read_text()}
         for name, text in files.items():
             (main / name).parent.mkdir(parents=True, exist_ok=True)
@@ -235,6 +242,15 @@ class Commands(unittest.TestCase):
             self.assertIn("Alarms: 0 new, 1 standing", page)
             self.assertEqual("Something was not read or not checked" in page, code == "3")
 
+    def test_the_kept_readings_grow_on_live(self):
+        for n in (1, 2):
+            green, _, log, _ = self.job("0")
+            self.assertTrue(green, log)
+            names = [x for x in self.git(self.origin, "ls-tree", "-r", "--name-only", "live").split() if x.startswith("dashboard/readings/")]
+            self.assertEqual(len(names), n + 1, names)
+            self.assertEqual(json.loads(self.git(self.origin, "show", "live:dashboard/readings/index.json")), [x.split("/")[-1] for x in names[:-1]])
+            time.sleep(1.1)     # the readings have the time in their names
+
     def test_the_price_table(self):
         table = lambda: self.git(self.origin, "show", "live:reference/prices-daily.json")
         for do, warm, topped_up, line, said in (("0", False, False, False, "the cache has none yet"), ("0 dear", True, False, True, "words of the tool"),
@@ -250,6 +266,14 @@ class Commands(unittest.TestCase):
             self.assertEqual((green, saved, self.commits()), (False, do not in ("124", "137"), []), log)       # a run that was cut off may have left half a file
             self.assertIn("Nothing was published", page)
             self.assertRegex(log, rf"::stop-commands::\w+\nSTOPPED: [^\n]*{why}")
+
+    def test_a_run_that_read_no_chain_is_red_and_leaves_live_as_it_is(self):
+        self.assertTrue(self.job("0")[0])
+        before = self.git(self.origin, "rev-parse", "live")
+        green, saved, log, page = self.job("3 unread")
+        self.assertEqual((green, saved, self.git(self.origin, "rev-parse", "live")), (False, True, before), log)
+        self.assertIn("STOPPED: the run read no chain, so there is no reading to publish", log)
+        self.assertIn("Nothing was published", page)
 
     def test_nothing_of_the_run_goes_on_after_it(self):
         for do in ("2 leaves", "2 leaves killed"):
@@ -269,7 +293,7 @@ class Commands(unittest.TestCase):
             self.assertRegex(text, r"\nThe cache folder holds \d+ MB after this run\.\n")
 
     def test_a_key_anywhere_stops_it_and_is_not_shown(self):
-        for do in ("2 said", "2 err", "2 state", "2 cache", "2 link", "1 said", "1 err", "3 nothing cache"):
+        for do in ("2 said", "2 err", "2 state", "2 cache", "2 kept", "2 unlisted", "2 link", "1 said", "1 err", "3 nothing cache"):
             green, saved, log, page = self.job(do)
             self.assertEqual((green, saved, self.commits(), page), (False, False, [], ""), log)
             self.assertIn("THE KEY IS IN", log)

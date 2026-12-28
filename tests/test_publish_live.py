@@ -25,6 +25,8 @@ KEY = "Fake0Key1Fake2Key3Fake4Key5Fake6"
 SAID = "Rosen Bridge monitor\n\nAlarms: 1 new, 2 standing, 3 cleared, 4 reviewed\nNOT READ OR NOT CHECKED, this is not a clean result for them: 5\n"
 A, B, C = "2031-01-01T00:17:00Z", "2031-01-01T01:17:00Z", "2031-01-01T02:17:00Z"
 file_of = lambda kind, at: f"state/{kind}-{at.replace('-', '').replace(':', '')}.json"
+kept_of = lambda at: f"dashboard/readings/{at.replace('-', '').replace(':', '')}.json"
+LIST = "dashboard/readings/index.json"
 prices_to = lambda day, price="1": json.dumps({"prices": {"ergo:erg": {"2031-01-01": "2", day: price}, "ergo:ended": {"2030-01-01": "1"}},
                                               "assets": {"ergo:erg": {"name": "ERG"}, "ergo:ended": {"name": "x"}}, "no_price": {}})
 QUIET = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull}
@@ -68,7 +70,7 @@ class Case(unittest.TestCase):
         return json.dumps({"contracts_sha256": hashlib.sha256((contracts or self.contracts).encode()).hexdigest(), "full_read": {"read_to": full}})
 
     def reading(self, folder, at, alarms):
-        self.write(folder, P.STATUS, json.dumps({"generated": at}))
+        self.write(folder, P.STATUS, json.dumps({"generated": at, "read_to": at}))
         self.write(folder, P.MEMORY, json.dumps({"last_run": at, "alarms": alarms}))
 
     def push_main(self):
@@ -207,6 +209,69 @@ class CarryIn(Case):
         self.assertFalse([x for x in fixed if P.INHERITED.fullmatch(x)])
         for name in (*ergo_scan.TABLES, "meta.json"):
             self.assertTrue(P.TABLE.fullmatch(f"state/ergo-scan/{name}"), name)
+
+
+class Readings(Case):
+    """The readings the page can look back at: not on `main`, and from run to run on `live`."""
+
+    def setUp(self):
+        super().setUp()
+        self.write(self.main, ".gitignore", (ROOT / ".gitignore").read_text())
+        self.push_main()
+
+    def add(self, at, unseen=True):
+        """What the monitor leaves in the folder: the reading, its list and what is no part of it."""
+        def change(root):
+            self.write(root, kept_of(at), f"reading of {at}")
+            self.write(root, LIST, " ".join(sorted(p.name for p in (root / "dashboard/readings").glob("2*.json"))))
+            self.write(root, f"{kept_of(at)}.77.tmp", "half")
+            self.write(root, "dashboard/readings/notes.txt", "mine")
+            if unseen:
+                self.assertEqual(self.git(root, "status", "--porcelain", "dashboard/readings"), "")       # git on `main` does not see them
+        return change
+
+    def readings(self):
+        return {x for x in self.live() if x.startswith("dashboard/readings/")}
+
+    def test_the_list_grows_from_run_to_run(self):
+        self.job(B, self.add(B))
+        self.assertEqual(self.readings(), {kept_of(B), LIST})
+        self.job(C, self.add(C))
+        self.assertEqual(self.readings(), {kept_of(B), kept_of(C), LIST})
+        self.assertEqual(self.show(kept_of(B)), f"reading of {B}")
+        self.assertEqual(self.show(LIST).split(), [kept_of(x).split("/")[-1] for x in (B, C)])
+
+    def test_a_reading_the_run_removed_is_gone_from_live(self):
+        self.job(B, self.add(B))
+        self.job(C, lambda root: [(root / kept_of(B)).unlink(), self.add(C)(root)])
+        self.assertEqual(self.readings(), {kept_of(C), LIST})
+
+    def test_only_readings_and_their_list_are_taken_over(self):
+        for name in (kept_of(B), LIST):
+            self.assertTrue(P.INHERITED.fullmatch(name), name)
+        for name in ("dashboard/readings/notes.txt", f"{kept_of(B)}.7.tmp", "dashboard/readings/x/index.json", "dashboard/readings/status.json", "dashboard/readingsXindex.json"):
+            self.assertFalse(P.INHERITED.fullmatch(name), name)
+
+    def test_what_main_has_in_that_folder_never_reaches_live(self):
+        forced = "dashboard/readings/20310101T001700Z.json"
+        for name in (LIST, forced, "dashboard/readings/notes.txt", "dashboard/readings/more/notes.txt"):
+            self.write(self.main, name, "of main")
+        self.git(self.main, "add", "--force", "dashboard/readings")
+        self.push_main()
+        for at, there in ((B, {kept_of(B)}), (C, {kept_of(B), kept_of(C)})):
+            self.job(at, self.add(at, unseen=False))
+            self.assertEqual(self.readings(), there | {LIST})
+            self.assertNotIn("of main", self.show(LIST))
+            self.assertNotIn(pathlib.Path(forced).name, self.show(LIST))        # nor does the list of the first run name it
+
+    def test_the_first_run_without_any_reading_works(self):
+        self.job(B)
+        self.assertEqual(self.readings(), set())
+
+    def test_the_monitor_writes_into_this_folder(self):
+        from checks import readings
+        self.assertEqual((f"{readings.IN_REPO}/{readings.INDEX}", readings.IN_REPO), (LIST, "dashboard/readings"))
+        self.assertTrue(readings.NAME.fullmatch(pathlib.Path(kept_of(A)).name) and P.READING.fullmatch(kept_of(A)))
 
 
 class Prices(Case):
@@ -365,6 +430,18 @@ class Publish(Case):
         with self.assertRaisesRegex(P.Stop, "not of the same run"):
             P.stage(root, tree, 2, P.seconds(B), SAID)
 
+    def test_a_run_that_read_no_chain_is_not_published(self):
+        root, tree = self.runner(), self.dir / "t"
+        for status in ({"generated": B, "read_to": None, "valid_until": None}, {"generated": B}):
+            self.reading(root, B, {})
+            self.write(root, P.STATUS, json.dumps(status))
+            with self.subTest(status), self.assertRaisesRegex(P.Stop, "^the run read no chain, so there is no reading to publish$"):
+                P.stage(root, tree, 3, P.seconds(B), SAID)
+            self.assertFalse(tree.exists())
+        self.reading(root, B, {})
+        P.stage(root, tree, 3, P.seconds(B), SAID)
+        self.assertEqual(json.loads((tree / P.STATUS).read_text())["read_to"], B)
+
     def test_a_link_is_not_published(self):
         root = self.runner()
         self.reading(root, B, {})
@@ -402,6 +479,16 @@ class Sweep(unittest.TestCase):
         (self.dir / "tree/state/a.json").write_text(f"secret line {KEY} and {KEY.lower()}")
         code, text = self.command(f" {KEY}\n")      # the reader strips it too
         self.assertEqual((code, "THE KEY IS IN tree/state/a.json, 2 times" in text), (1, True), text)
+
+    def test_in_a_kept_reading(self):
+        for name in (kept_of(B), LIST):
+            with self.subTest(name):
+                p = self.dir / "tree" / name
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(f"secret line {KEY}")
+                code, text = self.command(KEY)
+                self.assertEqual((code, f"THE KEY IS IN tree/{name}, 1 times" in text), (1, True), text)
+                p.unlink()
 
     def test_in_a_packed_file(self):
         (self.dir / "tree/state/a.json.gz").write_bytes(gzip.compress(f"secret line {KEY}".encode()))

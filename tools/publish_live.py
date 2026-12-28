@@ -36,6 +36,9 @@ What a run takes over from `live` (INHERITED). It is all that a run writes in th
                                   the deposit alarms of earlier runs: their deposits may not be looked up again
   dashboard/history.json          the history of the page. Each run adds to it
   dashboard/status.json           the last reading. That it is there says that a missing alarm memory was lost
+  dashboard/readings/TIME.json, index.json
+                                  the readings the page can look back at, and their list. Each run adds one and removes old ones (checks/readings.py).
+                                  `main` ignores this folder and never has it
   state/alarms-seen.damaged-TIME.json, state/event-status.damaged-TIME.json
                                   no run reads them. A run puts a memory aside under this name when it cannot use it, for a person to look at
   reference/prices-daily.json     the price table. A run adds days to it and never changes one, so the prices that past readings were valued with stay.
@@ -79,8 +82,9 @@ BRANCH, REMOTE = "live", "origin"
 BEFORE = "refs/monitor/live-before"     # the commit of `live` that this run took its state from
 TIME = r"\d{8}T\d{6}Z"
 TABLE = re.compile(r"state/ergo-scan/((triggers|commitments|rejected)\.jsonl|meta\.json)(\.new)?")
+READING = re.compile(rf"dashboard/readings/({TIME}|index)\.json")
 INHERITED = re.compile(rf"state/((alarms-seen|event-status)(\.damaged-{TIME})?|reserves-{TIME}|payout-replay-{TIME}|custody-by-chain|traffic-by-chain|"
-                       rf"ergo-scan/deposit-alarms)\.json|{TABLE.pattern}|dashboard/(status|history)\.json")
+                       rf"ergo-scan/deposit-alarms)\.json|{TABLE.pattern}|dashboard/(status|history)\.json|{READING.pattern}")
 MEMORY, STATUS, META = "state/alarms-seen.json", "dashboard/status.json", "state/ergo-scan/meta.json"
 PRICES = "reference/prices-daily.json"
 OWNERS = ("state/reserve-baseline.json", "state/trigger-reviewed.json")
@@ -102,6 +106,7 @@ The code is on the branch `main`.
 The page: {page}
 
 - `dashboard/` is the page and its two data files.
+- `dashboard/readings/` has the earlier readings that the page can show: all of the last 7 days, then the last one of each day.
 - `state/` is what the last runs found. `reserve-baseline.json` and `trigger-reviewed.json` in it are copies of the files on `main` that the reading was judged against.
 - `reference/prices-daily.json` is the table of daily prices that the dollar values rest on.
 """
@@ -194,10 +199,15 @@ def carry_prices(root, live):
 
 def carry_in(root, live):
     """Takes the state of the last hourly run into the checked out `main`. live: a folder with the branch `live`, or None when there is none: then
-    everything stays as `main` has it. -> (how many files were taken, not counting the price table; lines that say where the tables come from)"""
+    everything stays as `main` has it, but for readings of the page, which are removed. -> (how many files were taken, not counting the price table;
+    lines that say where the tables come from)"""
+    root = pathlib.Path(root)
     if live is None:
+        for name, p in files_in(root / "dashboard").items():
+            if READING.fullmatch(f"dashboard/{name}"):
+                p.unlink()
         return 0, []
-    root, live = pathlib.Path(root), pathlib.Path(live)
+    live = pathlib.Path(live)
     there = {name: p for name, p in files_in(live).items() if INHERITED.fullmatch(name)}
     lost = [name for name in (MEMORY, META) if name not in there]
     if lost:        # every publish has them
@@ -385,14 +395,19 @@ def stage(root, tree, code, since, summary, repository=PROJECT):
     outcome(summary)
     if time_of_reading(root) < since:       # checks.run also ends with 3 when it was stopped or could not start
         raise Stop(f"the run ended with exit {code} and left no new reading")
+    if json.loads((root / STATUS).read_text()).get("read_to") is None:      # then the page keeps the last reading and marks it as old in time
+        raise Stop("the run read no chain, so there is no reading to publish")
     if tree.exists() and any(tree.iterdir()):
         raise Stop("the folder for the new tree is not empty")
     tree.mkdir(parents=True, exist_ok=True)
     of_main = git(root, "ls-tree", "-r", "-z", "--name-only", "HEAD", "--", "index.html", "LICENSE", "dashboard", *OWNERS).stdout.decode().split("\0")
-    of_main = [name for name in of_main if name and name not in FRESH_DATA + NOT_THE_PAGE]
+    of_main = [name for name in of_main if name and name not in FRESH_DATA + NOT_THE_PAGE and not name.startswith("dashboard/readings/")]
     for name, p in files_in(root / "state").items():
         if f"state/{name}" not in OWNERS and not name.endswith(".tmp"):     # what a step that was stopped left half written
             put(p, tree / "state" / name)
+    for name, p in files_in(root / "dashboard").items():        # git ignores them on `main`, so they are taken from the folder
+        if READING.fullmatch(f"dashboard/{name}"):
+            put(p, tree / "dashboard" / name)
     for name in (*FRESH_DATA, PRICES):
         put(root / name, tree / name)
     unpack(root, "HEAD", tree, of_main)

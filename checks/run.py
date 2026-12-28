@@ -2,7 +2,7 @@
 
     python3 -B -m checks.run                          a live run, some minutes; writes the state files of the checks,
                                                       state/alarms-seen.json, state/event-status.json, dashboard/status.json and
-                                                      dashboard/history.json
+                                                      dashboard/history.json, and a dated copy of status.json in dashboard/readings/
     python3 -B -m checks.run --node URL               the same, with this machine's indexed Ergo node for what comes from Ergo's history
     python3 -B -m checks.run --replay --out DIR [--reserves DIR] [--triggers DIR] [--payouts FILE] [--traffic FILE] [--reviewed FILE]
                                                       the summary, the alarm memory, status.json and history.json from saved runs. No
@@ -85,6 +85,9 @@ with a damaged one, the comparison is NOT CHECKED if there are signs of an earli
 History, dashboard/history.json: brought up to date from this run and its alarm memory (checks/history.py). A file there that is not a
 history stays as it is, and the run says so.
 
+Kept readings, dashboard/readings/: a live run puts a dated copy of status.json there, byte for byte, and brings the list for the page up to date
+(checks/readings.py has the rule for how long they stay). --keep-all-days does not change that rule. A replay, a review and a plan write none.
+
 The keys. The trigger check gives its own. The others are made here, from the saved files:
   payouts    the kind, the chain, and the transaction with the event it was matched to; or the event, if there is no transaction.
              Left out: amounts, fees, times, and what the text says about other transactions
@@ -115,7 +118,7 @@ import sys
 import time
 
 from checks import events as event_list
-from checks import flows, history, payouts, plain, reserves, retention, status, triggers
+from checks import flows, history, payouts, plain, readings, reserves, retention, status, triggers
 from checks.reserves import stamp, write_json
 from checks.triggers import age, seconds, when
 
@@ -1223,7 +1226,7 @@ def finish(found, reviewed_text, at, memory_path, status_path, how="", keep=prin
     """Judges, writes the three files, prints the summary. -> the exit code.
     live: not a replay. been_here: there are signs of an earlier run, other than status.json.
     tidy: removes old run files, once the alarm memory is written: (found, entries of the memory, keys on the list) -> lines for the summary."""
-    alarms, reviewed, listed, old_files = [], None, {}, ()
+    alarms, reviewed, listed, old_files, kept = [], None, {}, (), []
     if reviewed_text is not False:
         listed, wrong = triggers.reviewed_list(reviewed_text)
         reviewed = listed
@@ -1291,6 +1294,8 @@ def finish(found, reviewed_text, at, memory_path, status_path, how="", keep=prin
                 entries, groups = judged()
                 doc = status.build(nothing_read("the figures of this run did not fit the data contract", at), None, open_alarms(), at)
             write_json(status_path, doc)
+            if live:
+                kept = readings.keep(status_path, at)
         except Exception as e:
             found.failed("status-file", f"status.json was not written, {type(e).__name__}: {e}. The page still has the file before")
             entries, groups = judged()
@@ -1315,7 +1320,7 @@ def finish(found, reviewed_text, at, memory_path, status_path, how="", keep=prin
         if tidy:
             why = "the alarm memory was not written" if not written else "the list of reviewed alarms cannot be used" if any(a.kind == BAD_LIST for a in alarms) else None
             old_files = [f"Old run files: none removed, because {why}"] if why else tidy(found, entries, set(listed))
-    lines, code = summary(found, groups, at, how, entries, listed, old_files)
+    lines, code = summary(found, groups, at, how, entries, listed, [*kept, *old_files])
     keep("\n".join(lines + ["", f"exit {code}"]))
     return code
 
@@ -1326,10 +1331,11 @@ def keys_raised(path):
 
 
 def tidy_up(folder):
-    """What a live run does with the old run files at its end (checks/retention.py)."""
+    """What a live run does with the old run files (checks/retention.py) and the kept readings of the page (checks/readings.py) at its end."""
     def tidy(found, entries, listed):
         table = found.scan and found.scan["table"]
-        return retention.clean_up(ROOT, now(), table and table["meta"].get("scanned_to_time"), folder / "removed.txt", entries=entries, listed=listed, raised=keys_raised, table=table)
+        at, block_time = now(), table and table["meta"].get("scanned_to_time")
+        return retention.clean_up(ROOT, at, block_time, folder / "removed.txt", entries=entries, listed=listed, raised=keys_raised, table=table) + readings.clean_up(ROOT, at, block_time)
     return tidy
 
 
@@ -1344,10 +1350,11 @@ def show_plan():
         table = json.loads(gzip.decompress(scans[0].read_bytes()))["table"] if scans else {"triggers": {}}
         at = now()
         items = retention.plan(ROOT, at, entries, set(listed), keys_raised, table)
+        kept = readings.plan_lines(ROOT, at)
     except Exception as e:
         print(f"NO PLAN, and a live run would remove nothing: {clean(reserves.error_text(e))}\nexit 3")
         return 3
-    print("\n".join([f"Old run files, {when(at)} UTC. This is a plan: nothing was removed"] + retention.lines_of(items, ROOT, at) + ["", "exit 0"]))
+    print("\n".join([f"Old run files, {when(at)} UTC. This is a plan: nothing was removed"] + retention.lines_of(items, ROOT, at) + kept + ["", "exit 0"]))
     return 0
 
 
