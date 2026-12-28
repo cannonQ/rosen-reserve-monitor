@@ -39,7 +39,7 @@
  },
  "alarms": [
   {"kind": "BALANCE FELL", "chain": "birch", "asset": "Pebble", "since": "2026-12-24T08:15:00Z", "text": "Pebble on Birch: custody fell 4,200.000000 below what is owed. Last payout: event 90417, 2528ed3db1e3fc412415d421dd2950d0186a2340c45cce41616abb6cc9aeaeac, deposit 09789866e2bbf3c7e5b349994c7d33b7c59b68d23737083879fd02a88e8bae59.",
-   "plain": "Birch holds 4,200 Pebble less than it owes. The last payout before the fall was transaction A, for transfer 90417.", "event": 90417, "route": {"from": "cedar", "to": "birch"},
+   "plain": "Birch holds 4,200.0 Pebble less than it owes. The last payout before the fall was transaction A, for transfer 90417.", "event": 90417, "route": {"from": "cedar", "to": "birch"},
    "txs": [{"label": "A", "chain": "birch", "txid": "2528ed3db1e3fc412415d421dd2950d0186a2340c45cce41616abb6cc9aeaeac", "role": "the payout on Birch"},
    {"label": "B", "chain": "cedar", "txid": "09789866e2bbf3c7e5b349994c7d33b7c59b68d23737083879fd02a88e8bae59", "role": "the deposit on Cedar"}],
    "reviewed": {"on": "2026-12-24", "reason": "Looked at. The cause is not known yet."}},
@@ -54,6 +54,7 @@
    "badge": "A",
    "verdict": "covered",
    "verdict_line": "3 of 4 assets are balanced. Balanced once tx fees are counted: 1. Nothing bridged: 1.",
+   "card_line": "",
    "assets_total": 4,
    "assets_covered": 3,
    "assets_nothing_bridged": 1,
@@ -69,7 +70,7 @@
    "assets_in_flight_names": [],
    "assets_not_read_names": [],
    "custody_value": {"usd": "2099800.74", "text": "$2,099,800.74", "complete": false, "assets_unpriced": 2},
-   "custody_coin": {"name": "ALD", "text": "1,840,250.000000000"},
+   "custody_coin": {"name": "ALD", "text": "1,840,250.000000000", "short": "1,840,250.0"},
    "custody_share": {"percent": "69.47"},
    "sitting": {"value": {"usd": "2099800.74", "text": "$2,099,800.74", "complete": false, "assets_unpriced": 1}, "by_chain": [{"chain": "birch", "value": {"usd": "1381315.74", "text": "$1,381,315.74"}, "percent": "65.78"}, {"chain": "cedar", "value": {"usd": "458565.00", "text": "$458,565.00"}, "percent": "21.84"}, {"chain": "fir", "value": {"usd": "259920.00", "text": "$259,920.00"}, "percent": "12.38"}]},
    "owed_value": {"usd": "2099800.74", "text": "$2,099,800.74", "complete": false, "assets_unpriced": 2},
@@ -88,7 +89,7 @@
     "network_fee_value": {"usd": "3980.42", "text": "$3,980.42", "complete": true, "assets_unpriced": 0, "is_minimum": true},
     "basis": "at the price on the day of each transfer"
    },
-   "rewards": {"token": "REWARD", "watchers": {"text": "1,610,000.000"}, "guards": {"text": "690,000.000"}, "watchers_percent": "70.000", "guards_percent": "30.000"},
+   "rewards": {"token": "REWARD", "watchers": {"text": "1,610,000.000", "short": "1,610,000.0"}, "guards": {"text": "690,000.000", "short": "690,000.0"}, "watchers_percent": "70.000", "guards_percent": "30.000"},
    "assets": [
     {
      "key": "alder:ALD",
@@ -96,19 +97,20 @@
      "decimals": 9,
      "status": "covered",
      "within_dust": false,
-     "custody": {"text": "1,840,250.000000000"},
+     "custody": {"text": "1,840,250.000000000", "short": "1,840,250.0"},
      "circulating": {
-      "total": {"text": "1,840,250.000000000"},
+      "total": {"text": "1,840,250.000000000", "short": "1,840,250.0"},
       "by_chain": [
-       {"chain": "birch", "amount": {"text": "1,210,000.000000000"}, "percent": "65.75"},
-       {"chain": "cedar", "amount": {"text": "402,250.000000000"}, "percent": "21.86"},
-       {"chain": "fir", "amount": {"text": "228,000.000000000"}, "percent": "12.39"}
+       {"chain": "birch", "amount": {"text": "1,210,000.000000000", "short": "1,210,000.0"}, "percent": "65.75"},
+       {"chain": "cedar", "amount": {"text": "402,250.000000000", "short": "402,250.0"}, "percent": "21.86"},
+       {"chain": "fir", "amount": {"text": "228,000.000000000", "short": "228,000.0"}, "percent": "12.39"}
       ]
      },
-     "pending": {"count": 0, "amount": {"text": "0.000000000"}, "oldest_since": null},
-     "balance": {"text": "0.000000000"},
+     "pending": {"count": 0, "amount": {"text": "0.000000000", "short": "0.0"}, "oldest_since": null},
+     "balance": {"text": "0.000000000", "short": "0.0"},
      "balance_if_owed": null,
-     "price": {"usd": "1.14", "text": "$1.14", "price_time": "2026-12-24T11:58:00Z"},
+     "owed_events": null,
+     "price": {"usd": "1.14", "text": "$1.14", "price_time": "2026-12-24T11:58:00Z", "short": "$1.1400"},
      "cause": null,
      "custody_value": {"usd": "2097885.00", "text": "$2,097,885.00", "complete": true, "assets_unpriced": 0},
      "owed_value": {"usd": "2097885.00", "text": "$2,097,885.00", "complete": true, "assets_unpriced": 0},
@@ -120,17 +122,18 @@
      "decimals": 3,
      "status": "covered",
      "within_dust": false,
-     "custody": {"text": "73,400.000"},
+     "custody": {"text": "73,400.000", "short": "73,400.0"},
      "circulating": {
-      "total": {"text": "73,400.000"},
+      "total": {"text": "73,400.000", "short": "73,400.0"},
       "by_chain": [
-       {"chain": "birch", "amount": {"text": "73,400.000"}, "percent": "100.00"}
+       {"chain": "birch", "amount": {"text": "73,400.000", "short": "73,400.0"}, "percent": "100.00"}
       ]
      },
-     "pending": {"count": 0, "amount": {"text": "0.000"}, "oldest_since": null},
-     "balance": {"text": "0.000"},
+     "pending": {"count": 0, "amount": {"text": "0.000", "short": "0.0"}, "oldest_since": null},
+     "balance": {"text": "0.000", "short": "0.0"},
      "balance_if_owed": null,
-     "price": {"usd": "0.0261", "text": "$0.0261", "price_time": "2026-12-24T11:58:00Z"},
+     "owed_events": null,
+     "price": {"usd": "0.0261", "text": "$0.0261", "price_time": "2026-12-24T11:58:00Z", "short": "$0.0261"},
      "cause": null,
      "custody_value": {"usd": "1915.74", "text": "$1,915.74", "complete": true, "assets_unpriced": 0},
      "owed_value": {"usd": "1915.74", "text": "$1,915.74", "complete": true, "assets_unpriced": 0},
@@ -142,16 +145,17 @@
      "decimals": 2,
      "status": "covered",
      "within_dust": true,
-     "custody": {"text": "51,200.00"},
+     "custody": {"text": "51,200.00", "short": "51,200.0"},
      "circulating": {
-      "total": {"text": "51,200.01"},
+      "total": {"text": "51,200.01", "short": "51,200.0"},
       "by_chain": [
-       {"chain": "birch", "amount": {"text": "51,200.01"}, "percent": "100.00"}
+       {"chain": "birch", "amount": {"text": "51,200.01", "short": "51,200.0"}, "percent": "100.00"}
       ]
      },
-     "pending": {"count": 0, "amount": {"text": "0.00"}, "oldest_since": null},
-     "balance": {"text": "-0.01"},
+     "pending": {"count": 0, "amount": {"text": "0.00", "short": "0.0"}, "oldest_since": null},
+     "balance": {"text": "-0.01", "short": "-0.0100"},
      "balance_if_owed": null,
+     "owed_events": null,
      "price": null,
      "cause": null,
      "custody_value": null,
@@ -164,11 +168,12 @@
      "decimals": 0,
      "status": "nothing bridged",
      "within_dust": false,
-     "custody": {"text": "0"},
-     "circulating": {"total": {"text": "0"}, "by_chain": []},
-     "pending": {"count": 0, "amount": {"text": "0"}, "oldest_since": null},
-     "balance": {"text": "0"},
+     "custody": {"text": "0", "short": "0.0"},
+     "circulating": {"total": {"text": "0", "short": "0.0"}, "by_chain": []},
+     "pending": {"count": 0, "amount": {"text": "0", "short": "0.0"}, "oldest_since": null},
+     "balance": {"text": "0", "short": "0.0"},
      "balance_if_owed": null,
+     "owed_events": null,
      "price": null,
      "cause": null,
      "custody_value": null,
@@ -183,7 +188,8 @@
    "name": "Birch",
    "badge": "B",
    "verdict": "short",
-   "verdict_line": "Pebble is short by 4,200.000000. The cause is not established. Balanced, with transfers in flight: Acorn. 3 of 5 assets are balanced.",
+   "verdict_line": "Pebble is short by 4,200.0. The cause is not established. Balanced, with transfers in flight: Acorn. 3 of 5 assets are balanced.",
+   "card_line": "Short 4,200.0 Pebble. Cause not established.",
    "assets_total": 5,
    "assets_covered": 3,
    "assets_nothing_bridged": 0,
@@ -199,7 +205,7 @@
    "assets_in_flight_names": ["Acorn"],
    "assets_not_read_names": [],
    "custody_value": {"usd": "24932.60", "text": "$24,932.60", "complete": false, "assets_unpriced": 3},
-   "custody_coin": {"name": "BIR", "text": "48,300.000000"},
+   "custody_coin": {"name": "BIR", "text": "48,300.000000", "short": "48,300.0"},
    "custody_share": {"percent": "0.82"},
    "sitting": {"value": {"usd": "25151.00", "text": "$25,151.00", "complete": false, "assets_unpriced": 3}, "by_chain": [{"chain": "alder", "value": {"usd": "25151.00", "text": "$25,151.00"}, "percent": "100.00"}]},
    "owed_value": {"usd": "25151.00", "text": "$25,151.00", "complete": false, "assets_unpriced": 3},
@@ -218,7 +224,7 @@
     "network_fee_value": {"usd": "2410.09", "text": "$2,410.09", "complete": true, "assets_unpriced": 0, "is_minimum": true},
     "basis": "at the price on the day of each transfer"
    },
-   "rewards": {"token": "REWARD", "watchers": {"text": "1,204,000.000"}, "guards": {"text": "516,000.000"}, "watchers_percent": "70.000", "guards_percent": "30.000"},
+   "rewards": {"token": "REWARD", "watchers": {"text": "1,204,000.000", "short": "1,204,000.0"}, "guards": {"text": "516,000.000", "short": "516,000.0"}, "watchers_percent": "70.000", "guards_percent": "30.000"},
    "assets": [
     {
      "key": "birch:BIR",
@@ -226,17 +232,18 @@
      "decimals": 6,
      "status": "covered",
      "within_dust": false,
-     "custody": {"text": "48,300.000000"},
+     "custody": {"text": "48,300.000000", "short": "48,300.0"},
      "circulating": {
-      "total": {"text": "48,300.000000"},
+      "total": {"text": "48,300.000000", "short": "48,300.0"},
       "by_chain": [
-       {"chain": "alder", "amount": {"text": "48,300.000000"}, "percent": "100.00"}
+       {"chain": "alder", "amount": {"text": "48,300.000000", "short": "48,300.0"}, "percent": "100.00"}
       ]
      },
-     "pending": {"count": 0, "amount": {"text": "0.000000"}, "oldest_since": null},
-     "balance": {"text": "0.000000"},
+     "pending": {"count": 0, "amount": {"text": "0.000000", "short": "0.0"}, "oldest_since": null},
+     "balance": {"text": "0.000000", "short": "0.0"},
      "balance_if_owed": null,
-     "price": {"usd": "0.37", "text": "$0.37", "price_time": "2026-12-24T11:58:00Z"},
+     "owed_events": null,
+     "price": {"usd": "0.37", "text": "$0.37", "price_time": "2026-12-24T11:58:00Z", "short": "$0.3700"},
      "cause": null,
      "custody_value": {"usd": "17871.00", "text": "$17,871.00", "complete": true, "assets_unpriced": 0},
      "owed_value": {"usd": "17871.00", "text": "$17,871.00", "complete": true, "assets_unpriced": 0},
@@ -248,17 +255,18 @@
      "decimals": 6,
      "status": "short",
      "within_dust": false,
-     "custody": {"text": "135,800.000000"},
+     "custody": {"text": "135,800.000000", "short": "135,800.0"},
      "circulating": {
-      "total": {"text": "140,000.000000"},
+      "total": {"text": "140,000.000000", "short": "140,000.0"},
       "by_chain": [
-       {"chain": "alder", "amount": {"text": "140,000.000000"}, "percent": "100.00"}
+       {"chain": "alder", "amount": {"text": "140,000.000000", "short": "140,000.0"}, "percent": "100.00"}
       ]
      },
-     "pending": {"count": 0, "amount": {"text": "0.000000"}, "oldest_since": null},
-     "balance": {"text": "-4,200.000000"},
+     "pending": {"count": 0, "amount": {"text": "0.000000", "short": "0.0"}, "oldest_since": null},
+     "balance": {"text": "-4,200.000000", "short": "-4,200.0"},
      "balance_if_owed": null,
-     "price": {"usd": "0.052", "text": "$0.052", "price_time": "2026-12-24T11:58:00Z"},
+     "owed_events": null,
+     "price": {"usd": "0.052", "text": "$0.052", "price_time": "2026-12-24T11:58:00Z", "short": "$0.0520"},
      "cause": {"established": false, "text": "Cause not established."},
      "custody_value": {"usd": "7061.60", "text": "$7,061.60", "complete": true, "assets_unpriced": 0},
      "owed_value": {"usd": "7280.00", "text": "$7,280.00", "complete": true, "assets_unpriced": 0},
@@ -270,16 +278,17 @@
      "decimals": 0,
      "status": "covered, pending in flight",
      "within_dust": false,
-     "custody": {"text": "9,150"},
+     "custody": {"text": "9,150", "short": "9,150.0"},
      "circulating": {
-      "total": {"text": "9,000"},
+      "total": {"text": "9,000", "short": "9,000.0"},
       "by_chain": [
-       {"chain": "alder", "amount": {"text": "9,000"}, "percent": "100.00"}
+       {"chain": "alder", "amount": {"text": "9,000", "short": "9,000.0"}, "percent": "100.00"}
       ]
      },
-     "pending": {"count": 2, "amount": {"text": "150"}, "oldest_since": "2026-12-24T09:41:00Z"},
-     "balance": {"text": "0"},
+     "pending": {"count": 2, "amount": {"text": "150", "short": "150.0"}, "oldest_since": "2026-12-24T09:41:00Z"},
+     "balance": {"text": "0", "short": "0.0"},
      "balance_if_owed": null,
+     "owed_events": null,
      "price": null,
      "cause": null,
      "custody_value": null,
@@ -292,16 +301,17 @@
      "decimals": 6,
      "status": "covered",
      "within_dust": false,
-     "custody": {"text": "2,000.000000"},
+     "custody": {"text": "2,000.000000", "short": "2,000.0"},
      "circulating": {
-      "total": {"text": "2,000.000000"},
+      "total": {"text": "2,000.000000", "short": "2,000.0"},
       "by_chain": [
-       {"chain": "alder", "amount": {"text": "2,000.000000"}, "percent": "100.00"}
+       {"chain": "alder", "amount": {"text": "2,000.000000", "short": "2,000.0"}, "percent": "100.00"}
       ]
      },
-     "pending": {"count": 0, "amount": {"text": "0.000000"}, "oldest_since": null},
-     "balance": {"text": "0.000000"},
+     "pending": {"count": 0, "amount": {"text": "0.000000", "short": "0.0"}, "oldest_since": null},
+     "balance": {"text": "0.000000", "short": "0.0"},
      "balance_if_owed": null,
+     "owed_events": null,
      "price": null,
      "cause": null,
      "custody_value": null,
@@ -314,16 +324,17 @@
      "decimals": 6,
      "status": "covered",
      "within_dust": false,
-     "custody": {"text": "610.000000"},
+     "custody": {"text": "610.000000", "short": "610.0"},
      "circulating": {
-      "total": {"text": "610.000000"},
+      "total": {"text": "610.000000", "short": "610.0"},
       "by_chain": [
-       {"chain": "alder", "amount": {"text": "610.000000"}, "percent": "100.00"}
+       {"chain": "alder", "amount": {"text": "610.000000", "short": "610.0"}, "percent": "100.00"}
       ]
      },
-     "pending": {"count": 0, "amount": {"text": "0.000000"}, "oldest_since": null},
-     "balance": {"text": "0.000000"},
+     "pending": {"count": 0, "amount": {"text": "0.000000", "short": "0.0"}, "oldest_since": null},
+     "balance": {"text": "0.000000", "short": "0.0"},
      "balance_if_owed": null,
+     "owed_events": null,
      "price": null,
      "cause": null,
      "custody_value": null,
@@ -339,6 +350,7 @@
    "badge": "C",
    "verdict": "in_flight",
    "verdict_line": "Balanced, with transfers in flight: CED.",
+   "card_line": "",
    "assets_total": 1,
    "assets_covered": 0,
    "assets_nothing_bridged": 0,
@@ -354,7 +366,7 @@
    "assets_in_flight_names": ["CED"],
    "assets_not_read_names": [],
    "custody_value": {"usd": "308800.00", "text": "$308,800.00", "complete": true, "assets_unpriced": 0},
-   "custody_coin": {"name": "CED", "text": "3.20000000"},
+   "custody_coin": {"name": "CED", "text": "3.20000000", "short": "3.2000"},
    "custody_share": {"percent": "10.22"},
    "sitting": {"value": {"usd": "302045.00", "text": "$302,045.00", "complete": true, "assets_unpriced": 0}, "by_chain": [{"chain": "alder", "value": {"usd": "188175.00", "text": "$188,175.00"}, "percent": "62.30"}, {"chain": "birch", "value": {"usd": "113870.00", "text": "$113,870.00"}, "percent": "37.70"}, {"chain": "dogwood", "value": {"usd": "0.00", "text": "less than $0.01"}, "percent": "0.00"}]},
    "owed_value": {"usd": "308221.00", "text": "$308,221.00", "complete": true, "assets_unpriced": 0},
@@ -373,7 +385,7 @@
     "network_fee_value": {"usd": "386.00", "text": "$386.00", "complete": true, "assets_unpriced": 0},
     "basis": "at the price on the day of each transfer"
    },
-   "rewards": {"token": "REWARD", "watchers": {"text": "175,000.000"}, "guards": {"text": "75,000.000"}, "watchers_percent": "70.000", "guards_percent": "30.000"},
+   "rewards": {"token": "REWARD", "watchers": {"text": "175,000.000", "short": "175,000.0"}, "guards": {"text": "75,000.000", "short": "75,000.0"}, "watchers_percent": "70.000", "guards_percent": "30.000"},
    "assets": [
     {
      "key": "cedar:CED",
@@ -381,19 +393,20 @@
      "decimals": 8,
      "status": "covered, pending in flight",
      "within_dust": false,
-     "custody": {"text": "3.20000000"},
+     "custody": {"text": "3.20000000", "short": "3.2000"},
      "circulating": {
-      "total": {"text": "3.13000002"},
+      "total": {"text": "3.13000002", "short": "3.1300"},
       "by_chain": [
-       {"chain": "alder", "amount": {"text": "1.95000000"}, "percent": "62.30"},
-       {"chain": "birch", "amount": {"text": "1.18000000"}, "percent": "37.70"},
-       {"chain": "dogwood", "amount": {"text": "0.00000002"}, "percent": "0.00"}
+       {"chain": "alder", "amount": {"text": "1.95000000", "short": "1.9500"}, "percent": "62.30"},
+       {"chain": "birch", "amount": {"text": "1.18000000", "short": "1.1800"}, "percent": "37.70"},
+       {"chain": "dogwood", "amount": {"text": "0.00000002", "short": "<0.0001"}, "percent": "0.00"}
       ]
      },
-     "pending": {"count": 1, "amount": {"text": "0.06400000"}, "oldest_since": "2026-12-24T03:02:00Z"},
-     "balance": {"text": "0.00599998"},
+     "pending": {"count": 1, "amount": {"text": "0.06400000", "short": "0.0640"}, "oldest_since": "2026-12-24T03:02:00Z"},
+     "balance": {"text": "0.00599998", "short": "0.0060"},
      "balance_if_owed": null,
-     "price": {"usd": "96500", "text": "$96500", "price_time": "2026-12-24T11:58:00Z"},
+     "owed_events": null,
+     "price": {"usd": "96500", "text": "$96500", "price_time": "2026-12-24T11:58:00Z", "short": "$96,500.00"},
      "cause": null,
      "custody_value": {"usd": "308800.00", "text": "$308,800.00", "complete": true, "assets_unpriced": 0},
      "owed_value": {"usd": "308221.00", "text": "$308,221.00", "complete": true, "assets_unpriced": 0},
@@ -407,7 +420,8 @@
    "name": "Dogwood",
    "badge": "D",
    "verdict": "short_explained",
-   "verdict_line": "DGW is balanced once tx fees of 1,800.000000 are counted. All 2 assets are balanced. Balanced once tx fees are counted: 1.",
+   "verdict_line": "DGW is balanced once tx fees of 1,800.0 are counted. All 2 assets are balanced. Balanced once tx fees are counted: 1.",
+   "card_line": "",
    "assets_total": 2,
    "assets_covered": 1,
    "assets_nothing_bridged": 0,
@@ -423,7 +437,7 @@
    "assets_in_flight_names": [],
    "assets_not_read_names": [],
    "custody_value": {"usd": "539757.00", "text": "$539,757.00", "complete": false, "assets_unpriced": 1},
-   "custody_coin": {"name": "DGW", "text": "3,998,200.000000"},
+   "custody_coin": {"name": "DGW", "text": "3,998,200.000000", "short": "3,998,200.0"},
    "custody_share": {"percent": "17.86"},
    "sitting": {"value": {"usd": "540000.00", "text": "$540,000.00", "complete": false, "assets_unpriced": 1}, "by_chain": [{"chain": "alder", "value": {"usd": "540000.00", "text": "$540,000.00"}, "percent": "100.00"}]},
    "owed_value": {"usd": "540000.00", "text": "$540,000.00", "complete": false, "assets_unpriced": 1},
@@ -442,7 +456,7 @@
     "network_fee_value": {"usd": "1422.75", "text": "$1,422.75", "complete": true, "assets_unpriced": 0, "is_minimum": true},
     "basis": "at the price on the day of each transfer"
    },
-   "rewards": {"token": "REWARD", "watchers": {"text": "602,000.000"}, "guards": {"text": "258,000.000"}, "watchers_percent": "70.000", "guards_percent": "30.000"},
+   "rewards": {"token": "REWARD", "watchers": {"text": "602,000.000", "short": "602,000.0"}, "guards": {"text": "258,000.000", "short": "258,000.0"}, "watchers_percent": "70.000", "guards_percent": "30.000"},
    "assets": [
     {
      "key": "dogwood:DGW",
@@ -450,17 +464,18 @@
      "decimals": 6,
      "status": "short, explained",
      "within_dust": false,
-     "custody": {"text": "3,998,200.000000"},
+     "custody": {"text": "3,998,200.000000", "short": "3,998,200.0"},
      "circulating": {
-      "total": {"text": "4,000,000.000000"},
+      "total": {"text": "4,000,000.000000", "short": "4,000,000.0"},
       "by_chain": [
-       {"chain": "alder", "amount": {"text": "4,000,000.000000"}, "percent": "100.00"}
+       {"chain": "alder", "amount": {"text": "4,000,000.000000", "short": "4,000,000.0"}, "percent": "100.00"}
       ]
      },
-     "pending": {"count": 0, "amount": {"text": "0.000000"}, "oldest_since": null},
-     "balance": {"text": "-1,800.000000"},
+     "pending": {"count": 0, "amount": {"text": "0.000000", "short": "0.0"}, "oldest_since": null},
+     "balance": {"text": "-1,800.000000", "short": "-1,800.0"},
      "balance_if_owed": null,
-     "price": {"usd": "0.135", "text": "$0.135", "price_time": "2026-12-24T11:58:00Z"},
+     "owed_events": null,
+     "price": {"usd": "0.135", "text": "$0.135", "price_time": "2026-12-24T11:58:00Z", "short": "$0.1350"},
      "cause": {"established": true, "text": "Each payout on Dogwood takes 2.25 DGW of network cost from the reserve. 800 payouts took 1,800 DGW.", "chart": "reference/dogwood-tchart.md"},
      "custody_value": {"usd": "539757.00", "text": "$539,757.00", "complete": true, "assets_unpriced": 0},
      "owed_value": {"usd": "540000.00", "text": "$540,000.00", "complete": true, "assets_unpriced": 0},
@@ -472,16 +487,17 @@
      "decimals": 4,
      "status": "covered",
      "within_dust": false,
-     "custody": {"text": "7,700.0000"},
+     "custody": {"text": "7,700.0000", "short": "7,700.0"},
      "circulating": {
-      "total": {"text": "7,700.0000"},
+      "total": {"text": "7,700.0000", "short": "7,700.0"},
       "by_chain": [
-       {"chain": "alder", "amount": {"text": "7,700.0000"}, "percent": "100.00"}
+       {"chain": "alder", "amount": {"text": "7,700.0000", "short": "7,700.0"}, "percent": "100.00"}
       ]
      },
-     "pending": {"count": 0, "amount": {"text": "0.0000"}, "oldest_since": null},
-     "balance": {"text": "0.0000"},
+     "pending": {"count": 0, "amount": {"text": "0.0000", "short": "0.0"}, "oldest_since": null},
+     "balance": {"text": "0.0000", "short": "0.0"},
      "balance_if_owed": null,
+     "owed_events": null,
      "price": null,
      "cause": null,
      "custody_value": null,
@@ -496,7 +512,8 @@
    "name": "Elm",
    "badge": "E",
    "verdict": "unresolved",
-   "verdict_line": "ELM is balanced on today's figures. ELM is short 14,000.00000000 if event 90388 is owed.",
+   "verdict_line": "ELM is balanced on today's figures. ELM is short 14,000.0 if event 90388 is owed.",
+   "card_line": "Balanced today. Short 14,000.0 ELM if event 90388 is owed.",
    "assets_total": 1,
    "assets_covered": 0,
    "assets_nothing_bridged": 0,
@@ -512,7 +529,7 @@
    "assets_in_flight_names": [],
    "assets_not_read_names": [],
    "custody_value": {"usd": "931.00", "text": "$931.00", "complete": true, "assets_unpriced": 0},
-   "custody_coin": {"name": "ELM", "text": "95,000.00000000"},
+   "custody_coin": {"name": "ELM", "text": "95,000.00000000", "short": "95,000.0"},
    "custody_share": {"percent": "0.03"},
    "sitting": {"value": {"usd": "872.20", "text": "$872.20", "complete": true, "assets_unpriced": 0}, "by_chain": [{"chain": "alder", "value": {"usd": "872.20", "text": "$872.20"}, "percent": "100.00"}]},
    "owed_value": {"usd": "872.20", "text": "$872.20", "complete": true, "assets_unpriced": 0},
@@ -531,7 +548,7 @@
     "network_fee_value": {"usd": "61.15", "text": "$61.15", "complete": true, "assets_unpriced": 0},
     "basis": "at the price on the day of each transfer"
    },
-   "rewards": {"token": "REWARD", "watchers": {"text": "42,000.000"}, "guards": {"text": "18,000.000"}, "watchers_percent": "70.000", "guards_percent": "30.000"},
+   "rewards": {"token": "REWARD", "watchers": {"text": "42,000.000", "short": "42,000.0"}, "guards": {"text": "18,000.000", "short": "18,000.0"}, "watchers_percent": "70.000", "guards_percent": "30.000"},
    "assets": [
     {
      "key": "elm:ELM",
@@ -539,17 +556,18 @@
      "decimals": 8,
      "status": "short if unpaid deposits are owed",
      "within_dust": false,
-     "custody": {"text": "95,000.00000000"},
+     "custody": {"text": "95,000.00000000", "short": "95,000.0"},
      "circulating": {
-      "total": {"text": "89,000.00000000"},
+      "total": {"text": "89,000.00000000", "short": "89,000.0"},
       "by_chain": [
-       {"chain": "alder", "amount": {"text": "89,000.00000000"}, "percent": "100.00"}
+       {"chain": "alder", "amount": {"text": "89,000.00000000", "short": "89,000.0"}, "percent": "100.00"}
       ]
      },
-     "pending": {"count": 0, "amount": {"text": "0.00000000"}, "oldest_since": null},
-     "balance": {"text": "6,000.00000000"},
-     "balance_if_owed": {"text": "-14,000.00000000"},
-     "price": {"usd": "0.0098", "text": "$0.0098", "price_time": "2026-12-24T11:58:00Z"},
+     "pending": {"count": 0, "amount": {"text": "0.00000000", "short": "0.0"}, "oldest_since": null},
+     "balance": {"text": "6,000.00000000", "short": "6,000.0"},
+     "balance_if_owed": {"text": "-14,000.00000000", "short": "-14,000.0"},
+     "owed_events": [90388],
+     "price": {"usd": "0.0098", "text": "$0.0098", "price_time": "2026-12-24T11:58:00Z", "short": "$0.0098"},
      "cause": {"established": "partly", "text": "One deposit of 20,000 ELM is marked complete with no payout found."},
      "custody_value": {"usd": "931.00", "text": "$931.00", "complete": true, "assets_unpriced": 0},
      "owed_value": {"usd": "872.20", "text": "$872.20", "complete": true, "assets_unpriced": 0},
@@ -564,6 +582,7 @@
    "badge": "F",
    "verdict": "covered",
    "verdict_line": "Balanced.",
+   "card_line": "",
    "assets_total": 1,
    "assets_covered": 1,
    "assets_nothing_bridged": 0,
@@ -579,7 +598,7 @@
    "assets_in_flight_names": [],
    "assets_not_read_names": [],
    "custody_value": {"usd": "120.00", "text": "$120.00", "complete": true, "assets_unpriced": 0},
-   "custody_coin": {"name": "FIR", "text": "12,000.00000000"},
+   "custody_coin": {"name": "FIR", "text": "12,000.00000000", "short": "12,000.0"},
    "custody_share": {"percent": "0.00"},
    "sitting": {"value": {"usd": "120.00", "text": "$120.00", "complete": true, "assets_unpriced": 0}, "by_chain": [{"chain": "alder", "value": {"usd": "120.00", "text": "$120.00"}, "percent": "100.00"}]},
    "owed_value": {"usd": "120.00", "text": "$120.00", "complete": true, "assets_unpriced": 0},
@@ -598,7 +617,7 @@
     "network_fee_value": {"usd": "0.72", "text": "$0.72", "complete": true, "assets_unpriced": 0},
     "basis": "at the price on the day of each transfer"
    },
-   "rewards": {"token": "REWARD", "watchers": {"text": "1,400.000"}, "guards": {"text": "600.000"}, "watchers_percent": "70.000", "guards_percent": "30.000"},
+   "rewards": {"token": "REWARD", "watchers": {"text": "1,400.000", "short": "1,400.0"}, "guards": {"text": "600.000", "short": "600.0"}, "watchers_percent": "70.000", "guards_percent": "30.000"},
    "assets": [
     {
      "key": "fir:FIR",
@@ -606,17 +625,18 @@
      "decimals": 8,
      "status": "covered",
      "within_dust": false,
-     "custody": {"text": "12,000.00000000"},
+     "custody": {"text": "12,000.00000000", "short": "12,000.0"},
      "circulating": {
-      "total": {"text": "12,000.00000000"},
+      "total": {"text": "12,000.00000000", "short": "12,000.0"},
       "by_chain": [
-       {"chain": "alder", "amount": {"text": "12,000.00000000"}, "percent": "100.00"}
+       {"chain": "alder", "amount": {"text": "12,000.00000000", "short": "12,000.0"}, "percent": "100.00"}
       ]
      },
-     "pending": {"count": 0, "amount": {"text": "0.00000000"}, "oldest_since": null},
-     "balance": {"text": "0.00000000"},
+     "pending": {"count": 0, "amount": {"text": "0.00000000", "short": "0.0"}, "oldest_since": null},
+     "balance": {"text": "0.00000000", "short": "0.0"},
      "balance_if_owed": null,
-     "price": {"usd": "0.01", "text": "$0.01", "price_time": "2026-12-24T11:58:00Z"},
+     "owed_events": null,
+     "price": {"usd": "0.01", "text": "$0.01", "price_time": "2026-12-24T11:58:00Z", "short": "$0.0100"},
      "cause": null,
      "custody_value": {"usd": "120.00", "text": "$120.00", "complete": true, "assets_unpriced": 0},
      "owed_value": {"usd": "120.00", "text": "$120.00", "complete": true, "assets_unpriced": 0},
@@ -631,6 +651,7 @@
    "badge": "H",
    "verdict": "covered",
    "verdict_line": "Balanced.",
+   "card_line": "",
    "assets_total": 1,
    "assets_covered": 1,
    "assets_nothing_bridged": 0,
@@ -646,7 +667,7 @@
    "assets_in_flight_names": [],
    "assets_not_read_names": [],
    "custody_value": {"usd": "48000.00", "text": "$48,000.00", "complete": true, "assets_unpriced": 0},
-   "custody_coin": {"name": "HAW", "text": "2,400,000.000000"},
+   "custody_coin": {"name": "HAW", "text": "2,400,000.000000", "short": "2,400,000.0"},
    "custody_share": {"percent": "1.59"},
    "sitting": {"value": {"usd": "48000.00", "text": "$48,000.00", "complete": true, "assets_unpriced": 0}, "by_chain": [{"chain": "alder", "value": {"usd": "48000.00", "text": "$48,000.00"}, "percent": "100.00"}]},
    "owed_value": {"usd": "48000.00", "text": "$48,000.00", "complete": true, "assets_unpriced": 0},
@@ -665,7 +686,7 @@
     "network_fee_value": {"usd": "4.05", "text": "$4.05", "complete": true, "assets_unpriced": 0},
     "basis": "at the price on the day of each transfer"
    },
-   "rewards": {"token": "REWARD", "watchers": {"text": "3,500.000"}, "guards": {"text": "1,500.000"}, "watchers_percent": "70.000", "guards_percent": "30.000"},
+   "rewards": {"token": "REWARD", "watchers": {"text": "3,500.000", "short": "3,500.0"}, "guards": {"text": "1,500.000", "short": "1,500.0"}, "watchers_percent": "70.000", "guards_percent": "30.000"},
    "assets": [
     {
      "key": "hawthorn:HAW",
@@ -673,17 +694,18 @@
      "decimals": 6,
      "status": "covered",
      "within_dust": false,
-     "custody": {"text": "2,400,000.000000"},
+     "custody": {"text": "2,400,000.000000", "short": "2,400,000.0"},
      "circulating": {
-      "total": {"text": "2,400,000.000000"},
+      "total": {"text": "2,400,000.000000", "short": "2,400,000.0"},
       "by_chain": [
-       {"chain": "alder", "amount": {"text": "2,400,000.000000"}, "percent": "100.00"}
+       {"chain": "alder", "amount": {"text": "2,400,000.000000", "short": "2,400,000.0"}, "percent": "100.00"}
       ]
      },
-     "pending": {"count": 0, "amount": {"text": "0.000000"}, "oldest_since": null},
-     "balance": {"text": "0.000000"},
+     "pending": {"count": 0, "amount": {"text": "0.000000", "short": "0.0"}, "oldest_since": null},
+     "balance": {"text": "0.000000", "short": "0.0"},
      "balance_if_owed": null,
-     "price": {"usd": "0.02", "text": "$0.02", "price_time": "2026-12-24T11:58:00Z"},
+     "owed_events": null,
+     "price": {"usd": "0.02", "text": "$0.02", "price_time": "2026-12-24T11:58:00Z", "short": "$0.0200"},
      "cause": null,
      "custody_value": {"usd": "48000.00", "text": "$48,000.00", "complete": true, "assets_unpriced": 0},
      "owed_value": {"usd": "48000.00", "text": "$48,000.00", "complete": true, "assets_unpriced": 0},
@@ -698,6 +720,7 @@
    "badge": "J",
    "verdict": "not_read",
    "verdict_line": "Not read. This chain could not be checked.",
+   "card_line": "Not read. This chain could not be checked.",
    "assets_total": 1,
    "assets_covered": 0,
    "assets_nothing_bridged": 0,
@@ -732,7 +755,7 @@
     "network_fee_value": {"usd": "58.00", "text": "$58.00", "complete": true, "assets_unpriced": 0},
     "basis": "at the price on the day of each transfer"
    },
-   "rewards": {"token": "REWARD", "watchers": {"text": "21,000.000"}, "guards": {"text": "9,000.000"}, "watchers_percent": "70.000", "guards_percent": "30.000"},
+   "rewards": {"token": "REWARD", "watchers": {"text": "21,000.000", "short": "21,000.0"}, "guards": {"text": "9,000.000", "short": "9,000.0"}, "watchers_percent": "70.000", "guards_percent": "30.000"},
    "assets": [
     {
      "key": "juniper:JUN",
@@ -742,9 +765,10 @@
      "within_dust": false,
      "custody": null,
      "circulating": null,
-     "pending": {"count": 0, "amount": {"text": "0.000000000000000000"}, "oldest_since": null},
+     "pending": {"count": 0, "amount": {"text": "0.000000000000000000", "short": "0.0"}, "oldest_since": null},
      "balance": null,
      "balance_if_owed": null,
+     "owed_events": null,
      "price": null,
      "cause": null,
      "custody_value": null,
@@ -760,6 +784,7 @@
    "badge": "BW",
    "verdict": "covered",
    "verdict_line": "Balanced.",
+   "card_line": "",
    "assets_total": 1,
    "assets_covered": 1,
    "assets_nothing_bridged": 0,
@@ -775,7 +800,7 @@
    "assets_in_flight_names": [],
    "assets_not_read_names": [],
    "custody_value": {"usd": "388.00", "text": "$388.00", "complete": true, "assets_unpriced": 0},
-   "custody_coin": {"name": "BWN", "text": "3.100000000000000000"},
+   "custody_coin": {"name": "BWN", "text": "3.100000000000000000", "short": "3.1000"},
    "custody_share": {"percent": "0.01"},
    "sitting": {"value": {"usd": "0.00", "text": "$0.00", "complete": true, "assets_unpriced": 0}, "by_chain": []},
    "owed_value": {"usd": "0.00", "text": "$0.00", "complete": true, "assets_unpriced": 0},
@@ -794,7 +819,7 @@
     "network_fee_value": {"usd": "214.00", "text": "$214.00", "complete": true, "assets_unpriced": 0},
     "basis": "at the price on the day of each transfer"
    },
-   "rewards": {"token": "REWARD", "watchers": {"text": "28,000.000"}, "guards": {"text": "12,000.000"}, "watchers_percent": "70.000", "guards_percent": "30.000"},
+   "rewards": {"token": "REWARD", "watchers": {"text": "28,000.000", "short": "28,000.0"}, "guards": {"text": "12,000.000", "short": "12,000.0"}, "watchers_percent": "70.000", "guards_percent": "30.000"},
    "assets": [
     {
      "key": "black-walnut:BWN",
@@ -802,15 +827,16 @@
      "decimals": 18,
      "status": "covered",
      "within_dust": false,
-     "custody": {"text": "3.100000000000000000"},
+     "custody": {"text": "3.100000000000000000", "short": "3.1000"},
      "circulating": {
-      "total": {"text": "0.000000000000000000"},
+      "total": {"text": "0.000000000000000000", "short": "0.0"},
       "by_chain": []
      },
-     "pending": {"count": 0, "amount": {"text": "0.000000000000000000"}, "oldest_since": null},
-     "balance": {"text": "3.100000000000000000"},
+     "pending": {"count": 0, "amount": {"text": "0.000000000000000000", "short": "0.0"}, "oldest_since": null},
+     "balance": {"text": "3.100000000000000000", "short": "3.1000"},
      "balance_if_owed": null,
-     "price": {"usd": "125.16", "text": "$125.16", "price_time": "2026-12-24T11:58:00Z"},
+     "owed_events": null,
+     "price": {"usd": "125.16", "text": "$125.16", "price_time": "2026-12-24T11:58:00Z", "short": "$125.16"},
      "cause": null,
      "custody_value": {"usd": "388.00", "text": "$388.00", "complete": true, "assets_unpriced": 0},
      "owed_value": {"usd": "0.00", "text": "$0.00", "complete": true, "assets_unpriced": 0},

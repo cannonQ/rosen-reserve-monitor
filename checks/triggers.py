@@ -1205,10 +1205,14 @@ def at_size(a, x):
 def report(inputs, F, facts, wanted, book):
     deposit_counts = judge_deposits(wanted, inputs["deposits"], book, facts["api"], F, inputs["now"])
     of_earlier_runs(inputs, facts["triggers"], facts["api"], F)
-    receipts = collections.defaultdict(set)
-    for t in wanted:
-        receipts[t["from"]] |= {inputs["deposits"][f"{t['from']} {t['source_tx']}"].get("receipt_from")} - {None}
-    receipts = {chain: sorted(hosts) for chain, hosts in receipts.items() if hosts}
+    sources, receipts = collections.defaultdict(collections.Counter), {}      # of each chain: who gave the receipts, None if not said
+    for chain, key in {(t["from"], deposit_key(t)) for t in wanted}:
+        sources[chain][inputs["deposits"][key].get("receipt_from")] += 1
+    for chain, by in sources.items():
+        if len(by) == 1:        # no number: every deposit looked up on this chain has its receipt from there
+            receipts[chain] = "".join(f"receipts from {host}" for host in by if host)
+        else:
+            receipts[chain] = ", ".join(f"{by[host]} receipt{'s' if by[host] > 1 else ''} from {host}" for host in sorted(set(by) - {None}))
     ergo_line, pair_line = ergo_amounts(facts["triggers"], facts["api"], book, F), token_pairs(facts["triggers"], book, F)
     table, meta, triggers = inputs["table"], inputs["table"]["meta"], facts["triggers"]
     F.unread = list(inputs["errors"]) + F.unread
@@ -1240,7 +1244,7 @@ def report(inputs, F, facts, wanted, book):
         got = deposit_counts.get(chain)
         L.append(f"   {chain}: " + (", ".join(f"{k} {v}" for k, v in sorted(got.items())) if got
                                     else "no trigger looked up" if chain in deposits.CHAINS else "NOT COVERED")
-                 + (f" (receipts from {', '.join(receipts[chain])})" if chain in receipts else ""))
+                 + (f" ({receipts[chain]})" if receipts.get(chain) else ""))
     if "deposit_alarms" in inputs:
         kept = inputs["deposit_alarms"]["file"]
         kinds = [kind for _, kind in raised_before(kept)[0]]

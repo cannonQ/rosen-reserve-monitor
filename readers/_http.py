@@ -83,7 +83,7 @@ def decode(raw):
         raise BadReply("HTML reply")
     try:
         data = json.loads(text, parse_float=Decimal, parse_constant=_no_constant)
-    except ValueError as e:
+    except (ValueError, RecursionError) as e:       # RecursionError: nested too deeply
         raise BadReply(f"not JSON: {mask(text)[:80]!r}") from e
     if data is None:
         raise BadReply("null reply")

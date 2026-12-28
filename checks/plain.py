@@ -86,8 +86,14 @@ def word(x, limit=40):
     return text if 0 < len(text) <= limit and text.isprintable() and not re.search("[0-9a-fA-F]{16}", text) else None
 
 
-def trim(text):
-    return text.rstrip("0").rstrip(".") if "." in text else text
+def short(raw, decimals):
+    """An amount as every reader of the page sees it."""
+    return status.short_figure({"text": reserves.text(raw, decimals)})
+
+
+def short_two(a, b, decimals):
+    """Two raw amounts that one sentence compares, as every reader sees them. Two that differ never read alike."""
+    return status.short_pair(*({"text": reserves.text(x, decimals)} for x in (a, b)))
 
 
 def many(n, one, more=None):
@@ -427,18 +433,22 @@ def extra_output(s):
     return f"{sent_for(s)} was made for {s.transfer()} and also made a payment that the transfer does not call for."
 
 
-def amount_of(s):
-    return f"{s.get('gap')} {s.coin()} " if s.get("gap") and word(s.get("coin")) else ""
+def amount_of(s, way):
+    """"5.0000 ADA less than was due", or "less than was due, by less than 0.0001 ADA"."""
+    gap = s.get("gap") if word(s.get("coin")) else None
+    if not gap:
+        return f"{way} than was due"
+    return f"{way} than was due, by {gap} {s.coin()}" if gap.startswith("less") else f"{gap} {s.coin()} {way} than was due"
 
 
 def overpaid(s):
     if s.get("gap"):
-        return f"{sent_for(s)} paid the recipient of {s.transfer()} {amount_of(s)}more than was due."
+        return f"{sent_for(s)} paid the recipient of {s.transfer()} {amount_of(s, 'more')}."
     return f"With {sent_for(s, False)}, more was handed out for {s.transfer()} than the transfer allows, fees included."
 
 
 def underpaid(s):
-    return f"{sent_for(s)} paid the recipient of {s.transfer()} {amount_of(s)}less than was due, and the fees taken do not explain it."
+    return f"{sent_for(s)} paid the recipient of {s.transfer()} {amount_of(s, 'less')}, and the fees taken do not explain it."
 
 
 def second_payout(s):
@@ -535,10 +545,10 @@ def of_payout(a, chain, rows, known):
     gap, decimals = units(row.get("difference")), units(row.get("decimals"))
     f |= {"coin": row.get("asset"), "short": gap is not None and gap < 0}
     if gap and decimals is not None and (gap > 0) == (kind == "OVERPAID"):
-        f["gap"] = trim(payouts.show(abs(gap), decimals))
+        f["gap"] = short(gap, decimals)
     if kind == "FEE TOO HIGH" and units(row.get("miner_fee")) and payouts.FEE_LIMIT.get(chain):
-        of = lambda x: f"{trim(payouts.show(x, payouts.NATIVE_DECIMALS[chain]))} {payouts.NATIVE[chain].upper()}"
-        f |= {"fee": of(units(row["miner_fee"])), "limit": of(payouts.FEE_LIMIT[chain])}
+        two = short_two(units(row["miner_fee"]), payouts.FEE_LIMIT[chain], payouts.NATIVE_DECIMALS[chain])
+        f |= {k: f"{x} {payouts.NATIVE[chain].upper()}" for k, x in zip(("fee", "limit"), two)}
     if kind == "DUPLICATE PAYOUT":
         first = next((r for r in rows if r.get("class") == "matched" and r["txid"] != a["txid"] and number((r.get("event") or {}).get("id")) == f["n"]), None)
         f["first"] = first["txid"] if first else f.get("recorded") if f.get("recorded") != a["txid"] else None
@@ -590,8 +600,8 @@ def balance_fell(s):
     if why == "worse":
         return f"{line}. That is within what can be explained, but it takes the coin to a worse state."
     if why == "flight" and rest:
-        return f"{line}. {rest} of that is more than running costs and transfers on their way can explain."
-    if rest and rest != down:
+        return f"{line}. {rest[0].upper()}{rest[1:]} of that is more than running costs and transfers on their way can explain."
+    if rest and not s.get("all"):
         return f"{line}, and {rest} of that is not explained."
     return f"{line}, and that is not explained."
 
@@ -718,7 +728,7 @@ OTHER = {"not-read/the-rosen-asset-list": rosen_list, "not-read/the-whole-check"
 def fall_facts(a):
     """The figures of BALANCE FELL. a: the coin in the custody document."""
     base, now, D = a["baseline"]["balance"], a["balance"], a["dust"]["decimals"]
-    show = lambda raw: trim(reserves.text(raw, D))
+    show = lambda raw: short(raw, D)
     fall, dust, c = base["raw"] - now["raw"] if base["decimals"] == now["decimals"] else 0, a["dust"]["raw"], a.get("running_costs")
     part = (a.get("fall_not_checked") or {"of_the_fall": {"raw": 0}})["of_the_fall"]["raw"]
     f = {"fall": show(fall) if fall > 0 else None}
@@ -726,8 +736,11 @@ def fall_facts(a):
         return f | {"why": "costs not read"}
     left, gap = (c["not_explained"]["raw"], c["above_the_mark"]["raw"]) if c else (max(0, fall), 0)
     rest = max(left, gap) - part
-    f |= {"rest": show(rest) if rest > 0 else None, "part": part > 0}
-    return f | {"why": "worse" if rest <= dust else "since an earlier run" if gap > left else "flight" if part else None}
+    why = "worse" if rest <= dust else "since an earlier run" if gap > left else "flight" if part else None
+    f |= {"rest": show(rest) if rest > 0 else None, "part": part > 0, "all": rest == fall, "why": why}
+    if fall > 0 and rest > 0 and why in ("flight", None):       # the sentence has both
+        f["fall"], f["rest"] = short_two(fall, rest, D)
+    return f
 
 
 def coin_facts(kind, a):
@@ -738,13 +751,13 @@ def coin_facts(kind, a):
     if kind == "BALANCE FELL":
         f |= fall_facts(a) | {"refused": refused}
     elif kind == "SPEND NOT ALLOWED FOR" and (costs.get("refused") or {}).get("raw"):
-        f |= {"amount": trim(costs["refused"]["text"]), "count": costs["refused_count"], "refused": refused}
+        f |= {"amount": status.short_figure(costs["refused"]), "count": costs["refused_count"], "refused": refused}
     elif kind == "UNEXPLAINED RISE" and a.get("unexplained_rise"):
-        f["rise"] = trim(a["unexplained_rise"]["text"])
+        f["rise"] = status.short_figure(a["unexplained_rise"])
     elif kind == "IN-FLIGHT PAYOUT NOT CHECKED" and a.get("fall_not_checked"):
-        f["amount"] = trim(a["fall_not_checked"]["amount"]["text"])
+        f["amount"] = status.short_figure(a["fall_not_checked"]["amount"])
     elif kind == "DIFFERS FROM ROSEN API" and a["custody"]["difference"]:
-        f |= {k: trim(a[there]["difference"]["text"].lstrip("-")) for k, there in (("custody", "custody"), ("owed", "circulating"))}
+        f |= {k: status.short_figure(a[there]["difference"]) for k, there in (("custody", "custody"), ("owed", "circulating"))}
     return f
 
 
@@ -753,7 +766,7 @@ def event_facts(n, a, known):
     f = known.facts(known.by_number.get(n)) | {"n": n}
     x = next((x for field in ("pending", "taken_in_not_paid_out") for x in ((a or {}).get(field) or {"events": ()})["events"] if number(x["id"]) == n), None)
     if x:
-        f |= {"from": x["from"], "to": x["to"], "deposit": x["source_tx"], "recorded": known.payout_id(x["to"], x["payment_tx"]), "since": day(x["since"]), "amount": trim(x["amount"]["text"]), "coin": a["asset"]}
+        f |= {"from": x["from"], "to": x["to"], "deposit": x["source_tx"], "recorded": known.payout_id(x["to"], x["payment_tx"]), "since": day(x["since"]), "amount": status.short_figure(x["amount"]), "coin": a["asset"]}
     return f
 
 

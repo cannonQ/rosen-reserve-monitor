@@ -29,7 +29,7 @@ const topWords = h => stampWords(h.slice(h.indexOf('<div class="top-verdict">'))
 const headline = h => text((h.match(/verdict-main">([^]*?)<\/h1>/) || ["", ""])[1]);
 // The sample with every chain and asset "covered" (balanced, in the page's words) and no alarms. Alder keeps its coin off by tx fees.
 const calm = change => file(d => {
-  d.chains.forEach(c => { c.verdict = "covered"; c.verdict_line = "Balanced."; c.assets.forEach(a => { if (a.status !== "nothing bridged") a.status = "covered"; for (const k of ["custody", "balance"]) a[k] = a[k] || { text: "1.0" }; a.circulating = a.circulating || { total: { text: "1.0" }, by_chain: [] }; }); });
+  d.chains.forEach(c => { c.verdict = "covered"; c.verdict_line = "Balanced."; c.card_line = ""; c.assets.forEach(a => { if (a.status !== "nothing bridged") a.status = "covered"; for (const k of ["custody", "balance"]) a[k] = a[k] || { text: "1.0" }; a.circulating = a.circulating || { total: { text: "1.0" }, by_chain: [] }; }); });
   for (const k of Object.keys(d.bridge)) if (/^chains_(?!total)/.test(k)) d.bridge[k] = 0;
   Object.assign(d.bridge, { verdict: "covered", chains_covered: 9, alarms_count: 0 }); d.alarms = [];
   if (change) change(d);
@@ -88,12 +88,12 @@ async function open({ search = "", hash = "", reply = file(), history = "404", w
   };
   box.window = box;
   box.location = location;
-  box.addEventListener = (t, f) => { on[t] = f; };
+  box.addEventListener = (t, f) => { const before = on[t]; on[t] = before ? e => { before(e); f(e); } : f; };
   box.scrollTo = () => { p.scrolls++; };
   box.history = { replaceState: (a, b, url) => { p.replaced = url; location.hash = (url.match(/#.*/) || [""])[0]; } };
   vm.createContext(box);
   vm.runInContext("var parse = s => JSON.parse(s);", box);
-  vm.runInContext(SCRIPT + "\n;globalThis.inside={state,render,SAMPLE_DATA,ORDER_PALETTE,CHAIN_LOOKS,esc,pctNum,part,coinText};", box);
+  vm.runInContext(SCRIPT + "\n;globalThis.inside={state,render,SAMPLE_DATA,ORDER_PALETTE,CHAIN_LOOKS,esc,pctNum,part,coinText,shortAmount};", box);
   Object.assign(p, {
     inside: box.inside, location, doc, box, app: el("app"),
     event: t => { on[t](); return p.html(); },
@@ -146,6 +146,13 @@ const sitTable = h => { const t = (h.split('data-more="sitting"')[1] || "").spli
 
 // How the page shows an amount of a coin: any zero is 0.0, anything else is the text of the file.
 const amountShown = t => /^-?0(\.0*)?$/.test(t) ? "0.0" : t;
+// The same for an amount with its short form: that is in sight, and the exact one is the title of the element.
+const shownAs = x => `<span class="mono"${amountShown(x.text) === x.short ? "" : ` title="${x.text}"`}>${x.short.replace("<", "&lt;")}</span>`;
+// Figures with more than four decimals in the words of a page. Left out: dollars, the cause recorded with a baseline (the owner's own words) and the
+// full text of an alarm, which is a finished line of the monitor. Dates, numbers of transfers and transaction ids have no such decimals.
+const longFigures = h => text(h.replace(/<div class="(?:cause-box sans|full-text)">[^]*?<\/div>/g, " ")).match(/(?<![\d.,$])[\d,]+\.\d{5,}/g) || [];
+// The foot of a card, or null when it has none.
+const foot = (h, name) => { const m = card(h, name).match(/<div class="card-foot sans">([^]*?)<\/div>/); return m && text(m[1]); };
 
 const results = [];
 async function check(id, says, fn) {
@@ -161,7 +168,7 @@ function figures(d) {
   (function walk(v, k) {
     if (Array.isArray(v)) return v.forEach(x => walk(x, k));
     if (v && typeof v === "object") return Object.keys(v).forEach(x => walk(v[x], x));
-    if (["text", "percent", "watchers_percent", "guards_percent", "verdict_line", "read_error"].includes(k) && v && /\d/.test(v)) { out.add(String(v)); out.add(amountShown(String(v))); }
+    if (["text", "short", "percent", "watchers_percent", "guards_percent", "verdict_line", "card_line", "read_error"].includes(k) && v && /\d/.test(v)) { out.add(String(v)); out.add(amountShown(String(v))); }
     if (["count", "transfers_completed"].includes(k) && v > 9) out.add(String(v));
   })([d.bridge, d.chains], "");
   return [...out].filter(s => s.length > 1);
@@ -304,8 +311,9 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
     want(/DATA IS STALE/.test(await p.sim("stale")), "stale"); want(/DATA LOAD FAILED/.test(await p.sim("fail")), "fail");
     want(/s-covered/.test(await p.sim("live")), "live");
   });
-  await check("4e", "the built-in sample equals the sample file, value for value", async want => {
-    let n = 0; (function walk(a, b, at) { if (a && typeof a === "object") { want(b && typeof b === "object" && Array.isArray(a) === Array.isArray(b) && (!Array.isArray(a) || a.length === b.length), "shape differs at " + at); for (const k of Object.keys(a)) walk(a[k], b[k], at + "/" + k); } else { n++; want(a === b, `${at}: ${a} is not ${b}`); } })((await open()).inside.SAMPLE_DATA, SAMPLE, "");
+  await check("4e", "the built-in sample equals the sample file, value for value and field for field", async want => {
+    const own = clone((await open()).inside.SAMPLE_DATA);
+    let n = 0; (function walk(a, b, at) { if (a && typeof a === "object") { want(b && typeof b === "object" && Array.isArray(a) === Array.isArray(b) && (!Array.isArray(a) || a.length === b.length), "shape differs at " + at); want(Object.keys(a).sort().join() === Object.keys(b).sort().join(), "fields differ at " + at); for (const k of Object.keys(a)) walk(a[k], b[k], at + "/" + k); } else { n++; want(a === b, `${at}: ${a} is not ${b}`); } })(own, SAMPLE, "");
     want(n > 800, "only " + n + " values compared");
   });
   await check("4f", "the only requests are status.json with cache no-store, once at the start and every 60 seconds, and history.json beside it; the page holds no picture and no data: address but its empty icon", async want => {
@@ -456,10 +464,12 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
   await check("S7", "chains stay in the order given by the order field, whatever their state or place in the file", async want => {
     const h = (await open({ reply: file(d => { d.chains.reverse(); d.chains[0].verdict = "short"; }) })).html(); want([...h.matchAll(/card-name">([^<]+)/g)].map(m => m[1]).join() === NAMES.join(), "order");
   });
-  await check("S8", "every amount text is printed exactly as the file gives it, or as 0.0 when it is zero, on its own chain page", async want => {
+  await check("S8", "every amount is printed on its own chain page as the short figure of the file, with the exact one as its title, and a file without short figures gives the exact one in sight; dollars are as the file gives them", async want => {
     const p = await open();
-    for (const c of SAMPLE.chains) { const h = p.go(c.key); for (const a of c.assets) for (const x of [a.custody, a.circulating && a.circulating.total, a.balance, a.balance_if_owed]) if (x) want(h.includes(`<span class="mono">${amountShown(x.text)}</span>`), `${a.key} ${x.text}`);
+    for (const c of SAMPLE.chains) { const h = p.go(c.key); for (const a of c.assets) for (const x of [a.custody, a.circulating && a.circulating.total, a.balance, a.balance_if_owed]) if (x) want(h.includes(shownAs(x)), `${a.key} ${x.text}`);
       for (const x of [c.traffic.value_completed, c.traffic.bridge_fee_value, c.traffic.network_fee_value, c.custody_value]) if (x) want(h.includes(x.text), c.key + " " + x.text); }
+    const cut = x => { if (x && typeof x === "object") { delete x.short; Object.values(x).forEach(cut); } }, old = await open({ reply: file(cut) });
+    for (const c of SAMPLE.chains) { const h = old.go(c.key); for (const a of c.assets) for (const x of [a.custody, a.balance]) if (x) want(h.includes(`<span class="mono">${amountShown(x.text)}</span>`), "without a short figure: " + a.key); }
   });
   await check("S9", "the headline has one fixed order, short, unresolved, not read, in flight, balanced with tx fees, balanced, and leaves out states with a count of zero", async want => {
     want(text((await open()).html()).includes("9 chains: 1 short, 1 unresolved, 1 not read, 1 in flight, 2 balanced with tx fees, 3 balanced"), "sample headline");
@@ -521,7 +531,7 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
   });
   await check("S12", "21 assets off by tx fees and 8 nothing-bridged assets sit in the compact table in words, with no full block", async want => {
     const p = await open({ hash: "#alder", reply: file(d => { const a = d.chains[0].assets; d.chains[0].assets_total = 31; for (let i = 0; i < 20; i++) a.push({ ...clone(a[2]), name: "Dust" + i }); for (let i = 0; i < 7; i++) a.push({ ...clone(a[3]), name: "None" + i }); }) }), h = p.html();
-    want(blocks(h).length === 0 && count(h, /<tr><td><strong>/g) === 31, "blocks " + blocks(h).length); want(count(h, />balanced, tx fees</g) === 21 && count(h, />nothing bridged</g) === 8, "words");
+    want(blocks(h).length === 0 && count(h, /<tr><td><div class="coin-name"><strong>/g) === 31, "blocks " + blocks(h).length); for (const at of ["sans coin-status", "coin-state sans"]) want(count(h, new RegExp(`class="${at}">balanced, tx fees<`, "g")) === 21 && count(h, new RegExp(`class="${at}">nothing bridged<`, "g")) === 8, "words, " + at);
   });
   await check("S13", "asset blocks: cause wording, the if-owed line, the in-flight label and destination names", async want => {
     const p = await open(); want(/Cause, as recorded with the baseline \(not established\)/.test(p.go("birch")), "false"); want(/held less owed less in flight/.test(block(p.html(), "Acorn")) && /held minus owed/.test(block(p.html(), "Pebble")), "labels");
@@ -544,7 +554,7 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
     p = await open({ reply: calm(d => { d.chains[1].assets[1].status = "short"; d.chains[0].assets[0].status = "shrot"; }) }); h = p.html();
     want(top(h) === "short" && cardStates(h).join() === "not_read,short" + ",covered".repeat(7) && says(h), "assets worse than their chains: " + cardStates(h));
     want(headline(h) === "9 chains: 1 short, 1 not read, 7 balanced", "headline " + headline(h));
-    want(/The file disagrees with itself/.test(card(h, "Birch")) && !/>Balanced\.</.test(card(h, "Birch")) && /Balanced\./.test(card(h, "Fir")), "card lines");
+    want(/The file disagrees with itself/.test(card(h, "Birch")) && !/>Balanced\.</.test(card(h, "Birch")) && foot(h, "Fir") === null, "card lines");
     h = p.go("birch"); want(stamps(h)[0] === "short" && /stale-banner[^>]*>⊘ The file disagrees/.test(h) && !/Balanced\./.test(text(h)), "chain page"); want(!/disagrees/.test(p.go("fir")), "a sound chain's page says it disagrees");
     p = await open({ reply: calm(d => d.chains.forEach(c => { delete c.assets; })) }); want(top(p.html()) === "not_read" && cardStates(p.html()).every(s => s === "not_read"), "asset lists missing");
     for (const n of [3, 5, "4", null, undefined]) want(cardStates((await open({ reply: calm(d => { d.chains[0].assets_total = n; }) })).html())[0] === "not_read", "assets_total " + n);
@@ -606,8 +616,8 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
     want(await get({ text: "$5.00", assets_unpriced: "7" }) === "at least $5.00 (7 unpriced)", "7 unpriced"); want(await get({ ...ok, text: "-$5.00", complete: false }) === "-$5.00 or lower", "partial negative");
   });
   await check("C9", "the alarm count is the list's own; a different count in the file is pointed out, also over an empty list", async want => {
-    let t = text((await open()).html()); want(/2 open alarms\. Show/.test(t) && /Open alarms: 2 /.test(t) && !/list differ/.test(t), "sample");
-    t = text((await open({ reply: file(d => { d.bridge.alarms_count = 0; }) })).html()); want(/2 open alarms, the file's count \(0\) and list differ\. Show/.test(t) && /Open alarms: 2 /.test(t), "count 0 over two");
+    let t = text((await open()).html()); want(/2 open alarms\. Show/.test(t) && !/list differ/.test(t), "sample");
+    t = text((await open({ reply: file(d => { d.bridge.alarms_count = 0; }) })).html()); want(/2 open alarms, the file's count \(0\) and list differ\. Show/.test(t), "count 0 over two");
     t = text((await open({ reply: file(d => { d.alarms = []; }) })).html()); want(/0 open alarms, the file's count \(2\) and list differ\./.test(t) && !/Show the table/.test(t), "count 2 over none");
   });
   await check("C10", "the number of open alarms stands under the bridge stamp and leads to the list", async want => {
@@ -650,18 +660,18 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
   });
   await check("L4", "landing page: stamp from the bridge, each card's line, in-flight count, reading time, alarm times and totals, each in its place", async want => {
     const h = (await open()).html(), t = text(h); want(top((await open({ reply: calm(d => { d.bridge.verdict = "unresolved"; }) })).html()) === "unresolved", "bridge stamp");
-    for (const c of SAMPLE.chains) { const k = text(card(h, c.name)); want(k.includes(c.verdict_line), c.key + " line"); want(c.pending_count ? k.includes("In flight: " + c.pending_count) : !/In flight:/.test(k), c.key + " in flight"); }
+    for (const c of SAMPLE.chains) { const k = text(card(h, c.name)); want(["covered", "in_flight", "short_explained"].includes(c.verdict) === (c.card_line === "") && foot(h, c.name) === (c.card_line || null) && (c.card_line === c.verdict_line || !k.includes(c.verdict_line)), c.key + " line"); want(k.includes(" Open →"), c.key + " no link words"); if (c.custody_coin) want(k.includes(`Custody: ${c.custody_coin.short} ${c.custody_coin.name}`), c.key + " custody"); want(c.pending_count ? k.includes("In flight: " + c.pending_count) : !/In flight:/.test(k), c.key + " in flight"); }
     want(t.includes("Reading: 2026-12-24T12:00:05Z · Valid until: 2026-12-24T12:30:05Z"), "reading time"); for (const a of SAMPLE.alarms) want(t.includes(`${a.since.slice(0, 16).replace("T", " ")} UTC`), "alarm time");
     want(t.includes("Unresolved balance if owed: -$137.20"), "if owed"); want(t.includes("Below what is owed (All / Tx fees / Short) $461.40 Tx fees: $243.00 · Short: $218.40 Only coins below what is owed, by more than dust. No surplus is set against it."), "tile for coins below what is owed"); want(t.includes("Owed Value at least $3,022,164.94"), "owed");
-    for (const c of SAMPLE.chains) if (c.custody_share) want(t.includes(`${c.name} ${c.custody_share.percent}%`), c.key + " share in the legend"); want(/class="leg-item">[^]*?<strong>Fir<\/strong> <span class="mono">0\.00%/.test(h) && /class="leg-item">[^]*?<strong>Alder<\/strong> <span class="mono">69\.47%/.test(h), "legend percent");
+    for (const c of SAMPLE.chains) if (c.custody_share) want(t.includes(`${c.name} ${c.key === "fir" ? "less than 0.01" : c.custody_share.percent}%`), c.key + " share in the legend"); want(/class="leg-item">[^]*?<strong>Fir<\/strong> <span class="mono">less than 0\.01%</.test(h) && /class="leg-item">[^]*?<strong>Alder<\/strong> <span class="mono">69\.47%/.test(h), "legend percent");
   });
   await check("L5", "chain page: stamp, line, read error, banner words, traffic, rewards, prices, destination amounts and values, each in its place", async want => {
     const p = await open();
     for (const c of SAMPLE.chains) {
       const h = p.go(c.key), t = text(h), head = h.slice(h.indexOf("l2-head"), h.indexOf("<p ")); want(stamps(head).join() === c.verdict, c.key + " stamp"); want(t.includes(c.verdict_line), c.key + " line"); if (c.read_error) want(t.includes("Read Error: " + c.read_error), c.key + " read error");
       want(t.includes("← All 9 Chains"), c.key + " number of chains"); want(t.includes(`Deposits / Withdrawals ${c.traffic.deposits.count} / ${c.traffic.withdrawals.count} `), c.key + " traffic"); want(t.includes(`Watchers ${c.rewards.watchers_percent}% / Guards ${c.rewards.guards_percent}%`), c.key + " rewards");
-      for (const a of c.assets) { const b = text(block(h, a.name)), row = text((h.match(new RegExp(`<tr><td><strong>${a.name}</strong>[^]*?</tr>`)) || [""])[0]); want(b || row, a.key + " not shown");
-        if (b && a.price) want(b.includes(`(${a.price.text})`), a.key + " price"); if (b && a.circulating) for (const x of a.circulating.by_chain) want(b.includes(`: ${x.amount.text} (${x.percent}%)`), a.key + " destination"); if (row) want(row.endsWith(a.custody_value ? a.custody_value.text : "—"), a.key + " value " + row); }
+      for (const a of c.assets) { const b = text(block(h, a.name)), row = text((h.match(new RegExp(`<tr><td><div class="coin-name"><strong>${a.name}</strong>[^]*?</tr>`)) || [""])[0]); want(b || row, a.key + " not shown");
+        if (b && a.price) want(b.includes(`(${a.price.short})`), a.key + " price"); if (b && a.circulating) for (const x of a.circulating.by_chain) want(b.includes(`: ${x.amount.short.replace("<", "&lt;")} (${x.percent === "0.00" ? "less than 0.01" : x.percent}%)`), a.key + " destination"); if (row) want(row.endsWith(a.custody_value ? a.custody_value.text : "—"), a.key + " value " + row); }
     }
     for (const pend of [null, undefined, {}, { count: null }]) { const b = text(block((await open({ hash: "#birch", reply: file(d => { d.chains[1].assets[1].pending = pend; }) })).html(), "Pebble")); want(/In flight Not read/.test(b) && /less in flight/.test(b), "in flight missing: " + b); }
     const h = await p.reload("down"); want(/Chain status cannot be verified/.test(h), "banner words");
@@ -747,14 +757,14 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
   });
   await check("T9", "custody on a card and on a chain page: the coin, the other assets and today's value; without the coin the number of assets; stale, a dash", async want => {
     const p = await open({ reply: file(d => { delete d.chains[1].custody_coin; d.chains[2].custody_coin = null; d.chains[4].custody_value = null; d.chains[6].custody_coin = { name: "HAW", text: null }; }) }), h = p.html();
-    const say = { Alder: ["1,840,250.000000000 ALD and 2 other assets", "orth at least $2,099,800.74 at today's prices (2 unpriced)"], Birch: ["5 assets", "orth at least $24,932.60 at today's prices (3 unpriced)"], Cedar: ["1 asset", "orth $308,800.00 at today's prices"], Dogwood: ["3,998,200.000000 DGW and 1 other asset", "orth at least $539,757.00 at today's prices (1 unpriced)"], Elm: ["95,000.00000000 ELM", "alue not known"], Hawthorn: ["1 asset", "orth $48,000.00 at today's prices"], "Black Walnut": ["3.100000000000000000 BWN", "orth $388.00 at today's prices"] };
+    const say = { Alder: ["1,840,250.0 ALD and 2 other assets", "orth at least $2,099,800.74 at today's prices (2 unpriced)"], Birch: ["5 assets", "orth at least $24,932.60 at today's prices (3 unpriced)"], Cedar: ["1 asset", "orth $308,800.00 at today's prices"], Dogwood: ["3,998,200.0 DGW and 1 other asset", "orth at least $539,757.00 at today's prices (1 unpriced)"], Elm: ["95,000.0 ELM", "alue not known"], Hawthorn: ["1 asset", "orth $48,000.00 at today's prices"], "Black Walnut": ["3.1000 BWN", "orth $388.00 at today's prices"] };
     for (const [n, [held, worth]] of Object.entries(say)) { const big = worth[0] === "o" ? "W" : "V", key = SAMPLE.chains.find(c => c.name === n).key, t = text(card(h, n)); want(t.includes(`Custody: ${held} ${big}${worth}`), n + ": " + t); const c = text(p.go(key)); want(c.includes(`Custody: ${held} , ${big.toLowerCase()}${worth}`) || c.includes(`Custody: ${held}, ${big.toLowerCase()}${worth}`), n + " page: " + (c.match(/Custody:.{0,140}/) || [])[0]); }
     want(/Custody: — Not read/.test(text(card(h, "Juniper"))), "Juniper: " + text(card(h, "Juniper")));
     p.go(""); p.now = NOW + 3600e3; const s = await p.reload(); for (const n of NAMES) want(/Custody: — Not read/.test(text(card(s, n))) && !/today/.test(card(s, n)), "stale " + n); want(/Custody: — ⊘ NOT READ/.test(text(p.go("alder"))), "stale page");
   });
   await check("T9b", "the number of assets on the custody line leaves out those with nothing bridged and the coin itself, by the list or else by the counts, and is never zero", async want => {
     const line = async (i, f) => { const p = await open({ reply: file(d => f(d.chains[i])) }), c = SAMPLE.chains[i], on = h => (text(h).match(/Custody: (.*?) ?,? [Ww]orth/) || ["", "no line"])[1], a = on(card(p.html(), c.name)), z = on(p.go(c.key)); want(a === z, `card "${a}", page "${z}"`); return a; };
-    const is = async (i, f, words) => { const got = await line(i, f); want(got === words, `"${got}" is not "${words}"`); }, ALD = "1,840,250.000000000 ALD", none = a => { a.status = "nothing bridged"; };
+    const is = async (i, f, words) => { const got = await line(i, f); want(got === words, `"${got}" is not "${words}"`); }, ALD = "1,840,250.0 ALD", none = a => { a.status = "nothing bridged"; };
     await is(0, c => { c.assets_nothing_bridged = 0; }, ALD + " and 2 other assets"); await is(0, c => { none(c.assets[1]); }, ALD + " and 1 other asset"); await is(0, c => { c.assets.slice(1).forEach(none); }, ALD);
     await is(0, c => { none(c.assets[0]); }, ALD + " and 2 other assets"); await is(0, c => { c.custody_coin = null; }, "3 assets"); await is(0, c => { c.custody_coin = null; c.assets.slice(1).forEach(none); }, "1 asset"); await is(0, c => { c.custody_coin = null; c.assets.forEach(none); }, "—");
     for (const gone of [undefined, []]) { const by = (total, bare, coin) => c => { c.assets = gone; c.assets_total = total; c.assets_nothing_bridged = bare; if (!coin) c.custody_coin = null; };
@@ -825,6 +835,10 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
     const p = await open({ history: past() }), t = text(hist(p.html()));
     want(/7 transfers paid, worth at least \$2,008\.01 \. Fees charged: at least \$3\.10 bridge fee and at least \$0\.55 network fee\. Since 2026-10-31/.test(t), t.slice(0, 260));
     want(/3 transfers of coins without a price on that day are in the counts/.test(t) && /fees of 1 transfer are left out/.test(t) && /Not counted: 3 still open/.test(t), "left out not named");
+    const lead = async list => { const q = await open({ history: past(h => { h.traffic.left_out = list; }) }); return text(((q.html().match(/<p><strong>[\d,]+ transfers?<\/strong> paid, [^]*?<\/p>/)) || [""])[0]); };
+    for (const [list, says] of [[[{ why: "x", transfers: 3 }], " 3 transfers are not counted."], [[{ why: "x", transfers: 1 }], " 1 transfer is not counted."], [[{ why: "x", transfers: 1200 }, { why: "y", transfers: 34 }, { why: "z", transfers: 0 }], " 1,234 transfers are not counted."], [[], ""], [[{ why: "x", transfers: 0 }], ""]]) { const got = await lead(list); want(got.endsWith("Since 2026-10-31." + says), "in sight: " + got); }
+    const old = async span => { const q = await open({ history: past(h => { h.traffic.rows[0][0] = "2023-12-21"; }) }); return text((choose(q, "data-span", span).match(/<p><strong>[\d,]+ transfers?<\/strong> paid, [^]*?<\/p>/) || [""])[0]); };
+    want(/Since 2023-12-21\. 3 transfers are not counted\.$/.test(await old("month")), "every day: " + await old("month")); for (const span of ["week", "day"]) want(/Since 202[56]-\d\d-\d\d\. In the whole table, 3 transfers are not counted\.$/.test(await old(span)), `by ${span}: ${await old(span)}`);
     want(says(p, "value") === "Dec 2026, not over yet: at least $8.01, 3 transfers without a price", says(p, "value"));
     want(press(p, "value", "Home") === "Oct 2026: $2,000.00", "first month"); want(press(p, "value", "ArrowRight") === "Nov 2026: no transfer", "empty month");
     want(press(p, "fees", "End") === "Dec 2026, not over yet: bridge fee at least $0.10, network fee at least $0.05", "fees");
@@ -869,12 +883,12 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
   await check("H8", "held against owed: a row holds until the next, the low and the worst of a day show, unread is not zero, a day with no run breaks the line", async want => {
     const p = await open({ hash: "#birch", history: past() }), h = p.html(), svg = id => h.split(`data-chart="${id}"`)[1].split("</svg>")[0];
     want(/birch:Pebble" selected="selected"/.test(h), "the worst coin is not the first shown");
-    want(says(p, "held") === "2026-12-24 12:00 UTC: held 135,800.000001, owed 140,000.000001", says(p, "held")); want(says(p, "difference") === "2026-12-24 12:00 UTC: difference -4,200, short", says(p, "difference"));
-    const D = "difference 0.0, lowest -70.25 at 2026-12-18 04:05 UTC, worst state of the day: short"; want(press(p, "difference", "Home") === "2026-12-18, last reading: " + D && press(p, "difference", "ArrowRight") === "2026-12-21, last reading: " + D, "day row: " + press(p, "difference", "Home"));
+    want(says(p, "held") === "2026-12-24 12:00 UTC: held 135,800.0, owed 140,000.0", says(p, "held")); want(says(p, "difference") === "2026-12-24 12:00 UTC: difference -4,200.0, short", says(p, "difference"));
+    const D = "difference 0.0, lowest -70.3 at 2026-12-18 04:05 UTC, worst state of the day: short"; want(press(p, "difference", "Home") === "2026-12-18, last reading: " + D && press(p, "difference", "ArrowRight") === "2026-12-21, last reading: " + D, "day row: " + press(p, "difference", "Home"));
     want(press(p, "difference", "ArrowRight") && press(p, "held", "ArrowLeft") === "2026-12-24 11:00 UTC: not read", "unread"); want(/no state kept$/.test(press(p, "difference", "Home") && press(p, "difference", "ArrowRight") && press(p, "difference", "ArrowRight")), "state not kept"); want(/made before the rules of today for tx fees\. A state is the one its run gave, /.test(text(h)), "why no state is kept");
     want(count(svg("held"), /class="l1"/g) === 1 && count(svg("held"), /class="f1"/g) === 4, `lines ${count(svg("held"), /class="l1"/g)} dots ${count(svg("held"), /class="f1"/g)}`); want(count(svg("difference"), /data-low/g) === 2, "lows"); want(count((svg("held").match(/class="l1" d="([^"]*)"/) || ["", ""])[1], /L/g) === 1, "the line runs over days with no run");
     for (const s of ["short", "not_read", "none"]) want(svg("difference").includes(`s-fill-${s}"`), "strip " + s); want(/not read not read not read not read ⊘ not read/.test(text(h)), "table");
-    want(says((choose(p, "data-coin", "birch:BIR"), p), "held") === "2026-12-24 12:00 UTC: held 5, owed 5", "other coin");
+    want(says((choose(p, "data-coin", "birch:BIR"), p), "held") === "2026-12-24 12:00 UTC: held 5.0000, owed 5.0000", "other coin");
     const strips = [...p.html().split('data-chart="difference"')[1].split("</svg>")[0].matchAll(/<rect class="s-fill-covered" x="([\d.]+)"[^>]* width="([\d.]+)"/g)].map(m => [+m[1], +m[1] + +m[2]]); want(strips.length === 3 && strips[0][1] < strips[1][0] - 20, "a state is drawn over days with no run: " + JSON.stringify(strips));
     want(count(p.html().split('data-chart="difference"')[1].split("</svg>")[0], /s-fill-covered"/g) === 3, "the state strip runs over days with no run: " + count(p.html().split('data-chart="difference"')[1].split("</svg>")[0], /s-fill-covered"/g));
   });
@@ -885,9 +899,9 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
       want(/worst state of the day\. A state is the one its run gave, by the causes on record and the rules of that time\. It can change while the amount stays the same\. /.test(text(h)), "a state can change while the amount stays"); want(count(h.split('data-chart="held"')[1].split("</svg>")[0], /<circle/g) <= 24, "too many dots"); }
     const h = (await open({ hash: "#birch", history: past(x => { x.reserves.coins = [{ key: "birch:BIR", name: "BIR", chain: "birch", days: [], runs: [["2026-12-22T01:00:00Z", "not_read", null, null, null]] }]; }) })).html(); want(/BIR: not read in any run/.test(text(h)) && !/data-chart="held"/.test(h), "never read");
   });
-  await check("H10", "a chain's deposits and withdrawals: only its own, with exact amounts by coin", async want => {
+  await check("H10", "a chain's deposits and withdrawals: only its own, with the amounts by coin summed exactly, shown short, and the exact sum as the title", async want => {
     const p = await open({ hash: "#alder", history: past() }), t = text(hist(p.html()));
-    want(/3 deposits taken in on Alder, worth \$2,001\.01, and 4 withdrawals paid out on it, worth at least \$7\.00/.test(t), t.slice(0, 400)); want(/Moss 3 1,235 \$2,001\.01 1 10 \$7\.00/.test(t) && /Pebble 0 — — 3 9,007,199,254,740,993\.000001 no price/.test(t), "by coin: " + (t.match(/By coin.{0,200}/) || [])[0]);
+    want(/3 deposits taken in on Alder, worth \$2,001\.01, and 4 withdrawals paid out on it, worth at least \$7\.00/.test(t), t.slice(0, 400)); want(/Moss 3 1,235\.0 \$2,001\.01 1 10\.0 \$7\.00/.test(t) && /Pebble 0 — — 3 9,007,199,254,740,993\.0 no price/.test(t) && p.html().includes(`<span class="mono" title="9,007,199,254,740,993.000001">9,007,199,254,740,993.0</span>`), "by coin: " + (t.match(/By coin.{0,200}/) || [])[0]);
     want(says(p, "chain-count") === "Dec 2026, not over yet: deposits 1, withdrawals 4" && press(p, "chain-value", "ArrowLeft") === "Nov 2026: deposits none, withdrawals none", says(p, "chain-count"));
     want(/No paid transfer from or to Elm/.test(text((await open({ hash: "#elm", history: past() })).html())), "a chain without transfers");
   });
@@ -990,7 +1004,7 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
 
   // The words for a coin whose books agree
   // A file in the old words: the same machine values, and the sentences an older run wrote.
-  const oldFile = change => file(d => { d.sample = false; d.chains[0].verdict_line = "All 4 assets covered. 1 is short by dust."; d.chains[3].verdict_line = "DGW is short by 1,800. The cause is established."; if (change) change(d); });
+  const oldFile = change => file(d => { d.sample = false; d.chains.forEach(c => { delete c.card_line; }); d.chains[0].verdict_line = "All 4 assets covered. 1 is short by dust."; d.chains[3].verdict_line = "DGW is short by 1,800. The cause is established."; if (change) change(d); });
   await check("BAL1", "a coin: exact is balanced, off by dust or short with an established cause is balanced, tx fees, and one with transfers in flight is balanced, transfers in flight", async want => {
     const p = await open({ reply: oldFile() }), h = p.go("alder"), row = n => (text(h).match(new RegExp(n + " (balanced, tx fees|balanced|nothing bridged|covered[^\\d]*)")) || [])[1];
     want(row("ALD") === "balanced" && row("Fern") === "balanced, tx fees", `Alder: ${row("ALD")} / ${row("Fern")}`); want(/>Balanced &amp; Nothing Bridged</.test(h), "table heading");
@@ -1041,7 +1055,7 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
     const h = clone(HIST), t = h.reserves.runs; h.reserves.coins = [{ key: "birch:BIR", name: "BIR", chain: "birch", days: [], runs: [[t[0], "covered", "5", "5", "0"], [t[1], "covered", "4", "5", "-1"], [t[2], "short_explained", "3", "5", "-2"]] }]; h.reserves.days = [];
     const p = await open({ hash: "#birch", history: h }), x = p.html(), rows = (x.split('data-more="reserves"')[1] || "").split("</details>")[0];
     want(/≈ balanced, tx fees[^≈●]*≈ balanced, tx fees[^≈●]*● balanced</.test(rows), "table: " + text(rows).slice(0, 200)); want(/≈ BALANCED, TX FEES<\/span>.*● BALANCED<\/span>/.test(x) && !/△/.test(x), "legend");
-    want(/difference -2, balanced, tx fees/.test(x), "read-out");
+    want(/difference -2\.0000, balanced, tx fees/.test(x), "read-out");
     // A day that ended at zero but was below zero in between.
     h.reserves.days = [["2026-12-18", "2026-12-18T23:00:00Z", 9]]; Object.assign(h.reserves.coins[0], { days: [["2026-12-18", "covered", "5", "5", "0", "-1", "2026-12-18T04:05:06Z", "covered"]], runs: [] });
     const day = ((await open({ hash: "#birch", history: h })).html().split('data-more="reserves"')[1] || "").split("</details>")[0]; want(count(day, /≈ (worst state of the day: )?balanced, tx fees/g) === 1 && !day.includes("●"), "a day below zero: " + text(day).slice(0, 300));
@@ -1080,19 +1094,19 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
     // Juniper has no custody segment. Coins that sit on it still carry its name and colour.
     const p = await open({ reply: file(x => { x.chains[0].sitting.by_chain[0].chain = "juniper"; }) }), s = bars(p.html()).blocks[0].slices[0]; want(/sitting on Juniper:/.test(s.title) && s.color === p.inside.ORDER_PALETTE[7], "a chain outside the custody bar: " + s.title + " " + s.color);
   });
-  await check("BAR3", "the third bar follows the bridge's own percents, and its legend names every chain in page order, with 0.00% only for a chain that is known to have nothing on it, not known where something may be missing, and less than 0.01% for a little", async want => {
+  await check("BAR3", "the third bar follows the bridge's own percents, and its legend names every chain in page order: those known to have nothing on them together in one last entry without a percent, the others with not known where something may be missing and less than 0.01% for a little", async want => {
     for (const d of [file(), realChains()]) { const b = bars((await open({ reply: d })).html()), by = d.bridge.sitting.by_chain, name = k => d.chains.find(c => c.key === k).name;
       want(b.legend.map(x => x[1]).join() === by.map(x => name(x.chain)).join() && b.legend.map(x => x[2]).join() === "26.60%,49.58%,15.20%,less than 0.01%,not known,8.62%,not known,not known,not known", "legend " + b.legend); want(d.chains[7].read_error && b.legend[7][2] === "not known", "the chain that was not read");
       want(b.sitting.map(s => s.title).join() === by.filter(x => Number(x.percent) > 0).map(x => `Sitting on ${name(x.chain)}: ${x.value.text} (${x.percent}%)`).join() && b.sitting.every((s, i) => Number(s.width) === Number(by.filter(x => Number(x.percent) > 0)[i].percent)), "segments " + b.sitting.map(s => s.title)); }
     const gone = bars((await open({ reply: file(d => { d.bridge.sitting.by_chain = d.bridge.sitting.by_chain.filter(x => x.chain !== "elm"); }) })).html()).legend; want(gone.length === 9 && gone[4][1] === "Elm" && gone[4][2] === "—", "a chain the file leaves out: " + gone[4]);
     const none = bars((await open({ reply: file(d => { d.bridge.sitting = null; }) })).html()); want(none.sitting.length === 1 && none.sitting[0].unread && none.sitting[0].title === "not read" && none.legend.every(x => x[2] === "—"), "null");
-    const failed = (await open({ reply: file(d => { d.bridge.sitting = null; d.chains.forEach(c => { c.sitting = null; }); }) })).html(), all = sitTable(failed).rows; want(all.length === 10 && all[9].slice(1).every(x => x[1] === "not read") && !/\$0\.00|0\.00%|none/.test(text(failed.slice(failed.indexOf(">What sits on each chain<")))) && bars(failed).blocks.every(b => b.slices[0].unread), "no chain read, and a zero is shown");
-    const zero = bars((await open({ reply: file(d => { d.bridge.sitting.value = { usd: "0.00", text: "$0.00", complete: true, assets_unpriced: 0 }; d.bridge.sitting.by_chain.forEach(x => { x.value = { usd: "0.00", text: "$0.00" }; x.percent = "0.00"; x.complete = true; }); }) })).html()); want(zero.sitting.length === 1 && zero.sitting[0].title === "nothing issued" && zero.legend.every(x => x[2] === "0.00%"), "all zero");
+    const failed = (await open({ reply: file(d => { d.bridge.sitting = null; d.chains.forEach(c => { c.sitting = null; }); }) })).html(), all = sitTable(failed).rows; want(all.length === 10 && all[9].slice(1).every(x => x[1] === "not read") && !/\$0\.00|0\.0+%|none|No wrapped coins on/.test(text(failed.slice(failed.indexOf(">What sits on each chain<")))) && bars(failed).blocks.every(b => b.slices[0].unread), "no chain read, and a zero is shown");
+    const zero = bars((await open({ reply: file(d => { d.bridge.sitting.value = { usd: "0.00", text: "$0.00", complete: true, assets_unpriced: 0 }; d.bridge.sitting.by_chain.forEach(x => { x.value = { usd: "0.00", text: "$0.00" }; x.percent = "0.00"; x.complete = true; }); }) })).html()); want(zero.sitting.length === 1 && zero.sitting[0].title === "nothing issued" && zero.legend.length === 0, "all zero");
     // Only the flag of the chain itself decides, and only when it is true. A file from before the flag has none.
     const flags = async f => bars((await open({ reply: file(d => { d.bridge.sitting.by_chain.forEach(f); }) })).html()).legend.map(x => x[2]);
-    const one = await flags(x => { x.complete = x.chain !== "juniper"; }); want(one.join() === "26.60%,49.58%,15.20%,less than 0.01%,0.00%,8.62%,0.00%,not known,0.00%", "one chain not read: " + one);
-    for (const v of [undefined, null, "true", 1]) { const got = await flags(x => { if (v === undefined) delete x.complete; else x.complete = v; }); want(!got.includes("0.00%") && got.filter(x => x === "not known").length === 4, `the flag ${v}: ${got}`); }
-    const noPrices = (await open({ reply: file(NO_PRICES) })).html(), empty = bars(noPrices); want(empty.legend.length === 9 && empty.legend.every(x => x[2] === "not known") && empty.sitting[0].title === "wrapped coins without a price (12 assets)" && !/0\.00%/.test(text(noPrices.slice(noPrices.indexOf(">What sits on each chain<")))), "no prices: " + empty.legend);
+    const one = await flags(x => { x.complete = x.chain !== "juniper"; }); want(one.join() === "26.60%,49.58%,15.20%,less than 0.01%,8.62%,not known", "one chain not read: " + one);
+    for (const v of [undefined, null, "true", 1]) { const got = await flags(x => { if (v === undefined) delete x.complete; else x.complete = v; }); want(!got.includes("0.0%") && !got.includes("0.00%") && got.length === 9 && got.filter(x => x === "not known").length === 4, `the flag ${v}: ${got}`); }
+    const noPrices = (await open({ reply: file(NO_PRICES) })).html(), empty = bars(noPrices); want(empty.legend.length === 9 && empty.legend.every(x => x[2] === "not known") && empty.sitting[0].title === "wrapped coins without a price (12 assets)" && !/0\.0+%|No wrapped coins on/.test(text(noPrices.slice(noPrices.indexOf(">What sits on each chain<")))), "no prices: " + empty.legend);
   });
   await check("BAR4", "the table behind its closed toggle has a row for each chain and one for all, and every figure in it is the file's; it stays open over a reload", async want => {
     const p = await open(), t = sitTable(p.html()), cols = ["alder", "birch", "cedar", "dogwood", "fir"], name = k => SAMPLE.chains.find(c => c.key === k).name;
@@ -1156,30 +1170,34 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
   // Birch with one text for every amount of a coin, beside dollars, percents and counts of zero and sentences with a zero in them.
   const SAID = "Off by 0.000000 PEB, or 0.00.", amounts = v => file(d => {
     const c = d.chains[1], one = () => ({ text: v }), usd = () => ({ usd: "0.00", text: "$0.00", complete: true, assets_unpriced: 0 });
-    c.custody_coin = { name: "BIR", text: v }; c.verdict_line = SAID; c.custody_value = usd(); c.traffic.value_completed = usd(); c.traffic.deposits.count = 0; c.rewards = { token: "REWARD", watchers: one(), guards: one(), watchers_percent: "0.00", guards_percent: "100.00" };
+    c.custody_coin = { name: "BIR", text: v }; c.verdict_line = c.card_line = SAID; c.custody_value = usd(); c.traffic.value_completed = usd(); c.traffic.deposits.count = 0; c.rewards = { token: "REWARD", watchers: one(), guards: one(), watchers_percent: "0.00", guards_percent: "100.00" };
     d.alarms[0].text = d.alarms[0].plain = SAID;
     c.assets.forEach(a => Object.assign(a, { custody: one(), balance: one(), circulating: { total: one(), by_chain: [{ chain: "alder", amount: one(), percent: "100.00" }, { chain: "cedar", amount: one(), percent: "0.00" }] }, custody_value: usd() }));
     Object.assign(c.assets[1], { pending: { count: 2, amount: one() }, balance_if_owed: one(), price: { text: "$0.00" }, cause: { established: false, text: SAID } });
   });
-  await check("Z1", "every amount of a coin that is zero reads 0.0 in each place it is printed, whatever zero the file gives; any other amount keeps every digit; dollars, percents, counts and sentences stay as they are", async want => {
+  await check("Z1", "every amount of a coin that is zero reads 0.0 in each place it is printed, whatever zero the file gives; any other amount of a file without short figures keeps every digit; dollars, counts and sentences stay as they are, and a percent of zero is 0.0% of nothing and less than 0.01% of a little", async want => {
     const { coinText } = (await open()).inside; for (const v of ["$0.00", "-$0.00", "0.00%", "0 transfers", "0.00 ERG", "0.0.0", "0x0", "", "-", ".", "1.0", "0.01", null, undefined]) want(coinText(v) === v, "changed: " + v);
     for (const [list, show] of [[ZEROS, () => "0.0"], [NOT_ZERO, v => v]]) for (const v of list) {
-      const p = await open({ reply: amounts(v) }), front = card(p.html(), "Birch"), h = p.go("birch"), b = block(h, "Pebble"), row = (h.match(/<tr><td><strong>Thistle<\/strong>[^]*?<\/tr>/) || [""])[0], x = show(v), t = text(h);
+      const p = await open({ reply: amounts(v) }), front = card(p.html(), "Birch"), h = p.go("birch"), b = block(h, "Pebble"), row = (h.match(/<tr><td><div class="coin-name"><strong>Thistle<\/strong>[^]*?<\/tr>/) || [""])[0], x = show(v), t = text(h);
       const line = name => text((b.match(new RegExp(`<td>${name}[^]*?</td><td class="num">([^]*?)</td>`)) || ["", "MISSING"])[1]), cells = [...row.matchAll(/<td class="num">([^]*?)<\/td>/g)].map(m => text(m[1]));
       const places = { "card, custody": (front.match(/Custody: <strong class="mono">(.*?) BIR</) || [])[1], "head of the chain page, custody": (h.slice(h.indexOf("l2-head")).match(/Custody: <strong class="mono">(.*?) BIR</) || [])[1],
         "block, held": line("Held in custody"), "block, owed": line("Owed \\(circulating total\\)"), "block, in flight": line("In flight"), "block, difference": line("held less owed less in flight"), "block, if owed": line("Balance if unpaid deposits are owed"),
         "custody bar": (b.match(/<span><bdi>([^<]*)<\/bdi> <bdi>Pebble<\/bdi><\/span>/) || [])[1], "destination, hover text": (b.match(/title="Alder: ([^"]*)"/) || [])[1],
-        "destination, legend": (b.match(/<bdi>Alder<\/bdi>:<\/span> <span class="mono">([^<]*)<\/span> \(100\.00%\)/) || [])[1], "second destination, legend": (b.match(/<bdi>Cedar<\/bdi>:<\/span> <span class="mono">([^<]*)<\/span> \(0\.00%\)/) || [])[1],
+        "destination, legend": (b.match(/<bdi>Alder<\/bdi>:<\/span> <span class="mono">([^<]*)<\/span> \(100\.00%\)/) || [])[1], "second destination, legend": (b.match(/<bdi>Cedar<\/bdi>:<\/span> <span class="mono">([^<]*)<\/span> \((?:0\.0|less than 0\.01)%\)/) || [])[1],
         "table, held": cells[0], "table, owed": cells[1], "table, difference": cells[2], "rewards of watchers": (h.match(/Watchers: <strong class="mono">([^<]*)</) || [])[1], "rewards of guards": (h.match(/Guards: <strong class="mono">([^<]*)</) || [])[1] };
       for (const [k, got] of Object.entries(places)) want(got === x, `${k}: "${got}" for ${JSON.stringify(v)}`);
-      want(cells[3] === "$0.00" && b.includes("($0.00)") && /worth <span class="mono">\$0\.00</.test(h) && /Completed Value \$0\.00 /.test(t), "a dollar value changed"); want(/Watchers 0\.00% \/ Guards 100\.00%/.test(t), "a percent changed"); want(/Deposits \/ Withdrawals 0 \/ \d/.test(t) && /In flight \(2\)/.test(text(b)), "a count changed");
+      want(cells[3] === "$0.00" && b.includes("($0.00)") && /worth <span class="mono">\$0\.00</.test(h) && /Completed Value \$0\.00 /.test(t), "a dollar value changed"); want(t.includes(`Watchers ${x === "0.0" ? "0.0%" : "less than 0.01%"} / Guards 100.00%`) && b.includes(x === "0.0" ? "(0.0%)" : "(less than 0.01%)"), "a percent, of nothing or of a little"); want(/Deposits \/ Withdrawals 0 \/ \d/.test(t) && /In flight \(2\)/.test(text(b)), "a count changed");
       want(h.split(`<bdi>${SAID}</bdi>`).length === 5 && front.includes(SAID), "a sentence of the file changed: " + h.split(`<bdi>${SAID}</bdi>`).length);
     }
+    // The share of the rewards. Its amount can name its tokens and be a sum.
+    for (const [amount, percent, says] of [["0.001 RSN", "0.000", "less than 0.001%"], ["at least 0.000 RSN + 0.004 eRSN", "0.000", "less than 0.001%"], ["0.001 RSN", "0.00", "less than 0.01%"], ["0.000 RSN", "0.000", "0.0%"], ["0.000 RSN + 0.000 T2", "0.000", "0.0%"], ["0", "0.000", "0.0%"], [null, "0.000", "—"], ["", "0.000", "—"], ["0.001 RSN", null, "—"], ["5 RSN", "0.001", "0.001%"]]) {
+      const got = (text((await open({ hash: "#birch", reply: file(d => { Object.assign(d.chains[1].rewards, { watchers: { text: amount }, watchers_percent: percent, guards_percent: "100.000" }); }) })).html()).match(/— Watchers (.*?) \/ Guards 100\.000%/) || ["", "MISSING"])[1]; want(got === says, `rewards of ${amount}, ${percent}: ${got}`); }
+    const gone = text((await open({ hash: "#birch", reply: file(d => { Object.assign(d.chains[1].rewards, { watchers: null, watchers_percent: "0.000" }); }) })).html()); want(gone.includes("Watchers — / Guards "), "a missing amount");
   });
-  await check("Z2", "the history: a zero amount of a coin reads 0.0 in the read-outs, the table of readings and the table by coin; any other keeps every digit; counts and dollars of zero stay", async want => {
+  await check("Z2", "the history: a zero amount of a coin reads 0.0 in the read-outs, the table of readings and the table by coin; any other is short, and never reads as zero; counts and dollars of zero stay", async want => {
     for (const v of ["0", "0.0", "0.000", "0.000000000000000000", "-0.00", "0.000010", "-0.50"]) {
-      const x = /[1-9]/.test(v) ? v : "0.0", p = await open({ hash: "#birch", history: past(d => { const c = d.reserves.coins[1]; c.runs[2] = ["2026-12-24T12:00:00Z", "short", v, v, v]; c.days[0] = ["2026-12-18", "covered", v, v, v, v, "2026-12-18T04:05:06Z", "short"]; for (const r of d.traffic.rows) { r[5] = v.replace("-", ""); r[9] = r[9] === null ? null : 0; } }) }), h = p.html(), t = text(h);
-      want(says(p, "held") === `2026-12-24 12:00 UTC: held ${x}, owed ${x}`, says(p, "held")); want(says(p, "difference").startsWith(`2026-12-24 12:00 UTC: difference ${x}, `), says(p, "difference")); const day = press(p, "difference", "Home"); want(day.startsWith(`2026-12-18, last reading: difference ${x}, lowest ${x} at `), day);
+      const x = { "0.000010": "<0.0001", "-0.50": "-0.5000" }[v] || "0.0", p = await open({ hash: "#birch", history: past(d => { const c = d.reserves.coins[1]; c.runs[2] = ["2026-12-24T12:00:00Z", "short", v, v, v]; c.days[0] = ["2026-12-18", "covered", v, v, v, v, "2026-12-18T04:05:06Z", "short"]; for (const r of d.traffic.rows) { r[5] = v.replace("-", ""); r[9] = r[9] === null ? null : 0; } }) }), h = p.html(), t = text(h).replace(/&lt;/g, "<"), read = (...a) => press(p, ...a).replace(/&lt;/g, "<"), line = id => says(p, id).replace(/&lt;/g, "<");
+      want(line("held") === `2026-12-24 12:00 UTC: held ${x}, owed ${x}`, line("held")); want(line("difference").startsWith(`2026-12-24 12:00 UTC: difference ${x}, `), line("difference")); const day = read("difference", "Home"); want(day.startsWith(`2026-12-18, last reading: difference ${x}, lowest ${x} at `), day);
       want(t.includes(`2026-12-24 12:00 UTC ${x} ${x} ${x} ${x} `), "table of readings for " + v); if (x !== "0.0") continue;
       want(/ Moss 0 — — 3 0\.0 \$0\.00 /.test(t) && / Pebble 3 0\.0 no price 0 — — /.test(t), "by coin: " + (t.match(/By coin.{0,160}/) || [])[0]);
     }
@@ -1197,6 +1215,161 @@ const seen = (h, list) => { const t = " " + text(h).replace(/\d{4}-\d\d-\d\dT[\d
     const odd = await page(() => {}, a => { a.name = `"><b x="`; }); want(links(odd).length === 1 && odd.includes('aria-label="T-chart of &quot;&gt;&lt;b x=&quot;"'), "a coin's name in the link's name");
     want(!links(await page(() => {}, a => { a.cause.text = null; })).length, "a link without a cause text"); want(/\.cause-box a:focus-visible \{ outline: 3px solid/.test(CSS), "no focus style");
     const p = await open(); want(!links(p.html()).length, "a link on the landing page"); for (const c of SAMPLE.chains) want(links(p.go(c.key)).filter(l => l.words === "T-chart").length === (c.key === "dogwood" ? 1 : 0), "sample, " + c.key); p.now = NOW + 3600e3; p.go("dogwood"); want(!links(p.clockOnly()).length, "a link on stale data");
+  });
+
+  // What a reader asked for after looking at the page on a phone, 2026-12-27
+  await check("P1", "a card prints the file's line for cards, of at most 66 characters, and the chain's own page the whole line; an empty one leaves a balanced card without a foot; without a usable one the card has the whole line; it is text, and gone when stale", async want => {
+    const LINE = "Short 4,200.0 Pebble. 1 more, see the page.", whole = SAMPLE.chains[1].verdict_line, on = async v => foot((await open({ reply: file(d => { d.chains[1].card_line = v; }) })).html(), "Birch");
+    const p = await open({ reply: file(d => { d.chains[1].card_line = LINE; }) }); want(foot(p.html(), "Birch") === LINE, "card: " + foot(p.html(), "Birch")); want(text(p.go("birch")).includes(whole), "the chain's own page is cut short");
+    for (const v of ["Short " + "x".repeat(60), "Short " + "\u{1F600}".repeat(60), "Short: 1 asset. See the page."]) want(await on(v) === v, "not shown: " + v);
+    for (const v of [undefined, null, 5, true, {}, ["x"], "Short " + "x".repeat(61), whole + " More.", "", "  ", "Balanced.", "Balanced today. Short 1.0 A.", "Not read.", "Something else."]) { const got = await on(v); want(got === whole, JSON.stringify(v) + ": " + got); }
+    want(card((await open({ reply: file(d => { d.chains[1].card_line = "Short 9.0 A\u2022B."; }) })).html(), "Birch").includes("A\u2022<wbr>B."), "a long name cannot break");
+    // each verdict has its own start, and only a balanced one may have no text
+    for (const [i, good, bad] of [[4, ["Short 3.0 E if event 7 is owed.", "Balanced today. Short 3.0 E if event 7 is owed."], ["", " ", "Balanced.", "Balanced today.", "Not read: E."]], [7, ["Not read: JUN.", "Not read. This chain could not be checked."], ["", "Balanced.", "Short 1.0 JUN."]], [0, ["", "Not checked: 48.5 ADA lower, may be a payout."], []], [2, ["", "Not checked: 1 asset. See the page."], []], [3, [""], []]])
+      for (const v of [...good, ...bad]) { const c = SAMPLE.chains[i], got = foot((await open({ reply: file(d => { d.chains[i].card_line = v; }) })).html(), c.name); want(got === (good.includes(v) ? v || null : c.verdict_line), `${c.key} ${JSON.stringify(v)}: ${got}`); }
+    const evil = (await open({ reply: file(d => { d.chains[1].card_line = `Short <img src=x onerror='alert(1)'>`; }) })).html(); want(!/<img/.test(evil) && card(evil, "Birch").includes("&lt;img"), "markup got in");
+    p.go(""); p.now = NOW + 3600e3; want(/^Not read/.test(foot(p.clockOnly(), "Birch")), "stale");
+    const own = (await open({ search: "?preview", reply: "404" })).html(); want(foot(own, "Birch") === "Short 4,200.0 Pebble. Cause not established." && foot(own, "Alder") === null, "the built-in sample: " + foot(own, "Birch"));
+  });
+  await check("P1b", "a balanced card, of whatever kind, has no foot, so no text, line or gap for one; the way in stands in the head of the card, inside its one link", async want => {
+    const h = (await open()).html(); let n = 0;
+    for (const c of SAMPLE.chains) { const k = card(h, c.name), balanced = /≈ BALANCED|● BALANCED|◩ IN FLIGHT/.test(text(k)); n += balanced; want(balanced === !k.includes("card-foot"), c.key + ": " + text(k)); if (balanced) want(/<\/div>\s*$/.test(k) && !/Balanced/.test(text(k)), c.key + " words"); want(/<div class="card-top">[^]*<span class="card-open sans">Open →<\/span>\s*<\/div>/.test(k) && !/<a\b/.test(k), c.key + " way in"); }
+    want(n === 6, "balanced cards: " + n); want(!/line-clamp|text-overflow/.test(CSS) && /\.card-foot \{[^}]*font-size: 12px/.test(CSS), "text hidden or made small");
+  });
+  await check("A1", "no page shows an amount of a coin with more than four decimals, and every short figure has the exact one as its title: landing page and all chain pages, history open, each coin chosen", async want => {
+    let hist = 0; for (const how of [{}, { history: past() }]) { const p = await open(how); want(!longFigures(p.html()).length, "landing: " + longFigures(p.html()));
+      for (const c of SAMPLE.chains) { const h = p.go(c.key); want(!longFigures(h).length, c.key + ": " + longFigures(h)); for (const [, k] of h.matchAll(/<option value="([^"]*:[^"]*)"/g)) { hist++; const g = choose(p, "data-coin", k) || p.html(); want(!longFigures(p.html()).length, k + ": " + longFigures(p.html())); } } }
+    want(hist > 1, "no coin of the history was chosen"); want(longFigures("held 5.123456 (0.12345)").length === 2 && !longFigures(`<td>$0.1548753</td> 2026-12-24 1,234.5678 <div class="full-text">0.123456</div>`).length, "the pattern itself");
+    const old = file(d => { delete d.chains[0].assets[0].custody.short; }), q = await open({ hash: "#alder", reply: old }); want(longFigures(q.html()).length > 0, "a long figure is not seen");
+  });
+  await check("A1b", "each short figure has the exact one as its title: custody on a card, on the head of a page and in its bar, the coins on each destination, both rewards, and the table of readings; the rewards are short too", async want => {
+    const p = await open(), front = p.html(), cell = (x, name = "") => `<strong class="mono" title="${x.text}">${x.short}${name}</strong>`; let n = 0;
+    for (const c of SAMPLE.chains) {
+      const h = p.go(c.key), coin = c.custody_coin; if (coin) { want(card(front, c.name).includes(`Custody: ${cell(coin, " " + coin.name)}`), c.key + ": card"); want(h.slice(0, h.indexOf('class="asset-block')).includes(cell(coin, " " + coin.name)), c.key + ": head of the page"); }
+      for (const who of ["watchers", "guards"]) want(/^[\d,]+\.\d$/.test(c.rewards[who].short) && h.includes(`${who === "watchers" ? "Watchers" : "Guards"}: ${cell(c.rewards[who])}`), `${c.key}: ${who}`);
+      for (const a of c.assets) { const b = block(h, a.name); if (!b || !a.circulating) continue; n++; if (a.circulating.by_chain.length) want(b.includes(` title="${a.custody.text}"><span><bdi>${a.custody.short}</bdi> `), a.key + ": bar");
+        for (const x of a.circulating.by_chain) want(b.includes(`<span class="mono" title="${x.amount.text}">${x.amount.short.replace("<", "&lt;")}</span> (`), `${a.key}: on ${x.chain}`); }
+    }
+    want(n >= 5, "coins looked at: " + n); want(text(p.go("alder")).includes("Watchers: 1,610,000.0 Guards: 690,000.0"), "the rewards in full");
+    const h = (await open({ hash: "#birch", history: past(d => { d.reserves.coins[1].runs[2] = ["2026-12-24T12:00:00Z", "short", "1234.567891", "1200.000001", "34.567890"]; }) })).html(), row = (h.match(/<tr><td[^>]*>2026-12-24 12:00 UTC<\/td>[^]*?<\/tr>/) || [""])[0];
+    for (const [long, says] of [["1,234.567891", "1,234.6"], ["1,200.000001", "1,200.0"], ["34.567890", "34.6"]]) want(row.includes(`<span class="mono" title="${long}">${says}</span>`), `readings, ${long}: ${row}`);
+  });
+  await check("A3", "the price of a coin is the file's short one with the full one as its title, and the full one in a file without it", async want => {
+    const at = async price => ((await open({ hash: "#birch", reply: file(d => { d.chains[1].assets[1].price = price; }) })).html().match(/>Pebble<\/strong> (<span[^]*?<\/span>)/) || [])[1], usd = { usd: "0.1548753332995216", text: "$0.1548753332995216", price_time: "2026-12-24T11:58:00Z" };
+    want(await at({ ...usd, short: "$0.1549" }) === `<span class="stat-note mono" title="$0.1548753332995216">($0.1549)</span>`, "short: " + await at({ ...usd, short: "$0.1549" }));
+    want(await at({ ...usd, text: "$0.00001", short: "less than $0.0001" }) === `<span class="stat-note mono" title="$0.00001">(less than $0.0001)</span>`, "very small"); want(await at({ ...usd, text: "$0.0261", short: "$0.0261" }) === `<span class="stat-note mono">($0.0261)</span>`, "a title that says the same");
+    for (const short of [undefined, null, "", 5, {}]) want(await at({ ...usd, short }) === `<span class="stat-note mono">($0.1548753332995216)</span>`, "without it: " + JSON.stringify(short)); want(/\(unpriced\)/.test(await at(null)), "no price");
+    const p = await open(); for (const c of SAMPLE.chains) want(!/\$\d[\d,]*\.(\d{1}|\d{3}|\d{5,})(?!\d)/.test(text(p.go(c.key))), c.key + ": a price that is not short");
+  });
+  await check("A2", "the page's short form of an amount of the history: one decimal from 10 on, four below, decided on the rounded figure, half up, by its digits and not as a number", async want => {
+    const { shortAmount } = (await open()).inside;
+    for (const [v, says] of [["0", "0.0"], ["0.000000", "0.0"], ["3", "3.0000"], ["12", "12.0"], ["9.99994", "9.9999"], ["9.99995", "10.0"], ["10", "10.0"], ["10.04", "10.0"], ["10.05", "10.1"], ["0.00212608", "0.0021"], ["0.12345", "0.1235"], ["0.99995", "1.0000"], ["99.95", "100.0"], ["999.95", "1,000.0"], ["0.00005", "0.0001"],
+      ["0.00004999", "<0.0001"], ["0.000000000000000001", "<0.0001"], ["2.552799117687764250", "2.5528"], ["232953077402.086726", "232,953,077,402.1"], ["9007199254740993.05", "9,007,199,254,740,993.1"]]) {
+      want(shortAmount(v) === says, `${v}: ${shortAmount(v)}`); want(shortAmount("-" + v) === (says === "0.0" ? "" : "-") + says, `-${v}: ${shortAmount("-" + v)}`); }
+  });
+  await check("P2", "the figure below what is owed and its two parts each say at least and the number of assets without a price when the file calls them partial, and neither when it calls them whole", async want => {
+    const tile = async f => text((await open({ reply: file(d => f && f(d.bridge)) })).html()).match(/Below what is owed \(All \/ Tx fees \/ Short\) (.*?) Only coins/)[1];
+    want(await tile() === "$461.40 Tx fees: $243.00 · Short: $218.40", "whole: " + await tile());
+    for (const [k, says] of [["shortfall_value", "at least $461.40 (3 unpriced) Tx fees: $243.00 · Short: $218.40"], ["shortfall_explained_value", "$461.40 Tx fees: at least $243.00 (3 unpriced) · Short: $218.40"], ["shortfall_unexplained_value", "$461.40 Tx fees: $243.00 · Short: at least $218.40 (3 unpriced)"]]) { const got = await tile(b => { Object.assign(b[k], { complete: false, assets_unpriced: 3 }); }); want(got === says, k + ": " + got); }
+  });
+  await check("P3", "the number of open alarms stands in two places on the front page, the button and the line over the table, and not under the headline, where the balance if owed stays", async want => {
+    for (const how of ["fresh", "stale"]) { const p = await open(); if (how === "stale") p.now = NOW + 3600e3; const h = p.clockOnly(), box = text((h.match(/<section class="verdict-box">([^]*?)<\/section>/) || ["", ""])[1]); want(count(text(h), /open alarms?/gi) === 2, how + ": " + count(text(h), /open alarms?/gi)); want(/Unresolved balance if owed: /.test(box) && !/alarm/i.test(box), how + ": " + box); }
+  });
+  await check("P4", "chains with exactly no wrapped coins on them are named once, in page order, in the last entry of the third legend only; a real share that rounds to zero is less than 0.01% and one of exactly nothing 0.0%", async want => {
+    const third = h => h.slice(h.indexOf(">What sits on each chain<")).split('<div class="stat-note')[0], entries = h => third(h).split('<span class="leg-item">').slice(1).map(text);
+    const h = (await open({ reply: file(d => { d.bridge.sitting.by_chain.forEach(x => { x.complete = x.chain !== "juniper"; }); }) })).html(), e = entries(h);
+    want(e.length === 7 && e[6] === "No wrapped coins on: Elm, Hawthorn, Black Walnut" && e[3] === "Dogwood less than 0.01%" && e[5] === "Juniper not known" && count(text(h), /No wrapped coins on/g) === 1, "legend: " + e.join(" | "));
+    want(!/No wrapped coins on/.test((await open()).html()), "an entry where no chain is known to be empty");
+    const turned = entries((await open({ reply: file(d => { d.chains.forEach(c => { c.order = 10 - c.order; }); d.bridge.sitting.by_chain.forEach(x => { x.complete = true; }); }) })).html()); want(turned[turned.length - 1] === "No wrapped coins on: Black Walnut, Juniper, Hawthorn, Elm", "not in page order: " + turned[turned.length - 1]);
+    const first = async v => text((await open({ reply: file(d => { d.chains[5].custody_value = v; }) })).html()).match(/Fir (\S+(?: than 0\.01%| known)?) Hawthorn 1\.59%/)[1], usd = (t, whole) => ({ usd: "0.00", text: t, complete: whole, assets_unpriced: whole ? 0 : 1 });
+    for (const [v, says] of [[usd("$120.00", true), "less than 0.01%"], [usd("less than $0.01", true), "less than 0.01%"], [usd("$0.00", true), "0.0%"], [usd("$0.00", false), "not known"]]) { const got = await first(v); want(got === says, `first bar, ${v.text} ${v.complete}: ${got}`); }
+  });
+  await check("P5", "at the width of a phone no two labels under a chart come closer than 20 units, by month, week or day, and the first and the last stand; the labels are measured where the device can", async want => {
+    const rows = past(h => { h.traffic.rows[0][0] = "2023-12-21"; h.speed.first_day = "2023-12-21"; h.speed.open = Array(1100).fill(0); });
+    for (const hash of ["", "#alder", "#birch"]) for (const per of [null, 7]) { const p = await open({ hash, history: rows }); p.box.innerWidth = 390;
+      if (per) vm.runInContext(`pen = { measureText: s => ({ width: s.length * ${per} }) };`, p.box);
+      for (const span of ["month", "week", "day"]) { choose(p, "data-span", span); for (const id of p.find("[data-chart]").map(e => e.getAttribute("data-chart"))) { const l = drawn(p, id).labels, wide = q => q.words.length * (per || 6.2);
+        want(l.length >= 2 && l.every((q, i) => !i || q.x - wide(q) / 2 - (l[i - 1].x + wide(l[i - 1]) / 2) >= 19.9), `${hash} ${span} ${id}: ${JSON.stringify(l)}`);
+        if (id === "count" && span === "month") want(l[0].words === "Dec 23" && l[l.length - 1].words === "Dec 26" && l.length >= 4, "first or last: " + JSON.stringify(l)); } } }
+    const size = [SCRIPT.match(/pen\.font = "([\d.]+px) "/), CSS.match(/\.hist svg text \{ font-size: ([\d.]+px);/)].map(m => m && m[1]); want(size[0] && size[0] === size[1], "measured and drawn in different sizes: " + size); want(count(CSS, /svg text\b/g) === 1, "another rule for the labels");
+  });
+  await check("P6", "the small print of each part of the history is behind a toggle of its own that starts closed and stays as the reader left it; that a part is old or was missed is said outside it", async want => {
+    const start = { "how-traffic": "Dollar values are at the price on the day", "how-speed": "For a transfer to another chain the payout", "how-reserves": "5 readings since", "how-chain-traffic": "Dollar values are at the price on the day" }, part = { "how-traffic": "traffic", "how-speed": "speed", "how-reserves": "reserves", "how-chain-traffic": "traffic" };
+    const inside = (h, id) => (h.split(`<details data-more="${id}"`)[1] || "").split("</details>")[0];
+    for (const [hash, ids] of [["", ["how-traffic", "how-speed"]], ["#birch", ["how-reserves", "how-chain-traffic"]]]) for (const id of ids) {
+      const p = await open({ hash, history: past() }), t = text(inside(p.html(), id).replace(/^[^>]*>/, "")); want(isOpen(p.html(), id) === false && t.startsWith("How these figures are counted " + start[id]) && /Read up to 2026-12-24 12:00 UTC \. Source: /.test(t), `${id}: ${t.slice(0, 120)}`);
+      want(text(p.html()).split(start[id]).length === 2, id + ": the text stands twice, or outside"); turn(p, id, true); await p.reload(); want(isOpen(p.html(), id) === true, id + " closed by a reload");
+      const old = hist((await open({ hash, history: past(h => { h[part[id]].read_to = "2026-12-24T09:00:00Z"; }) })).html()), at = old.indexOf('class="old"'); want(at > 0 && !/class="old"/.test(inside(old, id)) && text(inside(old, id)).includes(start[id]) && count(old, /Read up to <span class="mono">2026-12-24 09:00/g) === 1, id + ": a warning is hidden");
+      const missed = hist((await open({ hash, history: past(h => { h[part[id]].missed = "2026-12-24T12:00:00Z"; }) })).html()), said = "The run of 2026-12-24 12:00 UTC could not read it."; want(text(missed).includes(said) && !text(inside(missed, id)).includes(said) && text(inside(missed, id)).includes(start[id]), id + ": that a run missed it is hidden");
+    }
+  });
+  await check("P6b", "the rules are in the style sheet, by its text and not as a browser draws it: on a phone each entry of a chart's legend has a line of its own, and the bars have air and a line between them", async want => {
+    want(/@media \(max-width: 500px\) \{ \.hist \.bar-legend \{ flex-direction: column;/.test(CSS), "legend entries share a line on a phone");
+    want(/\.block-pair \+ \.block-pair \{ margin-top: 1\dpx; border-top: 1px solid [^;]+; padding-top: 1\dpx; \}/.test(CSS) && /<div class="block-label sans" style="margin-top:1\dpx;border-top:1px solid [^;]+;padding-top:1\dpx">Where each chain/.test((await open()).html()), "nothing between the bars");
+  });
+  await check("P6c", "a print has every part of the small print open, and afterwards each is as the reader left it, also over a reload while it prints", async want => {
+    for (const [hash, ids] of [["", ["how-traffic", "how-speed"]], ["#birch", ["how-reserves", "how-chain-traffic"]]]) {
+      const p = await open({ hash, history: past() }); turn(p, ids[0], true); await p.reload();
+      const all = p.find("[data-more]"); all.forEach(e => { e.open = e.hasAttribute("open"); }); const was = all.map(e => e.open).join(), kept = JSON.stringify(p.inside.state.look.open), how = all.filter(e => e.getAttribute("data-more").startsWith("how-"));
+      p.event("beforeprint"); want(how.length === 2 && how.every(e => e.open), "closed in a print"); want(all.filter(e => !how.includes(e)).every(e => e.open === e.hasAttribute("open")), "something else was opened");
+      const tell = () => how.forEach(e => p.app.handlers.toggle({ target: e })); tell(); want(JSON.stringify(p.inside.state.look.open) === kept, "the print was taken for the reader's choice");
+      p.event("afterprint"); want(all.map(e => e.open).join() === was, "not as before"); tell(); want(JSON.stringify(p.inside.state.look.open) === kept, "the end of the print was taken for the reader's choice"); await p.reload(); want(isOpen(p.html(), ids[0]) === true && isOpen(p.html(), ids[1]) === false, "not as the reader left it");
+      turn(p, ids[1], true); want(isOpen(await p.reload(), ids[1]) === true, "the reader can no longer open it");
+    }
+  });
+  // The style sheet by its text: the rules inside "@media (max-width: 500px)", and those outside any @media.
+  const rulesOf = css => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => [m[1].replace(/\/\*[^]*?\*\//g, "").trim(), m[2].trim()]);
+  const media = [...CSS.replace(/\/\*[^]*?\*\//g, "").matchAll(/@media ([^{]*)\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/g)], PHONE = media.filter(m => m[1].trim() === "(max-width: 500px)").flatMap(m => rulesOf(m[2])), WIDE = rulesOf(media.reduce((c, m) => c.replace(m[0], ""), CSS.replace(/\/\*[^]*?\*\//g, "")));
+  const bodyOf = (rules, sel) => rules.filter(([s]) => s.split(",").some(x => x.trim() === sel)).map(x => x[1]).join(" ");
+  await check("P1c", "by the numbers in the style sheet and not as a browser draws it: at every width from 320 to 1920 px the text of a card has the 262 px a line that its 66 characters need for two lines, the frame of a short chain and a scroll bar counted; the letters stay 12 px", async want => {
+    const at = media.filter(m => /^\(max-width: \d+px\)$/.test(m[1].trim())).map(m => [+m[1].match(/\d+/)[0], rulesOf(m[2])]), px = v => +v.match(/^([\d.]+)px$/)[1];
+    const value = (w, sel, prop) => { let v = null; for (const rules of [WIDE, ...at.filter(([n]) => w <= n).map(x => x[1])]) for (const [s, body] of rules) if (s.split(",").some(x => x.trim() === sel)) for (const d of body.split(";")) { const [k, x] = d.split(/:(.*)/).map(y => (y || "").trim()); if (k === prop) v = x; else if (prop === "padding-left" && k === "padding") v = x.split(" ")[1] || x; } return v; };
+    const room = (w, bar) => { const cols = value(w, ".grid", "grid-template-columns"), n = cols === "1fr" ? 1 : +cols.match(/^repeat\((\d), 1fr\)$/)[1], sheet = Math.min(px(value(w, ".sheet", "max-width")), w - bar - 2 * px(value(w, "body", "padding"))) - 2 * px(value(w, ".sheet", "padding")) - 2 * px(value(w, ".sheet", "border").split(" ")[0]);
+      return (sheet - (n - 1) * px(value(w, ".grid", "gap"))) / n - 2 * px(value(w, ".v-short", "border").split(" ")[0]) - 2 * px(value(w, ".card-foot", "padding-left")); };
+    for (let w = 320; w <= 1920; w++) { const got = room(w, w < 600 ? 0 : 15); if (!(got >= 262)) { want(false, `${w} px: ${got} px for a line`); break; } }
+    want(room(390, 0) === 390 - 32 - 32 - 6 - 24 && room(1920, 0) === (936 - 24) / 3 - 30, "the sum itself: " + room(390, 0) + ", " + room(1920, 0)); want(value(320, ".card-foot", "font-size") === "12px" && /const CARD_MAX = 66;/.test(SCRIPT), "letters or limit");
+  });
+  await check("P7", "the rules are in the style sheet, by its text and not as a browser draws it: the figures of the compact table of a chain do not wrap, it scrolls inside its own box, and its letters are 11 px or more, or 10 for the figures of a phone too narrow for them", async want => {
+    const h = (await open({ hash: "#alder" })).html(); want(/<div class="table-scroll coins-box" data-coins="1"><table class="ledger coins">\s*<thead><tr class="sans"><th>Asset<\/th><th class="coin-status">Status<\/th><th class="num">Held<\/th>/.test(h), "table");
+    want(/white-space: nowrap;/.test(bodyOf(WIDE, "table.coins td")) && /overflow-x: auto;/.test(bodyOf(WIDE, ".table-scroll")), "rule"); const all = [...WIDE, ...PHONE], coins = all.filter(([s]) => /\.coin/.test(s)); want(coins.length >= 10, "rules not found: " + coins.length);
+    for (const [s, body] of coins) for (const m of body.matchAll(/font-size: ([\d.]+)px/g)) want(+m[1] >= (s === ".coins-tight table.coins td.num" ? 10 : 11), `${m[1]} px: ${s}`);
+    for (const [s, body] of all) if (/white-space: (?!nowrap)/.test(body)) want(s === ".coin-name" || s.split(",").every(x => /\.stack|\.full-text|\.toolbar/.test(x)), "a rule may wrap a figure: " + s);
+    want(/padding-left: 1\dpx;/.test(bodyOf(PHONE, "table.coins td.num")), "no room before a figure");
+  });
+  await check("P10", "the state of a coin is the second line of its first cell and a column of its own; the rules, by their text only, show the one on a phone and the other elsewhere, never both; a note names the later columns by their heads", async want => {
+    const h = (await open({ hash: "#birch" })).html(), box = h.slice(h.indexOf('data-coins="1"')), rows = box.slice(box.indexOf("<tbody>"), box.indexOf("</tbody>")).split("<tr>").slice(1), heads = [...box.slice(0, box.indexOf("</thead>")).matchAll(/<th class="num">([^<]*)<\/th>/g)].map(m => m[1]);
+    want(rows.length === 3, "rows " + rows.length); for (const row of rows) { const m = row.match(/^<td><div class="coin-name"><strong>[^]*?<\/strong><div class="coin-state sans">([^<]+)<\/div><\/div><\/td><td class="sans coin-status">([^<]+)<\/td>/); want(m && m[1] === m[2], "state in a row: " + row.slice(0, 160)); }
+    const note = (box.match(/<\/table><\/div><div class="stat-note sans coins-note">([^<]*)<\/div>/) || [])[1]; want(heads.length === 4 && note === `Scroll the table sideways for ${heads.slice(1, -1).join(", ")} and ${heads[3]}.`, "note: " + note);
+    const name = text((await open({ hash: "#birch", reply: file(d => { d.chains[1].assets.forEach(a => { a.name = "A\u2022<b>\u2022C"; }); }) })).html().split('<div class="coin-name"><strong>')[1].split("</strong>")[0].replace(/<wbr>/g, "|")); want(name === "A\u2022|&lt;b&gt;\u2022|C", "breaks in a name: " + name);
+    const hides = (rules, sel) => /display: none;/.test(bodyOf(rules, sel)), hiders = CSS.match(/[^{}]*\.coin-status[^{}]*\{[^{}]*\}/g) || [];
+    want(hiders.length === 1 && hides(PHONE, "table.coins .coin-status") && !WIDE.some(([s]) => /coin-status/.test(s)), "the column is hidden elsewhere, or not on a phone"); want(hides(WIDE, ".coin-state") && /display: block;/.test(bodyOf(PHONE, ".coin-state")), "the second line");
+    want(hides(WIDE, ".coins-note") && /display: block;/.test(bodyOf(PHONE, ".coins-wide + .coins-note")) && !bodyOf(PHONE, ".coins-note"), "the note"); want(/width: var\(--name-w, \d+px\); white-space: normal; overflow-wrap: anywhere;/.test(bodyOf(PHONE, ".coin-name")) && /width: max-content;/.test(bodyOf(PHONE, "table.coins")), "the width of the names"); want(hides(WIDE, ".coin-name wbr") && /display: inline;/.test(bodyOf(PHONE, ".coin-name wbr")), "a name breaks after a dot elsewhere, or not on a phone");
+  });
+  await check("P11", "by invented widths: a name gets what the held column leaves of the box, with smaller figures only when that is under 96 px; worked out again for a new width, another chain and a new file; the note is only for a table wider than its box", async want => {
+    const p = await open({ hash: "#alder" }), real = p.app.querySelectorAll, classes = new Set(), at = { box: 326, held: 161, small: 147, table: 700 }; let set = null, asked = 0;
+    const el = width => ({ getBoundingClientRect: () => ({ width: width() }) }), name = { ...el(() => 100), parentElement: el(() => 106) }, held = el(() => classes.has("coins-tight") ? at.small : at.held);
+    const box = { ...el(() => at.box), classList: { toggle: (c, on) => { classes[on ? "add" : "delete"](c); } }, style: { setProperty: (k, v) => { set = k + " " + v; } }, querySelector: s => s === ".coin-name" ? name : s === "th.num" ? held : null, get scrollWidth() { return at.table; }, get clientWidth() { return at.box; } };
+    p.app.querySelectorAll = sel => sel === "[data-coins]" ? (asked++, [box]) : real(sel);
+    const is = async (how, width, tight, wide) => { const n = asked; set = null; await how(); want(asked > n && set === `--name-w ${width}px` && classes.has("coins-tight") === tight && classes.has("coins-wide") === wide, `${JSON.stringify(at)}: ${set}, ${[...classes]}, ${asked - n} times`); };
+    await is(() => p.event("resize"), 159, false, true); at.box = 256; await is(() => p.event("resize"), 103, true, true); at.box = 257; await is(() => p.go("birch"), 90, false, true); at.held = 100; await is(() => p.reload(file(d => { d.generated = "2026-12-24T12:01:30Z"; })), 151, false, true);
+    at.table = 257; await is(() => p.event("resize"), 151, false, false); at.held = at.small = 250; await is(() => p.event("resize"), 42, true, false);
+  });
+  await check("P8", "the balance if owed names its deposits, one or more, from the file's own list of them and from no sentence; without a usable list the bare label stands", async want => {
+    const label = async (i, put) => { const c = SAMPLE.chains[i]; const h = (await open({ hash: "#" + c.key, reply: file(d => { if (put) put(d.chains[i].assets[0], d.chains[i]); }) })).html(); return text((h.match(/<td>(Balance if unpaid[^]*?)<\/td>/) || ["", "MISSING"])[1]); };
+    const bare = "Balance if unpaid deposits are owed", own = (x, i) => label(i || 4, a => { a.owed_events = x; });
+    want(await label(4) === bare + " (event 90388)", "one: " + await label(4)); want(await own([5565, 5968]) === bare + " (events 5565, 5968)", "two: " + await own([5565, 5968]));
+    want(await label(3, a => { a.balance_if_owed = { text: "-1,820.000000" }; a.owed_events = [9]; }) === bare + " (event 9)", "a coin balanced once fees are counted");
+    want(await label(4, (a, c) => { c.verdict_line = c.card_line = "ELM has to be paid back."; }) === bare + " (event 90388)", "the words of the sentence matter");
+    want(await label(4, a => { delete a.owed_events; }) === bare, "a file from before the field"); for (const bad of [null, [], "90388", 90388, {}, { length: 1, 0: 5 }, ["5"], [5, null], [5.5], ["<b>"], [5, "6"]]) want(await own(bad) === bare, JSON.stringify(bad) + ": " + await own(bad));
+    want(await label(3, a => { a.owed_events = [5]; }) === "MISSING", "a row without a balance if owed");
+  });
+  await check("P9", "every line and band of a chart is named in the legend over that chart: held less owed, zero, the lowest of a day when one is drawn, each state of the strip, and the quiet times", async want => {
+    const legend = (h, id) => { const own = h.slice(h.lastIndexOf("<h3>", h.indexOf(`data-readout="${id}"`)), h.indexOf(`data-readout="${id}"`)); return [...own.matchAll(/<span class="leg-item"><span class="key ([\w-]+)"><\/span>([^<]*)<\/span>/g)].map(m => `${m[1]}: ${m[2]}`).join("|"); };
+    const p = await open({ hash: "#birch", history: past() }), h = p.html(); want(legend(h, "difference") === "k1: Held less owed|kl: Down to the lowest of the day|kz: Zero, held equals owed|s-fill-short: ▲ SHORT|s-fill-not_read: ⊘ NOT READ|s-fill-none: · NO STATE KEPT", legend(h, "difference")); want(legend(h, "held") === "k1: Held|k2: Owed", legend(h, "held"));
+    const other = choose(p, "data-coin", "birch:BIR"); want(legend(other, "difference") === "k1: Held less owed|kz: Zero, held equals owed|s-fill-covered: ● BALANCED", "a coin without lows: " + legend(other, "difference"));
+    const open_ = (await open({ hash: "#birch", history: past(d => { d.reserves.coins[1].runs[2][1] = "unresolved"; }) })).html(); want(legend(open_, "difference") === "k1: Held less owed|kl: Down to the lowest of the day|kz: Zero, held equals owed|s-fill-short: ▲ SHORT|s-fill-unresolved: ◆ UNRESOLVED|s-fill-not_read: ⊘ NOT READ|s-fill-none: · NO STATE KEPT", "an unresolved coin: " + legend(open_, "difference"));
+    for (const x of [h, other]) want(count(hist(x), /class="bar-legend"/g) === count(hist(x), /data-readout=/g), "a legend that is not over a chart"); for (const k of ["k1", "k2", "kl", "kz"]) want(new RegExp(`\\.hist \\.${k} \\{[^}]*background: var\\(--(h1|h2|muted)\\)`).test(CSS), "no colour for " + k);
+    want(legend((await open({ history: past() })).html(), "speed") === "k1: Half closed within|k0: The bridge was quiet, under the chart", "waits");
   });
 
   const bad = results.filter(r => !r).length;

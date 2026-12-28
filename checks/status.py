@@ -16,6 +16,9 @@ itself allows 24 hours, which is the most the page accepts. Here it is shorter, 
 Worked out here, from figures of the documents and nothing else:
   custody_share        custody in dollars of the chain by that of the bridge, both without the assets that have no price
   by_chain percent     the wrapped tokens on one chain by all of them, from the integers
+  short                beside the `text` of every amount of a coin: the figure a reader sees, by short_figure(). The page shows it and has `text`,
+                       the exact one, under the pointer. The sentences here have the short figures too, and two different amounts that one
+                       sentence compares never read alike: short_pair(). The price of a coin has a `short` as well, by short_price()
   sitting              where the wrapped coins are, in dollars: the wrapped amount of each asset on each chain (chain reads: token supply less
                        bridge-held balances, as in `circulating`) times the price of that asset in the same document. That is the price behind
                        `custody_value`. As there, exact figures are added up and each total is rounded once, so the parts can be a cent off.
@@ -28,7 +31,7 @@ The coin a chain has of its own, for `custody_coin`, is the asset of that chain 
 No check reads the number of watchers of a chain, so `watchers.count` is null.
 """
 import re
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_UP, Decimal, localcontext
 
 from checks import flows, payouts, reserves
 from checks.reserves import NOT_READ, NOTHING, SHORT, SHORT_EXPLAINED, UNRESOLVED, VERDICTS, WORST_FIRST, exact, seconds, stamp, usd_doc, worth
@@ -43,6 +46,10 @@ VALUES = ("custody_value", "owed_value", "shortfall_value", "shortfall_explained
 NAMED = ("in_flight", "short", "short_explained", "unresolved", "not_read")
 ALARM_FIELDS = ("kind", "chain", "asset", "since", "text", "plain", "event", "route", "txs", "reviewed")
 TX_FIELDS = ("label", "chain", "txid", "role")
+CARD_MAX = 66       # characters of card_line: what two lines of the narrowest card hold, also in capitals. The page has the same number
+BALANCED = ("covered", "in_flight", "short_explained")      # the verdicts whose stamp says it all on a card
+NOT_CHECKED = "may be a payout in flight and is not checked."        # how verdict_line ends on a fall that was not checked
+UNREAD_CHAIN = "Not read. This chain could not be checked."
 CHART = re.compile(r"reference/[a-z0-9-]+-tchart\.md")
 CHART_ALONE = re.compile(rf"(?<![\w./-]){CHART.pattern}(?![\w/-]|\.\w)")     # not a piece of a longer path or address
 
@@ -72,9 +79,73 @@ def percent(part, whole, places="0.01"):
     return None if not whole else f"{(Decimal(part) * 100 / Decimal(whole)).quantize(Decimal(places), rounding=ROUND_HALF_UP):f}"
 
 
+def printed(text):
+    """The integer and the decimals behind the full text of an amount. The inverse of reserves.text, so nothing is lost."""
+    whole, _, part = text.replace(",", "").partition(".")
+    return {"raw": int(whole + part), "decimals": len(part)}
+
+
+def short_figure(x):
+    """The size of an amount for a reader, without its sign, rounded half up from the integer: one decimal from 10 on, four below. Which of the
+    two is decided on the rounded figure, so 9.99995 is 10.0. Zero is 0.0, and anything else that four decimals would show as zero says so.
+    Every amount of a coin on the page is made here, but for those of history.json, which the page shortens by the same rule."""
+    x = printed(x["text"])
+    raw, one = abs(x["raw"]), 10 ** x["decimals"]
+    at = lambda places: (2 * raw * 10 ** places + one) // (2 * one)
+    if not raw:
+        return "0.0"
+    if at(4) >= 100_000:
+        return reserves.text(at(1), 1)
+    return reserves.text(at(4), 4) if at(4) else "less than 0.0001"
+
+
+def short_text(x):
+    """The same with its sign, for a cell of a table."""
+    return ("-" if printed(x["text"])["raw"] < 0 else "") + short_figure(x).replace("less than ", "<")
+
+
+def short_words(text):
+    """A text with several full figures, as the rewards have it, with each of them short."""
+    return re.sub(r"\d[\d,]*(?:\.\d+)?", lambda m: short_text({"text": m[0]}), text)
+
+
+def short_pair(x, y):
+    """The sizes of two amounts that one sentence compares. They are the short figures, unless the amounts differ and those do not: then both have the
+    fewest decimals at which they differ and neither reads as zero. Zeros after the fourth decimal are left off."""
+    said, a, b = (short_figure(x), short_figure(y)), printed(x["text"]), printed(y["text"])
+    most = max(a["decimals"], b["decimals"])
+    a, b = (abs(v["raw"]) * 10 ** (most - v["decimals"]) for v in (a, b))
+    if a == b or said[0] != said[1]:
+        return said
+    places, one = len(said[0].partition(".")[2]), 10 ** most
+    while True:
+        places += 1
+        p, q = ((2 * v * 10 ** places + one) // (2 * one) for v in (a, b))
+        if p != q and p and q:
+            return tuple(re.sub(r"(\.\d{4}\d*?)0+$", r"\1", reserves.text(v, places)) for v in (p, q))
+
+
+def adds_up(total, *parts):
+    """Whether a reader who adds up the short figures of the parts gets that of the total. "less than 0.0001" adds nothing."""
+    size = lambda x: Decimal(0) if short_figure(x).startswith("less") else Decimal(short_figure(x).replace(",", ""))
+    return exact(lambda: sum(map(size, parts), Decimal(0))) == size(total)
+
+
+def short_price(usd):
+    """The price of one coin in dollars for a reader, from the exact one, rounded half up: four decimals under 10 dollars, two from there on. Which of the
+    two is decided on the rounded figure. A price that four decimals would show as zero says so. It goes from text to Decimal and is never a float."""
+    with localcontext() as c:
+        c.prec = 200
+        usd = Decimal(str(usd))
+        at = lambda places: usd.quantize(Decimal(places), rounding=ROUND_HALF_UP)
+        if at("0.0001") >= 10:
+            return f"${at('0.01'):,f}"
+        return "less than $0.0001" if usd and not at("0.0001") else f"${at('0.0001'):,f}"
+
+
 def words(x):
-    """The `text` of an amount, alone."""
-    return None if x is None else {"text": x["text"]}
+    """The `text` of an amount and its short form, alone."""
+    return None if x is None else {"text": x["text"], "short": short_text(x)}
 
 
 def chart(evidence):
@@ -90,9 +161,17 @@ def held_if_owed(a):
     return held if held and held["amount"]["raw"] > a["dust"]["raw"] else None
 
 
+def owed_events(a):
+    """The numbers of the deposits behind `balance_if_owed`, in order, or None when the coin has no such figure."""
+    if a["unresolved"]:
+        return sorted(a["unresolved"]["event_ids"])
+    held = held_if_owed(a)
+    return sorted(x["id"] for x in held["events"] if x["in_custody"] is not False) if held else None
+
+
 def asset(a):
     out = {"key": a["key"], "name": a["asset"], "decimals": a["decimals"], "status": a["status"], "within_dust": bool(a.get("within_dust")),
-           "custody": None, "circulating": None, "pending": None, "balance": None, "balance_if_owed": None, "price": None, "cause": None,
+           "custody": None, "circulating": None, "pending": None, "balance": None, "balance_if_owed": None, "owed_events": None, "price": None, "cause": None,
            "custody_value": None, "owed_value": None, "shortfall_value": None}
     if a["status"] == NOT_READ:
         return out
@@ -106,7 +185,8 @@ def asset(a):
         "pending": {"count": a["pending"]["count"], "amount": words(a["pending"]["amount"]), "oldest_since": a["pending"]["oldest_since"]},
         "balance": words(a["balance"]),
         "balance_if_owed": words((a["unresolved"] or held)["balance_if_owed"]) if a["unresolved"] or held else None,
-        "price": {k: price[k] for k in ("usd", "text", "price_time")} if price["usd"] is not None else None}
+        "owed_events": owed_events(a),
+        "price": {k: price[k] for k in ("usd", "text", "price_time")} | {"short": short_price(price["usd"])} if price["usd"] is not None else None}
     if a["status"] in (SHORT, SHORT_EXPLAINED, UNRESOLVED):
         known = b["cause_established"] if b["cause_established"] in (True, "partly") else False
         out["cause"] = {"established": known, "text": b["reason"] or "No cause is on record.", "chart": chart(b["evidence"])}
@@ -149,47 +229,57 @@ def sitting(found, chains=None):
         for chain, x in on.items() if x or chains]}
 
 
-def short_by(a):
+def status_balance(a):
     """What the status is taken from: today's balance, or the baseline balance while an unexplained rise stands. A fall that may be a payout in
     flight and was not checked is not in it."""
     open_ = a.get("fall_not_checked")
-    return (a["baseline"]["balance"] if a["unexplained_rise"] else open_["status_balance"] if open_ else a["balance"])["text"].lstrip("-")
+    return a["baseline"]["balance"] if a["unexplained_rise"] else open_["status_balance"] if open_ else a["balance"]
 
 
-def verdict_line(c):
-    """One plain sentence or two for the card. Worst first."""
+def sentences(c):
+    """What there is to say about a chain, worst first: ([what is off], [what is balanced, in flight or not bridged, and how many])."""
     if c["read_error"]:
-        return "Not read. This chain could not be checked."
+        return [], []
     of = lambda *states: [a for a in c["native_assets"] if a["status"] in states]
     L = []
     for a in of(SHORT, SHORT_EXPLAINED):
-        L.append(f"{a['asset']} is balanced once tx fees of {short_by(a)} are counted." if a["status"] == SHORT_EXPLAINED else
-                 f"{a['asset']} is short by {short_by(a)}. The cause " + (
+        L.append(f"{a['asset']} is balanced once tx fees of {short_figure(status_balance(a))} are counted." if a["status"] == SHORT_EXPLAINED else
+                 f"{a['asset']} is short by {short_figure(status_balance(a))}. The cause " + (
                      "on file may not explain all of it." if a["baseline"]["cause_established"] is True else
                      "is partly established." if a["baseline"]["cause_established"] == "partly" else "is not established."))
         if a["unexplained_rise"]:
-            now = a["balance"]["text"]
-            today = f"{now.lstrip('-')} {'below' if now.startswith('-') else 'above'} what is owed" if now.strip("-0.,") else "balanced"
+            now = a["balance"]
+            today = printed(now["text"])["raw"]
+            today = f"{short_figure(now)} {'below' if today < 0 else 'above'} what is owed" if today else "balanced"
             L.append(f"That is the figure of the baseline. Today {a['asset']} is {today}, after a rise that is not explained.")
         held = held_if_owed(a)
         if held:
             # the total is the one figure of the sheet too. While an unexplained rise stands it is not the tx fees and the deposits added up
-            ids = [str(i) for i in sorted(x["id"] for x in held["events"] if x["in_custody"] is not False)]
-            total, part = held["balance_if_owed"], held["amount"]["text"].lstrip("-")
+            ids = [str(i) for i in owed_events(a)]
+            total, tail = held["balance_if_owed"], "."
+            said = short_figure(total)
+            # the tail is left off when its figure and that of the tx fees do not add up to the total as they are printed
+            if not a["unexplained_rise"] and adds_up(total, status_balance(a), held["amount"]):
+                said, part = short_pair(total, held["amount"])
+                tail = f": {part} beyond the tx fees."
             if not a["unexplained_rise"] or total["raw"] < 0:
                 L.append(f"If {'event' if len(ids) == 1 else 'events'} {', '.join(ids)} {'is' if len(ids) == 1 else 'are'} owed, "
-                         f"{a['asset']} is {total['text'].lstrip('-')} below what is owed" + ("." if a["unexplained_rise"] else f": {part} beyond the tx fees."))
+                         f"{a['asset']} is {said} below what is owed{tail}")
     for a in c["native_assets"]:
         if a.get("fall_not_checked"):
-            part = a["fall_not_checked"]["amount"]["text"]
-            L.append(f"{a['asset']}: a further {part} may be a payout in flight and is not checked." if a["status"] in (SHORT, SHORT_EXPLAINED) else
-                     f"The {a['asset']} balance is {part} lower. That may be a payout in flight and is not checked.")
+            part = short_figure(a["fall_not_checked"]["amount"])
+            L.append(f"{a['asset']}: {part + ' more' if part.startswith('less') else 'a further ' + part} {NOT_CHECKED}" if a["status"] in (SHORT, SHORT_EXPLAINED) else
+                     f"The {a['asset']} balance is {part} lower. That {NOT_CHECKED}")
     if c["verdict"] == "unresolved":
         names = [a["asset"] for a in of(UNRESOLVED)]
         L.append(f"{', '.join(names)} {'is' if len(names) == 1 else 'are'} balanced on today's figures.")
-    L += [f"{a['asset']} is {a['unresolved']['text']}." for a in of(UNRESOLVED)]
+    for a in of(UNRESOLVED):
+        ids = owed_events(a)
+        L.append(f"{a['asset']} is short {short_figure(a['unresolved']['balance_if_owed'])} if {'event' if len(ids) == 1 else 'events'} "
+                 f"{', '.join(map(str, ids))} {'is' if len(ids) == 1 else 'are'} owed.")
     if c["assets_not_read"]:
         L.append(f"Not read: {', '.join(c['assets_not_read_names'])}.")
+    off, L = L, []
     if c["assets_in_flight"]:
         L.append(f"Balanced, with transfers in flight: {', '.join(c['assets_in_flight_names'])}.")
     # a coin with an established cause is balanced too, once tx fees are counted. When it is the only coin, its own sentence above says it all
@@ -201,7 +291,91 @@ def verdict_line(c):
         L.append("The 1 asset is balanced once tx fees are counted." if total == 1 else f"Balanced once tx fees are counted: {small}.")
     if c["assets_nothing_bridged"]:
         L.append(f"Nothing bridged: {c['assets_nothing_bridged']}.")
-    return " ".join(L) or "Not read. This chain could not be checked."
+    return off, L
+
+
+def verdict_line(c):
+    """All of it, for the chain's own page."""
+    off, rest = sentences(c)
+    return " ".join(off + rest) or UNREAD_CHAIN
+
+
+def assets_text(n):
+    return f"{n} asset" + ("" if n == 1 else "s")
+
+
+def one_line(said):
+    """Names come from outside. A line break in one is a space here."""
+    return " ".join(said.split())
+
+
+def coin_name(name):
+    """The name of a coin in the text of a card."""
+    return one_line(name) or "a coin"
+
+
+def card_sentences(c, by_number, lead):
+    """What is off on a chain, worst first, in short sentences: [(sentence, how many things it is about)]. A cause, or where the balance is today,
+    is 0: it goes with the sentence before it. Coins that are balanced once tx fees are counted are not off and are not here.
+    by_number: name up to three deposits by number and up to three coins not read by name, else give the count.
+    lead: say first that an unresolved chain is balanced today. The order is WORST_FIRST, so what is cut off is never the reason for the stamp."""
+    of = lambda state: [a for a in c["native_assets"] if a["status"] == state]
+    L = []
+    for a in of(SHORT):
+        if a["unexplained_rise"]:
+            now, today = a["balance"], printed(a["balance"]["text"])["raw"]
+            L += [(f"Short {short_figure(status_balance(a))} {coin_name(a['asset'])} by the baseline.", 1), (
+                f"Today {short_figure(now)} {'below' if today < 0 else 'above'} what is owed." if today else "Today balanced.", 0)]
+        else:
+            known = a["baseline"]["cause_established"]
+            L += [(f"Short {short_figure(status_balance(a))} {coin_name(a['asset'])}.", 1),
+                  ("Cause on file may not explain all." if known is True else "Cause partly established." if known == "partly" else "Cause not established.", 0)]
+    # the two halves are one sentence for the cut: "Balanced today." alone would look better than the stamp
+    first = "Balanced today. " if lead and c["verdict"] == "unresolved" and not c["assets_not_read"] else ""
+    for a in of(UNRESOLVED):
+        ids = owed_events(a)
+        one = len(ids) == 1
+        which = f"{'event' if one else 'events'} {', '.join(map(str, ids))}" if by_number and len(ids) <= 3 else f"{len(ids)} deposit{'' if one else 's'}"
+        L.append((f"{first}Short {short_figure(a['unresolved']['balance_if_owed'])} {coin_name(a['asset'])} if {which} {'is' if one else 'are'} owed.", 1))
+        first = ""
+    if c["assets_not_read"]:
+        names, n = [coin_name(x) for x in c["assets_not_read_names"]], c["assets_not_read"]
+        L.append((f"Not read: {', '.join(names) if by_number and n <= 3 else assets_text(n)}.", n))
+    for a in c["native_assets"]:
+        if a.get("fall_not_checked"):
+            part = f"{short_figure(a['fall_not_checked']['amount'])} {coin_name(a['asset'])}"
+            L.append((f"Not checked: {part} further down, may be a payout." if a["status"] in (SHORT, SHORT_EXPLAINED) else
+                      f"Not checked: {part} lower, may be a payout.", 1))
+    return L
+
+
+def card_line(c):
+    """The short text for the card on the front page. Empty when the stamp says balanced, whatever the kind, unless a fall was not checked: the
+    chain's own page has the rest. At most CARD_MAX characters, which is two lines of a card, in whole sentences. What does not fit is counted:
+    "2 more, see the page." When only what goes with the last sentence is left out, there is no number: "See the page.\""""
+    if c["read_error"]:
+        return verdict_line(c)
+    ways = [card_sentences(c, by_number, lead) for lead in (True, False) for by_number in (True, False)]
+    if not ways[0]:
+        return "" if c["verdict"] in BALANCED else verdict_line(c)
+    for L in ways:
+        line = " ".join(said for said, _ in L)
+        if len(line) <= CARD_MAX:
+            return one_line(line)
+    cut = []
+    for L in ways:
+        for n in range(1, len(L)):
+            left = sum(k for _, k in L[n:])
+            line = " ".join([said for said, _ in L[:n]] + [f"{left} more, see the page." if left else "See the page."])
+            if len(line) <= CARD_MAX:
+                cut.append((n, line))
+    if cut:
+        return one_line(max(cut, key=lambda x: x[0])[1])
+    # the first sentence alone is too long, by the name of its coin
+    what, n = {"short": ("Short", c["assets_short"]), "unresolved": ("Short if deposits are owed", c["assets_unresolved"])}.get(
+        c["verdict"], ("Not checked", sum(bool(a.get("fall_not_checked")) for a in c["native_assets"])))
+    others = sum(k for _, k in ways[0]) - n
+    return f"{what}: {assets_text(n)}. {f'{others} more. ' if others else ''}See the page."
 
 
 def traffic_of(chain, traffic):
@@ -229,7 +403,8 @@ def rewards_of(chain, traffic):
     sums = {who: sum(p[who] for p in paid.values()) for who in ("watchers", "guards")}
     share = lambda who: flows.share_text(sums[who], sum(sums.values())) if sum(sums.values()) else None
     return {"token": " and ".join(paid) or None} | {
-        who: {"text": some + (" + ".join(f"{flows.units(p[who], 3)} {t}" for t, p in paid.items()) or "0")} for who in ("watchers", "guards")} | {
+        who: {"text": x, "short": short_words(x)} for who in ("watchers", "guards")
+        for x in [some + (" + ".join(f"{flows.units(p[who], 3)} {t}" for t, p in paid.items()) or "0")]} | {
         "watchers_percent": share("watchers"), "guards_percent": share("guards")}
 
 
@@ -238,6 +413,7 @@ def chain_block(order, key, c, bridge_usd, traffic):
     # a run that failed as a whole leaves the names of the assets and nothing else
     assets = c["native_assets"] or [{"key": f"{key}:{name}", "asset": name, "decimals": None, "status": NOT_READ} for name in c["assets_not_read_names"]]
     out = {"order": order, "key": key, "name": CHAINS[key][0], "badge": CHAINS[key][1], "verdict": c["verdict"], "verdict_line": verdict_line(c),
+           "card_line": card_line(c),
            "assets_total": c["assets_total"]} | {f"assets_{s}": c[f"assets_{s}"] for s in STATES} | {"assets_within_dust": c["assets_within_dust"]}
     out |= {f"assets_{s}_names": c[f"assets_{s}_names"] for s in NAMED} | {k: value(c[k]) for k in VALUES}
     share = percent(usd, bridge_usd) if usd is not None and bridge_usd is not None and Decimal(bridge_usd) and not c["read_error"] else None
@@ -250,7 +426,7 @@ def chain_block(order, key, c, bridge_usd, traffic):
 def own_coin(key, c):
     """How much of the chain's own coin the bridge holds there, or None when it has none in the list or it was not read."""
     a = next((a for a in c["native_assets"] if a["token_id"] == payouts.NATIVE[key]), None)
-    return None if a is None or c["read_error"] or a["status"] == NOT_READ else {"name": a["asset"], "text": a["custody"]["ours"]["text"]}
+    return None if a is None or c["read_error"] or a["status"] == NOT_READ else {"name": a["asset"], **words(a["custody"]["ours"])}
 
 
 def traffic_age(traffic, read_to):
@@ -290,7 +466,70 @@ CHAIN = ("order", "key", "name", "badge", "verdict", "verdict_line", "assets_tot
 ASSET = ("key", "name", "decimals", "status", "within_dust", "custody", "circulating", "pending", "balance", "balance_if_owed", "price", "cause",
          "custody_value", "owed_value", "shortfall_value")
 ADDED = {"sitting"}     # in the bridge and in every chain; a file from before it has it in none of them
+ADDED_CHAIN = ADDED | {"card_line"}     # in every chain; a file from before it has it in none of them
+ADDED_ASSET = {"owed_events"}           # in every asset, likewise. The `short` of a price is in every price, likewise
 TIME = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ")
+
+
+def card_fault(c):
+    """What is wrong with the short text of a card, or None. Under a stamp that says balanced it is empty, unless verdict_line tells of a fall that
+    was not checked. Under any other it starts with what the stamp stands for, and with a coin of that state. Its first figure is one of verdict_line,
+    and a number of assets in its place is that of the file."""
+    line, figure = c["card_line"], r"(?P<figure>(?:less than )?\d[\d,]*\.\d+)"
+    if not isinstance(line, str) or len(line) > CARD_MAX or line and (not line.strip() or line.splitlines() != [line]):
+        return f"not one line of at most {CARD_MAX} characters"
+    if c["verdict"] in BALANCED:
+        if NOT_CHECKED in c["verdict_line"]:
+            return figure_fault(re.match(rf"Not checked: (?:{figure} )?", line), c) if line.startswith("Not checked: ") else "does not say what was not checked"
+        return "words on a balanced chain" if line else None
+    coin = "(?:" + ("|".join(re.escape(coin_name(a["name"])) for a in c["assets"] if VERDICTS[a["status"]] == c["verdict"]) or "(?!)") + ")"
+    start = {
+        "short": rf"Short(?:: {assets_text(c['assets_short'])}\.| {figure} {coin}(?: by the baseline)?\.)",
+        "unresolved": rf"(?:Balanced today\. )?Short (?:if deposits are owed: {assets_text(c['assets_unresolved'])}\.|"
+                      rf"{figure} {coin} if (?:events? \d|\d+ deposits? ))",
+        "not_read": rf"(?P<figure>)(?:Not read: |{re.escape(UNREAD_CHAIN)}$)"}[c["verdict"]]
+    said = re.match(start, line)
+    return figure_fault(said, c) if said else "does not say what its verdict says"
+
+
+def figure_fault(said, c):
+    """said: the match of the start of a card. Both texts have their figures from short_figure."""
+    figure = said["figure"]
+    return None if not figure or re.search(rf"(?<!less than )(?<![\d,.]){re.escape(figure)}(?!\d|[.,]\d)", c["verdict_line"]) else "a figure that verdict_line does not have"
+
+
+def short_faults(doc):
+    """The field `short` of every amount of a coin: in all of them or, in a file from before it, in none, and what short_text gives for the amount."""
+    found = []
+    for c in doc["chains"]:
+        found += [(f"{c['key']}.custody_coin", c["custody_coin"])] + [(f"{c['key']}.rewards.{who}", c["rewards"][who]) for who in ("watchers", "guards")]
+        for a in c["assets"]:
+            around = a["circulating"] or {"total": None, "by_chain": []}
+            found += [(f"{a['key']}.{k}", a[k]) for k in ("custody", "balance", "balance_if_owed")] + [
+                (f"{a['key']}.pending", (a["pending"] or {}).get("amount")), (f"{a['key']}.circulating", around["total"])] + [
+                (f"{a['key']}.circulating.{x['chain']}", x["amount"]) for x in around["by_chain"]]
+    found = [(where, x) for where, x in found if x is not None]
+    if not any("short" in x for _, x in found):
+        return []
+    return ["short: in some amounts of the file and not in others"] * any("short" not in x for _, x in found) + [
+        f"{where}: short is not the short form of text" for where, x in found
+        if "short" in x and x["short"] != (short_words(x["text"]) if ".rewards." in where else short_text(x))]
+
+
+def price_faults(doc):
+    """The field `short` of every price, likewise: in all of them or in none, and what short_price gives for it."""
+    found = [(a["key"], a["price"]) for c in doc["chains"] for a in c["assets"] if a["price"] is not None]
+    if not any("short" in x for _, x in found):
+        return []
+    bad = ["price: short in some prices of the file and not in others"] * any("short" not in x for _, x in found)
+    for key, x in found:
+        try:
+            fits = "short" not in x or x["short"] == short_price(x["usd"])
+        except ArithmeticError:     # not a number
+            fits = False
+        if not fits:
+            bad.append(f"{key}.price: short is not the short form of usd")
+    return bad
 
 
 def faults(doc):
@@ -448,11 +687,18 @@ def _faults(doc):
                 bad.append("alarm transaction: a chain that is not in the file, or a letter that stands for two")
     if len(set(letter_of.values())) != len(letter_of):
         bad.append("alarm transaction: one transaction with two letters")
+    if len({"card_line" in c for c in chains}) > 1:
+        bad.append("card_line: in some chains of the file and not in others")
+    if len({"owed_events" in a for c in chains for a in c["assets"]}) > 1:
+        bad.append("owed_events: in some assets of the file and not in others")
     for c in chains:
-        fields(c, CHAIN, c["key"], ADDED)
+        wrong = card_fault(c) if "card_line" in c else None
+        if wrong:
+            bad.append(f"{c['key']}.card_line: {wrong}")
+        fields(c, CHAIN, c["key"], ADDED_CHAIN)
         values(c, c["key"])
         values(c["traffic"], f"{c['key']}.traffic")
-        if c["custody_coin"] is not None and c["custody_coin"] not in [{"name": a["name"], "text": (a["custody"] or {}).get("text")} for a in c["assets"]]:
+        if c["custody_coin"] is not None and {k: v for k, v in c["custody_coin"].items() if k != "short"} not in [{"name": a["name"], "text": (a["custody"] or {}).get("text")} for a in c["assets"]]:
             bad.append(f"{c['key']}.custody_coin: not the custody of one of its assets")
         if len(c["assets"]) != c["assets_total"] or sum(c[f"assets_{s}"] for s in STATES) != c["assets_total"]:
             bad.append(f"{c['key']}: the counts of the assets do not fit the list")
@@ -460,14 +706,18 @@ def _faults(doc):
         if c["verdict"] != reserves.worst(found):
             bad.append(f"{c['key']}.verdict: not the worst of its assets")
         for a in c["assets"]:
-            fields(a, ASSET, a["key"])
+            fields(a, ASSET, a["key"], ADDED_ASSET)
             values(a, a["key"])
             figures = (a["custody"], a["circulating"], a["balance"])
             if a["status"] == NOT_READ and any(figures) or a["status"] != NOT_READ and not all(figures):
                 bad.append(f"{a['key']}: figures and status do not fit")
+            ids = a.get("owed_events")
+            if "owed_events" in a and ((ids is None) != (a["balance_if_owed"] is None) or ids is not None and not (
+                    isinstance(ids, list) and ids and all(type(i) is int for i in ids))):
+                bad.append(f"{a['key']}.owed_events: not the numbers of the deposits behind balance_if_owed")
             link = (a["cause"] or {}).get("chart")     # a file from before the field does not have it
             if link is not None and not (isinstance(link, str) and CHART.fullmatch(link)):
                 bad.append(f"{a['key']}.cause.chart: not a T-chart of this repository")
             if a["status"] == NOTHING and a["custody"]["text"].strip("0.,"):
                 bad.append(f"{a['key']}: nothing bridged, and custody is not zero")
-    return bad + sitting_faults(doc)
+    return bad + short_faults(doc) + price_faults(doc) + sitting_faults(doc)

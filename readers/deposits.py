@@ -4,26 +4,43 @@
     None                            the source says it knows no such transaction
 
 An entry is as in readers/__init__: address, amount in the chain's smallest unit, tokens. An input shows who paid; its tokens are
-given only for Ethereum, Binance and Cardano. Every source but one is one the balance readers already use; none needs a key.
+given only for Ethereum, Binance and Cardano. Every source is one the balance readers already use, but for the receipt sources below;
+none needs a key.
 Ethereum and Binance: the native coin goes to the address the transaction names, and a token move is a Transfer log of the receipt,
 listed with the contract that wrote it as its token. Inputs there: the sender of the transaction, and the sender each Transfer log
 names. Anyone can write such a log at a contract of his own, so its token must be looked at. Native coin sent on by contract code
 is not seen. Bitcoin Runes: the rune amounts are UniSat's reading of the transaction. Any other failure raises.
 
 Binance receipts come from bsc-dataseed.bnbchain.org: publicnode gives an old Binance transaction but refuses its receipt (HTTP 403,
-"Archive requests require a personal token", also for one 15 hours old, 2026-12-25). The reply then names it as "receipt_from".
+"Archive requests require a personal token", also for one 15 hours old, 2026-12-25).
 
-failed None: no source says whether the transaction succeeded. Then a plain transfer(address,uint256) is taken from the call data,
-which shows what was asked for, not that it happened: the deposit is not proven.
+Ethereum receipts come from publicnode, which answers null once the transaction is some days old (one 3.5 days old, 2026-12-27) though
+it still gives the transaction. So a fresh receipt rests on publicnode alone, and an older one on two further sources that must agree.
+When publicnode gives no receipt, ETHEREUM_RECEIPTS are asked in their order until two have given one, one request each. A source that
+fails or answers null is passed over. One that did not answer at all is not asked again while the program runs. If the two receipts
+differ, BadReply names both sources, and no third is asked. If only one source gives a receipt, or none, SourceError names those asked:
+the transaction is mined, so it is not missing; whether it succeeded is not known. What a source does give must be the receipt of this
+transaction, in the block the transaction is in, or BadReply names the source and no other is asked. Binance has one receipt source,
+which is asked a second time when it answers null.
+
+"receipt_from" is there when the receipt came from another source than the transaction, and names it, or both: "one and other".
+
+failed None: the first receipt source refuses the receipt (HTTP 403) and no further source gives one. Then a plain
+transfer(address,uint256) is taken from the call data, which shows what was asked for, not that it happened: the deposit is not proven.
 """
+import json
 import re
 
-from . import SourceError, binance, bitcoin, bitcoin_runes, cardano, doge, ethereum, firo, handshake
+from . import BadReply, ReaderError, SourceError, _http, binance, bitcoin, bitcoin_runes, cardano, doge, ethereum, firo, handshake
 from ._evm import Rpc, quantity
 from ._http import as_list, entry, fetch, need, to_int, to_units
 
 TRANSFER_LOG = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"    # Transfer(address,address,uint256)
 BINANCE_RECEIPTS = Rpc("binance", "https://bsc-dataseed.bnbchain.org", "bnb")
+# three different operators. Each gave the receipt of a transaction 10 days old on 2026-12-27; the first two also gave old ones for reference/eth-tchart.md
+ETHEREUM_RECEIPTS = tuple(Rpc("ethereum", url, "eth") for url in ("https://eth.drpc.org", "https://rpc.mevblocker.io", "https://cloudflare-eth.com"))
+ONCE_TIMEOUT = 15       # seconds for one request to a further source: with the usual 45, 20 deposits could use up the time of the trigger step
+_silent = set()         # the further sources that gave no answer in this process (a time-out or a network error). They are not asked again
 
 
 def _bitcoin(txid):
@@ -60,38 +77,111 @@ def _cardano(txid):
     return fetch(f"{cardano.API}/tx_info", parse, body={"_tx_hashes": [txid], "_inputs": True, "_assets": True})
 
 
-def _evm(rpc, receipts=None):
-    """`receipts`: another source for the receipt only."""
+def _host(rpc):
+    return rpc.url.split("/")[2]
+
+
+def _ask_once(rpc, method, params):
+    """The result of one request, with no second try: the next source is the second try."""
+    _http._pace(_host(rpc))
+    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
+    headers = {"User-Agent": _http.USER_AGENT, "Accept": "application/json", "Content-Type": "application/json"}
+    try:
+        status, raw = _http._transport(rpc.url, body, headers, ONCE_TIMEOUT)
+    except Exception as e:      # network errors and timeouts
+        _silent.add(_host(rpc))
+        raise SourceError(f"{_host(rpc)}: {type(e).__name__}") from e
+    if status != 200:
+        raise SourceError(f"{_host(rpc)}: HTTP {status}")
+    d = _http.decode(raw)
+    need(isinstance(d, dict) and d.get("id") == 1 and "result" in d, "no result")
+    return d["result"]
+
+
+def _why(e):
+    """Why a request gave nothing, in two words. The text of the reply is left out: `outputs` and the caller read meaning into error texts."""
+    status = re.match(r"\S+: (HTTP [0-9]+)", str(e))
+    return "bad reply" if isinstance(e, BadReply) else status[1] if status else "no answer"
+
+
+def _listed(asked):
+    """[(host, why it gave no receipt)] as text. Those not asked stand together at the end, so that the report need not cut the line."""
+    skipped = [host for host, why in asked if why is None]
+    return ", ".join([f"{host} ({why})" for host, why in asked if why] + ([f"{' and '.join(skipped)} (not asked, no answer earlier)"] if skipped else []))
+
+
+def _evm(rpc, receipts=None, more=()):
+    """`receipts`: another source for the receipt only. `more`: the sources asked after it when it gives none; two of them must agree."""
+    first = receipts or rpc
+
     def read(txid):
         def parse_tx(t):
             if t is None:
                 return None
             need(t["hash"].lower() == txid.lower(), "another transaction")
-            return {"from": t["from"].lower(), "to": (t["to"] or "").lower() or None, "value": quantity(t["value"]),
-                    "mined": t["blockNumber"] is not None, "input": t["input"].lower()}
+            return {"from": t["from"].lower(), "to": (t["to"] or "").lower() or None, "value": quantity(t["value"]), "input": t["input"].lower(),
+                    "block": None if t["blockNumber"] is None else (quantity(t["blockNumber"]), t["blockHash"].lower())}
         t = rpc.call("eth_getTransactionByHash", [txid], parse_tx)
         if t is None:
             return None
         payer = entry(t["from"], t["value"])
-        if not t["mined"]:
+        if t["block"] is None:
             return {"confirmed": False, "failed": False, "inputs": [payer], "outputs": []}
 
-        def parse_receipt(r):
-            need(r["transactionHash"].lower() == txid.lower(), "another receipt")
-            out, paid = [entry(t["to"], t["value"])] if t["value"] else [], [payer]
-            for log in as_list(r["logs"], "logs"):
-                topics = log["topics"]
-                if len(topics) == 3 and topics[0].lower() == TRANSFER_LOG:
-                    moved = [{"token": log["address"].lower(), "amount": quantity(log["data"])}]
-                    paid.append(entry("0x" + topics[1][-40:].lower(), 0, moved))
-                    out.append(entry("0x" + topics[2][-40:].lower(), 0, moved))
-            return {"confirmed": True, "failed": quantity(r["status"]) != 1, "inputs": paid, "outputs": out,
-                    **({"receipt_from": receipts.url.split("/")[2]} if receipts else {})}
-        try:
-            return (receipts or rpc).call("eth_getTransactionReceipt", [txid], parse_receipt)
-        except SourceError as e:
-            if ": HTTP 403" not in str(e):
-                raise
+        def judged(r, source):
+            try:
+                wrong = ("is for another transaction" if r["transactionHash"].lower() != txid.lower() else
+                         "names another block than the transaction" if (quantity(r["blockNumber"]), r["blockHash"].lower()) != t["block"] else None)
+                if wrong is None:
+                    out, paid = [entry(t["to"], t["value"])] if t["value"] else [], [payer]
+                    for log in as_list(r["logs"], "logs"):
+                        topics = log["topics"]
+                        if len(topics) == 3 and topics[0].lower() == TRANSFER_LOG:
+                            need(len(log["data"]) <= 66, "log data")        # one word. A far longer number could not be saved as JSON
+                            moved = [{"token": log["address"].lower(), "amount": quantity(log["data"])}]
+                            paid.append(entry("0x" + topics[1][-40:].lower(), 0, moved))
+                            out.append(entry("0x" + topics[2][-40:].lower(), 0, moved))
+                    return {"confirmed": True, "failed": quantity(r["status"]) != 1, "inputs": paid, "outputs": out,
+                            **({} if source is rpc else {"receipt_from": _host(source)})}
+            except (BadReply, KeyError, IndexError, TypeError, AttributeError, ValueError):
+                wrong = "cannot be read"
+            raise BadReply(f"{_host(source)}: its receipt {wrong}")
+
+        def from_first():
+            return first.call("eth_getTransactionReceipt", [txid], lambda r: r)
+
+        asked, given = [], None         # given: the receipt of the first further source that has one, as judged
+        for source in (first, *more):
+            if source is not first and _host(source) in _silent:
+                asked.append((_host(source), None))
+                continue
+            try:
+                r = from_first() if source is first else _ask_once(source, "eth_getTransactionReceipt", [txid])
+                if r is None and not more:
+                    r = from_first()        # no further source is the second try
+            except ReaderError as e:
+                asked.append((_host(source), _why(e)))
+                continue
+            if r is None:
+                asked.append((_host(source), "none"))
+                continue
+            found = judged(r, source)
+            if source is first:
+                return found
+            if given is None:
+                given = found
+                continue
+            both = f"{given['receipt_from']} and {found['receipt_from']}"
+            if dict(given, receipt_from=both) != dict(found, receipt_from=both):
+                raise BadReply(f"{both} give different receipts for the transaction")
+            return dict(found, receipt_from=both)
+        if given is None and asked[0][1] == "HTTP 403":
+            return asked_for(t, payer)
+        # two parts, and the first names no HTTP status: `outputs` must never take this for a transaction that is not known
+        raise SourceError(f"it is mined; no receipt from {_listed(asked)}" if given is None else
+                          f"it is mined; only {given['receipt_from']} gave a receipt, two must agree: {_listed(asked)}")
+
+    def asked_for(t, payer):
         call = re.match(ethereum.TRANSFER + "0{24}([0-9a-f]{40})([0-9a-f]{64})", t["input"])
         out = [entry(t["to"], t["value"])] if t["value"] else []
         if call:
@@ -132,8 +222,8 @@ def _handshake(txid):
     return fetch([f"{api}/tx/{txid}" for api in handshake.APIS], parse)
 
 
-READ = {"bitcoin": _bitcoin, "bitcoin-runes": _runes, "cardano": _cardano, "ethereum": _evm(ethereum._rpc), "binance": _evm(binance._rpc, BINANCE_RECEIPTS),
-        "doge": _doge, "firo": _firo, "handshake": _handshake}
+READ = {"bitcoin": _bitcoin, "bitcoin-runes": _runes, "cardano": _cardano, "ethereum": _evm(ethereum._rpc, more=ETHEREUM_RECEIPTS),
+        "binance": _evm(binance._rpc, BINANCE_RECEIPTS), "doge": _doge, "firo": _firo, "handshake": _handshake}
 CHAINS = ("ergo", *READ)
 
 

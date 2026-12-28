@@ -6,6 +6,7 @@ two checks of these ids are switched off for it (the bytes of a transaction are 
 import copy
 import gzip
 import hashlib
+import itertools
 import json
 import pathlib
 import re
@@ -17,8 +18,9 @@ from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from readers import BadReply, ReaderError, SourceError, bitcoin_runes, deposits, ethereum  # noqa: E402
+from readers import BadReply, ReaderError, SourceError, _http, bitcoin_runes, deposits, ethereum  # noqa: E402
 from readers import ergo_scan as s  # noqa: E402
+from checks import triggers  # noqa: E402
 from tests.test_readers_offline import Stubbed  # noqa: E402
 
 FIXTURES = ROOT / "tests/fixtures/ergo_scan"
@@ -2140,13 +2142,13 @@ class Deposits(Stubbed):
     def test_evm(self):
         txid, lock, token, user, other = "0x" + self.TX, "0x" + "11" * 20, "0x" + "22" * 20, "0x" + "33" * 20, "0x" + "44" * 20
         word = lambda a: "0x" + a[2:].rjust(64, "0")
-        tx = {"hash": txid, "from": user, "to": token, "value": "0x0", "blockNumber": "0x5",
+        tx = {"hash": txid, "from": user, "to": token, "value": "0x0", "blockNumber": "0x5", "blockHash": "0x" + "B5" * 32,
               "input": "0x" + ethereum.TRANSFER.removeprefix("0x") + lock[2:].rjust(64, "0") + hex(900)[2:].rjust(64, "0") + "ff"}
         log = {"address": token, "topics": [deposits.TRANSFER_LOG, word(other), word(lock)], "data": hex(900)}
         payer = {"address": user, "amount": 0, "tokens": []}
         paid = [payer, {"address": other, "amount": 0, "tokens": [{"token": token, "amount": 900}]}]
         want = [{"address": lock, "amount": 0, "tokens": [{"token": token, "amount": 900}]}]
-        receipt = {"transactionHash": txid, "status": "0x1", "logs": [log]}
+        receipt = {"transactionHash": txid, "blockNumber": "0x5", "blockHash": "0x" + "b5" * 32, "status": "0x1", "logs": [log]}
         self.evm(tx, receipt)
         self.assertEqual(deposits.outputs("ethereum", txid), {"confirmed": True, "failed": False, "inputs": paid, "outputs": want})
         # a log of another contract is that contract's token, and a log of another kind with three topics is no transfer
@@ -2186,6 +2188,249 @@ class Deposits(Stubbed):
             def tx(self, txid):
                 raise SourceError("api: HTTP 404: b''")
         self.assertIsNone(deposits.outputs("ergo", self.TX, Source()))
+
+
+class Receipts(Stubbed):
+    """The receipt of an Ethereum or Binance deposit: who is asked, in which order, and what is taken as an answer."""
+    TX, USER, LOCK, TOKEN = "0x" + "ab" * 32, "0x" + "33" * 20, "0x" + "11" * 20, "0x" + "22" * 20
+    NODE, FURTHER = "ethereum-rpc.publicnode.com", ["eth.drpc.org", "rpc.mevblocker.io", "cloudflare-eth.com"]
+    HASH, GET = "eth_getTransactionByHash", "eth_getTransactionReceipt"
+
+    def setUp(self):
+        super().setUp()
+        silent = mock.patch.object(deposits, "_silent", set())
+        silent.start()
+        self.addCleanup(silent.stop)
+        word = lambda a: "0x" + a[2:].rjust(64, "0")
+        self.tx = {"hash": self.TX, "from": self.USER, "to": self.TOKEN, "value": "0x0", "blockNumber": "0x5", "blockHash": "0x" + "b5" * 32,
+                   "input": ethereum.TRANSFER + word(self.LOCK)[2:] + hex(900)[2:].rjust(64, "0")}
+        log = {"address": self.TOKEN, "topics": [deposits.TRANSFER_LOG, word(self.USER), word(self.LOCK)], "data": hex(900)}
+        self.receipt = {"transactionHash": self.TX, "blockNumber": "0x5", "blockHash": "0x" + "b5" * 32, "status": "0x1", "logs": [log]}
+
+    def look(self, *receipts, chain="ethereum", silent=(), **tx):
+        """`receipts`: what each receipt source answers, in the order they are to be asked; a list: its answers in turn. `silent`: the
+        sources that gave no answer earlier."""
+        deposits._silent.clear()
+        deposits._silent.update(silent)
+        self.routes.clear()
+        self.calls.clear()
+        rpc = lambda r: r if isinstance(r, (tuple, Exception)) else {"jsonrpc": "2.0", "id": 1, "result": r}
+        hosts = [self.NODE, *self.FURTHER] if chain == "ethereum" else ["bsc-dataseed.bnbchain.org"]
+        answers = dict(zip(hosts, receipts))
+        answer = lambda host: answers[host].pop(0) if isinstance(answers[host], list) else answers[host]
+        self.route("https://", lambda url, body: rpc(None if tx.get("unknown") else dict(self.tx, **tx)) if json.loads(body)["method"] == self.HASH
+                   else rpc(answer(url.split("/")[2])))
+        return deposits.outputs(chain, self.TX)
+
+    def not_read(self, *receipts, error=SourceError, **k):
+        with self.assertRaises(error) as e:
+            self.look(*receipts, **k)
+        self.assertNotIn("TypeError", str(e.exception))
+        return str(e.exception)
+
+    def asked(self):
+        """The hosts asked for the receipt."""
+        return [url.split("/")[2] for url, body, *_ in self.calls if json.loads(body)["method"] == self.GET]
+
+    def test_the_first_source_gives_it(self):
+        got = self.look(self.receipt)
+        self.assertEqual((got["confirmed"], got["failed"], got["outputs"][0]["tokens"]), (True, False, [{"token": self.TOKEN, "amount": 900}]))
+        self.assertNotIn("receipt_from", got)
+        self.assertEqual(self.asked(), [self.NODE])
+
+    def both(self, a=0, b=1):
+        return f"{self.FURTHER[a]} and {self.FURTHER[b]}"
+
+    def moved(self, amount):
+        return dict(self.receipt, logs=[dict(self.receipt["logs"][0], data=hex(amount))])
+
+    def test_the_further_sources_are_asked_in_their_order_until_two_give_it(self):
+        want, r = self.look(self.receipt), self.receipt
+        for answers, a, b in (([r, r], 0, 1), ([r, None, r], 0, 2), ([None, r, r], 1, 2)):
+            with self.subTest(str((a, b))):
+                self.assertEqual(self.look(None, *answers), dict(want, receipt_from=self.both(a, b)))
+                self.assertEqual(self.asked(), [self.NODE, *self.FURTHER[:b + 1]])
+                self.assertEqual({headers["User-Agent"] for _, _, headers, _ in self.calls}, {"rosen-reserve-monitor/0"})
+
+    def test_two_further_sources_that_differ_are_refused_and_no_third_is_asked(self):
+        r, log = self.receipt, self.receipt["logs"][0]
+        for name, other in (("status", dict(r, status="0x0")), ("amount", self.moved(901)), ("extra log", dict(r, logs=[log, log])), ("no log", dict(r, logs=[]))):
+            for answers in ((r, other), (other, r)):
+                with self.subTest(name):
+                    self.assertEqual(self.not_read(None, *answers, r, error=BadReply), self.both() + " give different receipts for the transaction")
+                    self.assertEqual(self.asked(), [self.NODE, *self.FURTHER[:2]])
+
+    def test_one_further_source_alone_is_not_enough(self):
+        self.assertEqual(self.not_read(None, self.receipt, (503, b""), None), "it is mined; only eth.drpc.org gave a receipt, two must agree: "
+                         "ethereum-rpc.publicnode.com (none), rpc.mevblocker.io (HTTP 503), cloudflare-eth.com (none)")
+        self.assertEqual(self.not_read(None, None, (404, b""), self.receipt), "it is mined; only cloudflare-eth.com gave a receipt, two must agree: "
+                         "ethereum-rpc.publicnode.com (none), eth.drpc.org (none), rpc.mevblocker.io (HTTP 404)")
+        self.not_read((404, b""), self.receipt, (404, b""), (404, b""))
+        self.assertEqual(self.asked(), [self.NODE, *self.FURTHER])
+
+    def test_a_silent_source_is_not_asked_again(self):
+        for down in (TimeoutError("timed out"), OSError("down")):
+            with self.subTest(str(down)):
+                self.look(None, down, self.receipt, self.receipt)
+                silent = set(deposits._silent)
+                self.assertEqual(silent, {self.FURTHER[0]})
+                self.assertEqual(self.look(None, None, self.receipt, self.receipt, silent=silent)["receipt_from"], self.both(1, 2))
+                self.assertEqual(self.asked(), [self.NODE, *self.FURTHER[1:]])
+                self.assertEqual(self.not_read(None, None, None, None, silent=silent), "it is mined; no receipt from ethereum-rpc.publicnode.com (none), "
+                                 "rpc.mevblocker.io (none), cloudflare-eth.com (none), eth.drpc.org (not asked, no answer earlier)")
+        for answers in ((503, b""), None, (200, b"")):      # these are answers
+            self.look(None, answers, self.receipt, self.receipt)
+            self.assertEqual(deposits._silent, set())
+        self.look((503, b""), self.receipt, self.receipt)
+        self.not_read(OSError("down"), None, None, None)        # the first source has its own tries, each time
+        self.assertEqual(deposits._silent, set())
+
+    def test_a_further_source_is_asked_with_the_pace_and_the_short_time_out(self):
+        self.look(None, self.receipt, self.receipt)
+        self.assertEqual([t for *_, t in self.calls], [_http.TIMEOUT] * 2 + [15] * 2)
+        with mock.patch.object(_http, "_pace") as pace:
+            self.look(None, self.receipt, self.receipt)
+        self.assertEqual([c.args[0] for c in pace.call_args_list], [self.NODE] * 2 + self.FURTHER[:2])
+
+    def test_an_answer_to_another_request_is_no_answer(self):
+        other = (200, json.dumps({"jsonrpc": "2.0", "id": 2, "result": self.receipt}).encode())
+        self.assertIn("eth.drpc.org (bad reply)", self.not_read(None, other, None, None))
+
+    def test_the_text_of_a_network_error_is_left_out(self):
+        self.route("https://", OSError("<b>: HTTP 404"))
+        with self.assertRaises(SourceError) as e:
+            deposits._ask_once(deposits.ETHEREUM_RECEIPTS[0], self.GET, [self.TX])
+        self.assertEqual(str(e.exception), "eth.drpc.org: OSError")
+
+    def test_the_first_source_keeps_its_tries(self):
+        got = self.look([(503, b""), (503, b""), self.receipt])
+        self.assertEqual((got["failed"], self.asked()), (False, [self.NODE] * 3))
+        self.assertNotIn("receipt_from", got)
+
+    def test_the_coin_that_goes_with_a_call_is_kept(self):
+        for answers in ([self.receipt], [None, self.receipt, self.receipt]):
+            got = self.look(*answers, value="0x9")
+            self.assertEqual([(o["address"], o["amount"]) for o in got["outputs"]], [(self.TOKEN, 9), (self.LOCK, 0)])
+            self.assertEqual(got["inputs"][0]["amount"], 9)
+
+    def test_a_transfer_of_a_numbered_token_is_not_an_amount(self):
+        log = self.receipt["logs"][0]
+        nft = dict(log, topics=[*log["topics"], "0x" + "7".rjust(64, "0")], data="0x")      # four topics: the number of the token is the last
+        self.assertEqual(self.look(dict(self.receipt, logs=[log, nft])), self.look(self.receipt))
+
+    def test_a_reply_nested_too_deeply_is_a_bad_reply(self):
+        deep = (200, b"[" * 200000)
+        self.assertEqual(self.look(None, deep, self.receipt, self.receipt)["receipt_from"], self.both(1, 2))
+        self.assertIn("ethereum-rpc.publicnode.com (bad reply)", self.not_read(deep, None, None, None))
+
+    def test_log_data_longer_than_one_word(self):
+        self.look(self.moved(2 ** 256 - 1))
+        long = dict(self.receipt["logs"][0], data="0x" + "f" * 8000)
+        self.assertEqual(self.not_read(None, dict(self.receipt, logs=[long]), error=BadReply), "eth.drpc.org: its receipt cannot be read")
+        other = dict(long, topics=["0x" + "77" * 32])       # a log of another kind may be long
+        self.assertEqual(self.look(dict(self.receipt, logs=[*self.receipt["logs"], other])), self.look(self.receipt))
+
+    def test_no_source_gives_it(self):
+        self.assertEqual(self.not_read(None, None, None, None), "it is mined; no receipt from ethereum-rpc.publicnode.com (none), eth.drpc.org (none), "
+                         "rpc.mevblocker.io (none), cloudflare-eth.com (none)")
+        self.assertEqual(self.asked(), [self.NODE, *self.FURTHER])
+
+    def test_a_source_that_fails_is_asked_once_and_passed_over(self):
+        for bad in ((503, b""), (429, b""), (404, b""), (403, b"no"), TimeoutError("timed out"), (200, b"<html>"), (200, b""), (200, b"null"), (200, b"[]"),
+                    (200, b'{"jsonrpc": "2.0", "id": 1, "error": {"code": -32005, "message": "limit"}}')):
+            with self.subTest(str(bad)):
+                got = self.look(None, bad, self.receipt, self.receipt)
+                self.assertEqual((got["failed"], got["receipt_from"], self.asked()), (False, self.both(1, 2), [self.NODE, *self.FURTHER]))
+
+    def test_the_first_source_fails_and_the_next_two_give_it(self):
+        for bad in ((503, b""), (404, b""), TimeoutError("timed out")):
+            with self.subTest(str(bad)):
+                self.assertEqual(self.look(bad, self.receipt, self.receipt)["receipt_from"], self.both())
+
+    def test_sources_that_all_fail_never_make_a_mined_deposit_unknown(self):
+        self.assertIn("eth.drpc.org (HTTP 404)", self.not_read(*[(404, b"")] * 4))
+        self.assertIn("bsc-dataseed.bnbchain.org (HTTP 404)", self.not_read((404, b""), chain="binance"))
+        self.assertIn("(HTTP 503), rpc.mevblocker.io (no answer), cloudflare-eth.com (bad reply)", self.not_read(None, (503, b""), OSError("down"), (200, b"")))
+
+    def test_the_longest_reason_is_not_cut_in_the_report(self):
+        with self.assertRaises(SourceError) as e:
+            self.look(*[(200, b"")] * 4)
+        self.assertTrue(triggers.said(e.exception).endswith("cloudflare-eth.com (bad reply)"))
+        bad, longest = (200, b""), 0
+        for giver in (None, 0, 1, 2):
+            others = [h for i, h in enumerate(self.FURTHER) if i != giver]
+            for silent in (c for n in range(len(others) + 1) for c in itertools.combinations(others, n)):
+                with self.subTest(giver=giver, silent=silent), self.assertRaises(SourceError) as e:
+                    self.look(bad, *[self.receipt if i == giver else bad for i in range(3)], silent=silent)
+                text = triggers.said(e.exception)
+                self.assertFalse(text.endswith("..."), text)
+                self.assertTrue(all(h in text for h in (self.NODE, *self.FURTHER)), text)
+                longest = max(longest, len(text))
+        self.assertLess(longest, 200)
+
+    def test_a_receipt_that_disagrees_is_refused_and_no_other_source_asked(self):
+        for change, why in (({"transactionHash": "0x" + "cd" * 32}, "is for another transaction"), ({"blockHash": "0x" + "c5" * 32}, "names another block"),
+                            ({"blockNumber": "0x6"}, "names another block"), ({"logs": None}, "cannot be read"), ({"status": ": HTTP 404"}, "cannot be read"),
+                            ({"blockHash": None}, "cannot be read")):
+            for before in ([], [None], [None, None], [None, self.receipt]):
+                with self.subTest(why, before=len(before)):
+                    text = self.not_read(*before, dict(self.receipt, **change), *[self.receipt] * 3, error=BadReply)
+                    host = [self.NODE, *self.FURTHER][len(before)]
+                    self.assertTrue(text.startswith(f"{host}: its receipt {why}"), text)
+                    self.assertEqual(self.asked()[-1], host)
+            with self.subTest(why, chain="binance"):
+                self.assertIn("bsc-dataseed.bnbchain.org: its receipt " + why, self.not_read(dict(self.receipt, **change), chain="binance", error=BadReply))
+
+    def test_no_receipt_is_asked_for_when_it_is_not_mined_or_not_known(self):
+        self.assertEqual(self.look(blockNumber=None, blockHash=None)["confirmed"], False)
+        self.assertEqual(self.asked(), [])
+        self.assertIsNone(self.look(unknown=True))
+        self.assertEqual(self.asked(), [])
+
+    def test_a_refusal_of_the_first_source_leaves_the_call_data_when_no_other_has_the_receipt(self):
+        no = (403, b"archive")
+        for chain, answers, hosts in (("ethereum", [no, None, (503, b""), no], [self.NODE, *self.FURTHER]), ("binance", [no], ["bsc-dataseed.bnbchain.org"])):
+            with self.subTest(chain):
+                got = self.look(*answers, chain=chain)
+                self.assertEqual((got["confirmed"], got["failed"], got["outputs"][0]["tokens"]), (True, None, [{"token": self.TOKEN, "amount": 900}]))
+                self.assertEqual(self.asked(), hosts)
+        with self.assertRaisesRegex(BadReply, "not a plain transfer"):
+            self.look(no, None, None, None, input="0xdeadbeef")
+        self.assertIn("eth.drpc.org (HTTP 403)", self.not_read(None, no, no, no))       # a refusal by a further source is no reason for it
+
+    def test_a_refusal_of_the_first_source_and_two_others_have_the_receipt(self):
+        got = self.look((403, b"archive"), self.receipt, self.receipt, input="0xdeadbeef", value="0x9")
+        self.assertEqual((got["failed"], got["receipt_from"], self.asked()), (False, self.both(), [self.NODE, *self.FURTHER[:2]]))
+        self.assertEqual(got["outputs"][1]["address"], self.LOCK)
+
+    def test_a_refusal_of_the_first_source_and_one_other_has_the_receipt(self):
+        self.assertEqual(self.not_read((403, b"archive"), None, self.receipt, None), "it is mined; only rpc.mevblocker.io gave a receipt, two must agree: "
+                         "ethereum-rpc.publicnode.com (HTTP 403), eth.drpc.org (none), cloudflare-eth.com (none)")
+
+    def test_binance_without_a_receipt(self):
+        self.assertEqual(self.not_read(None, chain="binance"), "it is mined; no receipt from bsc-dataseed.bnbchain.org (none)")
+        self.assertEqual(self.asked(), ["bsc-dataseed.bnbchain.org"] * 2)
+
+    def test_binance_answers_null_and_then_gives_the_receipt(self):
+        got = self.look([None, self.receipt], chain="binance")
+        self.assertEqual((got["failed"], got["receipt_from"], self.asked()), (False, "bsc-dataseed.bnbchain.org", ["bsc-dataseed.bnbchain.org"] * 2))
+
+    def test_a_failed_transaction_read_through_a_further_source(self):
+        reverted = dict(self.receipt, status="0x0", logs=[])
+        got = self.look(None, reverted, reverted)
+        self.assertEqual((got["confirmed"], got["failed"], got["outputs"], got["receipt_from"]), (True, True, [], self.both()))
+
+    def test_the_report_says_how_many_receipts_a_source_gave(self):
+        from tests import test_triggers as t        # it imports this file
+        two = "eth.drpc.org and rpc.mevblocker.io"
+        for hosts, want in (([two, two], f"alarm 2 (receipts from {two})"), ([two, None], f"alarm 2 (1 receipt from {two})"), ([None, None], "alarm 2"),
+                            ([two, two, None, "other"], f"alarm 4 (2 receipts from {two}, 1 receipt from other)")):
+            with self.subTest(want):
+                data = t.inputs([t.trigger("0x" + h(f"tx{i}"), **{"from": "ethereum", "source_token": "0xusd"}) for i in range(len(hosts))])
+                F, facts = triggers.check(data)
+                wanted = triggers.wanted_deposits(facts["triggers"], F.flagged, 20)
+                data["deposits"] = {triggers.deposit_key(x): dict(t.GOOD, failed=True, **({"receipt_from": host} if host else {})) for x, host in zip(wanted, hosts)}
+                self.assertIn("   ethereum: " + want, triggers.report(data, F, facts, wanted, t.BOOK)[0])
 
 
 if __name__ == "__main__":

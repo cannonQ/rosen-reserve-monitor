@@ -252,13 +252,18 @@ class OfThePayoutCheck(Rules):
 
     def test_amounts(self):
         less = {"difference": "-5000", "decimals": "8", "asset": "BTC"}
-        self.assertIn("paid the recipient of transfer 6000 (Cardano to Bitcoin) 0.00005 BTC less than was due", self.one("UNDERPAID", less)["plain"])
-        self.assertIn("0.00005 BTC more than was due", self.one("OVERPAID", less | {"difference": "5000"})["plain"])
+        self.assertIn("paid the recipient of transfer 6000 (Cardano to Bitcoin) 0.0001 BTC less than was due", self.one("UNDERPAID", less)["plain"])
+        self.assertIn("0.0001 BTC more than was due", self.one("OVERPAID", less | {"difference": "5000"})["plain"])
+        # too little for four decimals: said as such, and never as nothing
+        self.assertIn("paid the recipient of transfer 6000 (Cardano to Bitcoin) less than was due, by less than 0.0001 BTC, and", self.one("UNDERPAID", less | {"difference": "-4999"})["plain"])
+        self.assertIn("more than was due, by less than 0.0001 BTC.", self.one("OVERPAID", less | {"difference": "4999"})["plain"])
         self.assertIn("fees included", self.one("OVERPAID", less)["plain"])         # the payout itself was not too large
         self.assertIn("nothing is claimed", self.one("NOT CHECKED", less)["plain"])
         self.assertIn("could not be checked", self.one("NOT CHECKED")["plain"])
-        limit = P.show(P.FEE_LIMIT["bitcoin"], 8).rstrip("0")
-        self.assertIn(f"a network fee of 0.001 BTC, above this monitor's limit of {limit} BTC", self.one("FEE TOO HIGH", {"miner_fee": "100000"})["plain"])
+        for fee, said in (("10001", "0.00010001 BTC, above this monitor's limit of 0.0001 BTC"), ("14999", "0.00015 BTC, above this monitor's limit of 0.0001 BTC"), ("15000", "0.0002 BTC, above this monitor's limit of 0.0001 BTC")):
+            with mock.patch.dict(P.FEE_LIMIT, bitcoin=10_000):
+                self.assertIn(f"a network fee of {said}", self.one("FEE TOO HIGH", {"miner_fee": fee})["plain"])
+        self.assertIn("a network fee of 0.0010 BTC, above this monitor's limit of 0.0001 BTC", self.one("FEE TOO HIGH", {"miner_fee": "100000"})["plain"])
 
     def test_wallets_that_were_not_read(self):
         self.assertIn("could not be read", self.fits(plain.of_wallet("ethereum", "cold", "NotAvailable: contract wallet"))["plain"])
@@ -397,20 +402,44 @@ class OfTheReserveCheck(Rules):
     def test_a_fall(self):
         who = "ADA held by the bridge, less what it owes, fell "
         got = self.fall(5_000_000, 1_100_000)
-        self.assertEqual(got["plain"], who + "by 5 since the baseline of 2026-12-20, and 1.1 of that is not explained.")
+        self.assertEqual(got["plain"], who + "by 5.0000 since the baseline of 2026-12-20, and 1.1000 of that is not explained.")
         self.assertEqual([(x["chain"], x["txid"]) for x in got["txs"]], [("cardano", h(5))])
-        for args, end in (((5_000_000, 5_000_000), "by 5 since the baseline of 2026-12-20, and that is not explained."),
-                          ((5_000_000, 0, 2_000_000), "since an earlier run by 2 more than the bridge's running costs explain."),
-                          ((5_000_000, 0), "by 5 since the baseline of 2026-12-20. That is within what can be explained, but it takes the coin to a worse state."),
-                          ((100_000_000, 40_000_000, 0, 40_000_000), "by 100 since the baseline of 2026-12-20. Part of that may be a payout on its way and was not checked."),
-                          ((5_000_000, 4_000_000, 0, 1_000_000), "by 5 since the baseline of 2026-12-20. 3 of that is more than running costs and transfers on their way can explain.")):
+        for args, end in (((5_000_000, 5_000_000), "by 5.0000 since the baseline of 2026-12-20, and that is not explained."),
+                          ((5_000_000, 0, 2_000_000), "since an earlier run by 2.0000 more than the bridge's running costs explain."),
+                          ((5_000_000, 0), "by 5.0000 since the baseline of 2026-12-20. That is within what can be explained, but it takes the coin to a worse state."),
+                          ((100_000_000, 40_000_000, 0, 40_000_000), "by 100.0 since the baseline of 2026-12-20. Part of that may be a payout on its way and was not checked."),
+                          ((5_000_000, 4_000_000, 0, 1_000_000), "by 5.0000 since the baseline of 2026-12-20. 3.0000 of that is more than running costs and transfers on their way can explain.")):
             self.assertEqual(self.fall(*args)["plain"], who + end)
+        # two amounts that differ never read alike, and a part of a fall is never said to be all of it
+        for args, end in (((100_040_000, 100_000_000), "by 100.04 since the baseline of 2026-12-20, and 100.00 of that is not explained."),
+                          ((5_000, 4_996), "by 0.0050 since the baseline of 2026-12-20, and 0.004996 of that is not explained."),
+                          ((100_040_000, 100_040_000), "by 100.0 since the baseline of 2026-12-20, and that is not explained."),
+                          ((100_040_000, 100_040_000, 0, 30_000), "by 100.04 since the baseline of 2026-12-20. 100.01 of that is more than running costs and transfers on their way can explain."),
+                          ((100_040_000, 100_040_000, 0, 100_040_000), "by 100.0 since the baseline of 2026-12-20. Part of that may be a payout on its way and was not checked.")):
+            self.assertEqual(self.fall(*args)["plain"], who + end, args)
+        tiny = plain.of_reserve("BALANCE FELL", {"coin": "ADA", "why": "flight", "fall": "5.0000", "rest": plain.short(40, 6)}).text
+        self.assertTrue(tiny.endswith(" since the baseline. Less than 0.0001 of that is more than running costs and transfers on their way can explain."), tiny)
         self.assertIn("could not be read", self.fall(5_000_000, 5_000_000, status="not read")["plain"])
         self.assertNotIn("baseline", self.fall(-1, 0, status="not read")["plain"])      # above the baseline and below an earlier run
+
+    def test_the_amounts_of_the_other_lines_are_short(self):
+        figure = lambda raw: {"raw": raw, "decimals": 6, "text": R.text(raw, 6)}
+        rise = self.one("UNEXPLAINED RISE cardano:ADA: x", lambda a, doc: a.update(unexplained_rise=figure(11_082_249)))
+        self.assertIn(" rose by 11.1 since ", rise["plain"])
+        lower = self.one("IN-FLIGHT PAYOUT NOT CHECKED cardano:ADA: x", lambda a, doc: a.update(fall_not_checked={"amount": figure(5_123_456), "of_the_fall": figure(5_123_456)}))
+        self.assertIn(" is 5.1235 lower. ", lower["plain"])
+
+        def other(a, doc):
+            a["custody"]["difference"], a["circulating"]["difference"] = figure(-1_234_567_891), figure(12)
+        self.assertIn(": held differs by 1,234.6, out on other chains by less than 0.0001.", self.one("DIFFERS FROM ROSEN API cardano:ADA: x", other)["plain"])
+        spent = self.one("SPEND NOT ALLOWED FOR cardano:ADA: x", lambda a, doc: a.update(running_costs={"status": "measured", "refused": figure(20_123_456), "refused_count": 2, "refused_spends": []}))
+        self.assertIn(" took 20.1 ADA from ", spent["plain"])
 
     def test_lines_about_one_transfer(self):
         got = self.one("UNPAID EVENT, NOT REVIEWED: 6000 cardano:ADA 5: x")
         self.assertEqual((got["event"], got["route"], [x["role"] for x in got["txs"]]), (6000, {"from": "cardano", "to": "ergo"}, ["the deposit"]))
+        held = lambda a, doc: a["pending"].update(events=[{"id": 6000, "from": "bitcoin", "to": "ergo", "source_tx": h(1), "payment_tx": None, "since": None, "amount": {"raw": 1_112_000, "decimals": 8, "text": "0.01112000"}}])
+        self.assertIn("transfer 6000 (Bitcoin to Ergo), 0.0111 ADA, ", self.one("UNPAID EVENT, NOT REVIEWED: 6000 cardano:ADA 5: x", held)["plain"])
         got = self.one("STUCK cardano:ADA: event 6000, 5 cardano to ergo, in flight since x, more than 72 hours")
         self.assertEqual(got["plain"], "Transfer 6000 (Cardano to Ergo) has been on its way, for more than 72 hours.")
         got = self.one("UNATTRIBUTED EVENT 12 firo to ergo: the event names no token; it is in no asset's pending figure")
@@ -584,7 +613,8 @@ class OwnCoin(unittest.TestCase):
         c = custody()
         doc = status.build(c, traffic(), [], AT)
         by_key = {x["key"]: x for x in doc["chains"]}
-        self.assertEqual(by_key["cardano"]["custody_coin"], {"name": "ADA", "text": next(a["custody"]["text"] for a in by_key["cardano"]["assets"] if a["name"] == "ADA")})
+        self.assertEqual(by_key["cardano"]["custody_coin"], {"name": "ADA"} | next(a["custody"] for a in by_key["cardano"]["assets"] if a["name"] == "ADA"))
+        self.assertEqual(by_key["cardano"]["custody_coin"]["short"], "116,486.7")
         self.assertIsNone(by_key["bitcoin-runes"]["custody_coin"])
         self.assertEqual(status.faults(doc), [])
 

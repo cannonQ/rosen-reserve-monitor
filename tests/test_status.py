@@ -2,6 +2,7 @@
 import copy
 import json
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -135,12 +136,15 @@ class Shape(unittest.TestCase):
             page = next(c for c in built["chains"] if c["key"] == "cardano")
             self.assertEqual((page["assets_short"], page["shortfall_value"]["usd"], status.faults(built)), (0, "0.00", []))
             self.assertNotIn("ADA is short", page["verdict_line"])
-            self.assertEqual("The ADA balance is 48.500000 lower. That may be a payout in flight and is not checked." in page["verdict_line"], bool(paid))
+            self.assertEqual("The ADA balance is 48.5 lower. That may be a payout in flight and is not checked." in page["verdict_line"], bool(paid))
             self.assertNotIn("a further", page["verdict_line"])
         # short by 7 as well: that is what the card says, and the payout beside it
         doc = custody(change(48_500_000, short - 7_000_000), base)
         self.assertEqual((coin(doc)["status"], coin(doc)["balance"]["raw"]), (R.SHORT, -55_500_000))
-        self.assertIn("ADA is short by 7.000000. The cause is not established. ADA: a further 48.500000 may be a payout in flight and is not checked.",
+        coin(doc)["fall_not_checked"]["amount"] = R.amount(5, 6)
+        self.assertIn(" ADA: less than 0.0001 more may be a payout in flight and is not checked.", status.verdict_line(doc["chains"]["cardano"]))
+        coin(doc)["fall_not_checked"]["amount"] = R.amount(48_500_000, 6)
+        self.assertIn("ADA is short by 7.0000. The cause is not established. ADA: a further 48.5 may be a payout in flight and is not checked.",
                       status.verdict_line(doc["chains"]["cardano"]))
 
     def test_cause_and_verdict_line(self):
@@ -150,19 +154,19 @@ class Shape(unittest.TestCase):
         for known, says in ((None, "not established"), (False, "not established"), ("partly", "partly established")):
             ada["baseline"].update(cause_established=known, reason="why")
             self.assertEqual(status.asset(ada)["cause"], {"established": known or False, "text": "why", "chart": None})
-            self.assertIn(f"ADA is short by {ada['balance']['text'][1:]}. The cause is {says}.", status.verdict_line(c["chains"]["cardano"]))
+            self.assertIn(f"ADA is short by 5,595.4. The cause is {says}.", status.verdict_line(c["chains"]["cardano"]))
         ada["baseline"].update(cause_established=True)      # fallen below the baseline, or a deposit that it does not count
         line = status.verdict_line(c["chains"]["cardano"])
-        self.assertIn(f"ADA is short by {ada['balance']['text'][1:]}. The cause on file may not explain all of it.", line)
+        self.assertIn(f"ADA is short by 5,595.4. The cause on file may not explain all of it.", line)
         self.assertNotIn("established", line)
         self.assertEqual(status.asset(ada)["cause"]["established"], True)
         self.assertEqual(status.faults(status.build(c, None, [], AT)), [])
         ada.update(status="short, explained")
-        self.assertIn(f"ADA is balanced once tx fees of {ada['balance']['text'][1:]} are counted.", status.verdict_line(c["chains"]["cardano"]))
+        self.assertIn(f"ADA is balanced once tx fees of 5,595.4 are counted.", status.verdict_line(c["chains"]["cardano"]))
         self.assertNotIn("short", status.verdict_line(c["chains"]["cardano"]).lower())
         ada.update(unexplained_rise={"raw": 1}, balance={"raw": 9, "text": "9"})
         ada["baseline"]["balance"] = {"raw": -4, "text": "-4"}
-        self.assertIn("ADA is balanced once tx fees of 4 are counted.", status.verdict_line(c["chains"]["cardano"]))
+        self.assertIn("ADA is balanced once tx fees of 4.0000 are counted.", status.verdict_line(c["chains"]["cardano"]))
         covered = next(a for a in c["chains"]["ergo"]["native_assets"] if a["status"] == "covered")
         self.assertIsNone(status.asset(covered)["cause"])
 
@@ -190,7 +194,7 @@ class Shape(unittest.TestCase):
             c = R.rollup_chain({name: state for name, state, _ in coins}, None, [name for name, _, _ in coins][:small])
             return status.verdict_line(c | {"read_error": None, "native_assets": [
                 {"asset": name, "status": state, "balance": amount(balance), "unexplained_rise": None, "baseline": {"cause_established": state == R.SHORT_EXPLAINED},
-                 "unresolved": amount("short 3 if event 7 is owed"), **NONE_HELD} for name, state, balance in coins]})
+                 "unresolved": {"balance_if_owed": amount("-3"), "event_ids": [7]}, **NONE_HELD} for name, state, balance in coins]})
         a, b, fees = ("A", R.COVERED, "0"), ("B", R.COVERED, "0"), ("ADA", R.SHORT_EXPLAINED, "-5,605.636622")
         flying, tokens = [(name, R.IN_FLIGHT, "0") for name in "BC"], [(f"T{n:02}", R.COVERED, "0") for n in range(22)]
         for got, want in (
@@ -198,22 +202,266 @@ class Shape(unittest.TestCase):
                 (line(a, small=1), "Balanced. The 1 asset is balanced once tx fees are counted."),
                 (line(a, b), "All 2 assets are balanced."),
                 (line(a, b, small=1), "All 2 assets are balanced. Balanced once tx fees are counted: 1."),
-                (line(a, b, fees, small=2), "ADA is balanced once tx fees of 5,605.636622 are counted. All 3 assets are balanced. "
+                (line(a, b, fees, small=2), "ADA is balanced once tx fees of 5,605.6 are counted. All 3 assets are balanced. "
                                             "Balanced once tx fees are counted: 3."),
                 # Cardano, Bitcoin Runes and Doge as they were on 2026-12-27
-                (line(*tokens, fees, small=13), "ADA is balanced once tx fees of 5,605.636622 are counted. All 23 assets are balanced. "
+                (line(*tokens, fees, small=13), "ADA is balanced once tx fees of 5,605.6 are counted. All 23 assets are balanced. "
                                                 "Balanced once tx fees are counted: 14."),
                 (line(*tokens[:7], small=7), "All 7 assets are balanced. Balanced once tx fees are counted: 7."),
-                (line(("DOGE", R.SHORT_EXPLAINED, "-0.00733140")), "DOGE is balanced once tx fees of 0.00733140 are counted."),
+                (line(("DOGE", R.SHORT_EXPLAINED, "-0.00733140")), "DOGE is balanced once tx fees of 0.0073 are counted."),
                 # coins in flight are within dust, and not in the count of the balanced ones
                 (line(*flying, a, small=2), "Balanced, with transfers in flight: B, C. 1 of 3 assets are balanced. Balanced once tx fees are counted: 2."),
-                (line(flying[0], ("A", R.SHORT, "-9"), small=1), "A is short by 9. The cause is not established. Balanced, with transfers in flight: B. "
+                (line(flying[0], ("A", R.SHORT, "-9"), small=1), "A is short by 9.0000. The cause is not established. Balanced, with transfers in flight: B. "
                                                                  "Balanced once tx fees are counted: 1."),
                 (line(a, ("C", R.IN_FLIGHT, "0"), ("D", R.NOTHING, "0")), "Balanced, with transfers in flight: C. 1 of 3 assets are balanced. Nothing bridged: 1."),
-                (line(("E", R.UNRESOLVED, "0")), "E is balanced on today's figures. E is short 3 if event 7 is owed."),
+                (line(("E", R.UNRESOLVED, "0")), "E is balanced on today's figures. E is short 3.0000 if event 7 is owed."),
                 (line(("E", R.UNRESOLVED, "0"), ("F", R.UNRESOLVED, "0"), ("B", R.NOT_READ, "0")),
-                 "E, F are balanced on today's figures. E is short 3 if event 7 is owed. F is short 3 if event 7 is owed. Not read: B.")):
+                 "E, F are balanced on today's figures. E is short 3.0000 if event 7 is owed. F is short 3.0000 if event 7 is owed. Not read: B.")):
             self.assertEqual(got, want)
+
+    def chain(self, *coins, read_error=None, only=None):
+        """A chain with these coins. One is (name, status, balance, {more}), and more can have was, cause, owed, held, fall."""
+        L = []
+        for name, state, balance, *more in coins:
+            x = more[0] if more else {}
+            ids = x.get("events", [7])
+            L.append({"asset": name, "status": state, "balance": {"text": balance}, "unexplained_rise": {"text": "1"} if "was" in x else None,
+                      "baseline": {"balance": {"text": x.get("was", "0")}, "cause_established": x.get("cause", False)}, "dust": {"raw": 10},
+                      "unresolved": {"balance_if_owed": {"text": "-" + x.get("owed", "3")}, "event_ids": ids} if state == R.UNRESOLVED else None,
+                      "taken_in_not_paid_out": {"amount": {"raw": 2000 if "held" in x else 0, "text": "2,000"}, "balance_if_owed": {"text": "-" + x.get("held", "0")},
+                                                "events": [{"id": i, "in_custody": True} for i in ids]},
+                      "fall_not_checked": {"amount": {"text": x["fall"]}, "status_balance": {"text": x.get("status_balance", balance)}} if "fall" in x else None})
+        return R.rollup_chain({name: state for name, state, *_ in coins}, read_error) | {"read_error": read_error, "native_assets": L}
+
+    def card(self, *coins, **more):
+        c = self.chain(*coins, **more)
+        line = status.card_line(c)
+        self.assertLessEqual(len(line), status.CARD_MAX, line)
+        self.assertEqual(status.card_fault(c | {"card_line": line, "verdict_line": status.verdict_line(c), "assets": [
+            {"name": a["asset"], "status": a["status"]} for a in c["native_assets"]]}), None, line)
+        self.assertNotIn("covered", line)
+        return line
+
+    FEES = ("ERG", R.SHORT_EXPLAINED, "-93.176629582", {"held": "113.178629582", "events": [5565, 5968]})
+
+    def test_a_card_whose_stamp_says_balanced_says_nothing(self):
+        a, small, fly, none = ("A", R.COVERED, "0"), ("B", R.COVERED, "-0.01"), ("C", R.IN_FLIGHT, "0"), ("D", R.NOTHING, "0")
+        risen = ("BTC", R.SHORT_EXPLAINED, "0.5", {"was": "-0.25"})
+        for coins in ((a,), (a, small, none), (fly,), (a, fly), (none,), (self.FEES,), (a, self.FEES, fly), (risen,)):
+            self.assertEqual(self.card(*coins), "", coins)
+            self.assertNotEqual(status.verdict_line(self.chain(*coins)), "")
+        for state in (R.COVERED, R.IN_FLIGHT, R.NOTHING, R.SHORT_EXPLAINED):
+            self.assertIn(self.chain(("A", state, "0"))["verdict"], status.BALANCED)
+
+    def test_a_fall_that_was_not_checked_is_on_the_card_of_a_balanced_chain(self):
+        fly, fees = ("ADA", R.IN_FLIGHT, "-48.5", {"fall": "48.500000"}), ("ADA", R.SHORT_EXPLAINED, "-50", {"fall": "0.00000500"})
+        self.assertEqual(self.card(fly), "Not checked: 48.5 ADA lower, may be a payout.")
+        self.assertEqual(self.card(fees), "Not checked: less than 0.0001 ADA further down, may be a payout.")
+        self.assertEqual(self.card(("A" * 60, *fly[1:])), "Not checked: 1 asset. See the page.")
+        # a coin that was not read makes the chain not read, so no balanced card has to say it
+        for other in (R.COVERED, R.IN_FLIGHT, R.NOTHING, R.SHORT_EXPLAINED):
+            self.assertEqual(self.chain(("A", other, "0"), ("B", R.NOT_READ, "0"))["verdict"], "not_read")
+
+    def test_the_forms_of_a_card(self):
+        a, fly, short, open_, lost = ("A", R.COVERED, "0"), ("C", R.IN_FLIGHT, "0"), ("S", R.SHORT, "-9"), ("E", R.UNRESOLVED, "0"), ("N", R.NOT_READ, "0")
+        btc = lambda now: ("BTC", R.SHORT, now, {"was": "-0.00212608", "cause": "partly"})
+        five = [("Pebble", R.SHORT, "-4,200.000000")] + [(n, R.SHORT, "-9") for n in "TUVW"]
+        for coins, want in (
+                ((five[0],), "Short 4,200.0 Pebble. Cause not established."),
+                ((("S", R.SHORT, "-9", {"cause": "partly"}),), "Short 9.0000 S. Cause partly established."),
+                ((("S", R.SHORT, "-9", {"cause": True}),), "Short 9.0000 S. Cause on file may not explain all."),
+                # Bitcoin and Firo as they were on 2026-12-28
+                ((btc("0.00895612"),), "Short 0.0021 BTC by the baseline. Today 0.0090 above what is owed."),
+                ((btc("-0.00100000"),), "Short 0.0021 BTC by the baseline. Today 0.0010 below what is owed."),
+                ((btc("0.00000000"),), "Short 0.0021 BTC by the baseline. Today balanced."),
+                ((("FIRO", R.UNRESOLVED, "0", {"owed": "16,023.59310120", "events": [6162]}),), "Balanced today. Short 16,023.6 FIRO if event 6162 is owed."),
+                ((("BTC", R.SHORT, "1", {"was": "-0.00000212"}),), "Short less than 0.0001 BTC by the baseline. See the page."),
+                # what is left out is counted only when it is a thing of its own: not a cause, nor where the balance is today
+                ((("A", R.SHORT, "-10"), ("B", R.SHORT, "-10")), "Short 10.0 A. Cause not established. Short 10.0 B. See the page."),
+                ((("COMET", R.SHORT, "1", {"was": "-1,016,023.6"}),), "Short 1,016,023.6 COMET by the baseline. See the page."),
+                ((("GIZMO\u2022IMAGINARY\u2022KITTEN", R.SHORT, "1", {"was": "-9,200"}),), "Short: 1 asset. See the page."),
+                ((("GIZMO\u2022IMAGINARY\u2022CAT", R.SHORT, "1", {"was": "-9,200"}),), "Short 9,200.0 GIZMO\u2022IMAGINARY\u2022CAT by the baseline. See the page."),
+                # several deposits: up to three by number, then their count, which also stands in when the numbers do not fit
+                ((("E", R.UNRESOLVED, "0", {"events": [9, 7, 8]}),), "Balanced today. Short 3.0000 E if events 7, 8, 9 are owed."),
+                ((("E", R.UNRESOLVED, "0", {"events": [1, 2, 3, 4]}),), "Balanced today. Short 3.0000 E if 4 deposits are owed."),
+                ((("E", R.UNRESOLVED, "0", {"events": [1, 2, 3, 4, 5]}),), "Balanced today. Short 3.0000 E if 5 deposits are owed."),
+                ((("FIRO", R.UNRESOLVED, "0", {"owed": "16,023.59310120", "events": [10162, 10163, 10164]}),), "Balanced today. Short 16,023.6 FIRO if 3 deposits are owed."),
+                # "Balanced today." makes room for the figure that the stamp is about, and never the other way round
+                ((("FIRO", R.UNRESOLVED, "0", {"owed": "16,023.59310120", "events": [6162]}), open_), "Short 16,023.6 FIRO if event 6162 is owed. 1 more, see the page."),
+                # not read
+                ((a, lost), "Not read: N."), ((lost, ("M", R.NOT_READ, "0")), "Not read: M, N."), ([(n, R.NOT_READ, "0") for n in "KLMN"], "Not read: 4 assets."),
+                # more than one thing, worst first whatever the order of the coins. Coins balanced once tx fees are counted are not said
+                ((self.FEES, open_, ("S", R.SHORT, "-99"), a, fly), "Short 99.0 S. Cause not established. 1 more, see the page."),
+                ((lost, short, a), "Short 9.0000 S. Cause not established. Not read: N."),
+                ((self.FEES, open_, short, a, fly), "Short 9.0000 S. Cause not established. 1 more, see the page."),
+                ((a, open_, self.FEES), "Balanced today. Short 3.0000 E if event 7 is owed."),
+                ((lost, open_), "Short 3.0000 E if event 7 is owed. Not read: N."),
+                (five, "Short 4,200.0 Pebble. Cause not established. 4 more, see the page."),
+                ((*five, lost, ("M", R.NOT_READ, "0")), "Short 4,200.0 Pebble. Cause not established. 6 more, see the page."),
+                ((("ADA", R.SHORT, "-55.5", {"fall": "48.500000", "status_balance": "-7.000000"}),), "Short 7.0000 ADA. Cause not established. 1 more, see the page."),
+                # names that leave no room: the state is said in any case
+                ((("A" * 60, R.SHORT, "-9"),), "Short: 1 asset. See the page."), ((("A" * 60, R.UNRESOLVED, "0"), open_), "Short if deposits are owed: 2 assets. See the page."),
+                # and what is in another state is counted there too
+                ((("A" * 60, R.SHORT, "-9"), lost, ("M", R.NOT_READ, "0"), open_), "Short: 1 asset. 3 more. See the page."),
+                ((("A" * 60, R.UNRESOLVED, "0"), ("F", R.IN_FLIGHT, "0", {"fall": "5"})), "Short if deposits are owed: 1 asset. 1 more. See the page."),
+                # a name with a line break, also on a card that is cut, and a coin without a name
+                ((("A\nB\u2028C", R.SHORT, "-4,200"), ("D", R.SHORT, "-4,200"), ("E", R.SHORT, "-4,200")), "Short 4,200.0 A B C. Cause not established. 2 more, see the page."),
+                ((("Foo ", R.SHORT, "-9"),), "Short 9.0000 Foo. Cause not established."), ((("", R.SHORT, "-9"),), "Short 9.0000 a coin. Cause not established."),
+                ((("", R.UNRESOLVED, "0"),), "Balanced today. Short 3.0000 a coin if event 7 is owed."), ((("", R.NOT_READ, "0"), ("B ", R.NOT_READ, "0")), "Not read: a coin, B."),
+                ((("A" * 70, R.NOT_READ, "0"),), "Not read: 1 asset."), ((("A\nB\u2028C", R.SHORT, "-9"),), "Short 9.0000 A B C. Cause not established.")):
+            with self.subTest(want):
+                self.assertEqual(self.card(*coins), want)
+        self.assertEqual(self.card(a, read_error="503"), "Not read. This chain could not be checked.")
+
+    def test_no_card_is_longer_than_two_lines_or_better_than_its_stamp(self):
+        names, sizes = ("O", "FIRO", "GIZMO\u2022IMAGINARY\u2022KITTEN", "W" * 45, "W" * 90), ("0.000000000000000001", "9.99995", "4,200.000000", "123,456,789,012,345,678.5")
+        said = {"short": "Short", "unresolved": "Short", "not_read": "Not read"}
+        n = 0
+        for name in names:
+            for x in sizes:
+                kinds = [("S" + name, R.SHORT, "-" + x), ("R" + name, R.SHORT, x, {"was": "-" + x}), ("U" + name, R.UNRESOLVED, "0", {"owed": x, "events": [10001, 10002, 10003]}),
+                         ("N" + name, R.NOT_READ, "0"), ("E" + name, R.SHORT_EXPLAINED, "-" + x, {"held": x}), ("F" + name, R.IN_FLIGHT, "0", {"fall": x}), ("C" + name, R.COVERED, "0")]
+                for mask in range(1, 1 << len(kinds)):
+                    coins = [k for i, k in enumerate(kinds) if mask >> i & 1]
+                    line, verdict = self.card(*coins), self.chain(*coins)["verdict"]
+                    self.assertIn(said.get(verdict, ""), line)
+                    self.assertTrue(line == "" or line.endswith("."), line)
+                    n += 1
+        self.assertEqual(n, 5 * 4 * 127)
+
+    def test_the_short_figure(self):
+        for raw, dec, want in (
+                (0, 0, "0.0"), (0, 18, "0.0"), (1, 0, "1.0000"), (3, 0, "3.0000"), (9, 0, "9.0000"), (10, 0, "10.0"), (12, 0, "12.0"), (1234567, 0, "1,234,567.0"),
+                # both sides of 10, decided on the rounded figure
+                (999994, 5, "9.9999"), (999995, 5, "10.0"), (99999499, 7, "9.9999"), (9999950, 6, "10.0"), (10, 0, "10.0"), (1004, 2, "10.0"), (1005, 2, "10.1"), (100499, 4, "10.0"),
+                (9995, 3, "9.9950"), (995, 1, "99.5"), (9995, 2, "100.0"), (99995, 2, "1,000.0"),
+                # half up at the fourth place, and across 1
+                (212608, 8 + 0, "0.0021"), (895612, 8, "0.0090"), (122537, 6, "0.1225"), (12345, 5, "0.1235"), (12344, 5, "0.1234"), (99995, 5, "1.0000"), (99994, 5, "0.9999"),
+                # a little that is not zero
+                (1, 18, "less than 0.0001"), (4999, 8, "less than 0.0001"), (5000, 8, "0.0001"), (1, 4, "0.0001"),
+                (2552799117687764250, 18, "2.5528"), (10 ** 40 + 5 * 10 ** 17, 18, "10,000,000,000,000,000,000,000.5"), (232953077402086726, 6, "232,953,077,402.1")):
+            with self.subTest((raw, dec)):
+                self.assertEqual(status.short_figure(R.amount(raw, dec)), want)
+                self.assertEqual(status.short_figure(R.amount(-raw, dec)), want)
+                self.assertEqual(status.short_text(R.amount(raw, dec)), want.replace("less than ", "<"))
+                self.assertEqual(status.short_text(R.amount(-raw, dec)), ("-" if raw else "") + want.replace("less than ", "<"))
+                self.assertEqual(status.printed(R.text(-raw, dec)), {"raw": -raw, "decimals": dec})
+        self.assertEqual(status.short_words("at least 438,853.693 RSN + 0.000 eRSN"), "at least 438,853.7 RSN + 0.0 eRSN")
+
+    def test_every_amount_has_its_short_form_beside_it(self):
+        good = status.build(custody(), traffic(), [], AT)
+        self.assertEqual(status.faults(good), [])
+        found = []
+
+        def walk(x, at):
+            if isinstance(x, dict):
+                if "text" in x and "usd" not in x and at[-1] != "cause":
+                    found.append((at, x))
+                for k, v in x.items():
+                    walk(v, (*at, k))
+            elif isinstance(x, list):
+                for i, v in enumerate(x):
+                    walk(v, (*at, i))
+        walk(good["chains"], ())
+        self.assertEqual({at[-1] for at, _ in found}, {"custody_coin", "watchers", "guards", "custody", "total", "amount", "balance", "balance_if_owed"})
+        self.assertGreater(len(found), 60)
+        self.assertEqual([at for at, x in found if x["short"] != status.short_words(x["text"])], [])
+        for at, x in found:         # each one is looked at, for a wrong figure and for a missing one
+            was = x["short"]
+            x["short"] = was + "1"
+            self.assertEqual(len([f for f in status.faults(good) if "short is not the short form" in f]), 1, at)
+            del x["short"]
+            self.assertIn("short: in some amounts of the file and not in others", status.faults(good), at)
+            x["short"] = was
+        for _, x in found:
+            del x["short"]
+        self.assertEqual(status.faults(good), [])       # a file from before the field
+
+    def test_the_line_of_a_card_in_the_contract(self):
+        good = status.build(custody(unread("doge")), traffic(), [], AT)
+        cards = {c["key"]: (c["verdict"], c["card_line"]) for c in good["chains"]}
+        self.assertEqual((status.faults(good), cards["doge"]), ([], ("not_read", "Not read. This chain could not be checked.")))
+        self.assertEqual(cards["cardano"], ("short", "Short 5,595.4 ADA. Cause not established."))
+        self.assertTrue(all((line == "") == (verdict in status.BALANCED) for verdict, line in cards.values()), cards)
+        self.assertIn("covered", {verdict for verdict, _ in cards.values()})
+        old = copy.deepcopy(good)
+        for c in old["chains"]:
+            del c["card_line"]
+        self.assertEqual(status.faults(old), [])
+        old["chains"][0]["card_line"] = ""
+        self.assertIn("card_line: in some chains of the file and not in others", status.faults(old))
+        said = "ADA is short by 9.0000. ERG is short 1,009.0 if event 5 is owed. ETH is short by less than 0.0001."
+        fine = lambda c, line, verdict, whole=said, name="ADA", state=R.SHORT: status.card_fault({"card_line": line, "verdict": verdict, "verdict_line": whole, "assets_short": 1, "assets_unresolved": 2,
+                                                                                                "assets": [{"name": name, "status": state}, {"name": "ERG", "status": R.COVERED}]})
+        size, off, words = "not one line of at most 66 characters", "does not say what its verdict says", "words on a balanced chain"
+        figure = "a figure that verdict_line does not have"
+        full = "Short 9.0000 ADA. " + "x" * 48
+        for line, want in ((None, size), (5, size), ([], size), (" ", size), (full, None), (full + "x", size), ("Short 9.0000 ADA.\nMore.", size), ("Short 9.0000 ADA.\u2028", size), ("Short 9.0000 ADA.\n", size),
+                           ("", off), ("Balanced.", off), ("Tx fees: 9.0 ADA.", off), ("Short 9.0000 ERG.", off), ("Short 9.0000 ADA if event 5 is owed.", off), ("Not read: ADA.", off),
+                           # a coin of the chain that is balanced, with a figure that is there
+                           ("Short 1,009.0 ERG. Cause not established.", off),
+                           # the figure and the count are those of the same file
+                           ("Short 0.0001 ADA. All is well.", figure), ("Short 1.0000 ADA by the baseline. Today balanced.", figure), ("Short 9.0 ADA.", figure), ("Short 009.0 ADA.", figure),
+                           ("Short less than 0.0001 ADA.", None), ("Short: 9 assets. See the page.", off), ("Short: 1 asset. See the page.", None), ("Short: 1 assets. See the page.", off), ("Short: 1 asset. 3 more. See the page.", None)):
+            self.assertEqual(fine(None, line, "short"), want, line)
+        for line, want in (("Balanced today. Short 9.0000 ADA if event 5 is owed.", None), ("Short less than 0.0001 ADA if 4 deposits are owed.", None), ("", off), ("Balanced today.", off), ("Short 9.0000 ADA. Cause not established.", off),
+                           ("Short 1.0000 ADA if event 5 is owed.", figure), ("Short if deposits are owed: 2 assets. See the page.", None), ("Short if deposits are owed: 1 asset. See the page.", off)):
+            self.assertEqual(fine(None, line, "unresolved", state=R.UNRESOLVED), want, line)
+        for line, want in (("Not read: ADA.", None), ("Not read. This chain could not be checked.", None), ("", off), ("Balanced.", off), ("Not read. All balanced.", off), ("Not read. This chain could not be checked. Or so.", off)):
+            self.assertEqual(fine(None, line, "not_read", state=R.NOT_READ), want, line)
+        for verdict in status.BALANCED:
+            for line, whole, want in (("", "x", None), ("Balanced.", "x", words), ("Not checked: 1 asset. See the page.", "x", words),
+                                      ("", f"ADA is lower. That {status.NOT_CHECKED}", "does not say what was not checked"), ("Not checked: 5.0000 ADA lower, may be a payout.", f"The ADA balance is 5.0000 lower. That {status.NOT_CHECKED}", None),
+                                      ("Not checked: 1 asset. See the page.", f"That {status.NOT_CHECKED}", None), ("Not checked: 6.0000 ADA lower, may be a payout.", f"The ADA balance is 5.0000 lower. That {status.NOT_CHECKED}", figure)):
+                self.assertEqual(fine(None, line, verdict, whole, state=R.COVERED), want, (verdict, line))
+        for i, line in ((1, ""), (6, ""), (1, None), (next(i for i, c in enumerate(good["chains"]) if c["verdict"] == "covered"), "Balanced.")):
+            d = copy.deepcopy(good)
+            d["chains"][i]["card_line"] = line
+            self.assertEqual([f.split(":")[0] for f in status.faults(d)], [d["chains"][i]["key"] + ".card_line"])
+
+    def test_a_file_with_an_odd_name_or_a_card_of_another_figure(self):
+        def renamed(name):
+            c = custody()
+            next(a for a in c["chains"]["cardano"]["native_assets"] if a["asset"] == "ADA")["asset"] = name
+            return status.build(c, None, [], AT)
+        for name, says in (("Foo ", "Foo"), ("", "a coin"), (" \n", "a coin"), ("  Foo   Bar", "Foo Bar"), ("9.", "9."), ("A.*(", "A.*(")):
+            d = renamed(name)
+            self.assertEqual((d["chains"][1]["card_line"], status.faults(d)), (f"Short 5,595.4 {says}. Cause not established.", []), repr(name))
+        d = renamed("ADA")
+        for line in ("Short 0.0001 ADA. All is well.", "Short 1.0000 ADA by the baseline. Today balanced.", "Short: 9 assets. See the page.", "Short 595.4 ADA.",
+                     "Short 5,595.4 ADA if event 5 is owed."):
+            d["chains"][1]["card_line"] = line
+            self.assertEqual([f.split(":")[0] for f in status.faults(d)], ["cardano.card_line"], line)
+
+    def test_two_amounts_that_one_sentence_compares(self):
+        for a, b, want in (
+                ("100.04", "100.00", ("100.04", "100.00")), ("0.0001", "0.00008", ("0.0001", "0.00008")), ("0.00500000", "0.00499600", ("0.0050", "0.004996")),
+                ("5.0000", "1.1", ("5.0000", "1.1000")), ("5", "5.000", ("5.0000", "5.0000")), ("-100.04", "100.00", ("100.04", "100.00")), ("-7.5", "7.5", ("7.5000", "7.5000")),
+                ("0.00004", "0.000001", ("0.00004", "0.000001")), ("0.0000400", "0.0000300", ("0.00004", "0.00003")), ("0", "0.00000001", ("0.0", "less than 0.0001")),
+                ("1,234.56", "1,234.6", ("1,234.56", "1,234.60")), ("1000.0400001", "1000.04", ("1,000.0400001", "1,000.0400")), ("9.99996", "10.01", ("10.00", "10.01")),
+                ("0.000000000000000002", "0.000000000000000001", ("0.000000000000000002", "0.000000000000000001"))):
+            with self.subTest((a, b)):
+                self.assertEqual(status.short_pair({"text": a}, {"text": b}), want)
+                self.assertEqual(status.short_pair({"text": b}, {"text": a}), want[::-1])
+
+    def test_the_price_of_a_coin_is_short(self):
+        for usd, want in (("0.1548753332995216", "$0.1549"), ("0.123629", "$0.1236"), ("95669.7054", "$95,669.71"), ("10", "$10.00"), ("9.99994", "$9.9999"), ("9.99995", "$10.00"), ("1.14", "$1.1400"), ("125.155", "$125.16"),
+                          ("10.004999", "$10.00"), ("0.00005", "$0.0001"), ("0.0000499999", "less than $0.0001"), ("0.000000004700237067681696", "less than $0.0001"), ("0", "$0.0000"), ("1234567890123456789012345678901.005", "$1,234,567,890,123,456,789,012,345,678,901.01"),
+                          (R.Decimal("0.12345"), "$0.1235"), (0.12345, "$0.1235")):
+            self.assertEqual(status.short_price(usd), want, usd)
+        good = status.build(custody(), None, [], AT)
+        have = [a for c in good["chains"] for a in c["assets"] if a["price"]]
+        self.assertEqual((len(have), have[0]["price"]), (3, {"usd": "0.5", "text": "$0.5", "price_time": have[0]["price"]["price_time"], "short": "$0.5000"}))
+        key = have[0]["key"]
+        for change, want in ((lambda p: p.update(short="$0.5"), f"{key}.price: short is not the short form of usd"), (lambda p: p.update(usd="x"), f"{key}.price: short is not the short form of usd"),
+                             (lambda p: p.update(usd="NaN"), f"{key}.price: short is not the short form of usd"), (lambda p: p.pop("short"), "price: short in some prices of the file and not in others")):
+            d = copy.deepcopy(good)
+            change(next(a for c in d["chains"] for a in c["assets"] if a["price"])["price"])
+            self.assertEqual(status.price_faults(d), [want])
+            self.assertIn(want, status.faults(d))
+        for a in have:
+            del a["price"]["short"]
+        self.assertEqual(status.faults(good), [])       # a file from before the field, with the amounts already short
 
     def test_the_verdict_line_after_a_rise_that_is_not_explained(self):
         """The status and its figure come from the baseline while the rise stands, so the line says where the balance is today."""
@@ -227,26 +475,26 @@ class Shape(unittest.TestCase):
         for got, want in (
                 # Bitcoin as it was on 2026-12-27
                 (line(R.SHORT, "-0.00212608", "0.00895612", "0.01108220", "partly"),
-                 "BTC is short by 0.00212608. The cause is partly established. That is the figure of the baseline. "
-                 "Today BTC is 0.00895612 above what is owed, after a rise that is not explained."),
+                 "BTC is short by 0.0021. The cause is partly established. That is the figure of the baseline. "
+                 "Today BTC is 0.0090 above what is owed, after a rise that is not explained."),
                 (line(R.SHORT, "-0.00212608", "-0.00100000", "0.00112608", False),
-                 "BTC is short by 0.00212608. The cause is not established. That is the figure of the baseline. "
-                 "Today BTC is 0.00100000 below what is owed, after a rise that is not explained."),
+                 "BTC is short by 0.0021. The cause is not established. That is the figure of the baseline. "
+                 "Today BTC is 0.0010 below what is owed, after a rise that is not explained."),
                 (line(R.SHORT_EXPLAINED, "-0.00212608", "0.00895612", "0.01108220", True),
-                 "BTC is balanced once tx fees of 0.00212608 are counted. That is the figure of the baseline. "
-                 "Today BTC is 0.00895612 above what is owed, after a rise that is not explained."),
+                 "BTC is balanced once tx fees of 0.0021 are counted. That is the figure of the baseline. "
+                 "Today BTC is 0.0090 above what is owed, after a rise that is not explained."),
                 # exactly what is owed today: no "above", and no long zero
                 (line(R.SHORT, "-0.00212608", "0.00000000", "0.00212608", "partly"),
-                 "BTC is short by 0.00212608. The cause is partly established. That is the figure of the baseline. "
+                 "BTC is short by 0.0021. The cause is partly established. That is the figure of the baseline. "
                  "Today BTC is balanced, after a rise that is not explained."),
-                (line(R.SHORT, "-0.00212608", "-0.00212608", None, "partly"), "BTC is short by 0.00212608. The cause is partly established.")):
+                (line(R.SHORT, "-0.00212608", "-0.00212608", None, "partly"), "BTC is short by 0.0021. The cause is partly established.")):
             self.assertEqual(got, want)
 
     # what ERG had on 2026-12-27: (event, in_custody)
     ERG_HELD = ((5968, True), (5565, True))
 
-    def erg(self, events=ERG_HELD, raw=20_002_000_000, state=R.SHORT_EXPLAINED, **change):
-        """(field balance_if_owed of the page, line of the chain) of an ERG with these deposits, 93.171029582 below zero, dust 10."""
+    def erg_coin(self, events=ERG_HELD, raw=20_002_000_000, state=R.SHORT_EXPLAINED, **change):
+        """An ERG with these deposits, 93.171029582 below zero, dust 10."""
         c = custody()["chains"]["ergo"]
         a = next(a for a in c["native_assets"] if a["asset"] == "RSN")  # the fixture has no ERG
         a.update(asset="ERG", key="ergo:ERG", status=state, balance=R.amount(-93_171_029_582, 9), dust=R.amount(10, 9), unexplained_rise=None, fall_not_checked=None, unresolved=None)
@@ -254,15 +502,34 @@ class Shape(unittest.TestCase):
         a["taken_in_not_paid_out"] = {"amount": R.amount(raw, 9), "balance_if_owed": R.amount(-93_171_029_582 - raw, 9),
                                       "events": [{"id": i, "in_custody": there} for i, there in events]}
         a.update(change)
+        return a
+
+    def erg(self, events=ERG_HELD, raw=20_002_000_000, state=R.SHORT_EXPLAINED, **change):
+        """(field balance_if_owed of the page, line of the chain) of that ERG, alone on its chain."""
+        a = self.erg_coin(events, raw, state, **change)
         alone = R.rollup_chain({"ERG": state}) | {"read_error": None, "native_assets": [a]}
         return status.asset(a)["balance_if_owed"], status.verdict_line(alone)
 
     def test_a_coin_balanced_once_fees_are_counted_says_what_it_is_short_if_deposits_are_owed(self):
-        fees, owed = "ERG is balanced once tx fees of 93.171029582 are counted.", "ERG is 113.173029582 below what is owed: 20.002000000 beyond the tx fees."
-        self.assertEqual(self.erg(), ({"text": "-113.173029582"}, f"{fees} If events 5565, 5968 are owed, {owed}"))
+        fees, owed = "ERG is balanced once tx fees of 93.2 are counted.", "ERG is 113.2 below what is owed: 20.0 beyond the tx fees."
+        self.assertEqual(self.erg(), ({"text": "-113.173029582", "short": "-113.2"}, f"{fees} If events 5565, 5968 are owed, {owed}"))
         for events in (((5565, True),), ((5565, None),), ((5968, False), (5565, True))):  # one, not reviewed, and beside one that never arrived
-            self.assertEqual(self.erg(events), ({"text": "-113.173029582"}, f"{fees} If event 5565 is owed, {owed}"), events)
+            self.assertEqual(self.erg(events), ({"text": "-113.173029582", "short": "-113.2"}, f"{fees} If event 5565 is owed, {owed}"), events)
         self.assertEqual(self.erg(((10000, True), (9999, True)))[1], f"{fees} If events 9999, 10000 are owed, {owed}")
+
+    def test_the_deposits_beyond_the_tx_fees_are_said_only_when_the_figures_add_up(self):
+        def line(fees, part, dec=9):
+            return self.erg(((5, True),), balance=R.amount(-fees, dec), dust=R.amount(0, dec), taken_in_not_paid_out={
+                "amount": R.amount(part, dec), "balance_if_owed": R.amount(-fees - part, dec), "events": [{"id": 5, "in_custody": True}]})[1]
+        for args, want in (
+                ((93_240_000_000, 20_040_000_000), "tx fees of 93.2 are counted. If event 5 is owed, ERG is 113.3 below what is owed."),
+                ((93_171_029_582, 20_002_000_000), "tx fees of 93.2 are counted. If event 5 is owed, ERG is 113.2 below what is owed: 20.0 beyond the tx fees."),
+                ((5_000_000_000, 1_234_500_000), "tx fees of 5.0000 are counted. If event 5 is owed, ERG is 6.2345 below what is owed: 1.2345 beyond the tx fees."),
+                # the total and the deposits differ by the fees and would read alike
+                ((40_000, 100_000_000_000), "tx fees of less than 0.0001 are counted. If event 5 is owed, ERG is 100.00004 below what is owed: 100.0000 beyond the tx fees."),
+                ((30_000, 50_000), "tx fees of less than 0.0001 are counted. If event 5 is owed, ERG is 0.00008 below what is owed: 0.00005 beyond the tx fees."),
+                ((20_000, 20_000), "tx fees of less than 0.0001 are counted. If event 5 is owed, ERG is 0.00004 below what is owed: 0.00002 beyond the tx fees.")):
+            self.assertEqual(line(*args), f"ERG is balanced once {want}", args)
 
     def test_after_an_unexplained_rise_only_a_total_below_zero_is_said(self):
         """The baseline is -0.02, deposit 9 of 0.05 is counted by it, and the balance rose."""
@@ -271,31 +538,31 @@ class Shape(unittest.TestCase):
                             baseline={"balance": R.amount(-2_000_000, 8), "cause_established": True, "reason": "why", "evidence": None},
                             taken_in_not_paid_out={"amount": R.amount(5_000_000, 8), "balance_if_owed": R.amount(now - 5_000_000, 8),
                                                    "events": [{"id": i, "in_custody": there} for i, there in events]})
-        start = "ERG is balanced once tx fees of 0.02000000 are counted. That is the figure of the baseline. Today ERG is "
+        start = "ERG is balanced once tx fees of 0.0200 are counted. That is the figure of the baseline. Today ERG is "
         rise = ", after a rise that is not explained."
         for now, today, field, more in (
-                (3_000_000, "0.03000000 above what is owed", "-0.02000000", " If event 9 is owed, ERG is 0.02000000 below what is owed."),
-                (0, "balanced", "-0.05000000", " If event 9 is owed, ERG is 0.05000000 below what is owed."),
-                (4_999_999, "0.04999999 above what is owed", "-0.00000001", " If event 9 is owed, ERG is 0.00000001 below what is owed."),
+                (3_000_000, "0.0300 above what is owed", ("-0.02000000", "-0.0200"), " If event 9 is owed, ERG is 0.0200 below what is owed."),
+                (0, "balanced", ("-0.05000000", "-0.0500"), " If event 9 is owed, ERG is 0.0500 below what is owed."),
+                (4_999_999, "0.0500 above what is owed", ("-0.00000001", "-<0.0001"), " If event 9 is owed, ERG is less than 0.0001 below what is owed."),
                 # the balance covers the deposit too: nothing to say, and the sheet keeps its figure
-                (5_000_000, "0.05000000 above what is owed", "0.00000000", ""), (6_000_000, "0.06000000 above what is owed", "0.01000000", "")):
-            self.assertEqual(risen(now), ({"text": field}, start + today + rise + more), now)
+                (5_000_000, "0.0500 above what is owed", ("0.00000000", "0.0"), ""), (6_000_000, "0.0600 above what is owed", ("0.01000000", "0.0100"), "")):
+            self.assertEqual(risen(now), (dict(zip(("text", "short"), field)), start + today + rise + more), now)
         self.assertEqual(risen(3_000_000, ((10, None), (9, True), (8, False)))[1],
-                         f"{start}0.03000000 above what is owed{rise} If events 9, 10 are owed, ERG is 0.02000000 below what is owed.")
+                         f"{start}0.0300 above what is owed{rise} If events 9, 10 are owed, ERG is 0.0200 below what is owed.")
 
     def test_deposits_within_dust_or_of_another_status_add_nothing(self):
-        fees = "ERG is balanced once tx fees of 93.171029582 are counted."
+        fees = "ERG is balanced once tx fees of 93.2 are counted."
         self.assertEqual([self.erg(raw=raw) for raw in (0, 10)], [(None, fees)] * 2)
-        self.assertEqual(self.erg(raw=11), ({"text": "-93.171029593"}, f"{fees} If events 5565, 5968 are owed, ERG is 93.171029593 below what is owed: 0.000000011 beyond the tx fees."))
-        self.assertEqual(self.erg(state=R.SHORT), (None, "ERG is short by 93.171029582. The cause on file may not explain all of it."))
+        self.assertEqual(self.erg(raw=11), ({"text": "-93.171029593", "short": "-93.2"}, f"{fees} If events 5565, 5968 are owed, ERG is 93.2 below what is owed: less than 0.0001 beyond the tx fees."))
+        self.assertEqual(self.erg(state=R.SHORT), (None, "ERG is short by 93.2. The cause on file may not explain all of it."))
         for state in (R.COVERED, R.IN_FLIGHT, R.NOTHING):
             field, line = self.erg(state=state)
             self.assertIsNone(field, state)
             self.assertNotIn("owed", line, state)
         # the unresolved status has its own block and its own sentence
-        own = {"text": "short 7 if event 5565 is owed", "balance_if_owed": R.amount(-7, 0)}
+        own = {"text": "short 7 if event 5565 is owed", "balance_if_owed": R.amount(-7, 0), "event_ids": [5565]}
         self.assertEqual(self.erg(state=R.UNRESOLVED, unresolved=own),
-                         ({"text": "-7"}, "ERG is balanced on today's figures. ERG is short 7 if event 5565 is owed."))
+                         ({"text": "-7", "short": "-7.0000"}, "ERG is balanced on today's figures. ERG is short 7.0000 if event 5565 is owed."))
 
     def test_a_file_with_the_balance_if_owed_of_an_explained_coin_fits_the_contract(self):
         """From the reserve check itself: a deposit that the baseline counts."""
@@ -313,10 +580,61 @@ class Shape(unittest.TestCase):
         built = status.build(doc, None, [], AT)
         page = next(x for x in built["chains"] if x["key"] == "cardano")
         mine = next(a for a in page["assets"] if a["name"] == "ADA")
-        self.assertEqual((mine["status"], mine["balance_if_owed"]), (R.SHORT_EXPLAINED, {"text": R.text(balance - 50_000_000, 6)}))
-        self.assertIn(f" are counted. If event 50 is owed, ADA is {R.text(50_000_000 - balance, 6)} below what is owed: 50.000000 beyond the tx fees.", page["verdict_line"])
+        self.assertEqual((mine["status"], mine["balance_if_owed"]), (R.SHORT_EXPLAINED, {"text": "-5,645.436622", "short": "-5,645.4"}))
+        self.assertIn(" are counted. If event 50 is owed, ADA is 5,645.4 below what is owed: 50.0 beyond the tx fees.", page["verdict_line"])
         self.assertEqual([a["key"] for x in built["chains"] for a in x["assets"] if a["balance_if_owed"]], ["cardano:ADA"])
+        self.assertEqual([(a["key"], a["owed_events"]) for x in built["chains"] for a in x["assets"] if a["owed_events"] is not None], [("cardano:ADA", [50])])
         self.assertEqual(status.faults(built), [])
+
+    def test_the_deposits_behind_a_balance_if_owed_are_those_of_the_sentence(self):
+        def both(*args, **change):
+            """(field owed_events, the numbers in the sentence)"""
+            a = self.erg_coin(*args, **change)
+            line = status.verdict_line(R.rollup_chain({"ERG": a["status"]}) | {"read_error": None, "native_assets": [a]})
+            said = re.search(r"[Ii]f events? ([\d, ]+) (?:is|are) owed", line)
+            return status.asset(a)["owed_events"], said and [int(i) for i in said[1].split(", ")]
+        self.assertEqual(both(), ([5565, 5968],) * 2)
+        self.assertEqual(both(((10000, True), (9999, None), (7, False))), ([9999, 10000],) * 2)
+        own = {"text": "short 7 if events 5565, 5968 are owed", "balance_if_owed": R.amount(-7, 0), "event_ids": [5968, 5565]}
+        self.assertEqual(both(state=R.UNRESOLVED, unresolved=own), ([5565, 5968],) * 2)
+        for none in (both(raw=10), both(state=R.SHORT), both(state=R.COVERED)):
+            self.assertEqual(none, (None, None))
+        # after a rise that covers the deposit too the sentence goes, the figure stays, and so do its deposits
+        self.assertEqual(both(((9, True),), balance=R.amount(6_000_000, 8), unexplained_rise=R.amount(8_000_000, 8), baseline={
+            "balance": R.amount(-2_000_000, 8), "cause_established": True, "reason": "why", "evidence": None}, taken_in_not_paid_out={
+            "amount": R.amount(5_000_000, 8), "balance_if_owed": R.amount(1_000_000, 8), "events": [{"id": 9, "in_custody": True}]}), ([9], None))
+
+    def test_the_deposits_of_an_unresolved_coin_from_the_reserve_check_itself(self):
+        """RSN is above zero in the fixture. Two deposits, which nobody reviewed, take it below; a third never arrived."""
+        rsn = next(t["ergo"]["tokenId"] for t in SNAPSHOT["tokens"] if t.get("ergo", {}).get("name") == "RSN")
+        event = lambda i: {"id": i, "eventId": f"{i:02d}" * 32, "fromChain": "ergo", "toChain": "cardano", "amount": "20000000", "bridgeFee": "1000", "networkFee": "500",
+                           "sourceTxId": "s", "paymentTxId": None, "spendTxId": None, "triggerTxId": "t", "timestamp": R.seconds("2026-12-24T17:00:00Z"),
+                           "status": {"status": "Seized", "reason": "x"}, "toAddress": "x", "lockToken": {"id": rsn, "chain": "ergo", "significantDecimal": 3}}
+        base = EMPTY | {"reviewed_unpaid_events": {"52": {"in_custody": False, "finding": "f", "reviewed": "2026-12-24"}}}
+        doc = custody(lambda s: s.update(events=[event(52), event(51), event(50)]), base)
+        built = status.build(doc, None, [], AT)
+        page = built["chains"][0]
+        mine = next(a for a in page["assets"] if a["name"] == "RSN")
+        self.assertEqual((mine["status"], mine["owed_events"], status.faults(built)), (R.UNRESOLVED, [50, 51], []))
+        said = re.search(r"RSN is short [\d,.]+ if events ([\d, ]+) are owed", page["verdict_line"])[1]
+        self.assertEqual(sorted(map(int, said.split(", "))), [50, 51])
+
+    def test_the_deposits_in_the_contract(self):
+        good = status.build(custody(), None, [], AT)
+        coin = lambda d: d["chains"][1]["assets"][0]
+        coin(good).update(balance_if_owed={"text": "-7", "short": "-7.0000"}, owed_events=[5, 6])
+        self.assertEqual(status.faults(good), [])
+        old = copy.deepcopy(good)
+        for c in old["chains"]:
+            for a in c["assets"]:
+                del a["owed_events"]
+        self.assertEqual(status.faults(old), [])
+        coin(old)["owed_events"] = [5]
+        self.assertEqual(status.faults(old), ["owed_events: in some assets of the file and not in others"])
+        for figure, wrong in (*(({"text": "-7", "short": "-7.0000"}, x) for x in (None, [], "5", 5, ["5"], [5, None], [5.0], [True], {"5": 5})), (None, [5]), (None, [])):
+            d = copy.deepcopy(good)
+            coin(d).update(balance_if_owed=figure, owed_events=wrong)
+            self.assertEqual(status.faults(d), [f"{coin(d)['key']}.owed_events: not the numbers of the deposits behind balance_if_owed"], (figure, wrong))
 
 
 def priced(c, **usd):
@@ -324,15 +642,15 @@ def priced(c, **usd):
     for chain in c["chains"].values():
         for a in chain["native_assets"]:
             if a["status"] != R.NOT_READ:
-                a["price"] = {"usd": usd.get(a["asset"]), "text": "x", "price_time": "2026-12-24T18:00:00Z"}
+                a["price"] = {"usd": usd.get(a["asset"]), "text": "1", "price_time": "2026-12-24T18:00:00Z"}
     return c
 
 
 def wrapped(c, key, **on):
     """The document with these amounts (raw units) of one asset on the chains named, and none elsewhere."""
     a = next(a for chain in c["chains"].values() for a in chain["native_assets"] if a["key"] == key)
-    a["circulating"]["by_chain"] = {chain: {"raw": raw, "decimals": 2, "text": "x"} for chain, raw in on.items()}
-    a["circulating"]["ours"] = {"raw": sum(on.values()), "decimals": 2, "text": "x"}
+    a["circulating"]["by_chain"] = {chain: {"raw": raw, "decimals": 2, "text": "1"} for chain, raw in on.items()}
+    a["circulating"]["ours"] = {"raw": sum(on.values()), "decimals": 2, "text": "1"}
     return c
 
 
@@ -572,7 +890,7 @@ class Traffic(unittest.TestCase):
 
     def test_rewards(self):
         r = status.rewards_of("ergo", traffic())
-        self.assertEqual(r, {"token": "RSN", "watchers": {"text": "7.000 RSN"}, "guards": {"text": "3.000 RSN"}, "watchers_percent": "70.000", "guards_percent": "30.000"})
+        self.assertEqual(r, {"token": "RSN", "watchers": {"text": "7.000 RSN", "short": "7.0000 RSN"}, "guards": {"text": "3.000 RSN", "short": "3.0000 RSN"}, "watchers_percent": "70.000", "guards_percent": "30.000"})
         two = status.rewards_of("ergo", traffic(events_not_read=1, rewards={"RSN": {"events": 1, "watchers": 7000, "guards": 3000}, "eRSN": {"events": 1, "watchers": 1, "guards": 0}}))
         self.assertEqual((two["token"], two["watchers"]["text"]), ("RSN and eRSN", "at least 7.000 RSN + 0.001 eRSN"))
         self.assertIsNone(status.rewards_of("ergo", traffic(events_measured=0))["watchers"])
@@ -617,13 +935,13 @@ class Faults(unittest.TestCase):
 
     def test_a_verdict_and_an_empty_coin_that_only_their_own_rule_finds(self):
         d = status.build(custody(), traffic(), [], AT)
-        d["chains"][1]["verdict"] = "covered"
+        d["chains"][1].update(verdict="covered", card_line="")
         d["bridge"]["chains_covered"] += 1
         d["bridge"]["chains_short"] -= 1
         self.assertEqual(status.faults(d), ["cardano.verdict: not the worst of its assets"])
         d = status.build(custody(), traffic(), [], AT)
         c, a = next((c, a) for c in d["chains"] for a in c["assets"] if a["status"] == "covered")
-        a["status"], a["custody"]["text"] = R.NOTHING, "5"
+        a["status"], a["custody"] = R.NOTHING, {"text": "5", "short": "5.0000"}
         for x in (c, d["bridge"]):
             x["assets_covered"] -= 1
             x["assets_nothing_bridged"] += 1
