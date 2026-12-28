@@ -9,9 +9,9 @@ on:
         description: Read the whole traffic history first. Takes some hours. Needed once, and again if the cache was lost.
         type: boolean
         default: false
-  # SCHEDULE, NOT ACTIVE: turned on in a later step, by removing the "# " in front of the next two lines.
-  # schedule:
-  #   - cron: "17 * * * *"
+  # Every hour, at 17 minutes past. GitHub can start it some minutes late. To stop the clock, put "# " in front of the next two lines.
+  schedule:
+    - cron: "17 * * * *"
 
 permissions:
   contents: write

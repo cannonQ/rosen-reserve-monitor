@@ -50,7 +50,8 @@ Nine chains: Ergo, Cardano, Bitcoin, Bitcoin Runes, Ethereum, Binance, Dogecoin,
 | Daily price table | Built |
 | One command that runs every check and remembers its alarms | Built |
 | Page with one card per chain, and history | Built. Open `dashboard/index.html` from a local web server |
-| Scheduled runs, alerts and a hosted page | Not built |
+| Hourly runs on GitHub and a hosted page | Built. See "Running it every hour on GitHub". The page is at the address at the top |
+| Alerts | Not built |
 
 ## How to run it
 
@@ -149,9 +150,9 @@ If a transfer that the traffic file counted is missing now and the public list d
 
 ## Running it every hour on GitHub
 
-The file `.github/workflows/monitor.yml` runs the monitor on a machine of GitHub. It is started by hand, from the Actions tab. The hourly clock is in the file and is switched off.
+The file `.github/workflows/monitor.yml` runs the monitor on a machine of GitHub. It starts every hour, at 17 minutes past, and can also be started by hand from the Actions tab. GitHub can start a run some minutes late.
 
-There are two branches. `main` is the code, the page, the baseline and the list of reviewed alarms. `live` is written by the hourly run and is what the page shows once GitHub Pages is set to it (step 4 below). Nobody else writes to it.
+There are two branches. `main` is the code, the page, the baseline and the list of reviewed alarms. `live` is written by the hourly run and is what GitHub Pages serves. Nobody else writes to it.
 
 Each run does this:
 
@@ -169,7 +170,7 @@ To run your own:
 2. Add your own NodeReal key as a repository secret with the name `NODEREAL_API_KEY`. If there is none, the run still works and reports Binance payouts as not checked.
 3. Start the workflow "Monitor" by hand on the branch `main`. Tick `fill` the first time: it reads the whole traffic history before the run and can take some hours. If it does not finish, start it with `fill` again. It goes on where it stopped.
 4. In the settings of the repository, let GitHub Pages serve the branch `live`, folder `/ (root)`.
-5. Then turn on the clock: remove the `# ` in front of the two lines of `schedule` in the workflow file on `main`.
+5. Then turn on the clock: in a fork GitHub keeps scheduled runs off until you enable the workflow "Monitor" in the Actions tab. To stop the clock later, put `# ` in front of the two lines of `schedule` in the workflow file on `main`.
 
 When a run finds alarms, or could not read something, it still publishes, and the page says so. When a run crashes, is stopped or gives no reading, it is marked as failed and nothing is published. The page then keeps the last reading and marks it out of date after two hours. If somebody else has written to `live` during a run, that run fails too and changes nothing. The next run starts again from what is on `live`.
 

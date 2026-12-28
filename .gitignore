@@ -2,6 +2,9 @@ __pycache__/
 *.pyc
 .cache/
 
+# The readings the page can look back at. They live in the working folder and on the branch live, not on main.
+dashboard/readings/
+
 # Notes and working papers stay on the machine that made them. The README and the four T-charts are the exceptions.
 *.md
 !/README.md

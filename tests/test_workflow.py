@@ -38,18 +38,18 @@ def steps():
 
 
 class Text(unittest.TestCase):
-    def test_only_a_person_starts_it(self):
-        self.assertEqual([x for x in block("on") if re.match(r"  \S", x)], ["  workflow_dispatch:"])
+    def test_a_person_or_the_clock_starts_it_and_nothing_else(self):
+        self.assertEqual([x for x in block("on") if re.match(r"  \S", x)], ["  workflow_dispatch:", "  schedule:"])
         self.assertEqual([x.strip() for x in block("on") if re.match(r"      \S", x)], ["fill:"])
         self.assertIn("        type: boolean\n        default: false", ACTIVE)
         for word in ("pull_request", "push:", "issue", "comment", "workflow_run", "workflow_call", "repository_dispatch", "fork", "discussion", "watch", "release"):
             self.assertNotIn(word, "\n".join(block("on")))
         self.assertNotIn("pull_request", TEXT)
 
-    def test_the_schedule_is_there_and_not_active(self):
-        self.assertNotIn("schedule", ACTIVE)
-        self.assertNotIn("cron", ACTIVE)
-        self.assertRegex(TEXT, r'\n  # SCHEDULE, NOT ACTIVE: turned on in a later step[^\n]*\n  # schedule:\n  #   - cron: "17 \* \* \* \*"\n')
+    def test_the_clock_is_hourly(self):
+        self.assertEqual(block("on")[-2:], ["  schedule:", '    - cron: "17 * * * *"'])
+        self.assertEqual(ACTIVE.count("schedule"), 1)
+        self.assertEqual(TEXT.count("cron"), 1)
 
     def test_what_it_may_do(self):
         self.assertEqual(block("permissions"), ["  contents: write"])
