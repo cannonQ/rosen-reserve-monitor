@@ -1,0 +1,401 @@
+{
+ "cardano:2852268cf6e2db42e20f2fd3125f541e5d6c5a3d70b4dda17c2daa82.": {
+  "name": "O",
+  "locked": 1,
+  "bridged": 1,
+  "surplus": 0,
+  "decimal": 6
+ },
+ "cardano:29d222ce763455e3d7a09a665ce554f00ac89d2e99a1a83d267170c6.4d494e": {
+  "name": "MIN",
+  "locked": 46768831629,
+  "bridged": 46768831630,
+  "surplus": -1,
+  "decimal": 6
+ },
+ "cardano:a0028f350aaabe0545fdcb56b039bfb08e4bb4d8c4d7c3c7d481c235.484f534b59": {
+  "name": "HOSKY",
+  "locked": 131798530140,
+  "bridged": 131798530140,
+  "surplus": 0,
+  "decimal": 0
+ },
+ "cardano:c881c20e49dbaca3ff6cef365969354150983230c39520b917f5cf7c.4e696b65": {
+  "name": "NIKEPIG",
+  "locked": 1,
+  "bridged": 1,
+  "surplus": 0,
+  "decimal": 0
+ },
+ "cardano:533bb94a8850ee3ccbe483106489399112b74c905342cb1792a797a0.494e4459": {
+  "name": "INDY",
+  "locked": 347240000,
+  "bridged": 347240001,
+  "surplus": -1,
+  "decimal": 6
+ },
+ "cardano:da8c30857834c6ae7203935b89278c532b3995245295456f993e1d24.4c51": {
+  "name": "LQ",
+  "locked": 199362776,
+  "bridged": 199362777,
+  "surplus": -1,
+  "decimal": 6
+ },
+ "cardano:9a9693a9a37912a5097918f97918d15240c92ab729a0b7c4aa144d77.53554e444145": {
+  "name": "SUNDAE",
+  "locked": 0,
+  "bridged": 1,
+  "surplus": -1,
+  "decimal": 6
+ },
+ "cardano:e13f55c16b8718edac43614146c00cadc45991af3a5355d0386a9f03.43727970746f536f636b7a": {
+  "name": "SOCKZ",
+  "locked": 0,
+  "bridged": 1,
+  "surplus": -1,
+  "decimal": 0
+ },
+ "cardano:016be5325fd988fea98ad422fcfd53e5352cacfced5c106a932a35a4.42544e": {
+  "name": "BTN",
+  "locked": 425800000,
+  "bridged": 425800001,
+  "surplus": -1,
+  "decimal": 6
+ },
+ "ergo:erg": {
+  "name": "ERG",
+  "locked": 2710516311161731,
+  "bridged": 2707608604091354,
+  "surplus": 2907707070377,
+  "decimal": 9
+ },
+ "cardano:3a89cf5f2f18887fcaec3d2e9bd4fee52caeaebc50f338ff23861cec.42414e41": {
+  "name": "BANA",
+  "locked": 1,
+  "bridged": 1,
+  "surplus": 0,
+  "decimal": 4
+ },
+ "cardano:5d16cc1a177b5d9ba9cfa9793b07e60f1fb70fea1f8aef064415d114.494147": {
+  "name": "IAG",
+  "locked": 493764457,
+  "bridged": 493764458,
+  "surplus": -1,
+  "decimal": 6
+ },
+ "cardano:f6099832f9563e4cf59602b3351c3c5a8a7dda2d44575ef69b82cf8d.": {
+  "name": "OADA",
+  "locked": 41249050,
+  "bridged": 41249050,
+  "surplus": 0,
+  "decimal": 6
+ },
+ "cardano:5612bee388219c1b76fd527ed0fa5aa1d28652838bcab4ee4ee63197.446973636f696e": {
+  "name": "DIS",
+  "locked": 1442409105215967,
+  "bridged": 1442409105215967,
+  "surplus": 0,
+  "decimal": 8
+ },
+ "cardano:804f5544c1962a40546827cab750a88404dc7108c0f588b72964754f.56594649": {
+  "name": "VYFI",
+  "locked": 0,
+  "bridged": 1,
+  "surplus": -1,
+  "decimal": 6
+ },
+ "cardano:43b07d4037f0d75ee10f9863097463fc02ff3c0b8b705ae61d9c75bf.4d796e746820546f6b656e": {
+  "name": "MNT",
+  "locked": 6000000000001,
+  "bridged": 6000000000001,
+  "surplus": 0,
+  "decimal": 6
+ },
+ "cardano:ada": {
+  "name": "ADA",
+  "locked": 116486691918,
+  "bridged": 122082128540,
+  "surplus": -5595436622,
+  "decimal": 6
+ },
+ "binance:bnb": {
+  "name": "BNB",
+  "locked": 1023995365,
+  "bridged": 974913349,
+  "surplus": 49082016,
+  "decimal": 18
+ },
+ "doge:doge": {
+  "name": "DOGE",
+  "locked": 1495059177,
+  "bridged": 1495066508,
+  "surplus": -7331,
+  "decimal": 8
+ },
+ "ethereum:eth": {
+  "name": "ETH",
+  "locked": 2552802604,
+  "bridged": 2084580713,
+  "surplus": 468221891,
+  "decimal": 18
+ },
+ "bitcoin:btc": {
+  "name": "BTC",
+  "locked": 194606709,
+  "bridged": 193711097,
+  "surplus": 895612,
+  "decimal": 8
+ },
+ "cardano:766fce8055f39d40fcfc19721677b3deb2e7846950ae08dce757f1e7.53554741522042555348": {
+  "name": "SUGAR",
+  "locked": 130530,
+  "bridged": 130530,
+  "surplus": 0,
+  "decimal": 0
+ },
+ "cardano:ececc92aeaaac1f5b665f567b01baec8bc2771804b4c21716a87a4e3.53504c415348": {
+  "name": "SPLASH",
+  "locked": 0,
+  "bridged": 1,
+  "surplus": -1,
+  "decimal": 6
+ },
+ "cardano:279c909f348e533da5808898f87f9a14bb2c3dfbbacccd631d927a3f.534e454b": {
+  "name": "SNEK",
+  "locked": 833602,
+  "bridged": 833603,
+  "surplus": -1,
+  "decimal": 0
+ },
+ "cardano:02a574e2f048e288e2a77f48872bf8ffd61d73f9476ac5a83601610b.": {
+  "name": "sOADA",
+  "locked": 1,
+  "bridged": 1,
+  "surplus": 0,
+  "decimal": 6
+ },
+ "cardano:0691b2fecca1ac4f53cb6dfb00b7013e561d1f34403b957cbb5af1fa.4e49474854": {
+  "name": "NIGHT",
+  "locked": 0,
+  "bridged": 1,
+  "surplus": -1,
+  "decimal": 6
+ },
+ "cardano:95a427e384527065f2f8946f5e86320d0117839a5e98ea2c0b55fb00.48554e54": {
+  "name": "HUNT",
+  "locked": 15070369695,
+  "bridged": 15070369696,
+  "surplus": -1,
+  "decimal": 6
+ },
+ "cardano:b7c5cd554f3e83c8aa0900a0c9053284a5348244d23d0406c28eaf4d.50414c4d0a": {
+  "name": "PALM",
+  "locked": 3769042611240055,
+  "bridged": 3769042611240056,
+  "surplus": -1,
+  "decimal": 6
+ },
+ "bitcoin-runes:840000:3": {
+  "name": "DOG\u2022GO\u2022TO\u2022THE\u2022MOON",
+  "locked": 12665805416,
+  "bridged": 12665805417,
+  "surplus": -1,
+  "decimal": 5
+ },
+ "ergo:9a06d9e545a41fd51eeffc5e20d818073bf820c635e2a9d922269913e0de369d": {
+  "name": "SPF",
+  "locked": 2460694631,
+  "bridged": 2460694631,
+  "surplus": 0,
+  "decimal": 6
+ },
+ "ergo:b0b312cde931c8bbdac0dac5bfd8e2c03bf4611275dc967988c8d15bd5ec20e0": {
+  "name": "Bober",
+  "locked": 0,
+  "bridged": 0,
+  "surplus": 0,
+  "decimal": 3
+ },
+ "ergo:9944ff273ff169f32b851b96bbecdbb67f223101c15ae143de82b3e7f75b19d2": {
+  "name": "GluonW GAUC",
+  "locked": 0,
+  "bridged": 0,
+  "surplus": 0,
+  "decimal": 9
+ },
+ "ergo:f0d5bdf474fcbd4249608e6dc6e9cf34a327b218f66445ea545b4c711b4676e3": {
+  "name": "COS",
+  "locked": 23599261985,
+  "bridged": 23599261985,
+  "surplus": 0,
+  "decimal": 0
+ },
+ "ergo:012c74dcd0920ce0c3f9f3945d509ea07b33872f3f144b816bcd7b664b22d5b3": {
+  "name": "Troll",
+  "locked": 303247602793,
+  "bridged": 303247602793,
+  "surplus": 0,
+  "decimal": 0
+ },
+ "ergo:843b5a2a0658550339c38f29827861fe459ce5206edaf17163113cccafc77af1": {
+  "name": "GIF",
+  "locked": 232953077402086720,
+  "bridged": 232953077402086726,
+  "surplus": -6,
+  "decimal": 6
+ },
+ "ergo:03faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04": {
+  "name": "SigUSD",
+  "locked": 16966,
+  "bridged": 16966,
+  "surplus": 0,
+  "decimal": 2
+ },
+ "ergo:089990451bb430f05a85f4ef3bcb6ebf852b3d6ee68d86d78658b9ccef20074f": {
+  "name": "QUACKS",
+  "locked": 0,
+  "bridged": 0,
+  "surplus": 0,
+  "decimal": 6
+ },
+ "ergo:59ee24951ce668f0ed32bdb2e2e5731b6c36128748a3b23c28407c5f8ccbf0f6": {
+  "name": "WALRUS",
+  "locked": 174382,
+  "bridged": 174382,
+  "surplus": 0,
+  "decimal": 0
+ },
+ "ergo:a55b8735ed1a99e46c2c89f8994aacdf4b1109bdcf682f1e5b34479c6e392669": {
+  "name": "USE",
+  "locked": 34333873,
+  "bridged": 34333873,
+  "surplus": 0,
+  "decimal": 3
+ },
+ "bitcoin-runes:1:0": {
+  "name": "UNCOMMON\u2022GOODS",
+  "locked": 0,
+  "bridged": 1,
+  "surplus": -1,
+  "decimal": 0
+ },
+ "ergo:003bd19d0187117f130b62e1bcab0939929ff5c7709f843c5c4dd158949285d0": {
+  "name": "SigRSV",
+  "locked": 0,
+  "bridged": 0,
+  "surplus": 0,
+  "decimal": 0
+ },
+ "ergo:886b7721bef42f60c6317d37d8752da8aca01898cae7dae61808c4a14225edc8": {
+  "name": "GluonW GAU",
+  "locked": 0,
+  "bridged": 0,
+  "surplus": 0,
+  "decimal": 9
+ },
+ "ergo:6c35aa395c7c75b0f67f7804d6930f0e11ef93c3387dc1faa86498d54af7962c": {
+  "name": "MEW",
+  "locked": 77483709658,
+  "bridged": 77483709658,
+  "surplus": 0,
+  "decimal": 2
+ },
+ "ergo:8b08cdd5449a9592a9e79711d7d79249d7a03c535d17efaee83e216e80a44c4b": {
+  "name": "RSN",
+  "locked": 51295988018,
+  "bridged": 997864343966,
+  "surplus": -946568355948,
+  "decimal": 3
+ },
+ "bitcoin-runes:840010:907": {
+  "name": "LIQUIDIUM\u2022TOKEN",
+  "locked": 0,
+  "bridged": 1,
+  "surplus": -1,
+  "decimal": 2
+ },
+ "firo:firo": {
+  "name": "FIRO",
+  "locked": 26245132566290,
+  "bridged": 24007490875940,
+  "surplus": 2237641690350,
+  "decimal": 8
+ },
+ "handshake:hns": {
+  "name": "HNS",
+  "locked": 12195621387116,
+  "bridged": 12195621490403,
+  "surplus": -103287,
+  "decimal": 6
+ },
+ "ergo:0cd8c9f416e5b1ca9f986a7f10a84191dfb85941619e49e53c0dc30ebf83324b": {
+  "name": "COMET",
+  "locked": 5767609563,
+  "bridged": 5767609563,
+  "surplus": 0,
+  "decimal": 0
+ },
+ "ergo:fcfca7654fb0da57ecf9a3f489bcbeb1d43b56dce7e73b352f7bc6f2561d2a1b": {
+  "name": "ErgOne",
+  "locked": 4300776444004,
+  "bridged": 4300776444004,
+  "surplus": 0,
+  "decimal": 8
+ },
+ "ergo:01dce8a5632d19799950ff90bca3b5d0ca3ebfa8aaafd06f0cc6dd1e97150e7f": {
+  "name": "CYPX",
+  "locked": 4353644,
+  "bridged": 4353644,
+  "surplus": 0,
+  "decimal": 4
+ },
+ "ergo:00bd762484086cf560d3127eb53f0769d76244d9737636b2699d55c56cd470bf": {
+  "name": "EPOS",
+  "locked": 149749480084,
+  "bridged": 149749480084,
+  "surplus": 0,
+  "decimal": 4
+ },
+ "ergo:18c938e1924fc3eadc266e75ec02d81fe73b56e4e9f4e268dffffcb30387c42d": {
+  "name": "AHT",
+  "locked": 0,
+  "bridged": 0,
+  "surplus": 0,
+  "decimal": 4
+ },
+ "ergo:1fd6e032e8476c4aa54c18c1a308dce83940e8f4a28f576440513ed7326ad489": {
+  "name": "Paideia",
+  "locked": 0,
+  "bridged": 0,
+  "surplus": 0,
+  "decimal": 4
+ },
+ "bitcoin-runes:840000:45": {
+  "name": "MAGIC\u2022INTERNET\u2022MONEY",
+  "locked": 285156,
+  "bridged": 285157,
+  "surplus": -1,
+  "decimal": 0
+ },
+ "bitcoin-runes:840000:41": {
+  "name": "PUPS\u2022WORLD\u2022PEACE",
+  "locked": 4200000000000,
+  "bridged": 4200000000001,
+  "surplus": -1,
+  "decimal": 18
+ },
+ "bitcoin-runes:845764:84": {
+  "name": "BILLION\u2022DOLLAR\u2022CAT",
+  "locked": 0,
+  "bridged": 1,
+  "surplus": -1,
+  "decimal": 0
+ },
+ "bitcoin-runes:865193:4006": {
+  "name": "GIZMO\u2022IMAGINARY\u2022KITTEN",
+  "locked": 6157945114504,
+  "bridged": 6157945114505,
+  "surplus": -1,
+  "decimal": 8
+ }
+}

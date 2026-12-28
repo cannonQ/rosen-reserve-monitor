@@ -1,0 +1,167 @@
+{
+ "scanned_to": 1947976,
+ "scanned_to_id": "8866a51762827ba25ef1af75ddec58c8296d620fc688e7aee7295f64a002bd66",
+ "scanned_to_time": 1798448036,
+ "block_ids": [
+  [
+   1947946,
+   "b9fc3bbb6fcfd3c85ae531ee5a7ba88c2dab4159e3712927e607901c89bd3a1b"
+  ],
+  [
+   1947947,
+   "67d7f79f59d6cba6b41f07a553e78e577bf53c5637c092cd9f5cd8c94374089b"
+  ],
+  [
+   1947948,
+   "a75052700b2c6731d0f42daf2652bd432633d71d473d7f960c1c66c8a4e28ce4"
+  ],
+  [
+   1947949,
+   "09e3677f987c40fbb84ca61d519ee176fb39f79cafe345c333f841431584156b"
+  ],
+  [
+   1947950,
+   "baa5e68fdf3e887e667d605446e3093e6a9a5c62c500ead3c011b6473080f9c4"
+  ],
+  [
+   1947951,
+   "685c2f41e497a70c41c43528c958decc294e770a6533e0ecb0378300aaa7adc0"
+  ],
+  [
+   1947952,
+   "78a11cdcc8da3354f8b873b14e9ccf736de09e92ad7ee2f53605f3a7e92ef179"
+  ],
+  [
+   1947953,
+   "e185a941448c69f1da9a6dfb4e69f8a0a2582911bc570c901c62708307b8561d"
+  ],
+  [
+   1947954,
+   "df24f48ea25eb710cc1ed7cb431aec482a7f0a07e2f1896f717f93c24e7c282e"
+  ],
+  [
+   1947955,
+   "f5b427349ef78032c5b5a02b5fe942e1a7c51be71253b4666c728b18aa60bd62"
+  ],
+  [
+   1947956,
+   "12886143c1dea16a2b150841c65c475ce733910126c69f603cf8e4e39df88e4f"
+  ],
+  [
+   1947957,
+   "3dc20e41d59ad47ca61632cc20738eb47da1f451a87f1a7542cef2ab810ea635"
+  ],
+  [
+   1947958,
+   "dc69d4de29f6e953c7ce0fce3c4d5095e30c9badadd1288ca54bd5317d22f84d"
+  ],
+  [
+   1947959,
+   "bcc19a086a0f5023a90bb36eaadf5a22e50e1fe81418c4ce34be516cdc934049"
+  ],
+  [
+   1947960,
+   "43c1d9986442bb69574dc444616570747e96ff5c228343d5cec175452728de3a"
+  ],
+  [
+   1947961,
+   "6844fe3fc6a843bc16d193efd39ab3214bf785c5f01ca1fd9239383112d3c620"
+  ],
+  [
+   1947962,
+   "d0cc6943f221db5426cfee0fc8eb813852158bd00cede0f8344c07feec86ab0f"
+  ],
+  [
+   1947963,
+   "937ff41a6606fe24d97136727fed3ac4387544a7e48fad881b7edea1e5905a04"
+  ],
+  [
+   1947964,
+   "585ce59f1966ae68b038388ce1e6b8fe7c21a4e25752b5c24f10c87aeb0041fc"
+  ],
+  [
+   1947965,
+   "9529663ab1a662ffb69b69d2b4a88d6cd94fc9bc594f63ef765ec9e5f6b9e9d3"
+  ],
+  [
+   1947966,
+   "2cb9bb098bc08a90bb73d062cedaa5258e1ad5683eaaa8ce4877bb1439c9d41b"
+  ],
+  [
+   1947967,
+   "2bbeb01eb5703bca54d296786d7defbd91359b63d83ad2f619df8637a0558146"
+  ],
+  [
+   1947968,
+   "78209bd4a7b0c891459ce78e99daae2e70bd58d083a9e9045871e7da29f3477c"
+  ],
+  [
+   1947969,
+   "a75b9f050de692583cb3acc405baaead18c05eee50ae7cbb70e6fa5319ac8dfc"
+  ],
+  [
+   1947970,
+   "c5dc9811f556c8cda4e2bb4796f62e6b7c0d48e145e3d1cc738a9fe05af7aec5"
+  ],
+  [
+   1947971,
+   "d69230e024cc3be7eb50022f9307066013a4fd63abdbed263d1723ecf4482c6a"
+  ],
+  [
+   1947972,
+   "47e221d6fa54ba6ecb39dcec919c1e8b366de1e78af767fff14008a2c1955f8d"
+  ],
+  [
+   1947973,
+   "8c9c3f3389fa9baf445c208176bee121e40f9d41e8132dfdc265901f52dbbb2a"
+  ],
+  [
+   1947974,
+   "2bfa662a7455a16e8fd0fa5b02950e93f889a65788150d9fc022ad0e544f33ec"
+  ],
+  [
+   1947975,
+   "ebe54f9e79f1938d371193a713119c5c9d4b95e191d431cec85f58449d4bee5c"
+  ],
+  [
+   1947976,
+   "8866a51762827ba25ef1af75ddec58c8296d620fc688e7aee7295f64a002bd66"
+  ]
+ ],
+ "chain_height": 1947976,
+ "newest": {
+  "2e8d798010c4e8878c96ccbd28a6dd895d2e00142b768a5b13ad135434dd303d": 1947947,
+  "fadbdd565aebdaf4a7e0abf7c8e38c25c15a4f16283e20f2e047f8e901b2c45e": 1221307
+ },
+ "reread": 30,
+ "read_from": "2026-12-28T09:15:56Z",
+ "read_to": "2026-12-28T09:20:01Z",
+ "source": "explorer",
+ "full_read": {
+  "source": "node",
+  "read_to": "2026-12-25T06:25:07Z",
+  "height": 1945678
+ },
+ "totals": {
+  "2e8d798010c4e8878c96ccbd28a6dd895d2e00142b768a5b13ad135434dd303d": 6298,
+  "fadbdd565aebdaf4a7e0abf7c8e38c25c15a4f16283e20f2e047f8e901b2c45e": 1467,
+  "7b2e87dacf940d56b08831f7c53841b02ef7c6955300507973242892be8622f7": 403610,
+  "df046a9a923b30a90084ffd3e6e6abb300081bebffa00812fe050bf823426482": 82902
+ },
+ "contracts_sha256": "f39ef05f7b9eeb092d1c063af436cff3825b3b17dacb8ac67657df7079d1e8c5",
+ "contracts_note": "The hash was written on 2026-12-25, after the full read of height 1,945,678, and without a new one. That read was made with this contracts file: it equals the committed test fixture.",
+ "counts": {
+  "triggers": 6099,
+  "unspent_triggers": 5,
+  "events_with_commitments": 6126,
+  "commitments": 476345,
+  "watchers": 2403,
+  "rejected": 0
+ },
+ "unknown_contracts": {},
+ "sha256": {
+  "triggers.jsonl": "54e4239e0ec956924801d839e347c58b4c2678aa2d0538b8d7adb9dd401834e1",
+  "commitments.jsonl": "dcf849cd5ba967957a40c1b73754106e4852c66886190976ee01fd666b7e11bb",
+  "rejected.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "about": "Deposit alarms raised by checks/triggers.py. Each deposit is looked up again by every run until it is found correct. Written by the runs, not by hand.",
+ "deposit_alarms": [
+  {
+   "kind": "DEPOSIT NOT TO A LOCK WALLET",
+   "event": "509724978257463d2a065e4b7eb7b4b88b19db3aa60cf96f4e69c2bf2eb446bf",
+   "box": "139279bc21cd71f398710a695df821788f2cd065899c788e54a281f44b88536e",
+   "from": "cardano",
+   "to": "bitcoin",
+   "source_tx": "89d631b2ccf0c74f3574159590e60320a1ec048122e3be1ada93eed21cc333cd",
+   "raised": "2026-12-25T16:46:50Z",
+   "why": "none of its outputs goes to the bridge's lock wallet",
+   "facts": {},
+   "key": "deposit-not-to-a-lock-wallet/509724978257463d2a065e4b7eb7b4b88b19db3aa60cf96f4e69c2bf2eb446bf/033f4f37f101c2fe25b0308ac2119ce5"
+  },
+  {
+   "kind": "DEPOSIT NOT TO A LOCK WALLET",
+   "event": "dddab439a578d701b9add93ad165cb309d0bb5168a027c720bcbdc5e4f77cd2b",
+   "box": "71cf82dbd2a1031d85b138507bae4cc4661c7dce7c52caf07ae6c422538eed12",
+   "from": "cardano",
+   "to": "bitcoin",
+   "source_tx": "df215b3c56ce7044d51dfafdf3a45631e08207b2b5278edc97697430b3f6eb1f",
+   "raised": "2026-12-25T16:46:50Z",
+   "why": "none of its outputs goes to the bridge's lock wallet",
+   "facts": {},
+   "key": "deposit-not-to-a-lock-wallet/dddab439a578d701b9add93ad165cb309d0bb5168a027c720bcbdc5e4f77cd2b/67a8e1ce6ad3ecd94d63159c4a9aecdc"
+  },
+  {
+   "kind": "DEPOSIT NOT TO A LOCK WALLET",
+   "event": "f8af47791a59faaf132f732466f7f42234d3a149bd6d98c187056b2e1e8ec499",
+   "box": "61bb1b16e50ccdb87c439b065ad43d2a0ef77f411deb8d1b19dd93c587f857b3",
+   "from": "cardano",
+   "to": "bitcoin",
+   "source_tx": "40111edeb538fe0e957ab048a0952f0ea21d472e8cb34bc536eb5768a57b2a0b",
+   "raised": "2026-12-25T16:46:50Z",
+   "why": "none of its outputs goes to the bridge's lock wallet",
+   "facts": {},
+   "key": "deposit-not-to-a-lock-wallet/f8af47791a59faaf132f732466f7f42234d3a149bd6d98c187056b2e1e8ec499/bf667886f82399c6f52aaba88850aa3f"
+  }
+ ]
+}
