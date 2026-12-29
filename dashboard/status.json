@@ -1,10 +1,10 @@
 {
  "schema": 1,
  "sample": false,
- "generated": "2026-12-29T16:27:49Z",
- "read_from": "2026-12-29T16:26:32Z",
- "read_to": "2026-12-29T16:27:14Z",
- "valid_until": "2026-12-29T18:27:14Z",
+ "generated": "2026-12-29T16:35:39Z",
+ "read_from": "2026-12-29T16:33:19Z",
+ "read_to": "2026-12-29T16:35:04Z",
+ "valid_until": "2026-12-29T18:35:04Z",
  "worst_first": [
   "short",
   "unresolved",
@@ -33,32 +33,32 @@
   "assets_within_dust": 20,
   "pending_count": 1,
   "custody_value": {
-   "usd": "954502.17",
-   "text": "$954,502.17",
+   "usd": "954518.97",
+   "text": "$954,518.97",
    "complete": false,
    "assets_unpriced": 30
   },
   "owed_value": {
-   "usd": "947038.02",
-   "text": "$947,038.02",
+   "usd": "947053.77",
+   "text": "$947,053.77",
    "complete": false,
    "assets_unpriced": 30
   },
   "shortfall_value": {
-   "usd": "803.00",
-   "text": "$803.00",
+   "usd": "802.48",
+   "text": "$802.48",
    "complete": true,
    "assets_unpriced": 0
   },
   "shortfall_explained_value": {
-   "usd": "700.71",
-   "text": "$700.71",
+   "usd": "700.15",
+   "text": "$700.15",
    "complete": true,
    "assets_unpriced": 0
   },
   "shortfall_unexplained_value": {
-   "usd": "102.29",
-   "text": "$102.29",
+   "usd": "102.32",
+   "text": "$102.32",
    "complete": true,
    "assets_unpriced": 0
   },
@@ -72,19 +72,19 @@
    "count": 0,
    "limit_hours": 72
   },
-  "transfers_completed": 6098,
+  "transfers_completed": 6100,
   "traffic_value_completed": {
-   "usd": "32376224.08",
-   "text": "$32,376,224.08",
+   "usd": "32378346.75",
+   "text": "$32,378,346.75",
    "complete": false,
    "assets_unpriced": 8,
    "is_minimum": true
   },
-  "alarms_count": 19,
+  "alarms_count": 18,
   "sitting": {
    "value": {
-    "usd": "947009.34",
-    "text": "$947,009.34",
+    "usd": "947025.09",
+    "text": "$947,025.09",
     "complete": false,
     "assets_unpriced": 23
    },
@@ -92,8 +92,8 @@
     {
      "chain": "ergo",
      "value": {
-      "usd": "100442.80",
-      "text": "$100,442.80"
+      "usd": "100451.36",
+      "text": "$100,451.36"
      },
      "percent": "10.61",
      "complete": false
@@ -101,8 +101,8 @@
     {
      "chain": "cardano",
      "value": {
-      "usd": "621982.48",
-      "text": "$621,982.48"
+      "usd": "621990.23",
+      "text": "$621,990.23"
      },
      "percent": "65.68",
      "complete": false
@@ -119,8 +119,8 @@
     {
      "chain": "bitcoin-runes",
      "value": {
-      "usd": "29.67",
-      "text": "$29.67"
+      "usd": "29.66",
+      "text": "$29.66"
      },
      "percent": "0.00",
      "complete": false
@@ -128,8 +128,8 @@
     {
      "chain": "ethereum",
      "value": {
-      "usd": "87289.78",
-      "text": "$87,289.78"
+      "usd": "87289.69",
+      "text": "$87,289.69"
      },
      "percent": "9.22",
      "complete": false
@@ -137,8 +137,8 @@
     {
      "chain": "binance",
      "value": {
-      "usd": "137264.61",
-      "text": "$137,264.61"
+      "usd": "137264.16",
+      "text": "$137,264.16"
      },
      "percent": "14.49",
      "complete": false
@@ -176,7 +176,7 @@
    "registrations": 236,
    "chains_read": 9,
    "chains_total": 9,
-   "source": "Ergo, one repo box for each chain and one collateral box for each watcher, blocks 1948890 to 1948890, from api.ergoplatform.com",
+   "source": "Ergo, one repo box for each chain and one collateral box for each watcher, blocks 1948890 to 1948891, from api.ergoplatform.com",
    "rsn": {
     "text": "13,842,195.781",
     "short": "13,842,195.8"
@@ -201,34 +201,12 @@
  },
  "alarms": [
   {
-   "kind": "AMBIGUOUS PAYMENT",
-   "chain": "cardano",
-   "asset": null,
-   "since": "2026-12-29T16:27:49Z",
-   "text": "cardano 2026-12-29 15:55:45 4f9ae4206fc8131abb7c3bc0f340cbcff68148ddad34ef34887ee2bd75cf4d98 event 6210 (4fdbdea41c4226234b05cc0dc405e68c0136a6d6a3856b6a20dc3097bcdb37f4): booked as this event's payout by recipient and amount only; it also fits event 5436 (2a399a77d2d68510cc693b083c5fbe91c7b769bfa62fcd93879e2fb0fc119829), which is paid, and may be its second payment: the event records payment c69cf063a5ac31ce9077c5e7dc1f0af0ca56f36967fa47278fc8e20040f1c6ad, which is not in the history read; it also fits event 6103 (76c6e98e8961456bae3fbf1432f5840a93f7eb1a8e5914b19e8bb548346d8759), which is paid, and may be its second payment: the event's recorded payment is 24e7dfb73f924c73a1827cd68183c553871a652f1cb9d16562a2336f5a69cc83 at 2026-12-15 17:13:49; it also fits event 5897 (7a2d6b40c0fc6adcfd39917a3c929d340f4725edab75ec70740e0565cfb5affa), which is paid, and may be its second payment: the event records payment 813ad88641ccfc3c16b113b54e64b0ed757a165739589679761d3d6b5ba673fa, which is not in the history read; it also fits event 5893 (d616be13256eb8f392b6dba95ec3e47cef06e106f7067a9ade1d40d18339758d), which is paid, and may be its second payment: the event records payment 7170dade95f8b40a8bac04b79354567d55ef12ccbf804f6f5ded91f0ac0cc4dd, which is not in the history read; it also fits event 5924 (abccdd59f5aab543a470d74215e5e2cbc07c6ed5d5b52623cbd6b9b307287235), which is paid, and may be its second payment: the event records payment afaddea7da693de9b04ff02541f517ab21c96ce5d1c5ecdf1ac1108984b8ab9d, which is not in the history read",
-   "plain": "Transaction A on Cardano was matched to transfer 6210 (Ergo to Cardano) only by the recipient and the amount, so it is not certain that it is this transfer's payout.",
-   "event": 6210,
-   "route": {
-    "from": "ergo",
-    "to": "cardano"
-   },
-   "txs": [
-    {
-     "label": "A",
-     "chain": "cardano",
-     "txid": "4f9ae4206fc8131abb7c3bc0f340cbcff68148ddad34ef34887ee2bd75cf4d98",
-     "role": "matched by recipient and amount only"
-    }
-   ],
-   "reviewed": null
-  },
-  {
    "kind": "TRIGGER SPENT, NO PAYOUT NAMED",
    "chain": "ergo",
    "asset": null,
    "since": "2026-12-25T22:38:53Z",
    "text": "event 6185 (39a33fa69bb9c03855727fce3caa684053b6874236753a17cc8ac928e37e60ce) bitcoin to ergo, trigger 726a41f3d481ec6d70d028ada86c320f39c982fe1a02bcb734b024f8a39b4106 of 2026-12-24 07:40, the Rosen API gives it the status Seized: the reward transaction 4085514d659519fb42de0e91c461d0c2ba0edf9090b6daefb0b439b21c3ffbd8 pays nothing to 9fR6955vFzeahng4j8jjG1ZfiWVMFpQvyprvAGJPAdcjRssDcrZ",
-   "plain": "Transfer 6185 (Bitcoin to Ergo) was closed on Ergo by transaction B, which paid the recipient nothing. Normally that transaction is the payout.",
+   "plain": "Transfer 6185 (Bitcoin to Ergo) was closed on Ergo by transaction A, which paid the recipient nothing. Normally that transaction is the payout.",
    "event": 6185,
    "route": {
     "from": "bitcoin",
@@ -236,7 +214,7 @@
    },
    "txs": [
     {
-     "label": "B",
+     "label": "A",
      "chain": "ergo",
      "txid": "4085514d659519fb42de0e91c461d0c2ba0edf9090b6daefb0b439b21c3ffbd8",
      "role": "closed the transfer on Ergo"
@@ -250,7 +228,7 @@
    "asset": null,
    "since": "2026-12-25T22:38:53Z",
    "text": "ergo 2026-12-25 19:32:02 4085514d659519fb42de0e91c461d0c2ba0edf9090b6daefb0b439b21c3ffbd8: no payout of an event matches it; it is the transaction that closed event 6185 on Ergo: 0.002000000 erg + 3000000 units of b5148908b9a52352a78c9f8596d376217ed992625deeb6849d6f9ebded024af7 to 2Eit2LFRqu2Mo33z3pYTJRHNCPZXtS2f68LNW668eK4nJNwXQZMTEW23dCLCxfBX9CZfhHCCt1AbFaprUWX4wG2LfPVrXjGSpZCB5oX3FQ23WXi1YB7LpWt5UCEbbauhPcpkVV7wr5EZAqcVqWR1ps3Tnt5nMH1a3cUCMugh1BJKcBr687wqjEscF3kYGkKAzHnVaB3bx9reqJf2fqtC9c77EsoxSpueQxVhHoPaYwVWfXcnaRQTTR81p5fQJ1bSLAsRcfoQjF8sM4dfMeDrDGwCMor8vQFzzTmdYRc51jtcaRevAQ2JiMNp8DUbJEevVPvtWhYGPiHA7EdFKsoUQHGhm6sa4v15XVUiZstbJ7sVDmPEX22peSTc4SQBPSBEUD3fRExknLTChW4nVjLZcUBgJQSDoDpakHR2v8EeSnpfrnwmnY4EoGAFyL17nVJBUjgjGDcbuV5tFPK752f3yJqGr7H5KvejJot2QjAmzdz9emhmEHoqVuho2wiJ5nF2S8PcCFwrsp38cgtvGfFvC6iHmKtp93MTEq66Bw5kKooD1vZDxTXHRnZNi3Y2Rz5VKBhMFi4BvRWu2k3MgDVebaxBVXfzPdVqjHr9xitdz6cP1Xrdu7dzuLLjfJNEh8RDGtGsdcizfeNZ3LCZVYb1fRyTKY7YNu7NB6wDKKPoCEszpxK1FhA2TDQ7HXQTxAr62h1Toe; 0.002000000 erg + 3000000 units of b5148908b9a52352a78c9f8596d376217ed992625deeb6849d6f9ebded024af7 to 2Eit2LFRqu2Mo33z3pYTJRHNCPZXtS2f68LNW668eK4nJNwXQZMTEW23dCLCxfBX9CZfhHCCt1AbFaprUWX4wG2LfPVrXjGSpZCB5oX3FQ23WXi1YB7LpWt5UCEbbauhPcpkVV7wr5EZAqcVqWR1ps3Tnt5nMH1a3cUCMugh1BJKcBr687wqjEscF3kYGkKAzHnVaB3bx9reqJf2fqtC9c77EsoxSpueQxVhHoPaYwVWfXcnaRQTTR81p5fQJ1bSLAsRcfoQjF8sM4dfMeDrDGwCMor8vQFzzTmdYRc51jtcaRevAQ2JiMNp8DUbJEevVPvtWhYGPiHA7EdFKsoUQHGhm6sa4v15XVUiZstbJ7sVDmPEX22peSTc4SQBPSBEUD3fRExknLTChW4nVjLZcUBgJQSDoDpakHR2v8EeSnpfrnwmnY4EoGAFyL17nVJBUjgjGDcbuV5tFPK752f3yJqGr7H5KvejJot2QjAmzdz9emhmEHoqVuho2wiJ5nF2S8PcCFwrsp38cgtvGfFvC6iHmKtp93MTEq66Bw5kKooD1vZDxTXHRnZNi3Y2Rz5VKBhMFi4BvRWu2k3MgDVebaxBVXfzPdVqjHr9xitdz6cP1Xrdu7dzuLLjfJNEh8RDGtGsdcizfeNZ3LCZVYb1fRyTKY7YNu7NB6wDKKPoCEszpxK1FhA2TDQ7HXQTxAr62h1Toe; 0.002000000 erg + 3000000 units of b5148908b9a52352a78c9f8596d376217ed992625deeb6849d6f9ebded024af7 to 2Eit2LFRqu2Mo33z3pYTJRHNCPZXtS2f68LNW668eK4nJNwXQZMTEW23dCLCxfBX9CZfhHCCt1AbFaprUWX4wG2LfPVrXjGSpZCB5oX3FQ23WXi1YB7LpWt5UCEbbauhPcpkVV7wr5EZAqcVqWR1ps3Tnt5nMH1a3cUCMugh1BJKcBr687wqjEscF3kYGkKAzHnVaB3bx9reqJf2fqtC9c77EsoxSpueQxVhHoPaYwVWfXcnaRQTTR81p5fQJ1bSLAsRcfoQjF8sM4dfMeDrDGwCMor8vQFzzTmdYRc51jtcaRevAQ2JiMNp8DUbJEevVPvtWhYGPiHA7EdFKsoUQHGhm6sa4v15XVUiZstbJ7sVDmPEX22peSTc4SQBPSBEUD3fRExknLTChW4nVjLZcUBgJQSDoDpakHR2v8EeSnpfrnwmnY4EoGAFyL17nVJBUjgjGDcbuV5tFPK752f3yJqGr7H5KvejJot2QjAmzdz9emhmEHoqVuho2wiJ5nF2S8PcCFwrsp38cgtvGfFvC6iHmKtp93MTEq66Bw5kKooD1vZDxTXHRnZNi3Y2Rz5VKBhMFi4BvRWu2k3MgDVebaxBVXfzPdVqjHr9xitdz6cP1Xrdu7dzuLLjfJNEh8RDGtGsdcizfeNZ3LCZVYb1fRyTKY7YNu7NB6wDKKPoCEszpxK1FhA2TDQ7HXQTxAr62h1Toe; 0.002000000 erg + 3000000 units of b5148908b9a52352a78c9f8596d376217ed992625deeb6849d6f9ebded024af7 to 2Eit2LFRqu2Mo33z3pYTJRHNCPZXtS2f68LNW668eK4nJNwXQZMTEW23dCLCxfBX9CZfhHCCt1AbFaprUWX4wG2LfPVrXjGSpZCB5oX3FQ23WXi1YB7LpWt5UCEbbauhPcpkVV7wr5EZAqcVqWR1ps3Tnt5nMH1a3cUCMugh1BJKcBr687wqjEscF3kYGkKAzHnVaB3bx9reqJf2fqtC9c77EsoxSpueQxVhHoPaYwVWfXcnaRQTTR81p5fQJ1bSLAsRcfoQjF8sM4dfMeDrDGwCMor8vQFzzTmdYRc51jtcaRevAQ2JiMNp8DUbJEevVPvtWhYGPiHA7EdFKsoUQHGhm6sa4v15XVUiZstbJ7sVDmPEX22peSTc4SQBPSBEUD3fRExknLTChW4nVjLZcUBgJQSDoDpakHR2v8EeSnpfrnwmnY4EoGAFyL17nVJBUjgjGDcbuV5tFPK752f3yJqGr7H5KvejJot2QjAmzdz9emhmEHoqVuho2wiJ5nF2S8PcCFwrsp38cgtvGfFvC6iHmKtp93MTEq66Bw5kKooD1vZDxTXHRnZNi3Y2Rz5VKBhMFi4BvRWu2k3MgDVebaxBVXfzPdVqjHr9xitdz6cP1Xrdu7dzuLLjfJNEh8RDGtGsdcizfeNZ3LCZVYb1fRyTKY7YNu7NB6wDKKPoCEszpxK1FhA2TDQ7HXQTxAr62h1Toe; and 6 more",
-   "plain": "Transaction B on Ergo spent from the bridge's wallet and is no known transfer's payout. It closed transfer 6185 (Bitcoin to Ergo).",
+   "plain": "Transaction A on Ergo spent from the bridge's wallet and is no known transfer's payout. It closed transfer 6185 (Bitcoin to Ergo).",
    "event": 6185,
    "route": {
     "from": "bitcoin",
@@ -258,7 +236,7 @@
    },
    "txs": [
     {
-     "label": "B",
+     "label": "A",
      "chain": "ergo",
      "txid": "4085514d659519fb42de0e91c461d0c2ba0edf9090b6daefb0b439b21c3ffbd8",
      "role": "a spend that is no known payout"
@@ -292,7 +270,7 @@
    },
    "txs": [
     {
-     "label": "C",
+     "label": "B",
      "chain": "bitcoin",
      "txid": "fff80504bcb41d8efddd6871f14f1e0a0fb74c7a0ec7ad443e55e9fe635ac635",
      "role": "the deposit"
@@ -306,7 +284,7 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "event 5452 (dddab439a578d701b9add93ad165cb309d0bb5168a027c720bcbdc5e4f77cd2b) cardano to bitcoin, trigger 71cf82dbd2a1031d85b138507bae4cc4661c7dce7c52caf07ae6c422538eed12 of 2026-07-21 10:50, the Rosen API gives it the status Invalid: the reward transaction e4336a9d219fd43ae802229fccbf0216ebd8e8093e0451050066d91e72ae68a3 of 2026-07-27 18:05 names no payment. Reviewed 2026-12-25: Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
-   "plain": "Transfer 5452 (Cardano to Bitcoin) was closed on Ergo by transaction D, which names no payout. Normally it does.",
+   "plain": "Transfer 5452 (Cardano to Bitcoin) was closed on Ergo by transaction C, which names no payout. Normally it does.",
    "event": 5452,
    "route": {
     "from": "cardano",
@@ -314,7 +292,7 @@
    },
    "txs": [
     {
-     "label": "D",
+     "label": "C",
      "chain": "ergo",
      "txid": "e4336a9d219fd43ae802229fccbf0216ebd8e8093e0451050066d91e72ae68a3",
      "role": "closed the transfer on Ergo"
@@ -331,7 +309,7 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "event 5453 (509724978257463d2a065e4b7eb7b4b88b19db3aa60cf96f4e69c2bf2eb446bf) cardano to bitcoin, trigger 139279bc21cd71f398710a695df821788f2cd065899c788e54a281f44b88536e of 2026-07-21 11:05, the Rosen API gives it the status Invalid: the reward transaction f6c9881886715649ceb58e917fcb9f866b0377cd564e7a1ae6cab1712ee66fe5 of 2026-07-27 18:05 names no payment. Reviewed 2026-12-25: Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
-   "plain": "Transfer 5453 (Cardano to Bitcoin) was closed on Ergo by transaction E, which names no payout. Normally it does.",
+   "plain": "Transfer 5453 (Cardano to Bitcoin) was closed on Ergo by transaction D, which names no payout. Normally it does.",
    "event": 5453,
    "route": {
     "from": "cardano",
@@ -339,7 +317,7 @@
    },
    "txs": [
     {
-     "label": "E",
+     "label": "D",
      "chain": "ergo",
      "txid": "f6c9881886715649ceb58e917fcb9f866b0377cd564e7a1ae6cab1712ee66fe5",
      "role": "closed the transfer on Ergo"
@@ -356,7 +334,7 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "event 5454 (f8af47791a59faaf132f732466f7f42234d3a149bd6d98c187056b2e1e8ec499) cardano to bitcoin, trigger 61bb1b16e50ccdb87c439b065ad43d2a0ef77f411deb8d1b19dd93c587f857b3 of 2026-07-21 13:51, the Rosen API gives it the status Invalid: the reward transaction 6cd10554cc264081a2fb7ba3d5fcae8c23a8b193acb3455900c3e540ad62d156 of 2026-07-27 18:05 names no payment. Reviewed 2026-12-25: Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
-   "plain": "Transfer 5454 (Cardano to Bitcoin) was closed on Ergo by transaction F, which names no payout. Normally it does.",
+   "plain": "Transfer 5454 (Cardano to Bitcoin) was closed on Ergo by transaction E, which names no payout. Normally it does.",
    "event": 5454,
    "route": {
     "from": "cardano",
@@ -364,7 +342,7 @@
    },
    "txs": [
     {
-     "label": "F",
+     "label": "E",
      "chain": "ergo",
      "txid": "6cd10554cc264081a2fb7ba3d5fcae8c23a8b193acb3455900c3e540ad62d156",
      "role": "closed the transfer on Ergo"
@@ -381,7 +359,7 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "event 6162 (c6afc5429031dcf13f1d7f07145fc314eccb569f32a37e60f71ef716aee208ae) ethereum to firo, trigger 990332449a7bfe024f89fa6fa50cd9ae6548149bd8c32736f13a114c43a24dd0 of 2026-12-20 10:00, the Rosen API gives it the status Seized: the reward transaction 109cbae7cc3a8925d340bd638615108244c7d37969ee11ac6a07e31d9f0be660 of 2026-12-22 23:22 names no payment. Reviewed 2026-12-25: Rosen marked it Seized on 2026-12-25. 28,000 rsFIRO taken in, nothing paid out.",
-   "plain": "Transfer 6162 (Ethereum to Firo) was closed on Ergo by transaction G, which names no payout. Normally it does.",
+   "plain": "Transfer 6162 (Ethereum to Firo) was closed on Ergo by transaction F, which names no payout. Normally it does.",
    "event": 6162,
    "route": {
     "from": "ethereum",
@@ -389,7 +367,7 @@
    },
    "txs": [
     {
-     "label": "G",
+     "label": "F",
      "chain": "ergo",
      "txid": "109cbae7cc3a8925d340bd638615108244c7d37969ee11ac6a07e31d9f0be660",
      "role": "closed the transfer on Ergo"
@@ -406,12 +384,12 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "binance 0x262283f672ce12a073dc83973b08bae7499a9b29ca6da04035895de441684449 of 2026-09-27 21:48 names event 533f4ea1aaf4a85f2b71ac5bc5d38d6106a2fdc995c8024e14237f5a771557a5, which has no trigger box on Ergo. Reviewed 2026-12-25: The payout names a transfer that is not in Rosen's list. Cause not found.",
-   "plain": "Transaction H on Binance names a transfer that has no record on Ergo. Every payout should have one.",
+   "plain": "Transaction G on Binance names a transfer that has no record on Ergo. Every payout should have one.",
    "event": null,
    "route": null,
    "txs": [
     {
-     "label": "H",
+     "label": "G",
      "chain": "binance",
      "txid": "0x262283f672ce12a073dc83973b08bae7499a9b29ca6da04035895de441684449",
      "role": "names the transfer"
@@ -428,12 +406,12 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "binance 0x4704355e56ff6a5f9707d24d6648f5256b8b330a220480eb285b43cd8dac1afe of 2026-10-01 14:29 names event 7de86c5a433f2acbd448d427077fdf9ce051becf93d92f4c4c54c715ea6a45ec, which has no trigger box on Ergo. Reviewed 2026-12-25: The payout names a transfer that is not in Rosen's list. Cause not found.",
-   "plain": "Transaction I on Binance names a transfer that has no record on Ergo. Every payout should have one.",
+   "plain": "Transaction H on Binance names a transfer that has no record on Ergo. Every payout should have one.",
    "event": null,
    "route": null,
    "txs": [
     {
-     "label": "I",
+     "label": "H",
      "chain": "binance",
      "txid": "0x4704355e56ff6a5f9707d24d6648f5256b8b330a220480eb285b43cd8dac1afe",
      "role": "names the transfer"
@@ -450,7 +428,7 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "event 6162 (c6afc5429031dcf13f1d7f07145fc314eccb569f32a37e60f71ef716aee208ae) ethereum to firo, trigger 990332449a7bfe024f89fa6fa50cd9ae6548149bd8c32736f13a114c43a24dd0 of 2026-12-20 10:00, the Rosen API gives it the status Seized: spent by reward transaction 109cbae7cc3a8925d340bd638615108244c7d37969ee11ac6a07e31d9f0be660 of 2026-12-22 23:22, and no payout on firo is matched to it; payment named on Ergo: none. Reviewed 2026-12-25: Rosen marked it Seized on 2026-12-25. 28,000 rsFIRO taken in, nothing paid out.",
-   "plain": "Transfer 6162 (Ethereum to Firo) was closed on Ergo by transaction G. This monitor could not match a payout on Firo to the transfer.",
+   "plain": "Transfer 6162 (Ethereum to Firo) was closed on Ergo by transaction F. This monitor could not match a payout on Firo to the transfer.",
    "event": 6162,
    "route": {
     "from": "ethereum",
@@ -458,7 +436,7 @@
    },
    "txs": [
     {
-     "label": "G",
+     "label": "F",
      "chain": "ergo",
      "txid": "109cbae7cc3a8925d340bd638615108244c7d37969ee11ac6a07e31d9f0be660",
      "role": "closed the transfer on Ergo"
@@ -475,7 +453,7 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "event 5454 (f8af47791a59faaf132f732466f7f42234d3a149bd6d98c187056b2e1e8ec499) cardano to bitcoin, trigger 61bb1b16e50ccdb87c439b065ad43d2a0ef77f411deb8d1b19dd93c587f857b3 of 2026-07-21 13:51, the Rosen API gives it the status Invalid: source transaction 40111edeb538fe0e957ab048a0952f0ea21d472e8cb34bc536eb5768a57b2a0b: none of its outputs goes to the bridge's lock wallet. Reviewed 2026-12-25: Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
-   "plain": "The deposit of transfer 5454 (Cardano to Bitcoin), transaction J, paid nothing to the bridge's wallet on Cardano.",
+   "plain": "The deposit of transfer 5454 (Cardano to Bitcoin), transaction I, paid nothing to the bridge's wallet on Cardano.",
    "event": 5454,
    "route": {
     "from": "cardano",
@@ -483,7 +461,7 @@
    },
    "txs": [
     {
-     "label": "J",
+     "label": "I",
      "chain": "cardano",
      "txid": "40111edeb538fe0e957ab048a0952f0ea21d472e8cb34bc536eb5768a57b2a0b",
      "role": "the deposit"
@@ -500,7 +478,7 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "event 5453 (509724978257463d2a065e4b7eb7b4b88b19db3aa60cf96f4e69c2bf2eb446bf) cardano to bitcoin, trigger 139279bc21cd71f398710a695df821788f2cd065899c788e54a281f44b88536e of 2026-07-21 11:05, the Rosen API gives it the status Invalid: source transaction 89d631b2ccf0c74f3574159590e60320a1ec048122e3be1ada93eed21cc333cd: none of its outputs goes to the bridge's lock wallet. Reviewed 2026-12-25: Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
-   "plain": "The deposit of transfer 5453 (Cardano to Bitcoin), transaction K, paid nothing to the bridge's wallet on Cardano.",
+   "plain": "The deposit of transfer 5453 (Cardano to Bitcoin), transaction J, paid nothing to the bridge's wallet on Cardano.",
    "event": 5453,
    "route": {
     "from": "cardano",
@@ -508,7 +486,7 @@
    },
    "txs": [
     {
-     "label": "K",
+     "label": "J",
      "chain": "cardano",
      "txid": "89d631b2ccf0c74f3574159590e60320a1ec048122e3be1ada93eed21cc333cd",
      "role": "the deposit"
@@ -525,7 +503,7 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "event 5452 (dddab439a578d701b9add93ad165cb309d0bb5168a027c720bcbdc5e4f77cd2b) cardano to bitcoin, trigger 71cf82dbd2a1031d85b138507bae4cc4661c7dce7c52caf07ae6c422538eed12 of 2026-07-21 10:50, the Rosen API gives it the status Invalid: source transaction df215b3c56ce7044d51dfafdf3a45631e08207b2b5278edc97697430b3f6eb1f: none of its outputs goes to the bridge's lock wallet. Reviewed 2026-12-25: Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
-   "plain": "The deposit of transfer 5452 (Cardano to Bitcoin), transaction L, paid nothing to the bridge's wallet on Cardano.",
+   "plain": "The deposit of transfer 5452 (Cardano to Bitcoin), transaction K, paid nothing to the bridge's wallet on Cardano.",
    "event": 5452,
    "route": {
     "from": "cardano",
@@ -533,7 +511,7 @@
    },
    "txs": [
     {
-     "label": "L",
+     "label": "K",
      "chain": "cardano",
      "txid": "df215b3c56ce7044d51dfafdf3a45631e08207b2b5278edc97697430b3f6eb1f",
      "role": "the deposit"
@@ -550,7 +528,7 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "firo 2026-12-19 12:57:21 867241842662c690281d438eeaaa763fd5a2cf5657cc4f894a81685d6f441f84 event 6148 (1317a75c3da6bf14de997ee7fa5a43fa042018369f3aec7d6af94f51ab47f135): paid 81.83888096 FIRO to aANGjWAZ421yv6v4aZx3mEk1FuFv8cUgwr again; the event's recorded payment is 6cf4c024a60a2fb7783866235bdbb513fe7da85173da96903a8fd4da7dbc5c4a at 2026-12-19 12:57:21; this one is not recorded. Reviewed 2026-12-26: Duplicate payout. Rosen's public update (official Discord) says Firo was paid twice.",
-   "plain": "Transfer 6148 (Ethereum to Firo) should be paid once. Transaction M and transaction N both paid its recipient on Firo.",
+   "plain": "Transfer 6148 (Ethereum to Firo) should be paid once. Transaction L and transaction M both paid its recipient on Firo.",
    "event": 6148,
    "route": {
     "from": "ethereum",
@@ -558,13 +536,13 @@
    },
    "txs": [
     {
-     "label": "M",
+     "label": "L",
      "chain": "firo",
      "txid": "6cf4c024a60a2fb7783866235bdbb513fe7da85173da96903a8fd4da7dbc5c4a",
      "role": "the payout in Rosen's list"
     },
     {
-     "label": "N",
+     "label": "M",
      "chain": "firo",
      "txid": "867241842662c690281d438eeaaa763fd5a2cf5657cc4f894a81685d6f441f84",
      "role": "the other payout"
@@ -581,7 +559,7 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "firo 2026-12-19 23:27:35 0cb237748c778fc64fe5e55e6079d4b21e5e32e197c435104856d340eca08b69 event 6155 (fb4a21f7d8f8f425490bb634ec575ea7a0446d4b4842bccbc8d4a6e6f6401b9b): paid 16,493.71242047 FIRO to aANGjWAZ421yv6v4aZx3mEk1FuFv8cUgwr; the event's recorded payment is 1f71843cfea38fa830f83ef03acfadc0973fc64ac554e85402c6a9f0f37ce709 at 2026-12-20 02:43:55; this one is not recorded and came first. Reviewed 2026-12-26: Duplicate payout. Rosen's public update (official Discord) says Firo was paid twice.",
-   "plain": "Transfer 6155 (Ethereum to Firo) should be paid once. Transaction O and transaction P both paid its recipient on Firo.",
+   "plain": "Transfer 6155 (Ethereum to Firo) should be paid once. Transaction N and transaction O both paid its recipient on Firo.",
    "event": 6155,
    "route": {
     "from": "ethereum",
@@ -589,13 +567,13 @@
    },
    "txs": [
     {
-     "label": "O",
+     "label": "N",
      "chain": "firo",
      "txid": "1f71843cfea38fa830f83ef03acfadc0973fc64ac554e85402c6a9f0f37ce709",
      "role": "the payout in Rosen's list"
     },
     {
-     "label": "P",
+     "label": "O",
      "chain": "firo",
      "txid": "0cb237748c778fc64fe5e55e6079d4b21e5e32e197c435104856d340eca08b69",
      "role": "the other payout"
@@ -612,7 +590,7 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "bitcoin 2026-12-23 14:28:47 9bcc6dd72692d3e1ff1810244749fa3d387bd298f5522cdc5e3529e7b5b51f87 event 6176 (0d15d87811fd13a8daf8c7ea142089aa8b21c0e5260d129e323670c598e83628): paid 0.00100546 BTC to bc1qza9df6nslp6346860x0x24gd2w78rq04zeuf4s again; the event's recorded payment is aac88311cc012f8bdbca8fa654750f02392dce54fd7fe220975cac9ce67debe6 at 2026-12-23 14:28:47; this one is not recorded. Reviewed 2026-12-26: Duplicate payout. Rosen's own status text on transfer 6185 says the bridge paid Bitcoin double on this transfer.",
-   "plain": "Transfer 6176 (Ergo to Bitcoin) should be paid once. Transaction Q and transaction R both paid its recipient on Bitcoin.",
+   "plain": "Transfer 6176 (Ergo to Bitcoin) should be paid once. Transaction P and transaction Q both paid its recipient on Bitcoin.",
    "event": 6176,
    "route": {
     "from": "ergo",
@@ -620,13 +598,13 @@
    },
    "txs": [
     {
-     "label": "Q",
+     "label": "P",
      "chain": "bitcoin",
      "txid": "aac88311cc012f8bdbca8fa654750f02392dce54fd7fe220975cac9ce67debe6",
      "role": "the payout in Rosen's list"
     },
     {
-     "label": "R",
+     "label": "Q",
      "chain": "bitcoin",
      "txid": "9bcc6dd72692d3e1ff1810244749fa3d387bd298f5522cdc5e3529e7b5b51f87",
      "role": "the other payout"
@@ -711,7 +689,7 @@
     "short": "2,706,622.5"
    },
    "custody_share": {
-    "percent": "63.31"
+    "percent": "63.30"
    },
    "sitting": {
     "value": {
@@ -845,28 +823,28 @@
    },
    "traffic": {
     "deposits": {
-     "count": 3335
+     "count": 3336
     },
     "withdrawals": {
-     "count": 1861
+     "count": 1862
     },
     "value_completed": {
-     "usd": "28851049.06",
-     "text": "$28,851,049.06",
+     "usd": "28853171.73",
+     "text": "$28,853,171.73",
      "complete": false,
      "assets_unpriced": 6,
      "is_minimum": true
     },
     "bridge_fee_value": {
-     "usd": "163828.35",
-     "text": "$163,828.35",
+     "usd": "163848.59",
+     "text": "$163,848.59",
      "complete": false,
      "assets_unpriced": 6,
      "is_minimum": true
     },
     "network_fee_value": {
-     "usd": "9131.39",
-     "text": "$9,131.39",
+     "usd": "9131.92",
+     "text": "$9,131.92",
      "complete": false,
      "assets_unpriced": 6,
      "is_minimum": true
@@ -876,12 +854,12 @@
    "rewards": {
     "token": "RSN and eRSN",
     "watchers": {
-     "text": "438,853.693 RSN + 2,056,116.850 eRSN",
-     "short": "438,853.7 RSN + 2,056,116.9 eRSN"
+     "text": "438,853.693 RSN + 2,059,776.270 eRSN",
+     "short": "438,853.7 RSN + 2,059,776.3 eRSN"
     },
     "guards": {
-     "text": "188,160.506 RSN + 881,390.848 eRSN",
-     "short": "188,160.5 RSN + 881,390.8 eRSN"
+     "text": "188,160.506 RSN + 882,959.216 eRSN",
+     "short": "188,160.5 RSN + 882,959.2 eRSN"
     },
     "watchers_percent": "69.995",
     "guards_percent": "30.005"
@@ -2039,26 +2017,26 @@
    "assets_unresolved_names": [],
    "assets_not_read_names": [],
    "custody_value": {
-    "usd": "90204.28",
-    "text": "$90,204.28",
+    "usd": "90192.36",
+    "text": "$90,192.36",
     "complete": false,
     "assets_unpriced": 14
    },
    "owed_value": {
-    "usd": "90890.80",
-    "text": "$90,890.80",
+    "usd": "90878.33",
+    "text": "$90,878.33",
     "complete": false,
     "assets_unpriced": 14
    },
    "shortfall_value": {
-    "usd": "686.53",
-    "text": "$686.53",
+    "usd": "685.97",
+    "text": "$685.97",
     "complete": true,
     "assets_unpriced": 0
    },
    "shortfall_explained_value": {
-    "usd": "686.53",
-    "text": "$686.53",
+    "usd": "685.97",
+    "text": "$685.97",
     "complete": true,
     "assets_unpriced": 0
    },
@@ -2078,8 +2056,8 @@
    },
    "sitting": {
     "value": {
-     "usd": "90890.80",
-     "text": "$90,890.80",
+     "usd": "90878.33",
+     "text": "$90,878.33",
      "complete": false,
      "assets_unpriced": 14
     },
@@ -2087,34 +2065,34 @@
      {
       "chain": "ergo",
       "value": {
-       "usd": "15028.74",
-       "text": "$15,028.74"
+       "usd": "15016.82",
+       "text": "$15,016.82"
       },
-      "percent": "16.53"
+      "percent": "16.52"
      },
      {
       "chain": "bitcoin-runes",
       "value": {
-       "usd": "19.91",
-       "text": "$19.91"
+       "usd": "19.89",
+       "text": "$19.89"
       },
       "percent": "0.02"
      },
      {
       "chain": "ethereum",
       "value": {
-       "usd": "357.01",
-       "text": "$357.01"
+       "usd": "356.92",
+       "text": "$356.92"
       },
       "percent": "0.39"
      },
      {
       "chain": "binance",
       "value": {
-       "usd": "75485.14",
-       "text": "$75,485.14"
+       "usd": "75484.69",
+       "text": "$75,484.69"
       },
-      "percent": "83.05"
+      "percent": "83.06"
      }
     ]
    },
@@ -2204,28 +2182,28 @@
    },
    "traffic": {
     "deposits": {
-     "count": 1984
+     "count": 1985
     },
     "withdrawals": {
-     "count": 3386
+     "count": 3387
     },
     "value_completed": {
-     "usd": "30717902.23",
-     "text": "$30,717,902.23",
+     "usd": "30720024.90",
+     "text": "$30,720,024.90",
      "complete": false,
      "assets_unpriced": 7,
      "is_minimum": true
     },
     "bridge_fee_value": {
-     "usd": "173453.12",
-     "text": "$173,453.12",
+     "usd": "173473.34",
+     "text": "$173,473.34",
      "complete": false,
      "assets_unpriced": 7,
      "is_minimum": true
     },
     "network_fee_value": {
-     "usd": "9662.46",
-     "text": "$9,662.46",
+     "usd": "9662.99",
+     "text": "$9,662.99",
      "complete": false,
      "assets_unpriced": 7,
      "is_minimum": true
@@ -2235,12 +2213,12 @@
    "rewards": {
     "token": "RSN and eRSN",
     "watchers": {
-     "text": "452,569.099 RSN + 2,138,039.089 eRSN",
-     "short": "452,569.1 RSN + 2,138,039.1 eRSN"
+     "text": "452,569.099 RSN + 2,141,698.509 eRSN",
+     "short": "452,569.1 RSN + 2,141,698.5 eRSN"
     },
     "guards": {
-     "text": "194,039.210 RSN + 916,501.613 eRSN",
-     "short": "194,039.2 RSN + 916,501.6 eRSN"
+     "text": "194,039.210 RSN + 918,069.981 eRSN",
+     "short": "194,039.2 RSN + 918,070.0 eRSN"
     },
     "watchers_percent": "69.995",
     "guards_percent": "30.005"
@@ -2517,9 +2495,9 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.01747897241708517",
-      "text": "$0.01747897241708517",
-      "price_time": "2026-12-29T16:23:37Z",
+      "usd": "0.01745976450323377",
+      "text": "$0.01745976450323377",
+      "price_time": "2026-12-29T16:34:55Z",
       "short": "$0.0175"
      },
      "cause": null,
@@ -3324,10 +3302,10 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.122376275",
-      "text": "$0.122376275",
-      "price_time": "2026-12-29T16:27:09Z",
-      "short": "$0.1224"
+      "usd": "0.122277882",
+      "text": "$0.122277882",
+      "price_time": "2026-12-29T16:34:49Z",
+      "short": "$0.1223"
      },
      "cause": {
       "established": true,
@@ -3335,20 +3313,20 @@
       "chart": "reference/ada-tchart.md"
      },
      "custody_value": {
-      "usd": "14253.43",
-      "text": "$14,253.43",
+      "usd": "14241.97",
+      "text": "$14,241.97",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "14939.96",
-      "text": "$14,939.96",
+      "usd": "14927.94",
+      "text": "$14,927.94",
       "complete": true,
       "assets_unpriced": 0
      },
      "shortfall_value": {
-      "usd": "686.53",
-      "text": "$686.53",
+      "usd": "685.97",
+      "text": "$685.97",
       "complete": true,
       "assets_unpriced": 0
      }
@@ -3448,21 +3426,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.000000003135080566756217",
-      "text": "$0.000000003135080566756217",
-      "price_time": "2026-12-29T16:23:37Z",
+      "usd": "0.0000000031316353781028735",
+      "text": "$0.0000000031316353781028735",
+      "price_time": "2026-12-29T16:34:55Z",
       "short": "less than $0.0001"
      },
      "cause": null,
      "custody_value": {
-      "usd": "413.20",
-      "text": "$413.20",
+      "usd": "412.74",
+      "text": "$412.74",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "413.20",
-      "text": "$413.20",
+      "usd": "412.74",
+      "text": "$412.74",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -3587,20 +3565,20 @@
    "assets_unresolved_names": [],
    "assets_not_read_names": [],
    "custody_value": {
-    "usd": "93633.18",
-    "text": "$93,633.18",
+    "usd": "93659.95",
+    "text": "$93,659.95",
     "complete": true,
     "assets_unpriced": 0
    },
    "owed_value": {
-    "usd": "93202.27",
-    "text": "$93,202.27",
+    "usd": "93228.91",
+    "text": "$93,228.91",
     "complete": true,
     "assets_unpriced": 0
    },
    "shortfall_value": {
-    "usd": "102.29",
-    "text": "$102.29",
+    "usd": "102.32",
+    "text": "$102.32",
     "complete": true,
     "assets_unpriced": 0
    },
@@ -3611,8 +3589,8 @@
     "assets_unpriced": 0
    },
    "shortfall_unexplained_value": {
-    "usd": "102.29",
-    "text": "$102.29",
+    "usd": "102.32",
+    "text": "$102.32",
     "complete": true,
     "assets_unpriced": 0
    },
@@ -3626,8 +3604,8 @@
    },
    "sitting": {
     "value": {
-     "usd": "93202.27",
-     "text": "$93,202.27",
+     "usd": "93228.91",
+     "text": "$93,228.91",
      "complete": true,
      "assets_unpriced": 0
     },
@@ -3635,16 +3613,16 @@
      {
       "chain": "ergo",
       "value": {
-       "usd": "66206.38",
-       "text": "$66,206.38"
+       "usd": "66225.31",
+       "text": "$66,225.31"
       },
       "percent": "71.04"
      },
      {
       "chain": "cardano",
       "value": {
-       "usd": "26995.88",
-       "text": "$26,995.88"
+       "usd": "27003.60",
+       "text": "$27,003.60"
       },
       "percent": "28.96"
      },
@@ -3804,10 +3782,10 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "48114.055673",
-      "text": "$48,114.055673",
-      "price_time": "2026-12-29T16:27:09Z",
-      "short": "$48,114.06"
+      "usd": "48127.81063935",
+      "text": "$48,127.81063935",
+      "price_time": "2026-12-29T16:34:49Z",
+      "short": "$48,127.81"
      },
      "cause": {
       "established": "partly",
@@ -3815,20 +3793,20 @@
       "chart": null
      },
      "custody_value": {
-      "usd": "93633.18",
-      "text": "$93,633.18",
+      "usd": "93659.95",
+      "text": "$93,659.95",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "93202.27",
-      "text": "$93,202.27",
+      "usd": "93228.91",
+      "text": "$93,228.91",
       "complete": true,
       "assets_unpriced": 0
      },
      "shortfall_value": {
-      "usd": "102.29",
-      "text": "$102.29",
+      "usd": "102.32",
+      "text": "$102.32",
       "complete": true,
       "assets_unpriced": 0
      }
@@ -4437,14 +4415,14 @@
    "assets_unresolved_names": [],
    "assets_not_read_names": [],
    "custody_value": {
-    "usd": "3936.56",
-    "text": "$3,936.56",
+    "usd": "3938.61",
+    "text": "$3,938.61",
     "complete": true,
     "assets_unpriced": 0
    },
    "owed_value": {
-    "usd": "3214.55",
-    "text": "$3,214.55",
+    "usd": "3216.22",
+    "text": "$3,216.22",
     "complete": true,
     "assets_unpriced": 0
    },
@@ -4476,8 +4454,8 @@
    },
    "sitting": {
     "value": {
-     "usd": "3214.55",
-     "text": "$3,214.55",
+     "usd": "3216.22",
+     "text": "$3,216.22",
      "complete": true,
      "assets_unpriced": 0
     },
@@ -4485,16 +4463,16 @@
      {
       "chain": "ergo",
       "value": {
-       "usd": "3151.26",
-       "text": "$3,151.26"
+       "usd": "3152.90",
+       "text": "$3,152.90"
       },
       "percent": "98.03"
      },
      {
       "chain": "cardano",
       "value": {
-       "usd": "63.28",
-       "text": "$63.28"
+       "usd": "63.32",
+       "text": "$63.32"
       },
       "percent": "1.97"
      }
@@ -4656,21 +4634,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "1542.06",
-      "text": "$1,542.06",
-      "price_time": "2026-12-29T16:27:09Z",
-      "short": "$1,542.06"
+      "usd": "1542.86",
+      "text": "$1,542.86",
+      "price_time": "2026-12-29T16:34:49Z",
+      "short": "$1,542.86"
      },
      "cause": null,
      "custody_value": {
-      "usd": "3936.56",
-      "text": "$3,936.56",
+      "usd": "3938.61",
+      "text": "$3,938.61",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "3214.55",
-      "text": "$3,214.55",
+      "usd": "3216.22",
+      "text": "$3,216.22",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -4701,14 +4679,14 @@
    "assets_unresolved_names": [],
    "assets_not_read_names": [],
    "custody_value": {
-    "usd": "468.99",
-    "text": "$468.99",
+    "usd": "468.89",
+    "text": "$468.89",
     "complete": true,
     "assets_unpriced": 0
    },
    "owed_value": {
-    "usd": "446.52",
-    "text": "$446.52",
+    "usd": "446.43",
+    "text": "$446.43",
     "complete": true,
     "assets_unpriced": 0
    },
@@ -4740,8 +4718,8 @@
    },
    "sitting": {
     "value": {
-     "usd": "446.52",
-     "text": "$446.52",
+     "usd": "446.43",
+     "text": "$446.43",
      "complete": true,
      "assets_unpriced": 0
     },
@@ -4749,8 +4727,8 @@
      {
       "chain": "ergo",
       "value": {
-       "usd": "443.24",
-       "text": "$443.24"
+       "usd": "443.15",
+       "text": "$443.15"
       },
       "percent": "99.27"
      },
@@ -4913,21 +4891,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "458.00694530000004",
-      "text": "$458.00694530000004",
-      "price_time": "2026-12-29T16:27:09Z",
-      "short": "$458.01"
+      "usd": "457.9147443",
+      "text": "$457.9147443",
+      "price_time": "2026-12-29T16:34:49Z",
+      "short": "$457.91"
      },
      "cause": null,
      "custody_value": {
-      "usd": "468.99",
-      "text": "$468.99",
+      "usd": "468.89",
+      "text": "$468.89",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "446.52",
-      "text": "$446.52",
+      "usd": "446.43",
+      "text": "$446.43",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -5144,9 +5122,9 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.04603345920000001",
-      "text": "$0.04603345920000001",
-      "price_time": "2026-12-29T16:27:09Z",
+      "usd": "0.046033228800000006",
+      "text": "$0.046033228800000006",
+      "price_time": "2026-12-29T16:34:49Z",
       "short": "$0.0460"
      },
      "cause": {

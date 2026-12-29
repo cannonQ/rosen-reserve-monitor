@@ -1,48 +1,8 @@
 {
- "scanned_to": 1948870,
- "scanned_to_id": "d8566084a95147c4ef65731c4d2d226eb12d1cd058a9c55a84d85e4345b5f64e",
- "scanned_to_time": 1798559465,
+ "scanned_to": 1948880,
+ "scanned_to_id": "d084f448da4e831a2883c6087e237e29ef829eb8bedafb566624d170135938ff",
+ "scanned_to_time": 1798560396,
  "block_ids": [
-  [
-   1948840,
-   "227171f332f3e3059b7c520feef03fed02cdcddd500c4bcd1f2e76d9bfa5ead8"
-  ],
-  [
-   1948841,
-   "d64053c827563ff3882b58e1521d07ab401fdc772102c17a6b33fd17cdd7d1cf"
-  ],
-  [
-   1948842,
-   "9222405b784e294f8a43fe5f02629a72710bff986db486347d299502a74122e8"
-  ],
-  [
-   1948843,
-   "92d47baeb494a1e83ca3c225d0f6add44b816462e7db05ce9bedcf695c71f33e"
-  ],
-  [
-   1948844,
-   "9a1a408aa7f83a481bb32827779d040a37e8a057e51906cd6e449f7273358f01"
-  ],
-  [
-   1948845,
-   "b1045785422f235d7f8ad13bdaf50cb9a084b47a105fbb7a3be2f36cd7eb7f27"
-  ],
-  [
-   1948846,
-   "197613e52ed7bb3a93a18e7de14df6cc18e22342cb3f89741f3b64e5c3201b42"
-  ],
-  [
-   1948847,
-   "9b65ab3cd071a1d19f0012865d7264a13792791b4c60f1018116c4227b599fd0"
-  ],
-  [
-   1948848,
-   "0630833da8124a4b3936aefe730e6a55805aff9eed904023a3b1c8437997390c"
-  ],
-  [
-   1948849,
-   "fb169e7b68791ab5d74fd27327ddcc49556b11fea5da746788dde4268ece20ed"
-  ],
   [
    1948850,
    "28d0840785ec1bac5fd19aea4ec1be8c7f4d655f45b0fa2420fa60109d1753bd"
@@ -126,16 +86,56 @@
   [
    1948870,
    "d8566084a95147c4ef65731c4d2d226eb12d1cd058a9c55a84d85e4345b5f64e"
+  ],
+  [
+   1948871,
+   "a6c025ac3c96c281e0d0f8d6d72d025fc5bde9b7b26755511ee8afb7900f2947"
+  ],
+  [
+   1948872,
+   "1c157b26bf5559889dafccc818b6e60dccffde3d6a308bb2c94610cc25a8158b"
+  ],
+  [
+   1948873,
+   "98656bf617408ac3c3015c4db95b56a4c0d32b467796e41a5e75ee7c80317268"
+  ],
+  [
+   1948874,
+   "e725c6a6226696e44538b309443cbbc36748f8ee4874c9f0d131f38d667780ca"
+  ],
+  [
+   1948875,
+   "95b6c4105a37eb4f31fc9e38a6e93252c24396abee5904bd637b77a67252913f"
+  ],
+  [
+   1948876,
+   "c3421c965f0bacb4815d2df9e4a41cf06822db236e7a47f650b2dd0935241e14"
+  ],
+  [
+   1948877,
+   "7f3167457b1033317cd9d29ec23b78855c06d68869a594cdcd2c4540982b24a7"
+  ],
+  [
+   1948878,
+   "b37a114e02f8868b8741d906a52d5d4e008be6c095743619056985f4019f63d4"
+  ],
+  [
+   1948879,
+   "9351c623a4dd4adddb4f654c97b21399dfb54dca2e724e1ebd002d55802338aa"
+  ],
+  [
+   1948880,
+   "d084f448da4e831a2883c6087e237e29ef829eb8bedafb566624d170135938ff"
   ]
  ],
- "chain_height": 1948870,
+ "chain_height": 1948880,
  "newest": {
   "2e8d798010c4e8878c96ccbd28a6dd895d2e00142b768a5b13ad135434dd303d": 1948856,
   "fadbdd565aebdaf4a7e0abf7c8e38c25c15a4f16283e20f2e047f8e901b2c45e": 1221307
  },
  "reread": 30,
- "read_from": "2026-12-29T16:15:37Z",
- "read_to": "2026-12-29T16:16:38Z",
+ "read_from": "2026-12-29T16:31:47Z",
+ "read_to": "2026-12-29T16:32:18Z",
  "source": "explorer",
  "full_read": {
   "source": "node",
@@ -152,7 +152,7 @@
  "contracts_note": "The hash was written on 2026-12-25, after the full read of height 1,945,678, and without a new one. That read was made with this contracts file: it equals the committed test fixture.",
  "counts": {
   "triggers": 6106,
-  "unspent_triggers": 3,
+  "unspent_triggers": 1,
   "events_with_commitments": 6133,
   "commitments": 476578,
   "watchers": 2412,
@@ -160,8 +160,8 @@
  },
  "unknown_contracts": {},
  "sha256": {
-  "triggers.jsonl": "dee4b0b54a4446a94ce148a5f52ada14497889624c2731fcecf2bf8f29ebc9eb",
-  "commitments.jsonl": "e58e52427b159409a75759dabd9ec64184caffa9901cd814671ced863ca1c68f",
+  "triggers.jsonl": "0207a99c857efe777a6b16c618e242a22b59591d13633dda4c08f25e084234a4",
+  "commitments.jsonl": "67cd88b3db21fee920222e2ec2cf982017b5b5193c269926ffa79d1b9e498d2c",
   "rejected.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
  }
 }
