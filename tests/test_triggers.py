@@ -166,6 +166,42 @@ class Checks(unittest.TestCase):
         alarms, lists, code, _ = run(inputs([t], events=[api_event(t, amount="5001", lockToken=None, fromAddress="?")]))
         self.assertEqual((alarms, code, list(lists)), ([], 0, ["trigger and API differ by one unit", "other figures"]))
 
+    def test_a_trigger_the_api_list_does_not_name_yet(self):
+        kind, title = "TRIGGER AND API DISAGREE", "trigger not yet named in the API list"
+        t = trigger(spent=None)
+        edge = t["time"] + c.LIST_LAG       # a list read then: the trigger is exactly as old as the allowance
+
+        def look(listed, t=t, **row):
+            data = inputs([t], events=[api_event(t, **{"status": "CREATED", "triggerTxId": None, **row})], listed=listed, scan=listed + 100)
+            F, _ = c.check(json.loads(json.dumps(data)))
+            return [a.split(":")[0] for a in F.alarms], F.lists.get(title, []), [[x[0] for x in a.facts["differs"]] for a in F.alarms]
+        for listed in (t["time"] - 60, t["time"] + 60, edge - 1):
+            alarms, notes, _ = look(listed)
+            self.assertEqual((alarms, len(notes)), ([], 1), listed)
+            self.assertIn(t["box"], notes[0])
+        for listed in (edge, edge + 1):
+            self.assertEqual(look(listed), ([kind], [], [["trigger transaction"]]), listed)
+        # another transaction is named, however new the trigger is
+        self.assertEqual(look(t["time"] + 60, triggerTxId=h("x")), ([kind], [], [["trigger transaction"]]))
+        for status in ("CREATED", "processing"):
+            self.assertEqual(look(t["time"] + 60, status=status)[0], [], status)
+        for status in ("TRIGGERED", "PAYMENT_SENT", "REWARD_SENT", "COMPLETED", *c.event_list.STOPPED, {"status": "Invalid", "reason": "x"}):
+            self.assertEqual(look(t["time"] + 60, status=status), ([kind], [], [["trigger transaction"]]), status)
+        # the trigger is already spent, and the API calls the event completed but names no transaction
+        self.assertEqual(look(t["time"] + 60, trigger(), status="COMPLETED", spendTxId=None, paymentTxId=None), ([kind], [], [["trigger transaction"]]))
+        # the time of the trigger is not known
+        F, u = c.Findings(), dict(t, time=None)
+        data = inputs([u], events=[api_event(u, status="CREATED", triggerTxId=None)], listed=T0, scan=T0)
+        c.against_api([u], {u["event"]: [u]}, data["events"], data["window"], T0, F)
+        self.assertEqual(([a.facts["differs"] for a in F.alarms], dict(F.lists)), ([[("trigger transaction", u["tx"], None)]], {}))
+        # another field differs too: that one is told, without the trigger transaction
+        for row, field in (({"fromChain": "ergo"}, "from chain"), ({"toChain": "doge"}, "to chain"), ({"toAddress": "bc1other"}, "recipient"),
+                           ({"sourceTxId": h("x")}, "source transaction"), ({"spendTxId": h("x")}, "reward transaction"), ({"amount": "5002"}, "amount"),
+                           ({"bridgeFee": "8"}, "bridge fee"), ({"networkFee": "99"}, "network fee")):
+            with self.subTest(field):
+                alarms, notes, fields = look(t["time"] + 60, **row)
+                self.assertEqual((alarms, len(notes), fields), ([kind], 1, [[field]]))
+
     def test_how_it_ended(self):
         spent = trigger()["spent"]
         cases = [(dict(spent, kind="fraud", payment=None), "TRIGGER SLASHED"), (dict(spent, kind="other", payment=None), "TRIGGER SPENT OTHERWISE"),

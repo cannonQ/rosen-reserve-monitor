@@ -24,7 +24,8 @@ The list of transfers is the trigger boxes on Ergo (readers/ergo_scan.py says wh
   2 chain and API   TRIGGER NOT IN THE API LIST, unless it is newer than the list. API EVENT WITH NO TRIGGER, if the API says it is
                     completed or names a trigger, reward or payment; an event the API itself shows as stopped or as not triggered
                     is a listed difference. TRIGGER AND API DISAGREE on chains, recipient, source or Ergo transactions, or on an
-                    amount by more than one unit. One unit, the token written otherwise and the sender are listed. API LISTS ONE EVENT
+                    amount by more than one unit. One unit, the token written otherwise, the sender, and a new trigger that the list
+                    does not name yet for an event it does not show as triggered, stopped or completed are listed. API LISTS ONE EVENT
                     TWICE; each of its rows is compared. An API list more than a day older than the scan counts as not read.
   3 what became     reward or fraud (the two ways EventTrigger.es allows), or unspent, listed with its age.
     of it           TRIGGER SLASHED: spent as a fraud. TRIGGER SPENT OTHERWISE. TRIGGER SPENT, NO PAYOUT NAMED: the reward transaction
@@ -137,6 +138,7 @@ REVIEWED = ROOT / "state/trigger-reviewed.json"
 EARLIER_MAPS = ROOT / "reference/tokensMap-earlier-releases.json"
 DEPOSITS = 20           # newest triggers of each source chain whose deposit is looked up
 LIST_LAG = 3600         # seconds the API list may be behind the chain
+NOT_TRIGGERED_YET = ("CREATED", "processing")   # statuses with which the API list may still lack the trigger; "processing" is the old word for all in flight
 LIST_AGE = 86400        # seconds the API list may be older than the scan before it counts as not read
 SHOW = 40               # lines of one listed difference
 SHORT = "transfers to Ergo that got less than the amount less both fees, the largest shortfall by share first"
@@ -295,7 +297,12 @@ def compare(t, e, api, window, scan_time, counts, F):
     """One trigger with one row of the API list."""
     wrong = [(k, a, b) for k, a, b in (
         ("from chain", t["from"], e["fromChain"]), ("to chain", t["to"], e["toChain"]), ("recipient", t["to_address"], e["toAddress"]),
-        ("source transaction", t["source_tx"], e["sourceTxId"]), ("trigger transaction", t["tx"], e["triggerTxId"])) if a != b]
+        ("source transaction", t["source_tx"], e["sourceTxId"])) if a != b]
+    if e["triggerTxId"] != t["tx"]:
+        if e["triggerTxId"] is None and e["status"] in NOT_TRIGGERED_YET and t["time"] is not None and t["time"] > seconds(window["read_from"]) - LIST_LAG:
+            F.note("trigger not yet named in the API list", name(t, api))
+        else:
+            wrong.append(("trigger transaction", t["tx"], e["triggerTxId"]))
     spent = t["spent"] and t["spent"]["tx"]
     if e["spendTxId"] != spent:
         if e["spendTxId"] is None and t["spent"]["time"] > seconds(window["read_from"]) - LIST_LAG or spent is None and seconds(window["read_to"]) > scan_time:
