@@ -605,6 +605,16 @@ class Coverage(unittest.TestCase):
             self.assertTrue(any(x.startswith("firo: NOT COVERED") for x in lines))
             self.assertFalse(any("spends, matched" in x for x in lines))
 
+    def test_a_file_that_was_not_finished_does_not_have_the_name(self):
+        """The trigger check of every later run would read it and fail."""
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(tempfile, "TemporaryDirectory", return_value=contextlib.nullcontext(tmp)), \
+                    mock.patch.object(p.os, "replace", side_effect=OSError("stopped here")), self.assertRaisesRegex(OSError, "stopped here"):
+                command(["--chain", "firo"], [], lambda address, since: [])
+            left = list((pathlib.Path(tmp) / "state").iterdir())
+            self.assertEqual([x.suffix for x in left], [".tmp"])
+            self.assertEqual([x for x in left if x.match("payout-replay-*.json")], [])
+
     def test_lock_wallet_not_read_does_not_make_payouts_missing(self):
         def spends(address, since):
             if address == LOCK["ethereum"]:

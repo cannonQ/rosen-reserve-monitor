@@ -21,6 +21,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from checks import events as E, reserves as R, run, status, triggers as T  # noqa: E402
 from readers import ergo_scan  # noqa: E402
+from tools import publish_live as P  # noqa: E402
 from tests.test_status import custody, on_page, traffic, unread  # noqa: E402
 from tests.test_watchers import World, document as watchers_file  # noqa: E402
 
@@ -2145,7 +2146,124 @@ class Live(Case):
             code, text = self.go()
         self.assertEqual(code, 3)
         self.assertLess(time.time() - started, 30)
-        self.assertIn("traffic: stopped after 0.02 minutes without an end", text)
+        self.assertIn("traffic: stopped after 0.02 minutes without an end. It did not say what it was waiting for", text)
+
+    def test_a_step_that_does_not_end_when_asked_is_killed(self):
+        folder = self.dir / "made"
+        step = run.Step("x", "x", ("-c", "import signal, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); print('begun', flush=True); time.sleep(60)"), (), 1)
+        started = time.time()
+        with mock.patch.object(run, "LAST_WORDS", 0.5):
+            self.assertEqual(run.call(step, folder, 0.02), (None, "It did not say what it was waiting for"))
+        self.assertTrue(1.5 < time.time() - started < 20)
+        self.assertEqual((folder / "x.txt").read_text(), "begun\n")
+
+    # stands for a step whose source never answers. The address has a key, a path and a query
+    HANGS = ("import sys, time; sys.path.insert(0, {root!r}); from readers import _http; _http._last_call.clear(); replies = [(429, b''), (429, b'')]; "
+             "_http._sleep = lambda s: None; _http._exchange = lambda *a: replies.pop() if replies else time.sleep(60); "
+             "_http.fetch('https://user:SECRETKEY@slow.example:8443/v1/SECRETKEY?key=SECRETKEY', lambda d: d)")
+
+    def test_a_stopped_payouts_step_does_not_cost_the_reading(self):
+        """It says what it was waiting for, the later steps run, the page has the reserves, and the reading is published."""
+        self.instead = {"payouts": self.HANGS.format(root=str(ROOT))}
+        real, err = self.steps, io.StringIO()
+        with mock.patch.object(run, "steps", lambda *a: tuple(run.dataclasses.replace(s, minutes=0.05 if s.name == "payouts" else s.minutes) for s in real(*a))), \
+                contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(err):
+            code = run.main(["--step-minutes", "10", "--minutes", "32"])
+        text = out.getvalue()
+        self.assertEqual(code, 3, text)
+        said = r"payouts: stopped after 0\.05 minutes without an end\. It was waiting for slow\.example for \d s\. Most time: slow\.example \d s, 2 failed tries \(HTTP 429\)"
+        self.assertRegex(text, said)
+        self.assertRegex(err.getvalue(), said)
+        self.assertEqual((self.dir / "order").read_text().split(), ["events", "triggers", "reserves", "watchers", "traffic"])
+        self.assertEqual([x.partition(" after")[0] for x in re.search("^Steps: (.*)$", text, re.M)[1].split("; ")],
+                         ["events: exit 0", "payouts: stopped", "triggers: exit 0", "reserves: exit 0", "watchers: exit 0", "traffic: exit 0"])
+        page, memory = self.page(), json.loads(self.memory.read_text())["alarms"]
+        self.assertEqual(page["read_to"], R.stamp(self.at))
+        self.assertIn("covered", {c["verdict"] for c in page["chains"]})
+        self.assertEqual({k for k, e in memory.items() if e["state"] == "open"}, {"run/payouts"})
+        self.assertEqual(status.faults(page), [])
+        for p in self.dir.rglob("*"):
+            if p.is_file():
+                self.assertNotIn(b"SECRETKEY", p.read_bytes(), p)
+        git = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *a], cwd=self.dir, check=True, capture_output=True)
+        shutil.copy(self.memory, self.dir / P.MEMORY)       # these tests keep it elsewhere
+        (self.dir / P.PRICES).write_text("{}")
+        for name in ("index.html", "LICENSE", *P.OWNERS):
+            (self.dir / name).write_text("{}")
+        git("init", "-q")
+        git("add", "index.html", "LICENSE", *P.OWNERS)
+        git("commit", "-q", "-m", "x")
+        P.stage(self.dir, self.dir / "tree", code, self.at, text)
+        self.assertEqual((self.dir / "tree" / P.STATUS).read_bytes(), self.status.read_bytes())
+
+    def limits(self, *args, takes=0):
+        """The minutes that each step was given, in a run where each takes so many minutes, and the report."""
+        given, at = {}, [1000.0]
+        shutil.rmtree(self.dir / ".cache/run", ignore_errors=True)      # the clock of the test stands still, and a run makes a folder with its time
+
+        def call(step, folder, minutes):
+            given[step.name] = round(minutes, 2)
+            at[0] += min(takes, minutes) * 60
+            return (1, "x") if takes <= minutes else (None, "It was waiting for x")
+        with mock.patch.object(run, "call", call), mock.patch.object(run, "clock", lambda: at[0]):
+            return given, self.go(*args)[1]
+
+    def test_the_limits_of_the_steps(self):
+        own = {"events": 15, "payouts": 45, "triggers": 45, "reserves": 45, "watchers": 6, "traffic": 45}
+        self.assertEqual(self.limits(takes=5)[0], own)
+        self.assertEqual(self.limits("--step-minutes", "10")[0], {k: min(v, 10) for k, v in own.items()})
+        self.assertEqual(self.limits("--step-minutes", "60")[0], own)
+        given, text = self.limits("--minutes", "32", "--step-minutes", "10", takes=9)
+        self.assertEqual(given, {"events": 10, "payouts": 10, "triggers": 10, "reserves": 5})
+        self.assertIn("reserves: stopped after 5 minutes without an end. It was waiting for x", text)
+        for name in ("watchers", "traffic"):
+            self.assertIn(f"{name}: not run, because no time was left of the 32 minutes for all steps", text)
+            self.assertIn(f"{name}: not run", re.search("^Steps: (.*)$", text, re.M)[1])
+        self.assertEqual(self.limits("--minutes", "11", takes=10)[0], {"events": 11, "payouts": 1})        # one whole minute is enough
+        self.assertIn("events: stopped after 1 minute without an end", self.limits("--minutes", "1", takes=9)[1])
+
+    def test_a_limit_for_one_step(self):
+        own = {"events": 15, "payouts": 45, "triggers": 45, "reserves": 45, "watchers": 6, "traffic": 45}
+        self.assertEqual(self.limits("--step-minutes", "payouts=8")[0], own | {"payouts": 8})
+        self.assertEqual(self.limits("--step-minutes", "payouts=8", "--step-minutes", "12", "--step-minutes", "watchers=2")[0],
+                         {k: min(v, 12) for k, v in own.items()} | {"payouts": 8, "watchers": 2})
+        # its own number holds, not the general one, and never more than the limit of the step
+        self.assertEqual(self.limits("--step-minutes", "5", "--step-minutes", "payouts=8", "--step-minutes", "events=60")[0],
+                         {k: 5 for k in own} | {"payouts": 8, "events": 15})
+        self.assertEqual(self.limits("--step-minutes", "payouts=8", "--minutes", "10", takes=5)[0], {"events": 10, "payouts": 5})
+
+    def test_a_limit_that_is_refused(self):
+        for args, said in ((["nobody=5"], "no step has the name 'nobody'. The steps are events, payouts, triggers, reserves, watchers, traffic"),
+                           (["=5"], "no step has the name ''"),
+                           (["payouts=8", "payouts=9"], "--step-minutes is given more than once for the step payouts"),
+                           (["10", "15"], "--step-minutes is given more than once for every step"),
+                           *(([x], "a whole number of minutes, 1 or more") for x in ("0", "-1", "1.5", "x", "", "payouts=0", "payouts=1.5", "payouts=", "payouts"))):
+            with self.subTest(args), contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit) as end:
+                run.main([f"--step-minutes={x}" for x in args])
+            self.assertEqual(end.exception.code, 2)
+            self.assertIn(said, err.getvalue())
+        self.assertFalse((self.dir / "order").exists())
+
+    def test_the_limits_go_with_a_live_run_only(self):
+        for args in (["--replay", "--out", "x", "--payouts", "x"], ["--plan"], ["--review", "k", "--reason", "x"]):
+            for limit in ("--minutes", "--step-minutes"):
+                with self.subTest(args, limit=limit), contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+                    run.main([*args, limit, "5"])
+                self.assertIn("--step-minutes and --minutes go with a live run", err.getvalue())
+        for wrong in ("0", "-1", "1.5", "x"):
+            with self.subTest(wrong), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                run.main(["--minutes", wrong])
+
+    def test_every_step_says_what_it_waited_for(self):
+        """Each real step loads the reader that has the count, also the one that is a line of code. Nothing is run: only what it imports is looked at."""
+        for step in self.REAL(self.dir):
+            module = step.argv[1] if step.argv[0] == "-m" else re.match("from checks import (\\w+);", step.argv[1]).expand(r"checks.\1")
+            code = (f"import os, signal, sys, threading, {module}; from readers import _http; "
+                    "print(_http.IN_A_STEP in os.environ, threading.active_count(), signal.SIGTERM in signal.pthread_sigmask(signal.SIG_BLOCK, ()))")
+            for env, there in (({run._http.IN_A_STEP: "1"}, "False 2 True"), ({}, "False 1 False")):
+                with self.subTest(step.name, env=env):
+                    done = subprocess.run([sys.executable, "-B", "-c", code], cwd=ROOT, env=os.environ | env, capture_output=True, text=True, timeout=60)
+                    self.assertEqual((done.returncode, done.stdout.strip(), done.stderr), (0, there, ""))
 
     def test_the_watcher_file_of_an_earlier_run_is_not_taken_for_this_one(self):
         """The file is carried from run to run. A step that ends well and does not write it leaves the old one there, an hour old."""

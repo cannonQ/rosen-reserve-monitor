@@ -7,7 +7,9 @@ publish the new one on the branch `live`. The monitor itself knows nothing of it
                                                                     a reading does not wait for prices. What it did goes to the file
     python3 -B -m tools.publish_live run-monitor --minutes N --summary FILE --progress FILE --code FILE
                                                                     run checks.run for at most N minutes, its output into the files and its exit code
-                                                                    into the last one, and end all that it left running. Exit 1 when that failed
+                                                                    into the last one, and end all that it left running. Exit 1 when that failed.
+                                                                    Its steps get less time (STEP_MINUTES, PAYOUTS_MINUTES, TRIGGERS_MINUTES, END_MINUTES), so that it
+                                                                    ends by itself
     python3 -B -m tools.publish_live trim-cache                     remove the saved replies of the reserve check from .cache, say how large .cache is.
                                                                     Exit 0 in any case: what is left there is looked through all the same
     python3 -B -m tools.publish_live stage --tree DIR --summary FILE --code N --since UNIX
@@ -294,6 +296,10 @@ def top_up(minutes, call=subprocess.run, now=time.time):
 
 SUBREAPER = 36      # PR_SET_CHILD_SUBREAPER of Linux
 END_WITHIN = 30     # seconds
+STEP_MINUTES = 15   # for each step without a limit of its own below. Longest known: reserves 13 minutes when it reads three times
+PAYOUTS_MINUTES = 8     # the payouts step gets less: it hung twice on GitHub, and its longest good time there is about 2 minutes
+TRIGGERS_MINUTES = 20   # more than the others: after a day without runs it has BLOCK_LIMIT blocks to read, 14 minutes as measured, and stopped it saves nothing
+END_MINUTES = 3     # of the time of the run, kept free of steps: it has to judge and write what it found before it is stopped from outside
 
 
 def below(pid):
@@ -337,6 +343,13 @@ def run_monitor(argv, summary, progress):
     finally:
         end_all()
     return code if code >= 0 else 128 - code
+
+
+def monitor_command(minutes):
+    """checks.run with limits that let it end by itself. `timeout` is the last resort."""
+    return ["timeout", "--kill-after=60", f"{minutes}m", sys.executable, "-B", "-m", "checks.run", "--keep-all-days", "1",
+            "--step-minutes", str(STEP_MINUTES), "--step-minutes", f"payouts={PAYOUTS_MINUTES}", "--step-minutes", f"triggers={TRIGGERS_MINUTES}",
+            "--minutes", str(max(1, minutes - END_MINUTES))]
 
 
 def trim_cache(root):
@@ -562,8 +575,7 @@ def main(argv=None):
             args.out.parent.mkdir(parents=True, exist_ok=True)
             args.out.write_text(f"{line}\n{said}")
         elif args.what == "run-monitor":
-            argv = ["timeout", "--kill-after=60", f"{args.minutes}m", sys.executable, "-B", "-m", "checks.run", "--keep-all-days", "1"]
-            args.code.write_text(f"{run_monitor(argv, args.summary, args.progress)}\n")
+            args.code.write_text(f"{run_monitor(monitor_command(args.minutes), args.summary, args.progress)}\n")
         elif args.what == "trim-cache":
             print(trim_cache(ROOT))
         elif args.what == "stage":

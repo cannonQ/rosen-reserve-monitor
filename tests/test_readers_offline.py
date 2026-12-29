@@ -13,6 +13,7 @@ import tempfile
 import threading
 import traceback
 import unittest
+import urllib.error
 import urllib.parse
 import urllib.request
 from decimal import Decimal
@@ -45,6 +46,59 @@ def btc_stats(count, mempool=0):
 
 def q(url, name):
     return urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)[name][0]
+
+
+class Waited(unittest.TestCase):
+    """What a step that is stopped says. The clock moves only while something waits."""
+    KEYED = "https://user:SECRET@{}/v1/SECRET?key=SECRET"
+
+    def setUp(self):
+        self.at, self.replies, self.line = 0.0, [], None
+        for p in (mock.patch.multiple(_http, _timer=lambda: self.at, _clock=lambda: self.at, _sleep=self.wait, _exchange=self.exchange, _waiting=None),
+                  mock.patch.dict(_http._waited, clear=True), mock.patch.dict(_http._last_call, clear=True)):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def wait(self, seconds):
+        self.at += seconds
+
+    def exchange(self, url, body, headers, timeout):
+        took, reply = self.replies.pop(0)
+        self.at += took
+        self.line = _http.what_it_waited_for()      # as if it was stopped here
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+    def ask(self, host, *replies, tries=None):
+        self.replies = list(replies)
+        try:
+            return _http.fetch(self.KEYED.format(host), lambda d: d, tries=tries)
+        except (SourceError, BadReply) as e:
+            self.assertNotIn("SECRET", _http.what_it_waited_for())
+            return e
+
+    def test_the_request_in_flight_and_the_tries_before_it(self):
+        self.ask("a.example", (2, (429, b"")), (5, urllib.error.URLError(TimeoutError("x"))), (0, (429, b"")), (30, (200, b"[]")))
+        # 3, 8 and 20 seconds between the tries count too
+        self.assertEqual(self.line, "It was waiting for a.example for 30 s. Most time: a.example 1.1 min, 3 failed tries (2 HTTP 429, 1 TimeoutError)")
+        self.assertEqual(_http.what_it_waited_for(), "It was not waiting for any host. Most time: a.example 1.1 min, 3 failed tries (2 HTTP 429, 1 TimeoutError)")
+
+    def test_the_hosts_that_took_the_most_time(self):
+        for host, took in (("a.example", 5), ("b.example:8443", 90), ("c.example", 7), ("127.0.0.1:9053", 40)):
+            self.ask(host, (took, (200, b"[]")))
+        self.assertEqual(self.line, "It was waiting for this machine for 40 s. Most time: b.example 1.5 min; this machine 40 s; c.example 7 s")
+        self.ask("10.1.2.3", (200, (500, b"")), tries=1)
+        self.assertIn("Most time: <ip> 3.3 min, 1 failed try (HTTP 500); ", _http.what_it_waited_for())
+
+    def test_a_reply_that_is_rejected_and_a_pause(self):
+        lines = []
+        with mock.patch.object(_http, "_sleep", lambda s: (self.wait(s), lines.append(_http.what_it_waited_for()))):
+            self.assertIsInstance(self.ask("a.example", (1, (200, b"<html>")), (1, (200, b"<html>"))), BadReply)
+        self.assertEqual(lines[0], "It was in a pause before a request to a.example for 3 s. Most time: a.example 4 s, 1 failed try (bad reply)")
+
+    def test_nothing_was_asked(self):
+        self.assertEqual(_http.what_it_waited_for(), "It was not waiting for any host")
 
 
 class Stubbed(unittest.TestCase):

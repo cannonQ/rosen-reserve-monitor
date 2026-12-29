@@ -136,7 +136,7 @@ json.dump(table, open(path, "w"))
 MONITOR = '''"""Stands in for the monitor."""
 import json, os, pathlib, signal, subprocess, sys, time
 do, key = os.environ["DO"].split(), os.environ.get("NODEREAL_API_KEY", "")
-assert sys.argv[1:] == ["--keep-all-days", "1"], sys.argv
+assert sys.argv[1:] == ["--keep-all-days", "1", "--step-minutes", "15", "--step-minutes", "payouts=8", "--step-minutes", "triggers=20", "--minutes", "32"], sys.argv
 at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 if "nothing" not in do:
     pathlib.Path("dashboard/status.json").write_text(json.dumps({"generated": at, "read_to": None if "unread" in do else at}))

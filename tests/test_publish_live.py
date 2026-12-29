@@ -613,6 +613,19 @@ class RunMonitor(unittest.TestCase):
         self.assertEqual(self.go("import sys; print('a'); print('b', file=sys.stderr); sys.exit(3)"), 3)
         self.assertEqual([(self.dir / x).read_text() for x in ("out", "err")], ["a\n", "b\n"])
 
+    def test_the_steps_end_before_the_run_is_stopped(self):
+        argv = P.monitor_command(35)
+        self.assertEqual((argv[:3], argv[argv.index("checks.run") + 1:]), (["timeout", "--kill-after=60", "35m"],
+                                                                         ["--keep-all-days", "1", "--step-minutes", "15", "--step-minutes", "payouts=8",
+                                                                          "--step-minutes", "triggers=20", "--minutes", "32"]))
+        # the reserve check takes 13 minutes when it reads three times, and without it nothing is published
+        self.assertGreaterEqual(P.STEP_MINUTES, 15)
+        # the trigger scan takes 14 minutes for BLOCK_LIMIT blocks, and more when the replies are slow. Stopped before its end it saves none of them
+        self.assertGreaterEqual(P.TRIGGERS_MINUTES, 20)
+        # and when it takes all of its limit, the events, the payouts and the reserves still have their usual 1, 2 and 3 minutes
+        self.assertLessEqual(1 + 2 + P.TRIGGERS_MINUTES + 3, int(argv[argv.index("--minutes") + 1]))
+        self.assertEqual(P.monitor_command(2)[-1], "1")
+
     def test_nothing_is_left_running(self):
         late = "import pathlib, sys, time; pathlib.Path(sys.argv[1], 'began' + sys.argv[2]).touch(); time.sleep(3); pathlib.Path(sys.argv[1], 'late').touch()"
         # a child with a session of its own, and a grandchild whose parent has ended, with a session of its own and an empty environment

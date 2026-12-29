@@ -12,6 +12,9 @@
                                                       put one open alarm of any check on the list of reviewed alarms. No request
     python3 -B -m checks.run --plan                   list the old run files that the next live run would remove, and why. Removes nothing
     python3 -B -m checks.run --keep-all-days N        a live run, or with --plan a plan, that keeps all run files for N days and not for 7
+    python3 -B -m checks.run --step-minutes N --step-minutes NAME=N --minutes M
+                                                      a live run in which no step gets more than N minutes, the step NAME its own N instead, and all steps
+                                                      together get M. Each can be left out, and NAME=N can be given for more than one step
 
 Each check still works alone. This command starts them as separate programs, one after the
 other. So each check keeps its own exit code and its own state files, what one of them changes in memory cannot reach the next, one that
@@ -29,6 +32,9 @@ The order, and why (`steps`; a list in another order is refused):
   traffic    last: nothing waits for it, and it must not stand between the scan and the reserves. It reads at most FETCH reward
              transactions a run. In a fresh copy it has thousands to read: it says how far it is, and it replaces its file when it has all
 A step that fails does not stop the next ones. Each says itself what it could not measure without it, and the run is not clean.
+A step has a limit of its own (`Step.minutes`), long enough for a first run from nothing. --step-minutes and --minutes make it shorter, never longer.
+A step that is stopped says which host it was waiting for, and which hosts took the most time (readers/_http.py). One with less than a minute left is
+not started. Both are NOT CHECKED.
 
 A step counts as done only if its program ended with one of its known exit codes AND left the file it writes, made by this run. Anything
 else is NOT CHECKED, with the reason. The exit code of the trigger check is compared with that of its saved run, checked again.
@@ -128,6 +134,7 @@ from checks import events as event_list
 from checks import flows, history, payouts, plain, readings, reserves, retention, status, triggers, watchers
 from checks.reserves import stamp, write_json
 from checks.triggers import age, seconds, when
+from readers import _http
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STATE = ROOT / "state"
@@ -149,7 +156,9 @@ CUT, SHOW = 230, 12         # characters of one alarm, and lines of one group, i
 SHOW_REVIEWED = 40          # the same for the reviewed ones, which take one line each
 ALARM, UNREAD = "alarm", "not checked"
 BAD_LIST = "LIST OF REVIEWED ALARMS NOT USABLE"
+LAST_WORDS = 5              # seconds a step that is stopped has to say what it was waiting for
 now = time.time
+clock = time.monotonic      # for the time that is left: it does not jump
 
 
 @dataclasses.dataclass(frozen=True)
@@ -548,19 +557,33 @@ def last_words(text):
     return cut(clean(said[0]), 300) if said else ""
 
 
-def call(step, folder):
-    """Runs one check. -> (exit code or None when it was stopped, its report). Nothing of it is left running."""
+def what_it_waited_for(text):
+    """The line of a step that was stopped (readers/_http.py), or that there is none."""
+    said = [x.removeprefix(_http.WAITED) for x in text.splitlines() if x.startswith(_http.WAITED)]
+    return said[-1] if said else "It did not say what it was waiting for"
+
+
+def call(step, folder, minutes):
+    """Runs one check for at most so many minutes. -> (exit code, its report), or when it was stopped (None, what it was waiting for). Nothing of it
+    is left running."""
     out, err = folder / f"{step.name}.txt", folder / f"{step.name}.errors.txt"
     with open(out, "w") as o, open(err, "w") as e:
-        child = subprocess.Popen([sys.executable, "-B", *step.argv], cwd=ROOT, stdin=subprocess.DEVNULL, stdout=o, stderr=e, start_new_session=True)
+        child = subprocess.Popen([sys.executable, "-B", *step.argv], cwd=ROOT, stdin=subprocess.DEVNULL, stdout=o, stderr=e, start_new_session=True,
+                                 env=os.environ | {_http.IN_A_STEP: "1"})
         try:
-            code = child.wait(step.minutes * 60)
+            code = child.wait(minutes * 60)
         except subprocess.TimeoutExpired:
             code = None
+            os.killpg(child.pid, signal.SIGTERM)
+            end = clock() + LAST_WORDS      # WNOWAIT: its number stays taken until all that it started is ended too
+            while clock() < end and not os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT):
+                time.sleep(0.05)
         finally:
-            if child.poll() is None:
+            if child.returncode is None:
                 os.killpg(child.pid, signal.SIGKILL)
                 child.wait()
+    if code is None:
+        return None, what_it_waited_for(err.read_text(errors="replace")[-2000:])
     return code, last_words(out.read_text(errors="replace")) or last_words(err.read_text(errors="replace")[-2000:])
 
 
@@ -613,16 +636,28 @@ def take(found, step, code, folder, before, started):
 PATTERN = {"payouts": "payout-replay-*.json", "reserves": "reserves-*.json"}
 
 
-def live(folder, node, log):
-    found = Found()
+def live(folder, node, log, step_minutes=None, minutes=None):
+    """step_minutes: {name of a step: its limit, None: the limit of every step without one}. minutes: all steps together. None: only the limit of
+    each step holds."""
+    caps = step_minutes or {}
+    found, end = Found(), None if minutes is None else clock() + minutes * 60
     plan = in_order(steps(folder, node))
     for n, step in enumerate(plan, 1):
         log(f"{n} of {len(plan)}, {step.name}: {step.does}")
+        left = None if end is None else (end - clock()) / 60
+        limit = min(x for x in (step.minutes, caps.get(step.name, caps.get(None)), left) if x is not None)
+        if left is not None and left < 1:
+            found.notes.append(f"{step.name}: not run")
+            found.failed(step.name, f"not run, because no time was left of the {minutes} minutes for all steps")
+            continue
         started, before = now(), set(STATE.glob(PATTERN[step.name])) if step.name in PATTERN else set()
-        code, words = call(step, folder)
+        code, words = call(step, folder, limit)
         found.notes.append(f"{step.name}: {'stopped' if code is None else f'exit {code}'} after {now() - started:.0f} s")
         if code is None:
-            found.failed(step.name, f"stopped after {step.minutes} minutes without an end")
+            applied = f"{limit:.2g}"
+            why = cut(clean(f"stopped after {applied} minute{'s' * (applied != '1')} without an end. {words}"), 300)
+            log(f"{step.name}: {why}")
+            found.failed(step.name, why)
         elif code not in step.codes:
             found.failed(step.name, f"it ended with exit {code} and gave no result: {words}")
         else:
@@ -1464,6 +1499,21 @@ def whole_days(text):
     return int(text)
 
 
+def whole_minutes(text):
+    if not re.fullmatch(r"[1-9][0-9]{0,3}", text):
+        raise argparse.ArgumentTypeError("a whole number of minutes, 1 or more")
+    return int(text)
+
+
+def step_limit(text):
+    """N or NAME=N. -> (the name of the step or None for every step, the minutes)"""
+    name, named, number = text.rpartition("=")
+    names = [s.name for s in steps(ROOT)]
+    if named and name not in names:
+        raise argparse.ArgumentTypeError(f"no step has the name {name!r}. The steps are {', '.join(names)}")
+    return name if named else None, whole_minutes(number)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python3 -m checks.run", description="Every check in the right order, with a short summary.")
     ap.add_argument("--node", metavar="URL", help="read Ergo's history from this machine's indexed node instead of the public explorer")
@@ -1477,6 +1527,9 @@ def main(argv=None):
     ap.add_argument("--reviewed", metavar="FILE", help="with --replay: the list of reviewed alarms to use instead of the one the saved run had")
     ap.add_argument("--plan", action="store_true", help="list the old run files that the next live run would remove, and why. Removes nothing")
     ap.add_argument("--keep-all-days", metavar="N", type=whole_days, help=f"for how many days a live run keeps all old run files, {retention.KEEP_ALL_DAYS} without this option; also with --plan")
+    ap.add_argument("--step-minutes", metavar="N", type=step_limit, action="append", default=[],
+                    help="a live run in which no step runs longer than N minutes. NAME=N is the limit of the step NAME instead. Can be given more than once")
+    ap.add_argument("--minutes", metavar="M", type=whole_minutes, help="a live run whose steps get M minutes together. One with less than a minute left is not started")
     ap.add_argument("--review", metavar="KEY", help="put the open alarm with this key on the list of reviewed alarms; needs --reason. No request. With --replay, an alarm of the saved runs that are named")
     ap.add_argument("--reason", metavar="TEXT", help="why the alarm is set aside; kept with the entry")
     args = ap.parse_args(argv)
@@ -1489,6 +1542,11 @@ def main(argv=None):
         if args.replay or args.review is not None:
             ap.error("--keep-all-days goes with a live run or with --plan")
         retention.KEEP_ALL_DAYS = args.keep_all_days
+    if (args.step_minutes or args.minutes) and (args.replay or args.plan or args.review is not None):
+        ap.error("--step-minutes and --minutes go with a live run")
+    for name, number in collections.Counter(name for name, _ in args.step_minutes).items():
+        if number > 1:
+            ap.error(f"--step-minutes is given more than once for {'every step' if name is None else f'the step {name}'}")
     if args.plan:
         if args.node or args.replay or args.out or args.review is not None or any(saved):
             ap.error("--plan stands alone")
@@ -1518,7 +1576,7 @@ def main(argv=None):
             folder = REPORTS / time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(now()))
             been_here = REPORTS.exists() and any(REPORTS.iterdir())
             folder.mkdir(parents=True)
-            found = live(folder, args.node, lambda s: print(s, file=sys.stderr, flush=True))
+            found = live(folder, args.node, lambda s: print(s, file=sys.stderr, flush=True), dict(args.step_minutes), args.minutes)
 
             def keep(text):
                 with contextlib.suppress(OSError):

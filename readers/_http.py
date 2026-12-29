@@ -1,9 +1,17 @@
 """Shared JSON GET/POST: retries, timeouts, per-host pacing, second-source fallback, strict parsing.
 
 JSON numbers with a fraction are parsed as Decimal, so no amount is ever a float.
+
+What the program waited for is counted for each host. A step that checks.run stops says it in one line (`what_it_waited_for`): names of hosts,
+never an address, because one of them holds a key.
 """
+import collections
+import contextlib
 import json
+import os
 import re
+import signal
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -30,6 +38,12 @@ _last_call = {}
 _sleep = time.sleep
 _clock = time.monotonic
 
+IN_A_STEP = "ROSEN_MONITOR_STEP"    # checks.run sets it for its steps, and only there a program says what it waited for when it is stopped
+WAITED = "WAITED: "                 # the line that says it starts with this
+_waited = {}                        # {host: _Waited}
+_waiting = None                     # (host, since when, whether it is a pause between requests), or None
+_timer = time.monotonic
+
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -40,8 +54,46 @@ _open_local = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRe
 _open_no_redirect = urllib.request.build_opener(_NoRedirect).open    # proxies as usual
 
 
+class _Waited:
+    def __init__(self):
+        self.seconds, self.failed = 0.0, collections.Counter()      # failed: tries by what went wrong
+
+
+def _of(host):
+    """The count of a host, given as in an address. Only its name is kept: no port and no user."""
+    name = urllib.parse.urlsplit(f"//{host}").hostname or "an unknown host"
+    name = "this machine" if name in LOCAL_HOSTS else name
+    return name, _waited.setdefault(name, _Waited())
+
+
+@contextlib.contextmanager
+def _wait(host, pause=False):
+    """Counts the time of what is done inside as waiting for this host."""
+    global _waiting
+    (name, count), start = _of(host), _timer()
+    _waiting = name, start, pause
+    try:
+        yield count
+    finally:
+        _waiting = None
+        count.seconds += _timer() - start
+
+
 def _transport(url, body, headers, timeout):
-    """One HTTP exchange -> (status, bytes). Tests replace this."""
+    """One HTTP exchange -> (status, bytes), counted. Tests replace this."""
+    with _wait(urllib.parse.urlsplit(url).netloc) as count:
+        try:
+            status, raw = _exchange(url, body, headers, timeout)
+        except Exception as e:
+            why = getattr(e, "reason", None)        # a URLError only wraps what went wrong
+            count.failed[type(why if isinstance(why, Exception) else e).__name__] += 1
+            raise
+        if status != 200:
+            count.failed[f"HTTP {status}"] += 1
+        return status, raw
+
+
+def _exchange(url, body, headers, timeout):
     req = urllib.request.Request(url, data=body, headers=headers)
     host = urllib.parse.urlsplit(url).hostname
     send = _open_local if host in LOCAL_HOSTS else _open_no_redirect if host in NO_REDIRECT_HOSTS else urllib.request.urlopen
@@ -58,8 +110,46 @@ def _pace(host):
     if last is not None:
         wait = last + gap - _clock()
         if wait > 0:
-            _sleep(wait)
+            with _wait(host, pause=True):
+                _sleep(wait)
     _last_call[host] = _clock()
+
+
+def _long(seconds):
+    return f"{seconds:.0f} s" if seconds < 60 else f"{seconds / 60:.1f} min"
+
+
+def what_it_waited_for():
+    """One line: the request in flight and for how long, then the three hosts that took the most time, with their failed tries."""
+    now, waiting = _timer(), _waiting
+    took = {name: w.seconds for name, w in list(_waited.items())}
+    if waiting:
+        name, since, pause = waiting
+        took[name] += now - since
+        first = f"It was in a pause before a request to {name} for {_long(now - since)}" if pause else f"It was waiting for {name} for {_long(now - since)}"
+    else:
+        first = "It was not waiting for any host"
+
+    def one(name):
+        failed = _waited[name].failed.copy()
+        n, kinds = failed.total(), failed.most_common(2)
+        why = kinds[0][0] if len(kinds) == 1 else ", ".join(f"{k} {kind}" for kind, k in kinds)
+        return f"{name} {_long(took[name])}" + (f", {n} failed {'try' if n == 1 else 'tries'} ({why})" if n else "")
+    most = [one(name) for name in sorted(took, key=took.get, reverse=True)[:3]]
+    return mask(first + (f". Most time: {'; '.join(most)}" if most else ""))
+
+
+def say_when_stopped():
+    """From now on SIGTERM makes this program say what it waited for, and ends it at once, as SIGKILL would. A thread takes the signal: a handler
+    has to wait until the main thread is back in Python, and a name lookup that hangs is not."""
+    def take():
+        signal.sigwait({signal.SIGTERM})
+        try:
+            os.write(2, f"\n{WAITED}{what_it_waited_for()}\n".encode())
+        finally:
+            os._exit(1)
+    signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGTERM})
+    threading.Thread(target=take, daemon=True).start()
 
 
 def mask(text):
@@ -122,6 +212,7 @@ def _request(url, body, parse, raw_lines, tries=None):
                     last = BadReply(f"{host}: {mask(e)}")
                 except (KeyError, IndexError, TypeError, AttributeError, ValueError) as e:
                     last = BadReply(f"{host}: unexpected shape ({type(e).__name__}: {mask(e)})")
+                _of(host)[1].failed["bad reply"] += 1
                 if attempt >= 1:  # a rejected reply gets one retry only
                     break
             elif status == 429 or status >= 500:
@@ -129,7 +220,8 @@ def _request(url, body, parse, raw_lines, tries=None):
             else:
                 raise SourceError(f"{host}: HTTP {status}: {mask(raw.decode('latin-1')).encode('latin-1')[:150]!r}")
         if attempt < tries - 1:
-            _sleep(BACKOFF[min(attempt, len(BACKOFF) - 1)])
+            with _wait(host, pause=True):
+                _sleep(BACKOFF[min(attempt, len(BACKOFF) - 1)])
     raise last
 
 
@@ -206,3 +298,7 @@ def spend(txid, time_, height, fee, inputs, outputs, failed=False):
 
 def newest_first(spends):
     return sorted(spends, key=lambda s: (s["time"] is not None, -(s["time"] or 0), s["txid"]))
+
+
+if os.environ.pop(IN_A_STEP, None):     # taken out, so that no program started from here has it
+    say_when_stopped()

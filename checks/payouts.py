@@ -72,6 +72,7 @@ import argparse
 import collections
 import datetime
 import json
+import os
 import pathlib
 import sys
 import time
@@ -807,9 +808,11 @@ def main(argv=None):
     stamp = datetime.datetime.fromtimestamp(started, datetime.UTC).strftime("%Y%m%dT%H%M%SZ")
     out = ROOT / "state" / f"payout-replay-{stamp}.json"
     out.parent.mkdir(exist_ok=True)
-    out.write_text(json.dumps({"run": utc(started), "since": utc(since), "days": args.days, "events": len(events),
+    tmp = out.with_name(f"{out.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps({"run": utc(started), "since": utc(since), "days": args.days, "events": len(events),
                                "events_read": window, "wallets_reused_oldest_read": oldest and utc(oldest), "exit": code,
                                "fees_above_declared": _strings(fees_above(results)), "chains": _strings(results)}, indent=1))
+    os.replace(tmp, out)
     print(f"\nexit {code}; every spend is in {out}")
     return code
 
