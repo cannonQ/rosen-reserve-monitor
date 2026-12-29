@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "generated": "2026-12-29T14:58:57Z",
- "read_from": "2026-12-29T14:58:35Z",
- "read_to": "2026-12-29T14:58:57Z",
+ "generated": "2026-12-29T16:27:36Z",
+ "read_from": "2026-12-29T16:27:14Z",
+ "read_to": "2026-12-29T16:27:36Z",
  "contracts": "7.2.0",
  "exit": 0,
  "release": {
@@ -21,8 +21,8 @@
  ],
  "source": "api.ergoplatform.com",
  "blocks": [
-  1948839,
-  1948838
+  1948890,
+  1948890
  ],
  "chains": {
   "ergo": {
@@ -406,13 +406,13 @@
   },
   "cardano": {
    "read_error": null,
-   "watchers": 48,
+   "watchers": 47,
    "must_agree": 30,
-   "permits": 960373768,
-   "reports_allowed": 317,
-   "rsn_collateral": 1440000000,
-   "erg_collateral": 38400000000000,
-   "rsn_for_permits": 960373768,
+   "permits": 934373766,
+   "reports_allowed": 309,
+   "rsn_collateral": 1410000000,
+   "erg_collateral": 37600000000000,
+   "rsn_for_permits": 934373766,
    "settings": {
     "batch": 3000000,
     "percent": 60,
@@ -420,8 +420,8 @@
     "most": 100
    },
    "repo_box": {
-    "id": "9b23bdf207f2a7715c69f05cb9d71b1648297451f68196dc35a9c31d6865fe30",
-    "written_at": 1948822
+    "id": "5945687d1b965f1f275bf31ed6f4a3a75a925f6aa3cc17bbc162552ff8ab1908",
+    "written_at": 1948888
    },
    "list": [
     [
@@ -533,13 +533,6 @@
      "7add53a6",
      30000001,
      10,
-     30000000,
-     800000000000
-    ],
-    [
-     "3a74ac4b",
-     26000002,
-     8,
      30000000,
      800000000000
     ],

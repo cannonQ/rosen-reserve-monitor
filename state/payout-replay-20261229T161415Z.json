@@ -1,11 +1,11 @@
 {
- "run": "2026-12-28 16:05:39",
- "since": "2026-11-28 16:05:39",
+ "run": "2026-12-29 16:14:15",
+ "since": "2026-11-29 16:14:15",
  "days": 30,
- "events": 6104,
+ "events": 6110,
  "events_read": {
-  "read_from": "2026-12-28T16:07:10Z",
-  "read_to": "2026-12-28T16:07:16Z"
+  "read_from": "2026-12-29T16:15:31Z",
+  "read_to": "2026-12-29T16:15:36Z"
  },
  "wallets_reused_oldest_read": null,
  "exit": 2,
@@ -135,44 +135,32 @@
      "share_of_amount": "0.0001%"
     }
    }
+  },
+  {
+   "event": {
+    "id": 6206,
+    "eventId": "9cccbc39da349e35eb4a79e2358818647bc1af7e61c754f478451921423293a3"
+   },
+   "event_amount": "66522040432",
+   "fees": {
+    "bridge": {
+     "declared": "61085116001",
+     "taken": "65314226745",
+     "ratio": "1.07",
+     "share_of_amount": "98.1843%"
+    },
+    "network": {
+     "declared": "207000000",
+     "taken": "207000000",
+     "ratio": "1.00",
+     "share_of_amount": "0.3112%"
+    }
+   }
   }
  ],
  "chains": {
   "cardano": {
    "rows": [
-    {
-     "chain": "cardano",
-     "txid": "52f9885a86dde9dfba69dbc4be9be855f51de6d8161f5a45c168b777c0954f35",
-     "time": "2026-11-29 07:36:45",
-     "class": "matched",
-     "rule": "txid",
-     "weak": false,
-     "miner_fee": "400000",
-     "event": {
-      "id": 6032,
-      "eventId": "f2d7d6ca2eb13016f20459970ae7646b135b98113a813b80a1b800f7d6956277"
-     },
-     "notes": [],
-     "alarms": [],
-     "asset": "rsERG",
-     "token": "04b95368393c821f180deee8229fbd941baaf9bd748ebcdbf7adbb14.7273455247",
-     "decimals": 9,
-     "due": "1",
-     "paid": "1",
-     "native_due": "3000000",
-     "native_paid": "3000000",
-     "fees_taken": {
-      "bridge": "49253804857",
-      "network": "2883731469"
-     },
-     "event_amount": "52137536327",
-     "fees_declared": {
-      "bridge": "49253804857",
-      "network": "2883731469"
-     },
-     "difference": "0",
-     "fit": "exact"
-    },
     {
      "chain": "cardano",
      "txid": "51bc2aab60ab03df94777902de38fe8ae3493add76bb02a0f023cb23eed087a9",
@@ -778,9 +766,52 @@
      },
      "difference": "0",
      "fit": "exact"
+    },
+    {
+     "chain": "cardano",
+     "txid": "4f9ae4206fc8131abb7c3bc0f340cbcff68148ddad34ef34887ee2bd75cf4d98",
+     "time": "2026-12-29 15:55:45",
+     "class": "matched",
+     "rule": "amount",
+     "weak": true,
+     "miner_fee": "400000",
+     "event": {
+      "id": 6210,
+      "eventId": "4fdbdea41c4226234b05cc0dc405e68c0136a6d6a3856b6a20dc3097bcdb37f4"
+     },
+     "notes": [
+      "WEAK match: recipient and amount only"
+     ],
+     "alarms": [
+      "AMBIGUOUS PAYMENT"
+     ],
+     "asset": "rsERG",
+     "token": "04b95368393c821f180deee8229fbd941baaf9bd748ebcdbf7adbb14.7273455247",
+     "decimals": 9,
+     "due": "8000006533381",
+     "paid": "8000006533381",
+     "native_due": "3000000",
+     "native_paid": "3000000",
+     "fees_taken": null,
+     "event_amount": "8068550000000",
+     "fees_declared": {
+      "bridge": "65314226745",
+      "network": "3229239874"
+     },
+     "difference": "0",
+     "fit": "exact"
     }
    ],
-   "alarms": [],
+   "alarms": [
+    {
+     "kind": "AMBIGUOUS PAYMENT",
+     "chain": "cardano",
+     "time": "2026-12-29 15:55:45",
+     "txid": "4f9ae4206fc8131abb7c3bc0f340cbcff68148ddad34ef34887ee2bd75cf4d98",
+     "event": "6210",
+     "line": "AMBIGUOUS PAYMENT cardano 2026-12-29 15:55:45 4f9ae4206fc8131abb7c3bc0f340cbcff68148ddad34ef34887ee2bd75cf4d98 event 6210 (4fdbdea41c4226234b05cc0dc405e68c0136a6d6a3856b6a20dc3097bcdb37f4): booked as this event's payout by recipient and amount only; it also fits event 5436 (2a399a77d2d68510cc693b083c5fbe91c7b769bfa62fcd93879e2fb0fc119829), which is paid, and may be its second payment: the event records payment c69cf063a5ac31ce9077c5e7dc1f0af0ca56f36967fa47278fc8e20040f1c6ad, which is not in the history read; it also fits event 6103 (76c6e98e8961456bae3fbf1432f5840a93f7eb1a8e5914b19e8bb548346d8759), which is paid, and may be its second payment: the event's recorded payment is 24e7dfb73f924c73a1827cd68183c553871a652f1cb9d16562a2336f5a69cc83 at 2026-12-15 17:13:49; it also fits event 5897 (7a2d6b40c0fc6adcfd39917a3c929d340f4725edab75ec70740e0565cfb5affa), which is paid, and may be its second payment: the event records payment 813ad88641ccfc3c16b113b54e64b0ed757a165739589679761d3d6b5ba673fa, which is not in the history read; it also fits event 5893 (d616be13256eb8f392b6dba95ec3e47cef06e106f7067a9ade1d40d18339758d), which is paid, and may be its second payment: the event records payment 7170dade95f8b40a8bac04b79354567d55ef12ccbf804f6f5ded91f0ac0cc4dd, which is not in the history read; it also fits event 5924 (abccdd59f5aab543a470d74215e5e2cbc07c6ed5d5b52623cbd6b9b307287235), which is paid, and may be its second payment: the event records payment afaddea7da693de9b04ff02541f517ab21c96ce5d1c5ecdf1ac1108984b8ab9d, which is not in the history read"
+    }
+   ],
    "not_covered": [],
    "history_notes": [],
    "covered": true,
@@ -2306,124 +2337,6 @@
   },
   "ergo": {
    "rows": [
-    {
-     "chain": "ergo",
-     "txid": "0dab0374dd262e1ead2e1f958fcd341a3af5bea0f97e1775722fd304fc842fc3",
-     "time": "2026-11-28 17:36:24",
-     "class": "reward",
-     "rule": "txid",
-     "weak": false,
-     "miner_fee": "1100000",
-     "event": {
-      "id": 6029,
-      "eventId": "32e50d1f07816c30007b4cb4344904afc9e8a054744ba53adbb4b91c19bbff8b"
-     },
-     "notes": [],
-     "alarms": [],
-     "to": "binance",
-     "event_amount": "40371940261",
-     "fees_declared": {
-      "bridge": "9531434672",
-      "network": "10519654"
-     },
-     "fees_taken": {
-      "bridge": "9531434672",
-      "network": "10519654"
-     },
-     "tied": true
-    },
-    {
-     "chain": "ergo",
-     "txid": "195e6964217c0a175ec623ad63f510fb1e990a5f0d1e9769b9cdd8104a6639ce",
-     "time": "2026-11-28 21:08:00",
-     "class": "matched",
-     "rule": "txid",
-     "weak": false,
-     "miner_fee": "1100000",
-     "event": {
-      "id": 6030,
-      "eventId": "4c251c135c7c8cc5b53f8cc3fcc893d37089ef08f580e9f08608b5de92f56b9e"
-     },
-     "notes": [],
-     "alarms": [],
-     "asset": "ERG",
-     "token": null,
-     "decimals": 9,
-     "due": "9949993300000",
-     "paid": "9949993300000",
-     "native_due": null,
-     "native_paid": null,
-     "fees_taken": {
-      "bridge": "50000000000",
-      "network": "207000000"
-     },
-     "event_amount": "10000000000000",
-     "fees_declared": {
-      "bridge": "50000000000",
-      "network": "207000000"
-     },
-     "difference": "0",
-     "fit": "exact"
-    },
-    {
-     "chain": "ergo",
-     "txid": "b2cfddd0ff4712019dab90a4cdc91a1611eef19e55453f3ce76808c37feb9a43",
-     "time": "2026-11-29 08:01:18",
-     "class": "reward",
-     "rule": "txid",
-     "weak": false,
-     "miner_fee": "1100000",
-     "event": {
-      "id": 6032,
-      "eventId": "f2d7d6ca2eb13016f20459970ae7646b135b98113a813b80a1b800f7d6956277"
-     },
-     "notes": [],
-     "alarms": [],
-     "to": "cardano",
-     "event_amount": "52137536327",
-     "fees_declared": {
-      "bridge": "49253804857",
-      "network": "2883731469"
-     },
-     "fees_taken": {
-      "bridge": "49253804857",
-      "network": "2883731469"
-     },
-     "tied": true
-    },
-    {
-     "chain": "ergo",
-     "txid": "efb0ccf80f5f3857e2a04f860763215450f23d9ed5b4b60d0b4a4e8958f5db96",
-     "time": "2026-11-29 12:24:13",
-     "class": "matched",
-     "rule": "txid",
-     "weak": false,
-     "miner_fee": "1100000",
-     "event": {
-      "id": 6033,
-      "eventId": "036d135124c31c447905fa2970d4fd6d9baae9e786508a0709e4a9baabe8f764"
-     },
-     "notes": [],
-     "alarms": [],
-     "asset": "ERG",
-     "token": null,
-     "decimals": 9,
-     "due": "9949993300000",
-     "paid": "9949993300000",
-     "native_due": null,
-     "native_paid": null,
-     "fees_taken": {
-      "bridge": "50000000000",
-      "network": "207000000"
-     },
-     "event_amount": "10000000000000",
-     "fees_declared": {
-      "bridge": "50000000000",
-      "network": "207000000"
-     },
-     "difference": "0",
-     "fit": "exact"
-    },
     {
      "chain": "ergo",
      "txid": "0aa31df1ef56ed5b7454b26095f7d86972094f2e0e4708e6397c25ee7c566cbd",
@@ -7177,6 +7090,133 @@
       "network": "5186713"
      },
      "tied": true
+    },
+    {
+     "chain": "ergo",
+     "txid": "97fef61855430108173c23c77255e49308f59ea0e8c4dc5a67577603fe60846c",
+     "time": "2026-12-28 16:21:08",
+     "class": "reward",
+     "rule": "txid",
+     "weak": false,
+     "miner_fee": "1100000",
+     "event": {
+      "id": 6205,
+      "eventId": "26bbdaf740a885d9fc12a5b204159d0d5f26a5302a6ba8ca471745a92c00ada1"
+     },
+     "notes": [],
+     "alarms": [],
+     "to": "binance",
+     "event_amount": "3250361345283",
+     "fees_declared": {
+      "bridge": "286666987813",
+      "network": "257455622"
+     },
+     "fees_taken": {
+      "bridge": "286666987813",
+      "network": "257455622"
+     },
+     "tied": true
+    },
+    {
+     "chain": "ergo",
+     "txid": "c9d0898bfcd42addda48d17003667fbeee07d2f8d0463a3fecae60345a526292",
+     "time": "2026-12-29 09:09:27",
+     "class": "matched",
+     "rule": "txid",
+     "weak": false,
+     "miner_fee": "1100000",
+     "event": {
+      "id": 6206,
+      "eventId": "9cccbc39da349e35eb4a79e2358818647bc1af7e61c754f478451921423293a3"
+     },
+     "notes": [
+      "4.229110744 ERG less than the declared fees give; the Ergo transaction took bridge fee 65314226745 and network fee 207000000 (declared 61085116001 and 207000000)"
+     ],
+     "alarms": [],
+     "asset": "ERG",
+     "token": null,
+     "decimals": 9,
+     "due": "5430224431",
+     "paid": "1201113687",
+     "native_due": null,
+     "native_paid": null,
+     "fees_taken": {
+      "bridge": "65314226745",
+      "network": "207000000"
+     },
+     "event_amount": "66522040432",
+     "fees_declared": {
+      "bridge": "61085116001",
+      "network": "207000000"
+     },
+     "difference": "-4229110744",
+     "fit": "exact with the fees taken"
+    },
+    {
+     "chain": "ergo",
+     "txid": "dc75651286def8b6215afae1d6cdbe6a7ee3f14641b0b4c2a55c36ecf199e2c7",
+     "time": "2026-12-29 15:01:21",
+     "class": "matched",
+     "rule": "txid",
+     "weak": false,
+     "miner_fee": "1100000",
+     "event": {
+      "id": 6208,
+      "eventId": "a3febc10863b007e4b984283285c456f980a943e0ada250c5a4bcfec2335f37d"
+     },
+     "notes": [],
+     "alarms": [],
+     "asset": "ERG",
+     "token": null,
+     "decimals": 9,
+     "due": "4665449980122",
+     "paid": "4665449980122",
+     "native_due": null,
+     "native_paid": null,
+     "fees_taken": {
+      "bridge": "65314226745",
+      "network": "207000000"
+     },
+     "event_amount": "4730770906867",
+     "fees_declared": {
+      "bridge": "65314226745",
+      "network": "207000000"
+     },
+     "difference": "0",
+     "fit": "exact"
+    },
+    {
+     "chain": "ergo",
+     "txid": "d53ad897a1c1d6e9bcbba0a96901bc79b474498f2e9ffda9b249f69c460afce4",
+     "time": "2026-12-29 15:32:50",
+     "class": "matched",
+     "rule": "txid",
+     "weak": false,
+     "miner_fee": "1100000",
+     "event": {
+      "id": 6209,
+      "eventId": "53d0f89b62daa48e016f3cd0cd0f4e6b53aaf8faada5b5283640f523aa43efe4"
+     },
+     "notes": [],
+     "alarms": [],
+     "asset": "ERG",
+     "token": null,
+     "decimals": 9,
+     "due": "5796397921608",
+     "paid": "5796397921608",
+     "native_due": null,
+     "native_paid": null,
+     "fees_taken": {
+      "bridge": "65314226745",
+      "network": "207000000"
+     },
+     "event_amount": "5861718848353",
+     "fees_declared": {
+      "bridge": "65314226745",
+      "network": "207000000"
+     },
+     "difference": "0",
+     "fit": "exact"
     }
    ],
    "alarms": [
@@ -8514,39 +8554,6 @@
    "rows": [
     {
      "chain": "binance",
-     "txid": "0xc823407f098b2e644960fb44856cea446137ef8b7d72467450ed23d6e9fe0d30",
-     "time": "2026-11-28 17:18:36",
-     "class": "matched",
-     "rule": "call-data",
-     "weak": false,
-     "miner_fee": "2634900000000",
-     "event": {
-      "id": 6029,
-      "eventId": "32e50d1f07816c30007b4cb4344904afc9e8a054744ba53adbb4b91c19bbff8b"
-     },
-     "notes": [],
-     "alarms": [],
-     "asset": "HNS",
-     "token": "0x034ab5561e64194b583aa2d3b0a0382c7d3ebf8a",
-     "decimals": 6,
-     "due": "30829985935",
-     "paid": "30829985935",
-     "native_due": "0",
-     "native_paid": "0",
-     "fees_taken": {
-      "bridge": "9531434672",
-      "network": "10519654"
-     },
-     "event_amount": "40371940261",
-     "fees_declared": {
-      "bridge": "9531434672",
-      "network": "10519654"
-     },
-     "difference": "0",
-     "fit": "exact"
-    },
-    {
-     "chain": "binance",
      "txid": "0xd657c3e82216103534116a96710a91e915b46701600298ea1a7089bb66bdb34a",
      "time": "2026-12-02 11:22:37",
      "class": "matched",
@@ -9597,7 +9604,10 @@
      "paid": "2963436901848",
      "native_due": "0",
      "native_paid": "0",
-     "fees_taken": null,
+     "fees_taken": {
+      "bridge": "286666987813",
+      "network": "257455622"
+     },
      "event_amount": "3250361345283",
      "fees_declared": {
       "bridge": "286666987813",
@@ -9610,22 +9620,22 @@
    "alarms": [],
    "not_covered": [],
    "history_notes": [
-    "lock wallet 0x34c9f8a268df15fb38811800cb6e7f6a109cd0e7: whole history, blocks 40000000 to 142013102, read 2026-12-28 16:07:02 UTC: 287 sent transactions, 282 token rows, 0 internal rows",
+    "lock wallet 0x34c9f8a268df15fb38811800cb6e7f6a109cd0e7: whole history, blocks 40000000 to 142206074, read 2026-12-29 16:15:23 UTC: 287 sent transactions, 282 token rows, 0 internal rows",
     "lock wallet 0x34c9f8a268df15fb38811800cb6e7f6a109cd0e7: 287 transactions sent, as many as publicnode's transaction count",
     "lock wallet 0x34c9f8a268df15fb38811800cb6e7f6a109cd0e7: token rows dropped, in transactions the wallet did not send: 1 of a contract not in the token map, 5 of amount zero",
     "lock wallet 0x34c9f8a268df15fb38811800cb6e7f6a109cd0e7: token rows dropped of a contract not in the token map, the newest 1 of 1: 29000000000000000 units of 0x6b3dd2f95bb335b3219607d77ef550d91935960c in 0xa2fdf22a37414591bf263475b026fa08f4a00fcf2d4c0b3959df2dfe8875e620",
     "lock wallet 0x34c9f8a268df15fb38811800cb6e7f6a109cd0e7: NodeReal calls for this read: 1 eth_blockNumber, 1 nr_getAssetTransfers (255 units)",
-    "cold wallet 0x5f64a7a5fdaa1cf64e4507e7ca5be164e59efbbf: whole history, blocks 40000000 to 141957819, read 2026-12-28 09:10:39 UTC: 61 sent transactions, 61 token rows, 0 internal rows",
+    "cold wallet 0x5f64a7a5fdaa1cf64e4507e7ca5be164e59efbbf: whole history, blocks 40000000 to 142161335, read 2026-12-29 10:39:21 UTC: 61 sent transactions, 61 token rows, 0 internal rows",
     "cold wallet 0x5f64a7a5fdaa1cf64e4507e7ca5be164e59efbbf: 61 transactions sent, as many as publicnode's transaction count",
     "cold wallet 0x5f64a7a5fdaa1cf64e4507e7ca5be164e59efbbf: token rows dropped, in transactions the wallet did not send: 2 of a contract not in the token map",
     "cold wallet 0x5f64a7a5fdaa1cf64e4507e7ca5be164e59efbbf: token rows dropped of a contract not in the token map, the newest 2 of 2: 30000000000000000 units of 0x6b3dd2f95bb335b3219607d77ef550d91935960c in 0x4daf30bd6a6a81cf5365bf5625ef2981d43d8f1889c42689743c2e1828c2dd1e; 100000000000000000 units of 0x6b3dd2f95bb335b3219607d77ef550d91935960c in 0xa87bcb04f899e4b1c2d1f0fe7325070da89f55eaaca95322b166f262d9c8a19b",
     "cold wallet 0x5f64a7a5fdaa1cf64e4507e7ca5be164e59efbbf: NodeReal calls for this read: none, the saved table was used",
-    "cold wallet 0x5f64a7a5fdaa1cf64e4507e7ca5be164e59efbbf: tokens moved by someone else's transaction after 2026-12-28 09:10:39 UTC are not seen",
-    "cold wallet 0xc7ffbc04430945a9a71b894b02faeedd1043aaec: whole history, blocks 40000000 to 141958008, read 2026-12-28 09:12:24 UTC: 0 sent transactions, 0 token rows, 1 internal rows",
+    "cold wallet 0x5f64a7a5fdaa1cf64e4507e7ca5be164e59efbbf: tokens moved by someone else's transaction after 2026-12-29 10:39:21 UTC are not seen",
+    "cold wallet 0xc7ffbc04430945a9a71b894b02faeedd1043aaec: whole history, blocks 40000000 to 142161351, read 2026-12-29 10:39:28 UTC: 0 sent transactions, 0 token rows, 1 internal rows",
     "cold wallet 0xc7ffbc04430945a9a71b894b02faeedd1043aaec: a Safe with no module: 2 executions found, as many as its own nonce() on publicnode; 1 of them made some other call than a payment or transfer(), each listed as a spend of its own",
     "cold wallet 0xc7ffbc04430945a9a71b894b02faeedd1043aaec: token rows dropped, in transactions the wallet did not send: none",
     "cold wallet 0xc7ffbc04430945a9a71b894b02faeedd1043aaec: NodeReal calls for this read: none, the saved table was used",
-    "cold wallet 0xc7ffbc04430945a9a71b894b02faeedd1043aaec: tokens moved by someone else's transaction after 2026-12-28 09:12:24 UTC are not seen"
+    "cold wallet 0xc7ffbc04430945a9a71b894b02faeedd1043aaec: tokens moved by someone else's transaction after 2026-12-29 10:39:28 UTC are not seen"
    ],
    "covered": true,
    "payouts_checked": true
