@@ -1,10 +1,10 @@
 {
  "schema": 1,
  "sample": false,
- "generated": "2026-12-29T10:44:46Z",
- "read_from": "2026-12-29T10:42:21Z",
- "read_to": "2026-12-29T10:44:11Z",
- "valid_until": "2026-12-29T12:44:11Z",
+ "generated": "2026-12-29T12:03:52Z",
+ "read_from": "2026-12-29T12:01:29Z",
+ "read_to": "2026-12-29T12:03:17Z",
+ "valid_until": "2026-12-29T14:03:17Z",
  "worst_first": [
   "short",
   "unresolved",
@@ -31,40 +31,40 @@
   "assets_unresolved": 1,
   "assets_not_read": 0,
   "assets_within_dust": 20,
-  "pending_count": 0,
+  "pending_count": 1,
   "custody_value": {
-   "usd": "879593.76",
-   "text": "$879,593.76",
+   "usd": "880568.48",
+   "text": "$880,568.48",
    "complete": false,
    "assets_unpriced": 31
   },
   "owed_value": {
-   "usd": "872122.08",
-   "text": "$872,122.08",
+   "usd": "873105.23",
+   "text": "$873,105.23",
    "complete": false,
    "assets_unpriced": 31
   },
   "shortfall_value": {
-   "usd": "807.37",
-   "text": "$807.37",
+   "usd": "807.20",
+   "text": "$807.20",
    "complete": true,
    "assets_unpriced": 0
   },
   "shortfall_explained_value": {
-   "usd": "704.63",
-   "text": "$704.63",
+   "usd": "704.70",
+   "text": "$704.70",
    "complete": true,
    "assets_unpriced": 0
   },
   "shortfall_unexplained_value": {
-   "usd": "102.74",
-   "text": "$102.74",
+   "usd": "102.50",
+   "text": "$102.50",
    "complete": true,
    "assets_unpriced": 0
   },
   "unresolved_balance_if_owed_value": {
-   "usd": "-9198.40",
-   "text": "-$9,198.40",
+   "usd": "-9190.91",
+   "text": "-$9,190.91",
    "complete": true,
    "assets_unpriced": 0
   },
@@ -80,11 +80,11 @@
    "assets_unpriced": 8,
    "is_minimum": true
   },
-  "alarms_count": 18,
+  "alarms_count": 19,
   "sitting": {
    "value": {
-    "usd": "872122.08",
-    "text": "$872,122.08",
+    "usd": "873076.55",
+    "text": "$873,076.55",
     "complete": false,
     "assets_unpriced": 24
    },
@@ -92,19 +92,19 @@
     {
      "chain": "ergo",
      "value": {
-      "usd": "100317.78",
-      "text": "$100,317.78"
+      "usd": "100131.63",
+      "text": "$100,131.63"
      },
-     "percent": "11.50",
+     "percent": "11.47",
      "complete": false
     },
     {
      "chain": "cardano",
      "value": {
-      "usd": "623959.68",
-      "text": "$623,959.68"
+      "usd": "625185.38",
+      "text": "$625,185.38"
      },
-     "percent": "71.54",
+     "percent": "71.61",
      "complete": false
     },
     {
@@ -119,8 +119,8 @@
     {
      "chain": "bitcoin-runes",
      "value": {
-      "usd": "29.80",
-      "text": "$29.80"
+      "usd": "29.83",
+      "text": "$29.83"
      },
      "percent": "0.00",
      "complete": false
@@ -128,19 +128,19 @@
     {
      "chain": "ethereum",
      "value": {
-      "usd": "87365.46",
-      "text": "$87,365.46"
+      "usd": "87302.81",
+      "text": "$87,302.81"
      },
-     "percent": "10.02",
+     "percent": "10.00",
      "complete": false
     },
     {
      "chain": "binance",
      "value": {
-      "usd": "60449.36",
-      "text": "$60,449.36"
+      "usd": "60426.91",
+      "text": "$60,426.91"
      },
-     "percent": "6.93",
+     "percent": "6.92",
      "complete": false
     },
     {
@@ -173,40 +173,62 @@
    ]
   },
   "watchers": {
-   "registrations": 232,
+   "registrations": 236,
    "chains_read": 9,
    "chains_total": 9,
-   "source": "Ergo, one repo box for each chain and one collateral box for each watcher, blocks 1948720 to 1948720, from api.ergoplatform.com",
+   "source": "Ergo, one repo box for each chain and one collateral box for each watcher, blocks 1948765 to 1948765, from api.ergoplatform.com",
    "rsn": {
-    "text": "13,530,193.863",
-    "short": "13,530,193.9"
+    "text": "13,842,195.781",
+    "short": "13,842,195.8"
    },
    "erg": {
-    "text": "131,880.000000000",
-    "short": "131,880.0"
+    "text": "131,920.000000000",
+    "short": "131,920.0"
    },
    "value": {
-    "usd": "70835.81",
-    "text": "$70,835.81",
+    "usd": "72188.03",
+    "text": "$72,188.03",
     "complete": true,
     "assets_unpriced": 0
    },
-   "value_whole": "$70,836",
+   "value_whole": "$72,188",
    "prices": {
-    "RSN": "0.0037638476321395485",
-    "ERG": "0.15097226596761099"
+    "RSN": "0.003773421540874803",
+    "ERG": "0.15127042584128766"
    },
    "release_note": null
   }
  },
  "alarms": [
   {
+   "kind": "TRIGGER AND API DISAGREE",
+   "chain": "ethereum",
+   "asset": null,
+   "since": "2026-12-29T12:03:52Z",
+   "text": "event 6207 (1123d9e53a1292f6626d3aff3e49fc50e382ed5fcbebd78e0b1651d988ee550b) firo to ethereum, trigger 370d8dfb1e2060523b84802a6da2bf707d36d5903372ff87cbeb2a185619c82d of 2026-12-29 11:56, API status CREATED: trigger transaction 122f4da06c5ab14a4ef9f1dff9663b9cfdcb58cfaa6833b0909be5ded0af928f on chain, None in the API",
+   "plain": "Transfer 6207 (Firo to Ethereum): Rosen's list does not agree with the bridge's record on Ergo about its first transaction on Ergo.",
+   "event": 6207,
+   "route": {
+    "from": "firo",
+    "to": "ethereum"
+   },
+   "txs": [
+    {
+     "label": "A",
+     "chain": "ergo",
+     "txid": "122f4da06c5ab14a4ef9f1dff9663b9cfdcb58cfaa6833b0909be5ded0af928f",
+     "role": "recorded the transfer on Ergo, by our own reading"
+    }
+   ],
+   "reviewed": null
+  },
+  {
    "kind": "TRIGGER SPENT, NO PAYOUT NAMED",
    "chain": "ergo",
    "asset": null,
    "since": "2026-12-25T22:38:53Z",
    "text": "event 6185 (39a33fa69bb9c03855727fce3caa684053b6874236753a17cc8ac928e37e60ce) bitcoin to ergo, trigger 726a41f3d481ec6d70d028ada86c320f39c982fe1a02bcb734b024f8a39b4106 of 2026-12-24 07:40, the Rosen API gives it the status Seized: the reward transaction 4085514d659519fb42de0e91c461d0c2ba0edf9090b6daefb0b439b21c3ffbd8 pays nothing to 9fR6955vFzeahng4j8jjG1ZfiWVMFpQvyprvAGJPAdcjRssDcrZ",
-   "plain": "Transfer 6185 (Bitcoin to Ergo) was closed on Ergo by transaction A, which paid the recipient nothing. Normally that transaction is the payout.",
+   "plain": "Transfer 6185 (Bitcoin to Ergo) was closed on Ergo by transaction B, which paid the recipient nothing. Normally that transaction is the payout.",
    "event": 6185,
    "route": {
     "from": "bitcoin",
@@ -214,7 +236,7 @@
    },
    "txs": [
     {
-     "label": "A",
+     "label": "B",
      "chain": "ergo",
      "txid": "4085514d659519fb42de0e91c461d0c2ba0edf9090b6daefb0b439b21c3ffbd8",
      "role": "closed the transfer on Ergo"
@@ -228,7 +250,7 @@
    "asset": null,
    "since": "2026-12-25T22:38:53Z",
    "text": "ergo 2026-12-25 19:32:02 4085514d659519fb42de0e91c461d0c2ba0edf9090b6daefb0b439b21c3ffbd8: no payout of an event matches it; it is the transaction that closed event 6185 on Ergo: 0.002000000 erg + 3000000 units of b5148908b9a52352a78c9f8596d376217ed992625deeb6849d6f9ebded024af7 to 2Eit2LFRqu2Mo33z3pYTJRHNCPZXtS2f68LNW668eK4nJNwXQZMTEW23dCLCxfBX9CZfhHCCt1AbFaprUWX4wG2LfPVrXjGSpZCB5oX3FQ23WXi1YB7LpWt5UCEbbauhPcpkVV7wr5EZAqcVqWR1ps3Tnt5nMH1a3cUCMugh1BJKcBr687wqjEscF3kYGkKAzHnVaB3bx9reqJf2fqtC9c77EsoxSpueQxVhHoPaYwVWfXcnaRQTTR81p5fQJ1bSLAsRcfoQjF8sM4dfMeDrDGwCMor8vQFzzTmdYRc51jtcaRevAQ2JiMNp8DUbJEevVPvtWhYGPiHA7EdFKsoUQHGhm6sa4v15XVUiZstbJ7sVDmPEX22peSTc4SQBPSBEUD3fRExknLTChW4nVjLZcUBgJQSDoDpakHR2v8EeSnpfrnwmnY4EoGAFyL17nVJBUjgjGDcbuV5tFPK752f3yJqGr7H5KvejJot2QjAmzdz9emhmEHoqVuho2wiJ5nF2S8PcCFwrsp38cgtvGfFvC6iHmKtp93MTEq66Bw5kKooD1vZDxTXHRnZNi3Y2Rz5VKBhMFi4BvRWu2k3MgDVebaxBVXfzPdVqjHr9xitdz6cP1Xrdu7dzuLLjfJNEh8RDGtGsdcizfeNZ3LCZVYb1fRyTKY7YNu7NB6wDKKPoCEszpxK1FhA2TDQ7HXQTxAr62h1Toe; 0.002000000 erg + 3000000 units of b5148908b9a52352a78c9f8596d376217ed992625deeb6849d6f9ebded024af7 to 2Eit2LFRqu2Mo33z3pYTJRHNCPZXtS2f68LNW668eK4nJNwXQZMTEW23dCLCxfBX9CZfhHCCt1AbFaprUWX4wG2LfPVrXjGSpZCB5oX3FQ23WXi1YB7LpWt5UCEbbauhPcpkVV7wr5EZAqcVqWR1ps3Tnt5nMH1a3cUCMugh1BJKcBr687wqjEscF3kYGkKAzHnVaB3bx9reqJf2fqtC9c77EsoxSpueQxVhHoPaYwVWfXcnaRQTTR81p5fQJ1bSLAsRcfoQjF8sM4dfMeDrDGwCMor8vQFzzTmdYRc51jtcaRevAQ2JiMNp8DUbJEevVPvtWhYGPiHA7EdFKsoUQHGhm6sa4v15XVUiZstbJ7sVDmPEX22peSTc4SQBPSBEUD3fRExknLTChW4nVjLZcUBgJQSDoDpakHR2v8EeSnpfrnwmnY4EoGAFyL17nVJBUjgjGDcbuV5tFPK752f3yJqGr7H5KvejJot2QjAmzdz9emhmEHoqVuho2wiJ5nF2S8PcCFwrsp38cgtvGfFvC6iHmKtp93MTEq66Bw5kKooD1vZDxTXHRnZNi3Y2Rz5VKBhMFi4BvRWu2k3MgDVebaxBVXfzPdVqjHr9xitdz6cP1Xrdu7dzuLLjfJNEh8RDGtGsdcizfeNZ3LCZVYb1fRyTKY7YNu7NB6wDKKPoCEszpxK1FhA2TDQ7HXQTxAr62h1Toe; 0.002000000 erg + 3000000 units of b5148908b9a52352a78c9f8596d376217ed992625deeb6849d6f9ebded024af7 to 2Eit2LFRqu2Mo33z3pYTJRHNCPZXtS2f68LNW668eK4nJNwXQZMTEW23dCLCxfBX9CZfhHCCt1AbFaprUWX4wG2LfPVrXjGSpZCB5oX3FQ23WXi1YB7LpWt5UCEbbauhPcpkVV7wr5EZAqcVqWR1ps3Tnt5nMH1a3cUCMugh1BJKcBr687wqjEscF3kYGkKAzHnVaB3bx9reqJf2fqtC9c77EsoxSpueQxVhHoPaYwVWfXcnaRQTTR81p5fQJ1bSLAsRcfoQjF8sM4dfMeDrDGwCMor8vQFzzTmdYRc51jtcaRevAQ2JiMNp8DUbJEevVPvtWhYGPiHA7EdFKsoUQHGhm6sa4v15XVUiZstbJ7sVDmPEX22peSTc4SQBPSBEUD3fRExknLTChW4nVjLZcUBgJQSDoDpakHR2v8EeSnpfrnwmnY4EoGAFyL17nVJBUjgjGDcbuV5tFPK752f3yJqGr7H5KvejJot2QjAmzdz9emhmEHoqVuho2wiJ5nF2S8PcCFwrsp38cgtvGfFvC6iHmKtp93MTEq66Bw5kKooD1vZDxTXHRnZNi3Y2Rz5VKBhMFi4BvRWu2k3MgDVebaxBVXfzPdVqjHr9xitdz6cP1Xrdu7dzuLLjfJNEh8RDGtGsdcizfeNZ3LCZVYb1fRyTKY7YNu7NB6wDKKPoCEszpxK1FhA2TDQ7HXQTxAr62h1Toe; 0.002000000 erg + 3000000 units of b5148908b9a52352a78c9f8596d376217ed992625deeb6849d6f9ebded024af7 to 2Eit2LFRqu2Mo33z3pYTJRHNCPZXtS2f68LNW668eK4nJNwXQZMTEW23dCLCxfBX9CZfhHCCt1AbFaprUWX4wG2LfPVrXjGSpZCB5oX3FQ23WXi1YB7LpWt5UCEbbauhPcpkVV7wr5EZAqcVqWR1ps3Tnt5nMH1a3cUCMugh1BJKcBr687wqjEscF3kYGkKAzHnVaB3bx9reqJf2fqtC9c77EsoxSpueQxVhHoPaYwVWfXcnaRQTTR81p5fQJ1bSLAsRcfoQjF8sM4dfMeDrDGwCMor8vQFzzTmdYRc51jtcaRevAQ2JiMNp8DUbJEevVPvtWhYGPiHA7EdFKsoUQHGhm6sa4v15XVUiZstbJ7sVDmPEX22peSTc4SQBPSBEUD3fRExknLTChW4nVjLZcUBgJQSDoDpakHR2v8EeSnpfrnwmnY4EoGAFyL17nVJBUjgjGDcbuV5tFPK752f3yJqGr7H5KvejJot2QjAmzdz9emhmEHoqVuho2wiJ5nF2S8PcCFwrsp38cgtvGfFvC6iHmKtp93MTEq66Bw5kKooD1vZDxTXHRnZNi3Y2Rz5VKBhMFi4BvRWu2k3MgDVebaxBVXfzPdVqjHr9xitdz6cP1Xrdu7dzuLLjfJNEh8RDGtGsdcizfeNZ3LCZVYb1fRyTKY7YNu7NB6wDKKPoCEszpxK1FhA2TDQ7HXQTxAr62h1Toe; and 6 more",
-   "plain": "Transaction A on Ergo spent from the bridge's wallet and is no known transfer's payout. It closed transfer 6185 (Bitcoin to Ergo).",
+   "plain": "Transaction B on Ergo spent from the bridge's wallet and is no known transfer's payout. It closed transfer 6185 (Bitcoin to Ergo).",
    "event": 6185,
    "route": {
     "from": "bitcoin",
@@ -236,7 +258,7 @@
    },
    "txs": [
     {
-     "label": "A",
+     "label": "B",
      "chain": "ergo",
      "txid": "4085514d659519fb42de0e91c461d0c2ba0edf9090b6daefb0b439b21c3ffbd8",
      "role": "a spend that is no known payout"
@@ -270,7 +292,7 @@
    },
    "txs": [
     {
-     "label": "B",
+     "label": "C",
      "chain": "bitcoin",
      "txid": "fff80504bcb41d8efddd6871f14f1e0a0fb74c7a0ec7ad443e55e9fe635ac635",
      "role": "the deposit"
@@ -284,7 +306,7 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "event 5452 (dddab439a578d701b9add93ad165cb309d0bb5168a027c720bcbdc5e4f77cd2b) cardano to bitcoin, trigger 71cf82dbd2a1031d85b138507bae4cc4661c7dce7c52caf07ae6c422538eed12 of 2026-07-21 10:50, the Rosen API gives it the status Invalid: the reward transaction e4336a9d219fd43ae802229fccbf0216ebd8e8093e0451050066d91e72ae68a3 of 2026-07-27 18:05 names no payment. Reviewed 2026-12-25: Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
-   "plain": "Transfer 5452 (Cardano to Bitcoin) was closed on Ergo by transaction C, which names no payout. Normally it does.",
+   "plain": "Transfer 5452 (Cardano to Bitcoin) was closed on Ergo by transaction D, which names no payout. Normally it does.",
    "event": 5452,
    "route": {
     "from": "cardano",
@@ -292,7 +314,7 @@
    },
    "txs": [
     {
-     "label": "C",
+     "label": "D",
      "chain": "ergo",
      "txid": "e4336a9d219fd43ae802229fccbf0216ebd8e8093e0451050066d91e72ae68a3",
      "role": "closed the transfer on Ergo"
@@ -309,7 +331,7 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "event 5453 (509724978257463d2a065e4b7eb7b4b88b19db3aa60cf96f4e69c2bf2eb446bf) cardano to bitcoin, trigger 139279bc21cd71f398710a695df821788f2cd065899c788e54a281f44b88536e of 2026-07-21 11:05, the Rosen API gives it the status Invalid: the reward transaction f6c9881886715649ceb58e917fcb9f866b0377cd564e7a1ae6cab1712ee66fe5 of 2026-07-27 18:05 names no payment. Reviewed 2026-12-25: Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
-   "plain": "Transfer 5453 (Cardano to Bitcoin) was closed on Ergo by transaction D, which names no payout. Normally it does.",
+   "plain": "Transfer 5453 (Cardano to Bitcoin) was closed on Ergo by transaction E, which names no payout. Normally it does.",
    "event": 5453,
    "route": {
     "from": "cardano",
@@ -317,7 +339,7 @@
    },
    "txs": [
     {
-     "label": "D",
+     "label": "E",
      "chain": "ergo",
      "txid": "f6c9881886715649ceb58e917fcb9f866b0377cd564e7a1ae6cab1712ee66fe5",
      "role": "closed the transfer on Ergo"
@@ -334,7 +356,7 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "event 5454 (f8af47791a59faaf132f732466f7f42234d3a149bd6d98c187056b2e1e8ec499) cardano to bitcoin, trigger 61bb1b16e50ccdb87c439b065ad43d2a0ef77f411deb8d1b19dd93c587f857b3 of 2026-07-21 13:51, the Rosen API gives it the status Invalid: the reward transaction 6cd10554cc264081a2fb7ba3d5fcae8c23a8b193acb3455900c3e540ad62d156 of 2026-07-27 18:05 names no payment. Reviewed 2026-12-25: Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
-   "plain": "Transfer 5454 (Cardano to Bitcoin) was closed on Ergo by transaction E, which names no payout. Normally it does.",
+   "plain": "Transfer 5454 (Cardano to Bitcoin) was closed on Ergo by transaction F, which names no payout. Normally it does.",
    "event": 5454,
    "route": {
     "from": "cardano",
@@ -342,7 +364,7 @@
    },
    "txs": [
     {
-     "label": "E",
+     "label": "F",
      "chain": "ergo",
      "txid": "6cd10554cc264081a2fb7ba3d5fcae8c23a8b193acb3455900c3e540ad62d156",
      "role": "closed the transfer on Ergo"
@@ -359,7 +381,7 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "event 6162 (c6afc5429031dcf13f1d7f07145fc314eccb569f32a37e60f71ef716aee208ae) ethereum to firo, trigger 990332449a7bfe024f89fa6fa50cd9ae6548149bd8c32736f13a114c43a24dd0 of 2026-12-20 10:00, the Rosen API gives it the status Seized: the reward transaction 109cbae7cc3a8925d340bd638615108244c7d37969ee11ac6a07e31d9f0be660 of 2026-12-22 23:22 names no payment. Reviewed 2026-12-25: Rosen marked it Seized on 2026-12-25. 28,000 rsFIRO taken in, nothing paid out.",
-   "plain": "Transfer 6162 (Ethereum to Firo) was closed on Ergo by transaction F, which names no payout. Normally it does.",
+   "plain": "Transfer 6162 (Ethereum to Firo) was closed on Ergo by transaction G, which names no payout. Normally it does.",
    "event": 6162,
    "route": {
     "from": "ethereum",
@@ -367,7 +389,7 @@
    },
    "txs": [
     {
-     "label": "F",
+     "label": "G",
      "chain": "ergo",
      "txid": "109cbae7cc3a8925d340bd638615108244c7d37969ee11ac6a07e31d9f0be660",
      "role": "closed the transfer on Ergo"
@@ -384,12 +406,12 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "binance 0x262283f672ce12a073dc83973b08bae7499a9b29ca6da04035895de441684449 of 2026-09-27 21:48 names event 533f4ea1aaf4a85f2b71ac5bc5d38d6106a2fdc995c8024e14237f5a771557a5, which has no trigger box on Ergo. Reviewed 2026-12-25: The payout names a transfer that is not in Rosen's list. Cause not found.",
-   "plain": "Transaction G on Binance names a transfer that has no record on Ergo. Every payout should have one.",
+   "plain": "Transaction H on Binance names a transfer that has no record on Ergo. Every payout should have one.",
    "event": null,
    "route": null,
    "txs": [
     {
-     "label": "G",
+     "label": "H",
      "chain": "binance",
      "txid": "0x262283f672ce12a073dc83973b08bae7499a9b29ca6da04035895de441684449",
      "role": "names the transfer"
@@ -406,12 +428,12 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "binance 0x4704355e56ff6a5f9707d24d6648f5256b8b330a220480eb285b43cd8dac1afe of 2026-10-01 14:29 names event 7de86c5a433f2acbd448d427077fdf9ce051becf93d92f4c4c54c715ea6a45ec, which has no trigger box on Ergo. Reviewed 2026-12-25: The payout names a transfer that is not in Rosen's list. Cause not found.",
-   "plain": "Transaction H on Binance names a transfer that has no record on Ergo. Every payout should have one.",
+   "plain": "Transaction I on Binance names a transfer that has no record on Ergo. Every payout should have one.",
    "event": null,
    "route": null,
    "txs": [
     {
-     "label": "H",
+     "label": "I",
      "chain": "binance",
      "txid": "0x4704355e56ff6a5f9707d24d6648f5256b8b330a220480eb285b43cd8dac1afe",
      "role": "names the transfer"
@@ -428,7 +450,7 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "event 6162 (c6afc5429031dcf13f1d7f07145fc314eccb569f32a37e60f71ef716aee208ae) ethereum to firo, trigger 990332449a7bfe024f89fa6fa50cd9ae6548149bd8c32736f13a114c43a24dd0 of 2026-12-20 10:00, the Rosen API gives it the status Seized: spent by reward transaction 109cbae7cc3a8925d340bd638615108244c7d37969ee11ac6a07e31d9f0be660 of 2026-12-22 23:22, and no payout on firo is matched to it; payment named on Ergo: none. Reviewed 2026-12-25: Rosen marked it Seized on 2026-12-25. 28,000 rsFIRO taken in, nothing paid out.",
-   "plain": "Transfer 6162 (Ethereum to Firo) was closed on Ergo by transaction F. This monitor could not match a payout on Firo to the transfer.",
+   "plain": "Transfer 6162 (Ethereum to Firo) was closed on Ergo by transaction G. This monitor could not match a payout on Firo to the transfer.",
    "event": 6162,
    "route": {
     "from": "ethereum",
@@ -436,7 +458,7 @@
    },
    "txs": [
     {
-     "label": "F",
+     "label": "G",
      "chain": "ergo",
      "txid": "109cbae7cc3a8925d340bd638615108244c7d37969ee11ac6a07e31d9f0be660",
      "role": "closed the transfer on Ergo"
@@ -453,7 +475,7 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "event 5454 (f8af47791a59faaf132f732466f7f42234d3a149bd6d98c187056b2e1e8ec499) cardano to bitcoin, trigger 61bb1b16e50ccdb87c439b065ad43d2a0ef77f411deb8d1b19dd93c587f857b3 of 2026-07-21 13:51, the Rosen API gives it the status Invalid: source transaction 40111edeb538fe0e957ab048a0952f0ea21d472e8cb34bc536eb5768a57b2a0b: none of its outputs goes to the bridge's lock wallet. Reviewed 2026-12-25: Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
-   "plain": "The deposit of transfer 5454 (Cardano to Bitcoin), transaction I, paid nothing to the bridge's wallet on Cardano.",
+   "plain": "The deposit of transfer 5454 (Cardano to Bitcoin), transaction J, paid nothing to the bridge's wallet on Cardano.",
    "event": 5454,
    "route": {
     "from": "cardano",
@@ -461,7 +483,7 @@
    },
    "txs": [
     {
-     "label": "I",
+     "label": "J",
      "chain": "cardano",
      "txid": "40111edeb538fe0e957ab048a0952f0ea21d472e8cb34bc536eb5768a57b2a0b",
      "role": "the deposit"
@@ -478,7 +500,7 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "event 5453 (509724978257463d2a065e4b7eb7b4b88b19db3aa60cf96f4e69c2bf2eb446bf) cardano to bitcoin, trigger 139279bc21cd71f398710a695df821788f2cd065899c788e54a281f44b88536e of 2026-07-21 11:05, the Rosen API gives it the status Invalid: source transaction 89d631b2ccf0c74f3574159590e60320a1ec048122e3be1ada93eed21cc333cd: none of its outputs goes to the bridge's lock wallet. Reviewed 2026-12-25: Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
-   "plain": "The deposit of transfer 5453 (Cardano to Bitcoin), transaction J, paid nothing to the bridge's wallet on Cardano.",
+   "plain": "The deposit of transfer 5453 (Cardano to Bitcoin), transaction K, paid nothing to the bridge's wallet on Cardano.",
    "event": 5453,
    "route": {
     "from": "cardano",
@@ -486,7 +508,7 @@
    },
    "txs": [
     {
-     "label": "J",
+     "label": "K",
      "chain": "cardano",
      "txid": "89d631b2ccf0c74f3574159590e60320a1ec048122e3be1ada93eed21cc333cd",
      "role": "the deposit"
@@ -503,7 +525,7 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "event 5452 (dddab439a578d701b9add93ad165cb309d0bb5168a027c720bcbdc5e4f77cd2b) cardano to bitcoin, trigger 71cf82dbd2a1031d85b138507bae4cc4661c7dce7c52caf07ae6c422538eed12 of 2026-07-21 10:50, the Rosen API gives it the status Invalid: source transaction df215b3c56ce7044d51dfafdf3a45631e08207b2b5278edc97697430b3f6eb1f: none of its outputs goes to the bridge's lock wallet. Reviewed 2026-12-25: Rosen marked it Invalid: the deposit failed and nothing came in. Confirmed on chain.",
-   "plain": "The deposit of transfer 5452 (Cardano to Bitcoin), transaction K, paid nothing to the bridge's wallet on Cardano.",
+   "plain": "The deposit of transfer 5452 (Cardano to Bitcoin), transaction L, paid nothing to the bridge's wallet on Cardano.",
    "event": 5452,
    "route": {
     "from": "cardano",
@@ -511,7 +533,7 @@
    },
    "txs": [
     {
-     "label": "K",
+     "label": "L",
      "chain": "cardano",
      "txid": "df215b3c56ce7044d51dfafdf3a45631e08207b2b5278edc97697430b3f6eb1f",
      "role": "the deposit"
@@ -528,7 +550,7 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "firo 2026-12-19 12:57:21 867241842662c690281d438eeaaa763fd5a2cf5657cc4f894a81685d6f441f84 event 6148 (1317a75c3da6bf14de997ee7fa5a43fa042018369f3aec7d6af94f51ab47f135): paid 81.83888096 FIRO to aANGjWAZ421yv6v4aZx3mEk1FuFv8cUgwr again; the event's recorded payment is 6cf4c024a60a2fb7783866235bdbb513fe7da85173da96903a8fd4da7dbc5c4a at 2026-12-19 12:57:21; this one is not recorded. Reviewed 2026-12-26: Duplicate payout. Rosen's public update (official Discord) says Firo was paid twice.",
-   "plain": "Transfer 6148 (Ethereum to Firo) should be paid once. Transaction L and transaction M both paid its recipient on Firo.",
+   "plain": "Transfer 6148 (Ethereum to Firo) should be paid once. Transaction M and transaction N both paid its recipient on Firo.",
    "event": 6148,
    "route": {
     "from": "ethereum",
@@ -536,13 +558,13 @@
    },
    "txs": [
     {
-     "label": "L",
+     "label": "M",
      "chain": "firo",
      "txid": "6cf4c024a60a2fb7783866235bdbb513fe7da85173da96903a8fd4da7dbc5c4a",
      "role": "the payout in Rosen's list"
     },
     {
-     "label": "M",
+     "label": "N",
      "chain": "firo",
      "txid": "867241842662c690281d438eeaaa763fd5a2cf5657cc4f894a81685d6f441f84",
      "role": "the other payout"
@@ -559,7 +581,7 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "firo 2026-12-19 23:27:35 0cb237748c778fc64fe5e55e6079d4b21e5e32e197c435104856d340eca08b69 event 6155 (fb4a21f7d8f8f425490bb634ec575ea7a0446d4b4842bccbc8d4a6e6f6401b9b): paid 16,493.71242047 FIRO to aANGjWAZ421yv6v4aZx3mEk1FuFv8cUgwr; the event's recorded payment is 1f71843cfea38fa830f83ef03acfadc0973fc64ac554e85402c6a9f0f37ce709 at 2026-12-20 02:43:55; this one is not recorded and came first. Reviewed 2026-12-26: Duplicate payout. Rosen's public update (official Discord) says Firo was paid twice.",
-   "plain": "Transfer 6155 (Ethereum to Firo) should be paid once. Transaction N and transaction O both paid its recipient on Firo.",
+   "plain": "Transfer 6155 (Ethereum to Firo) should be paid once. Transaction O and transaction P both paid its recipient on Firo.",
    "event": 6155,
    "route": {
     "from": "ethereum",
@@ -567,13 +589,13 @@
    },
    "txs": [
     {
-     "label": "N",
+     "label": "O",
      "chain": "firo",
      "txid": "1f71843cfea38fa830f83ef03acfadc0973fc64ac554e85402c6a9f0f37ce709",
      "role": "the payout in Rosen's list"
     },
     {
-     "label": "O",
+     "label": "P",
      "chain": "firo",
      "txid": "0cb237748c778fc64fe5e55e6079d4b21e5e32e197c435104856d340eca08b69",
      "role": "the other payout"
@@ -590,7 +612,7 @@
    "asset": null,
    "since": "2026-12-25T16:49:35Z",
    "text": "bitcoin 2026-12-23 14:28:47 9bcc6dd72692d3e1ff1810244749fa3d387bd298f5522cdc5e3529e7b5b51f87 event 6176 (0d15d87811fd13a8daf8c7ea142089aa8b21c0e5260d129e323670c598e83628): paid 0.00100546 BTC to bc1qza9df6nslp6346860x0x24gd2w78rq04zeuf4s again; the event's recorded payment is aac88311cc012f8bdbca8fa654750f02392dce54fd7fe220975cac9ce67debe6 at 2026-12-23 14:28:47; this one is not recorded. Reviewed 2026-12-26: Duplicate payout. Rosen's own status text on transfer 6185 says the bridge paid Bitcoin double on this transfer.",
-   "plain": "Transfer 6176 (Ergo to Bitcoin) should be paid once. Transaction P and transaction Q both paid its recipient on Bitcoin.",
+   "plain": "Transfer 6176 (Ergo to Bitcoin) should be paid once. Transaction Q and transaction R both paid its recipient on Bitcoin.",
    "event": 6176,
    "route": {
     "from": "ergo",
@@ -598,13 +620,13 @@
    },
    "txs": [
     {
-     "label": "P",
+     "label": "Q",
      "chain": "bitcoin",
      "txid": "aac88311cc012f8bdbca8fa654750f02392dce54fd7fe220975cac9ce67debe6",
      "role": "the payout in Rosen's list"
     },
     {
-     "label": "Q",
+     "label": "R",
      "chain": "bitcoin",
      "txid": "9bcc6dd72692d3e1ff1810244749fa3d387bd298f5522cdc5e3529e7b5b51f87",
      "role": "the other payout"
@@ -654,26 +676,26 @@
    "assets_unresolved_names": [],
    "assets_not_read_names": [],
    "custody_value": {
-    "usd": "606130.35",
-    "text": "$606,130.35",
+    "usd": "607439.03",
+    "text": "$607,439.03",
     "complete": false,
     "assets_unpriced": 12
    },
    "owed_value": {
-    "usd": "606024.78",
-    "text": "$606,024.78",
+    "usd": "607333.19",
+    "text": "$607,333.19",
     "complete": false,
     "assets_unpriced": 12
    },
    "shortfall_value": {
-    "usd": "14.11",
-    "text": "$14.11",
+    "usd": "14.14",
+    "text": "$14.14",
     "complete": true,
     "assets_unpriced": 0
    },
    "shortfall_explained_value": {
-    "usd": "14.11",
-    "text": "$14.11",
+    "usd": "14.14",
+    "text": "$14.14",
     "complete": true,
     "assets_unpriced": 0
    },
@@ -689,12 +711,12 @@
     "short": "2,714,852.8"
    },
    "custody_share": {
-    "percent": "68.91"
+    "percent": "68.98"
    },
    "sitting": {
     "value": {
-     "usd": "606024.78",
-     "text": "$606,024.78",
+     "usd": "607333.19",
+     "text": "$607,333.19",
      "complete": false,
      "assets_unpriced": 5
     },
@@ -702,34 +724,34 @@
      {
       "chain": "cardano",
       "value": {
-       "usd": "596705.53",
-       "text": "$596,705.53"
+       "usd": "597995.43",
+       "text": "$597,995.43"
       },
       "percent": "98.46"
      },
      {
       "chain": "bitcoin-runes",
       "value": {
-       "usd": "9.78",
-       "text": "$9.78"
+       "usd": "9.80",
+       "text": "$9.80"
       },
       "percent": "0.00"
      },
      {
       "chain": "ethereum",
       "value": {
-       "usd": "4127.29",
-       "text": "$4,127.29"
+       "usd": "4135.46",
+       "text": "$4,135.46"
       },
       "percent": "0.68"
      },
      {
       "chain": "binance",
       "value": {
-       "usd": "5182.18",
-       "text": "$5,182.18"
+       "usd": "5192.50",
+       "text": "$5,192.50"
       },
-      "percent": "0.86"
+      "percent": "0.85"
      }
     ]
    },
@@ -738,7 +760,7 @@
    "read_error": null,
    "watchers": {
     "count": 51,
-    "source": "Ergo, repo box of the chain, block 1948720",
+    "source": "Ergo, repo box of the chain, block 1948765",
     "must_agree": 32,
     "reports_allowed": 393,
     "permits": {
@@ -759,8 +781,8 @@
       "short": "1,189,653.6"
      },
      "value": {
-      "usd": "16396.03",
-      "text": "$16,396.03",
+      "usd": "16434.23",
+      "text": "$16,434.23",
       "complete": true,
       "assets_unpriced": 0
      }
@@ -768,57 +790,57 @@
     "read_error": null,
     "release_note": null,
     "list": [
-     ["eaa4803b","99000.001",33,"129000.001","800","606.31"],
-     ["036ba9f1","60000.001",20,"90000.001","800","459.52"],
-     ["82830941","48000.001",16,"78000.001","800","414.36"],
-     ["14ebd7c9","36000.002",12,"66000.002","800","369.19"],
-     ["75eb7691","35648.202",11,"65648.202","800","367.87"],
-     ["2b5ede96","35592.891",11,"65592.891","800","367.66"],
-     ["6e9cd44f","35592.193",11,"65592.193","800","367.66"],
-     ["6752e631","33016.654",11,"63016.654","800","357.96"],
-     ["8f0783cb","33002.001",11,"63002.001","800","357.91"],
-     ["c62c9209","33001.001",11,"63001.001","800","357.90"],
-     ["2634aa6c","33000.001",11,"63000.001","800","357.90"],
-     ["28eaaa3e","33000.001",11,"63000.001","800","357.90"],
-     ["4511c5a0","33000.001",11,"63000.001","800","357.90"],
-     ["95b7f3c1","33000.001",11,"63000.001","800","357.90"],
-     ["bfa7c7e0","33000.001",11,"63000.001","800","357.90"],
-     ["30e03b3b","30000.501",10,"60000.501","800","346.61"],
-     ["4d81dc69","30000.002",10,"60000.002","800","346.61"],
-     ["d845c7f2","27140.586",9,"57140.586","800","335.85"],
-     ["bb91907d","25240.617",8,"55240.617","800","328.70"],
-     ["3bd745d4","24000.002",8,"54000.002","800","324.03"],
-     ["25f48b51","24000.001",8,"54000.001","800","324.03"],
-     ["ff41729b","21000.002",7,"51000.002","800","312.73"],
-     ["127ccbac","21000.001",7,"51000.001","800","312.73"],
-     ["ebeb01d9","19410.237",6,"49410.237","800","306.75"],
-     ["ed13209a","18002.001",6,"48002.001","800","301.45"],
-     ["bec45d5e","18001.001",6,"48001.001","800","301.45"],
-     ["22135c82","18000.501",6,"48000.501","800","301.44"],
-     ["3882a2cf","18000.501",6,"48000.501","800","301.44"],
-     ["e5d41e39","18000.002",6,"48000.002","800","301.44"],
-     ["23e2a7c1","18000.001",6,"48000.001","800","301.44"],
-     ["753ace31","18000.001",6,"48000.001","800","301.44"],
-     ["10b08546","15001.001",5,"45001.001","800","290.15"],
-     ["39d05dba","15000.002",5,"45000.002","800","290.15"],
-     ["247420a1","15000.001",5,"45000.001","800","290.15"],
-     ["29f5f2ce","15000.001",5,"45000.001","800","290.15"],
-     ["5ef3baa2","15000.001",5,"45000.001","800","290.15"],
-     ["8bc29b42","15000.001",5,"45000.001","800","290.15"],
-     ["ce6d7a41","15000.001",5,"45000.001","800","290.15"],
-     ["4825f727","12001.001",4,"42001.001","800","278.86"],
-     ["ebf3c395","12001.001",4,"42001.001","800","278.86"],
-     ["f7cb594f","12000.101",4,"42000.101","800","278.86"],
-     ["7b9c27f9","12000.001",4,"42000.001","800","278.86"],
-     ["3fc93ed5","9001.098",3,"39001.098","800","267.57"],
-     ["3cea2c26","9000.46",3,"39000.46","800","267.57"],
-     ["25e25bb3","9000.001",3,"39000.001","800","267.57"],
-     ["2b0d45e5","9000.001",3,"39000.001","800","267.57"],
-     ["5dd04349","9000.001",3,"39000.001","800","267.57"],
-     ["64cba17a","9000.001",3,"39000.001","800","267.57"],
-     ["ce7a12c7","9000.001",3,"39000.001","800","267.57"],
-     ["e585223f","9000.001",3,"39000.001","800","267.57"],
-     ["3d1ad3f5","3000.002",1,"33000.002","800","244.98"]
+     ["eaa4803b","99000.001",33,"129000.001","800","607.79"],
+     ["036ba9f1","60000.001",20,"90000.001","800","460.62"],
+     ["82830941","48000.001",16,"78000.001","800","415.34"],
+     ["14ebd7c9","36000.002",12,"66000.002","800","370.06"],
+     ["75eb7691","35648.202",11,"65648.202","800","368.73"],
+     ["2b5ede96","35592.891",11,"65592.891","800","368.53"],
+     ["6e9cd44f","35592.193",11,"65592.193","800","368.52"],
+     ["6752e631","33016.654",11,"63016.654","800","358.80"],
+     ["8f0783cb","33002.001",11,"63002.001","800","358.75"],
+     ["c62c9209","33001.001",11,"63001.001","800","358.75"],
+     ["2634aa6c","33000.001",11,"63000.001","800","358.74"],
+     ["28eaaa3e","33000.001",11,"63000.001","800","358.74"],
+     ["4511c5a0","33000.001",11,"63000.001","800","358.74"],
+     ["95b7f3c1","33000.001",11,"63000.001","800","358.74"],
+     ["bfa7c7e0","33000.001",11,"63000.001","800","358.74"],
+     ["30e03b3b","30000.501",10,"60000.501","800","347.42"],
+     ["4d81dc69","30000.002",10,"60000.002","800","347.42"],
+     ["d845c7f2","27140.586",9,"57140.586","800","336.63"],
+     ["bb91907d","25240.617",8,"55240.617","800","329.46"],
+     ["3bd745d4","24000.002",8,"54000.002","800","324.78"],
+     ["25f48b51","24000.001",8,"54000.001","800","324.78"],
+     ["ff41729b","21000.002",7,"51000.002","800","313.46"],
+     ["127ccbac","21000.001",7,"51000.001","800","313.46"],
+     ["ebeb01d9","19410.237",6,"49410.237","800","307.46"],
+     ["ed13209a","18002.001",6,"48002.001","800","302.15"],
+     ["bec45d5e","18001.001",6,"48001.001","800","302.14"],
+     ["22135c82","18000.501",6,"48000.501","800","302.14"],
+     ["3882a2cf","18000.501",6,"48000.501","800","302.14"],
+     ["e5d41e39","18000.002",6,"48000.002","800","302.14"],
+     ["23e2a7c1","18000.001",6,"48000.001","800","302.14"],
+     ["753ace31","18000.001",6,"48000.001","800","302.14"],
+     ["10b08546","15001.001",5,"45001.001","800","290.82"],
+     ["39d05dba","15000.002",5,"45000.002","800","290.82"],
+     ["247420a1","15000.001",5,"45000.001","800","290.82"],
+     ["29f5f2ce","15000.001",5,"45000.001","800","290.82"],
+     ["5ef3baa2","15000.001",5,"45000.001","800","290.82"],
+     ["8bc29b42","15000.001",5,"45000.001","800","290.82"],
+     ["ce6d7a41","15000.001",5,"45000.001","800","290.82"],
+     ["4825f727","12001.001",4,"42001.001","800","279.50"],
+     ["ebf3c395","12001.001",4,"42001.001","800","279.50"],
+     ["f7cb594f","12000.101",4,"42000.101","800","279.50"],
+     ["7b9c27f9","12000.001",4,"42000.001","800","279.50"],
+     ["3fc93ed5","9001.098",3,"39001.098","800","268.18"],
+     ["3cea2c26","9000.46",3,"39000.46","800","268.18"],
+     ["25e25bb3","9000.001",3,"39000.001","800","268.18"],
+     ["2b0d45e5","9000.001",3,"39000.001","800","268.18"],
+     ["5dd04349","9000.001",3,"39000.001","800","268.18"],
+     ["64cba17a","9000.001",3,"39000.001","800","268.18"],
+     ["ce7a12c7","9000.001",3,"39000.001","800","268.18"],
+     ["e585223f","9000.001",3,"39000.001","800","268.18"],
+     ["3d1ad3f5","3000.002",1,"33000.002","800","245.54"]
     ]
    },
    "traffic": {
@@ -906,21 +928,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.000000004593864929379984",
-      "text": "$0.000000004593864929379984",
-      "price_time": "2026-12-29T10:36:37Z",
+      "usd": "0.000000004605550111107431",
+      "text": "$0.000000004605550111107431",
+      "price_time": "2026-12-29T11:51:43Z",
       "short": "less than $0.0001"
      },
      "cause": null,
      "custody_value": {
-      "usd": "1393.08",
-      "text": "$1,393.08",
+      "usd": "1396.62",
+      "text": "$1,396.62",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "1393.08",
-      "text": "$1,393.08",
+      "usd": "1396.62",
+      "text": "$1,396.62",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -1058,21 +1080,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.0012674766993256417",
-      "text": "$0.0012674766993256417",
-      "price_time": "2026-12-29T10:36:37Z",
+      "usd": "0.0012707007156592964",
+      "text": "$0.0012707007156592964",
+      "price_time": "2026-12-29T11:51:43Z",
       "short": "$0.0013"
      },
      "cause": null,
      "custody_value": {
-      "usd": "221.03",
-      "text": "$221.03",
+      "usd": "221.59",
+      "text": "$221.59",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "221.03",
-      "text": "$221.03",
+      "usd": "221.59",
+      "text": "$221.59",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -1186,10 +1208,10 @@
       5968
      ],
      "price": {
-      "usd": "0.15097226596761099",
-      "text": "$0.15097226596761099",
-      "price_time": "2026-12-29T10:22:53Z",
-      "short": "$0.1510"
+      "usd": "0.15127042584128766",
+      "text": "$0.15127042584128766",
+      "price_time": "2026-12-29T11:53:05Z",
+      "short": "$0.1513"
      },
      "cause": {
       "established": true,
@@ -1197,20 +1219,20 @@
       "chart": "reference/erg-tchart.md"
      },
      "custody_value": {
-      "usd": "409867.47",
-      "text": "$409,867.47",
+      "usd": "410676.93",
+      "text": "$410,676.93",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "409881.58",
-      "text": "$409,881.58",
+      "usd": "410691.07",
+      "text": "$410,691.07",
       "complete": true,
       "assets_unpriced": 0
      },
      "shortfall_value": {
-      "usd": "14.11",
-      "text": "$14.11",
+      "usd": "14.14",
+      "text": "$14.14",
       "complete": true,
       "assets_unpriced": 0
      }
@@ -1256,21 +1278,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.9873454431838002",
-      "text": "$0.9873454431838002",
-      "price_time": "2026-12-29T10:36:37Z",
-      "short": "$0.9873"
+      "usd": "0.9898569038185225",
+      "text": "$0.9898569038185225",
+      "price_time": "2026-12-29T11:51:43Z",
+      "short": "$0.9899"
      },
      "cause": null,
      "custody_value": {
-      "usd": "167.51",
-      "text": "$167.51",
+      "usd": "167.94",
+      "text": "$167.94",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "167.51",
-      "text": "$167.51",
+      "usd": "167.94",
+      "text": "$167.94",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -1317,9 +1339,9 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.00011402891861009598",
-      "text": "$0.00011402891861009598",
-      "price_time": "2026-12-29T10:36:37Z",
+      "usd": "0.0001143189681994127",
+      "text": "$0.0001143189681994127",
+      "price_time": "2026-12-29T11:51:43Z",
       "short": "$0.0001"
      },
      "cause": null,
@@ -1577,21 +1599,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.0000001904951396165522",
-      "text": "$0.0000001904951396165522",
-      "price_time": "2026-12-29T10:36:37Z",
+      "usd": "0.00000019097969246232236",
+      "text": "$0.00000019097969246232236",
+      "price_time": "2026-12-29T11:51:43Z",
       "short": "less than $0.0001"
      },
      "cause": null,
      "custody_value": {
-      "usd": "1098.70",
-      "text": "$1,098.70",
+      "usd": "1101.50",
+      "text": "$1,101.50",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "1098.70",
-      "text": "$1,098.70",
+      "usd": "1101.50",
+      "text": "$1,101.50",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -1646,21 +1668,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.007254282707094023",
-      "text": "$0.007254282707094023",
-      "price_time": "2026-12-29T10:36:37Z",
+      "usd": "0.0072727350588801054",
+      "text": "$0.0072727350588801054",
+      "price_time": "2026-12-29T11:51:43Z",
       "short": "$0.0073"
      },
      "cause": null,
      "custody_value": {
-      "usd": "311.99",
-      "text": "$311.99",
+      "usd": "312.78",
+      "text": "$312.78",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "311.99",
-      "text": "$311.99",
+      "usd": "312.78",
+      "text": "$312.78",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -1835,21 +1857,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.0037638476321395485",
-      "text": "$0.0037638476321395485",
-      "price_time": "2026-12-29T10:36:37Z",
+      "usd": "0.003773421540874803",
+      "text": "$0.003773421540874803",
+      "price_time": "2026-12-29T11:51:43Z",
       "short": "$0.0038"
      },
      "cause": null,
      "custody_value": {
-      "usd": "193070.28",
-      "text": "$193,070.28",
+      "usd": "193561.39",
+      "text": "$193,561.39",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "192950.61",
-      "text": "$192,950.61",
+      "usd": "193441.41",
+      "text": "$193,441.41",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -1970,9 +1992,9 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.000008042670996579833",
-      "text": "$0.000008042670996579833",
-      "price_time": "2026-12-29T10:36:37Z",
+      "usd": "0.000008063128731757907",
+      "text": "$0.000008063128731757907",
+      "price_time": "2026-12-29T11:51:43Z",
       "short": "less than $0.0001"
      },
      "cause": null,
@@ -2017,26 +2039,26 @@
    "assets_unresolved_names": [],
    "assets_not_read_names": [],
    "custody_value": {
-    "usd": "15164.53",
-    "text": "$15,164.53",
+    "usd": "15151.96",
+    "text": "$15,151.96",
     "complete": false,
     "assets_unpriced": 15
    },
    "owed_value": {
-    "usd": "15855.05",
-    "text": "$15,855.05",
+    "usd": "15842.52",
+    "text": "$15,842.52",
     "complete": false,
     "assets_unpriced": 15
    },
    "shortfall_value": {
-    "usd": "690.52",
-    "text": "$690.52",
+    "usd": "690.56",
+    "text": "$690.56",
     "complete": true,
     "assets_unpriced": 0
    },
    "shortfall_explained_value": {
-    "usd": "690.52",
-    "text": "$690.52",
+    "usd": "690.56",
+    "text": "$690.56",
     "complete": true,
     "assets_unpriced": 0
    },
@@ -2056,8 +2078,8 @@
    },
    "sitting": {
     "value": {
-     "usd": "15855.05",
-     "text": "$15,855.05",
+     "usd": "15842.52",
+     "text": "$15,842.52",
      "complete": false,
      "assets_unpriced": 15
     },
@@ -2065,10 +2087,10 @@
      {
       "chain": "ergo",
       "value": {
-       "usd": "14908.12",
-       "text": "$14,908.12"
+       "usd": "14898.90",
+       "text": "$14,898.90"
       },
-      "percent": "94.03"
+      "percent": "94.04"
      },
      {
       "chain": "bitcoin-runes",
@@ -2081,16 +2103,16 @@
      {
       "chain": "ethereum",
       "value": {
-       "usd": "362.44",
-       "text": "$362.44"
+       "usd": "359.09",
+       "text": "$359.09"
       },
-      "percent": "2.29"
+      "percent": "2.27"
      },
      {
       "chain": "binance",
       "value": {
-       "usd": "564.47",
-       "text": "$564.47"
+       "usd": "564.50",
+       "text": "$564.50"
       },
       "percent": "3.56"
      }
@@ -2101,7 +2123,7 @@
    "read_error": null,
    "watchers": {
     "count": 47,
-    "source": "Ergo, repo box of the chain, block 1948720",
+    "source": "Ergo, repo box of the chain, block 1948765",
     "must_agree": 30,
     "reports_allowed": 309,
     "permits": {
@@ -2122,8 +2144,8 @@
       "short": "934,373.8"
      },
      "value": {
-      "usd": "14500.42",
-      "text": "$14,500.42",
+      "usd": "14534.08",
+      "text": "$14,534.08",
       "complete": true,
       "assets_unpriced": 0
      }
@@ -2131,53 +2153,53 @@
     "read_error": null,
     "release_note": null,
     "list": [
-     ["89097b88","51000.001",17,"81000.001","800","425.65"],
-     ["db59d445","33000.285",11,"63000.285","800","357.90"],
-     ["8d5c17c7","31969.092",10,"61969.092","800","354.02"],
-     ["b82570fc","31349.119",10,"61349.119","800","351.69"],
-     ["f6f0a28b","31309.393",10,"61309.393","800","351.54"],
-     ["8cb0b49a","31304.256",10,"61304.256","800","351.52"],
-     ["5c7220a3","31284.127",10,"61284.127","800","351.44"],
-     ["6fa889db","30002.001",10,"60002.001","800","346.62"],
-     ["2cff08f3","30001.001",10,"60001.001","800","346.61"],
-     ["8f8d4c67","30000.558",10,"60000.558","800","346.61"],
-     ["0c24f903","30000.001",10,"60000.001","800","346.61"],
-     ["254f5e75","30000.001",10,"60000.001","800","346.61"],
-     ["32fa5285","30000.001",10,"60000.001","800","346.61"],
-     ["336e5255","30000.001",10,"60000.001","800","346.61"],
-     ["6f372fc1","30000.001",10,"60000.001","800","346.61"],
-     ["7add53a6","30000.001",10,"60000.001","800","346.61"],
-     ["4ffcf1ef","24001.249",8,"54001.249","800","324.03"],
-     ["fef34042","24000.001",8,"54000.001","800","324.03"],
-     ["2736e69c","21002.001",7,"51002.001","800","312.74"],
-     ["50287e76","21000.001",7,"51000.001","800","312.73"],
-     ["6672e7c7","18000.536",6,"48000.536","800","301.44"],
-     ["a424c4d0","18000.003",6,"48000.003","800","301.44"],
-     ["3133b779","18000.002",6,"48000.002","800","301.44"],
-     ["75d1c384","18000.001",6,"48000.001","800","301.44"],
-     ["b647bf7b","18000.001",6,"48000.001","800","301.44"],
-     ["0645b966","15000.001",5,"45000.001","800","290.15"],
-     ["324446cf","15000.001",5,"45000.001","800","290.15"],
-     ["3a10d11f","15000.001",5,"45000.001","800","290.15"],
-     ["51cc8c07","15000.001",5,"45000.001","800","290.15"],
-     ["7153e343","15000.001",5,"45000.001","800","290.15"],
-     ["803cf278","15000.001",5,"45000.001","800","290.15"],
-     ["96a5a634","15000.001",5,"45000.001","800","290.15"],
-     ["974c9093","15000.001",5,"45000.001","800","290.15"],
-     ["0edc6665","12001.001",4,"42001.001","800","278.86"],
-     ["bf608ce9","12000.101",4,"42000.101","800","278.86"],
-     ["6ab5d648","9039",3,"39039","800","267.71"],
-     ["b2c92a87","9001",3,"39001","800","267.57"],
-     ["c9fd0c0d","9000.572",3,"39000.572","800","267.57"],
-     ["7ccb492d","9000.059",3,"39000.059","800","267.57"],
-     ["4e5feacf","9000.002",3,"39000.002","800","267.57"],
-     ["083a9eca","9000.001",3,"39000.001","800","267.57"],
-     ["0ddbd094","9000.001",3,"39000.001","800","267.57"],
-     ["ed1a644b","9000.001",3,"39000.001","800","267.57"],
-     ["f375698e","9000.001",3,"39000.001","800","267.57"],
-     ["65818622","6108.381",2,"36108.381","800","256.68"],
-     ["8db7d68c","6000.002",2,"36000.002","800","256.28"],
-     ["dfb8507c","6000.002",2,"36000.002","800","256.28"]
+     ["89097b88","51000.001",17,"81000.001","800","426.66"],
+     ["db59d445","33000.285",11,"63000.285","800","358.74"],
+     ["8d5c17c7","31969.092",10,"61969.092","800","354.85"],
+     ["b82570fc","31349.119",10,"61349.119","800","352.51"],
+     ["f6f0a28b","31309.393",10,"61309.393","800","352.36"],
+     ["8cb0b49a","31304.256",10,"61304.256","800","352.34"],
+     ["5c7220a3","31284.127",10,"61284.127","800","352.27"],
+     ["6fa889db","30002.001",10,"60002.001","800","347.43"],
+     ["2cff08f3","30001.001",10,"60001.001","800","347.43"],
+     ["8f8d4c67","30000.558",10,"60000.558","800","347.42"],
+     ["0c24f903","30000.001",10,"60000.001","800","347.42"],
+     ["254f5e75","30000.001",10,"60000.001","800","347.42"],
+     ["32fa5285","30000.001",10,"60000.001","800","347.42"],
+     ["336e5255","30000.001",10,"60000.001","800","347.42"],
+     ["6f372fc1","30000.001",10,"60000.001","800","347.42"],
+     ["7add53a6","30000.001",10,"60000.001","800","347.42"],
+     ["4ffcf1ef","24001.249",8,"54001.249","800","324.79"],
+     ["fef34042","24000.001",8,"54000.001","800","324.78"],
+     ["2736e69c","21002.001",7,"51002.001","800","313.47"],
+     ["50287e76","21000.001",7,"51000.001","800","313.46"],
+     ["6672e7c7","18000.536",6,"48000.536","800","302.14"],
+     ["a424c4d0","18000.003",6,"48000.003","800","302.14"],
+     ["3133b779","18000.002",6,"48000.002","800","302.14"],
+     ["75d1c384","18000.001",6,"48000.001","800","302.14"],
+     ["b647bf7b","18000.001",6,"48000.001","800","302.14"],
+     ["0645b966","15000.001",5,"45000.001","800","290.82"],
+     ["324446cf","15000.001",5,"45000.001","800","290.82"],
+     ["3a10d11f","15000.001",5,"45000.001","800","290.82"],
+     ["51cc8c07","15000.001",5,"45000.001","800","290.82"],
+     ["7153e343","15000.001",5,"45000.001","800","290.82"],
+     ["803cf278","15000.001",5,"45000.001","800","290.82"],
+     ["96a5a634","15000.001",5,"45000.001","800","290.82"],
+     ["974c9093","15000.001",5,"45000.001","800","290.82"],
+     ["0edc6665","12001.001",4,"42001.001","800","279.50"],
+     ["bf608ce9","12000.101",4,"42000.101","800","279.50"],
+     ["6ab5d648","9039",3,"39039","800","268.33"],
+     ["b2c92a87","9001",3,"39001","800","268.18"],
+     ["c9fd0c0d","9000.572",3,"39000.572","800","268.18"],
+     ["7ccb492d","9000.059",3,"39000.059","800","268.18"],
+     ["4e5feacf","9000.002",3,"39000.002","800","268.18"],
+     ["083a9eca","9000.001",3,"39000.001","800","268.18"],
+     ["0ddbd094","9000.001",3,"39000.001","800","268.18"],
+     ["ed1a644b","9000.001",3,"39000.001","800","268.18"],
+     ["f375698e","9000.001",3,"39000.001","800","268.18"],
+     ["65818622","6108.381",2,"36108.381","800","257.27"],
+     ["8db7d68c","6000.002",2,"36000.002","800","256.86"],
+     ["dfb8507c","6000.002",2,"36000.002","800","256.86"]
     ]
    },
    "traffic": {
@@ -2311,21 +2333,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.028607599637597902",
-      "text": "$0.028607599637597902",
-      "price_time": "2026-12-29T10:22:53Z",
+      "usd": "0.02855530971553052",
+      "text": "$0.02855530971553052",
+      "price_time": "2026-12-29T11:53:05Z",
       "short": "$0.0286"
      },
      "cause": null,
      "custody_value": {
-      "usd": "14.13",
-      "text": "$14.13",
+      "usd": "14.10",
+      "text": "$14.10",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "14.13",
-      "text": "$14.13",
+      "usd": "14.10",
+      "text": "$14.10",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -2380,21 +2402,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.015047547667500041",
-      "text": "$0.015047547667500041",
-      "price_time": "2026-12-29T10:37:32Z",
+      "usd": "0.015015366790677335",
+      "text": "$0.015015366790677335",
+      "price_time": "2026-12-29T11:50:59Z",
       "short": "$0.0150"
      },
      "cause": null,
      "custody_value": {
-      "usd": "6.41",
-      "text": "$6.41",
+      "usd": "6.39",
+      "text": "$6.39",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "6.41",
-      "text": "$6.41",
+      "usd": "6.39",
+      "text": "$6.39",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -2495,21 +2517,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.01901022244955139",
-      "text": "$0.01901022244955139",
-      "price_time": "2026-12-29T10:36:02Z",
+      "usd": "0.018980422178299573",
+      "text": "$0.018980422178299573",
+      "price_time": "2026-12-29T11:50:29Z",
       "short": "$0.0190"
      },
      "cause": null,
      "custody_value": {
-      "usd": "3.79",
-      "text": "$3.79",
+      "usd": "3.78",
+      "text": "$3.78",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "3.79",
-      "text": "$3.79",
+      "usd": "3.78",
+      "text": "$3.78",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -2564,21 +2586,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.00032449871150845675",
-      "text": "$0.00032449871150845675",
-      "price_time": "2026-12-29T10:22:53Z",
+      "usd": "0.00031667670349909394",
+      "text": "$0.00031667670349909394",
+      "price_time": "2026-12-29T11:53:05Z",
       "short": "$0.0003"
      },
      "cause": null,
      "custody_value": {
-      "usd": "270.50",
-      "text": "$270.50",
+      "usd": "263.98",
+      "text": "$263.98",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "270.50",
-      "text": "$270.50",
+      "usd": "263.98",
+      "text": "$263.98",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -2679,21 +2701,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.09607238149547903",
-      "text": "$0.09607238149547903",
-      "price_time": "2026-12-29T10:22:53Z",
-      "short": "$0.0961"
+      "usd": "0.09829305404146527",
+      "text": "$0.09829305404146527",
+      "price_time": "2026-12-29T11:53:05Z",
+      "short": "$0.0983"
      },
      "cause": null,
      "custody_value": {
-      "usd": "33.36",
-      "text": "$33.36",
+      "usd": "34.13",
+      "text": "$34.13",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "33.36",
-      "text": "$33.36",
+      "usd": "34.13",
+      "text": "$34.13",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -3048,21 +3070,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.0017782438566282949",
-      "text": "$0.0017782438566282949",
-      "price_time": "2026-12-29T10:22:53Z",
+      "usd": "0.0017834518396627396",
+      "text": "$0.0017834518396627396",
+      "price_time": "2026-12-29T11:53:05Z",
       "short": "$0.0018"
      },
      "cause": null,
      "custody_value": {
-      "usd": "83.17",
-      "text": "$83.17",
+      "usd": "83.41",
+      "text": "$83.41",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "83.17",
-      "text": "$83.17",
+      "usd": "83.41",
+      "text": "$83.41",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -3287,9 +3309,9 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.12308569019999999",
-      "text": "$0.12308569019999999",
-      "price_time": "2026-12-29T10:44:01Z",
+      "usd": "0.12309316593985607",
+      "text": "$0.12309316593985607",
+      "price_time": "2026-12-29T12:02:58Z",
       "short": "$0.1231"
      },
      "cause": {
@@ -3298,20 +3320,20 @@
       "chart": "reference/ada-tchart.md"
      },
      "custody_value": {
-      "usd": "14336.04",
-      "text": "$14,336.04",
+      "usd": "14336.91",
+      "text": "$14,336.91",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "15026.56",
-      "text": "$15,026.56",
+      "usd": "15027.48",
+      "text": "$15,027.48",
       "complete": true,
       "assets_unpriced": 0
      },
      "shortfall_value": {
-      "usd": "690.52",
-      "text": "$690.52",
+      "usd": "690.56",
+      "text": "$690.56",
       "complete": true,
       "assets_unpriced": 0
      }
@@ -3411,21 +3433,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.000000003164970914823927",
-      "text": "$0.000000003164970914823927",
-      "price_time": "2026-12-29T10:35:37Z",
+      "usd": "0.000000003105057850691253",
+      "text": "$0.000000003105057850691253",
+      "price_time": "2026-12-29T11:52:57Z",
       "short": "less than $0.0001"
      },
      "cause": null,
      "custody_value": {
-      "usd": "417.14",
-      "text": "$417.14",
+      "usd": "409.24",
+      "text": "$409.24",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "417.14",
-      "text": "$417.14",
+      "usd": "409.24",
+      "text": "$409.24",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -3550,20 +3572,20 @@
    "assets_unresolved_names": [],
    "assets_not_read_names": [],
    "custody_value": {
-    "usd": "94042.46",
-    "text": "$94,042.46",
+    "usd": "93822.37",
+    "text": "$93,822.37",
     "complete": true,
     "assets_unpriced": 0
    },
    "owed_value": {
-    "usd": "93609.67",
-    "text": "$93,609.67",
+    "usd": "93390.59",
+    "text": "$93,390.59",
     "complete": true,
     "assets_unpriced": 0
    },
    "shortfall_value": {
-    "usd": "102.74",
-    "text": "$102.74",
+    "usd": "102.50",
+    "text": "$102.50",
     "complete": true,
     "assets_unpriced": 0
    },
@@ -3574,8 +3596,8 @@
     "assets_unpriced": 0
    },
    "shortfall_unexplained_value": {
-    "usd": "102.74",
-    "text": "$102.74",
+    "usd": "102.50",
+    "text": "$102.50",
     "complete": true,
     "assets_unpriced": 0
    },
@@ -3585,12 +3607,12 @@
     "short": "1.9461"
    },
    "custody_share": {
-    "percent": "10.69"
+    "percent": "10.65"
    },
    "sitting": {
     "value": {
-     "usd": "93609.67",
-     "text": "$93,609.67",
+     "usd": "93390.59",
+     "text": "$93,390.59",
      "complete": true,
      "assets_unpriced": 0
     },
@@ -3598,16 +3620,16 @@
      {
       "chain": "ergo",
       "value": {
-       "usd": "66495.78",
-       "text": "$66,495.78"
+       "usd": "66340.16",
+       "text": "$66,340.16"
       },
       "percent": "71.04"
      },
      {
       "chain": "cardano",
       "value": {
-       "usd": "27113.89",
-       "text": "$27,113.89"
+       "usd": "27050.43",
+       "text": "$27,050.43"
       },
       "percent": "28.96"
      },
@@ -3626,7 +3648,7 @@
    "read_error": null,
    "watchers": {
     "count": 11,
-    "source": "Ergo, repo box of the chain, block 1948720",
+    "source": "Ergo, repo box of the chain, block 1948765",
     "must_agree": 8,
     "reports_allowed": 100,
     "permits": {
@@ -3647,8 +3669,8 @@
       "short": "301,139.2"
      },
      "value": {
-      "usd": "3704.07",
-      "text": "$3,704.07",
+      "usd": "3712.73",
+      "text": "$3,712.73",
       "complete": true,
       "assets_unpriced": 0
      }
@@ -3656,17 +3678,17 @@
     "read_error": null,
     "release_note": null,
     "list": [
-     ["e78fd8de","60001.001",20,"90001.001","800","459.53"],
-     ["f235f5e9","24305.611",8,"54305.611","800","325.18"],
-     ["10e61946","24299.178",8,"54299.178","800","325.15"],
-     ["d4f1e971","24297.158",8,"54297.158","800","325.14"],
-     ["3559fd81","24236.198",8,"54236.198","800","324.91"],
-     ["480b7c00","24000.001",8,"54000.001","800","324.03"],
-     ["7af8b4d6","24000.001",8,"54000.001","800","324.03"],
-     ["932a36d5","24000.001",8,"54000.001","800","324.03"],
-     ["95b23ca1","24000.001",8,"54000.001","800","324.03"],
-     ["c0ea2f48","24000.001",8,"54000.001","800","324.03"],
-     ["d8d91eb2","24000.001",8,"54000.001","800","324.03"]
+     ["e78fd8de","60001.001",20,"90001.001","800","460.63"],
+     ["f235f5e9","24305.611",8,"54305.611","800","325.93"],
+     ["10e61946","24299.178",8,"54299.178","800","325.91"],
+     ["d4f1e971","24297.158",8,"54297.158","800","325.90"],
+     ["3559fd81","24236.198",8,"54236.198","800","325.67"],
+     ["480b7c00","24000.001",8,"54000.001","800","324.78"],
+     ["7af8b4d6","24000.001",8,"54000.001","800","324.78"],
+     ["932a36d5","24000.001",8,"54000.001","800","324.78"],
+     ["95b23ca1","24000.001",8,"54000.001","800","324.78"],
+     ["c0ea2f48","24000.001",8,"54000.001","800","324.78"],
+     ["d8d91eb2","24000.001",8,"54000.001","800","324.78"]
     ]
    },
    "traffic": {
@@ -3767,10 +3789,10 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "48324.368961",
-      "text": "$48,324.368961",
-      "price_time": "2026-12-29T10:44:01Z",
-      "short": "$48,324.37"
+      "usd": "48211.273988221976",
+      "text": "$48,211.273988221976",
+      "price_time": "2026-12-29T12:02:58Z",
+      "short": "$48,211.27"
      },
      "cause": {
       "established": "partly",
@@ -3778,20 +3800,20 @@
       "chart": null
      },
      "custody_value": {
-      "usd": "94042.46",
-      "text": "$94,042.46",
+      "usd": "93822.37",
+      "text": "$93,822.37",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "93609.67",
-      "text": "$93,609.67",
+      "usd": "93390.59",
+      "text": "$93,390.59",
       "complete": true,
       "assets_unpriced": 0
      },
      "shortfall_value": {
-      "usd": "102.74",
-      "text": "$102.74",
+      "usd": "102.50",
+      "text": "$102.50",
       "complete": true,
       "assets_unpriced": 0
      }
@@ -3821,14 +3843,14 @@
    "assets_unresolved_names": [],
    "assets_not_read_names": [],
    "custody_value": {
-    "usd": "147.79",
-    "text": "$147.79",
+    "usd": "146.70",
+    "text": "$146.70",
     "complete": false,
     "assets_unpriced": 4
    },
    "owed_value": {
-    "usd": "147.79",
-    "text": "$147.79",
+    "usd": "146.70",
+    "text": "$146.70",
     "complete": false,
     "assets_unpriced": 4
    },
@@ -3856,8 +3878,8 @@
    },
    "sitting": {
     "value": {
-     "usd": "147.79",
-     "text": "$147.79",
+     "usd": "146.70",
+     "text": "$146.70",
      "complete": false,
      "assets_unpriced": 4
     },
@@ -3865,18 +3887,18 @@
      {
       "chain": "ergo",
       "value": {
-       "usd": "74.41",
-       "text": "$74.41"
+       "usd": "73.87",
+       "text": "$73.87"
       },
-      "percent": "50.34"
+      "percent": "50.35"
      },
      {
       "chain": "cardano",
       "value": {
-       "usd": "73.31",
-       "text": "$73.31"
+       "usd": "72.77",
+       "text": "$72.77"
       },
-      "percent": "49.61"
+      "percent": "49.60"
      },
      {
       "chain": "ethereum",
@@ -3893,7 +3915,7 @@
    "read_error": null,
    "watchers": {
     "count": 10,
-    "source": "Ergo, repo box of the chain, block 1948720",
+    "source": "Ergo, repo box of the chain, block 1948765",
     "must_agree": 8,
     "reports_allowed": 50,
     "permits": {
@@ -3914,8 +3936,8 @@
       "short": "150,010.0"
      },
      "value": {
-      "usd": "2461.64",
-      "text": "$2,461.64",
+      "usd": "2467.89",
+      "text": "$2,467.89",
       "complete": true,
       "assets_unpriced": 0
      }
@@ -3923,16 +3945,16 @@
     "read_error": null,
     "release_note": null,
     "list": [
-     ["02039d66","15001",5,"65001","10","246.16"],
-     ["12d083a6","15001",5,"65001","10","246.16"],
-     ["1a289761","15001",5,"65001","10","246.16"],
-     ["480b9cee","15001",5,"65001","10","246.16"],
-     ["4f50b67f","15001",5,"65001","10","246.16"],
-     ["5dbe97c9","15001",5,"65001","10","246.16"],
-     ["94eea20c","15001",5,"65001","10","246.16"],
-     ["b3d8080d","15001",5,"65001","10","246.16"],
-     ["e39c8772","15001",5,"65001","10","246.16"],
-     ["e5f3f3f8","15001",5,"65001","10","246.16"]
+     ["02039d66","15001",5,"65001","10","246.79"],
+     ["12d083a6","15001",5,"65001","10","246.79"],
+     ["1a289761","15001",5,"65001","10","246.79"],
+     ["480b9cee","15001",5,"65001","10","246.79"],
+     ["4f50b67f","15001",5,"65001","10","246.79"],
+     ["5dbe97c9","15001",5,"65001","10","246.79"],
+     ["94eea20c","15001",5,"65001","10","246.79"],
+     ["b3d8080d","15001",5,"65001","10","246.79"],
+     ["e39c8772","15001",5,"65001","10","246.79"],
+     ["e5f3f3f8","15001",5,"65001","10","246.79"]
     ]
    },
    "traffic": {
@@ -4025,21 +4047,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.0005959281268600494",
-      "text": "$0.0005959281268600494",
-      "price_time": "2026-12-29T10:22:53Z",
+      "usd": "0.0005908076316338239",
+      "text": "$0.0005908076316338239",
+      "price_time": "2026-12-29T11:53:05Z",
       "short": "$0.0006"
      },
      "cause": null,
      "custody_value": {
-      "usd": "75.48",
-      "text": "$75.48",
+      "usd": "74.83",
+      "text": "$74.83",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "75.48",
-      "text": "$75.48",
+      "usd": "74.83",
+      "text": "$74.83",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -4148,21 +4170,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.00021871206341846086",
-      "text": "$0.00021871206341846086",
-      "price_time": "2026-12-29T10:22:53Z",
+      "usd": "0.00021739549286835017",
+      "text": "$0.00021739549286835017",
+      "price_time": "2026-12-29T11:53:05Z",
       "short": "$0.0002"
      },
      "cause": null,
      "custody_value": {
-      "usd": "62.37",
-      "text": "$62.37",
+      "usd": "61.99",
+      "text": "$61.99",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "62.37",
-      "text": "$62.37",
+      "usd": "61.99",
+      "text": "$61.99",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -4355,21 +4377,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.002368001035032127",
-      "text": "$0.002368001035032127",
-      "price_time": "2026-12-29T10:22:53Z",
+      "usd": "0.002352461131684854",
+      "text": "$0.002352461131684854",
+      "price_time": "2026-12-29T11:53:05Z",
       "short": "$0.0024"
      },
      "cause": null,
      "custody_value": {
-      "usd": "9.95",
-      "text": "$9.95",
+      "usd": "9.88",
+      "text": "$9.88",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "9.95",
-      "text": "$9.95",
+      "usd": "9.88",
+      "text": "$9.88",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -4400,14 +4422,14 @@
    "assets_unresolved_names": [],
    "assets_not_read_names": [],
    "custody_value": {
-    "usd": "3959.15",
-    "text": "$3,959.15",
+    "usd": "3948.25",
+    "text": "$3,948.25",
     "complete": true,
     "assets_unpriced": 0
    },
    "owed_value": {
-    "usd": "3232.99",
-    "text": "$3,232.99",
+    "usd": "3224.09",
+    "text": "$3,224.09",
     "complete": true,
     "assets_unpriced": 0
    },
@@ -4439,8 +4461,8 @@
    },
    "sitting": {
     "value": {
-     "usd": "3232.99",
-     "text": "$3,232.99",
+     "usd": "3224.09",
+     "text": "$3,224.09",
      "complete": true,
      "assets_unpriced": 0
     },
@@ -4448,16 +4470,16 @@
      {
       "chain": "ergo",
       "value": {
-       "usd": "3169.35",
-       "text": "$3,169.35"
+       "usd": "3160.62",
+       "text": "$3,160.62"
       },
       "percent": "98.03"
      },
      {
       "chain": "cardano",
       "value": {
-       "usd": "63.65",
-       "text": "$63.65"
+       "usd": "63.47",
+       "text": "$63.47"
       },
       "percent": "1.97"
      }
@@ -4468,7 +4490,7 @@
    "read_error": null,
    "watchers": {
     "count": 26,
-    "source": "Ergo, repo box of the chain, block 1948720",
+    "source": "Ergo, repo box of the chain, block 1948765",
     "must_agree": 17,
     "reports_allowed": 147,
     "permits": {
@@ -4489,8 +4511,8 @@
       "short": "441,202.3"
      },
      "value": {
-      "usd": "7736.64",
-      "text": "$7,736.64",
+      "usd": "7754.54",
+      "text": "$7,754.54",
       "complete": true,
       "assets_unpriced": 0
      }
@@ -4498,32 +4520,32 @@
     "read_error": null,
     "release_note": null,
     "list": [
-     ["764ffd2f","21000.003",7,"51000.003","800","312.73"],
-     ["025f0c7a","21000.001",7,"51000.001","800","312.73"],
-     ["1290997a","21000.001",7,"51000.001","800","312.73"],
-     ["8b88a628","21000.001",7,"51000.001","800","312.73"],
-     ["8ca39966","21000.001",7,"51000.001","800","312.73"],
-     ["9735241b","21000.001",7,"51000.001","800","312.73"],
-     ["cf9dfb8a","21000.001",7,"51000.001","800","312.73"],
-     ["d50cbeff","21000.001",7,"51000.001","800","312.73"],
-     ["ed83e4e9","21000.001",7,"51000.001","800","312.73"],
-     ["f0a2a432","21000.001",7,"51000.001","800","312.73"],
-     ["f643a0cf","21000.001",7,"51000.001","800","312.73"],
-     ["0f5c39e7","18000.002",6,"48000.002","800","301.44"],
-     ["b831b3ad","18000.001",6,"48000.001","800","301.44"],
-     ["f5cdd086","18000.001",6,"48000.001","800","301.44"],
-     ["d37f652b","15000.165",5,"45000.165","800","290.15"],
-     ["a9d2a820","15000.011",5,"45000.011","800","290.15"],
-     ["ab391371","15000.002",5,"45000.002","800","290.15"],
-     ["bb016753","15000.002",5,"45000.002","800","290.15"],
-     ["0d850a50","15000.001",5,"45000.001","800","290.15"],
-     ["42518336","15000.001",5,"45000.001","800","290.15"],
-     ["cfb344f6","12100",4,"42100","800","279.24"],
-     ["d2122f8d","12100",4,"42100","800","279.24"],
-     ["eebedad8","12001.001",4,"42001.001","800","278.86"],
-     ["a9b54b3c","12001",4,"42001","800","278.86"],
-     ["3e17a802","12000.101",4,"42000.101","800","278.86"],
-     ["fdf5f9d0","6000.002",2,"36000.002","800","256.28"]
+     ["764ffd2f","21000.003",7,"51000.003","800","313.46"],
+     ["025f0c7a","21000.001",7,"51000.001","800","313.46"],
+     ["1290997a","21000.001",7,"51000.001","800","313.46"],
+     ["8b88a628","21000.001",7,"51000.001","800","313.46"],
+     ["8ca39966","21000.001",7,"51000.001","800","313.46"],
+     ["9735241b","21000.001",7,"51000.001","800","313.46"],
+     ["cf9dfb8a","21000.001",7,"51000.001","800","313.46"],
+     ["d50cbeff","21000.001",7,"51000.001","800","313.46"],
+     ["ed83e4e9","21000.001",7,"51000.001","800","313.46"],
+     ["f0a2a432","21000.001",7,"51000.001","800","313.46"],
+     ["f643a0cf","21000.001",7,"51000.001","800","313.46"],
+     ["0f5c39e7","18000.002",6,"48000.002","800","302.14"],
+     ["b831b3ad","18000.001",6,"48000.001","800","302.14"],
+     ["f5cdd086","18000.001",6,"48000.001","800","302.14"],
+     ["d37f652b","15000.165",5,"45000.165","800","290.82"],
+     ["a9d2a820","15000.011",5,"45000.011","800","290.82"],
+     ["ab391371","15000.002",5,"45000.002","800","290.82"],
+     ["bb016753","15000.002",5,"45000.002","800","290.82"],
+     ["0d850a50","15000.001",5,"45000.001","800","290.82"],
+     ["42518336","15000.001",5,"45000.001","800","290.82"],
+     ["cfb344f6","12100",4,"42100","800","279.88"],
+     ["d2122f8d","12100",4,"42100","800","279.88"],
+     ["eebedad8","12001.001",4,"42001.001","800","279.50"],
+     ["a9b54b3c","12001",4,"42001","800","279.50"],
+     ["3e17a802","12000.101",4,"42000.101","800","279.50"],
+     ["fdf5f9d0","6000.002",2,"36000.002","800","256.86"]
     ]
    },
    "traffic": {
@@ -4619,21 +4641,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "1550.9076659999998",
-      "text": "$1,550.9076659999998",
-      "price_time": "2026-12-29T10:44:01Z",
-      "short": "$1,550.91"
+      "usd": "1546.6380640015332",
+      "text": "$1,546.6380640015332",
+      "price_time": "2026-12-29T12:02:58Z",
+      "short": "$1,546.64"
      },
      "cause": null,
      "custody_value": {
-      "usd": "3959.15",
-      "text": "$3,959.15",
+      "usd": "3948.25",
+      "text": "$3,948.25",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "3232.99",
-      "text": "$3,232.99",
+      "usd": "3224.09",
+      "text": "$3,224.09",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -4664,14 +4686,14 @@
    "assets_unresolved_names": [],
    "assets_not_read_names": [],
    "custody_value": {
-    "usd": "471.36",
-    "text": "$471.36",
+    "usd": "469.98",
+    "text": "$469.98",
     "complete": true,
     "assets_unpriced": 0
    },
    "owed_value": {
-    "usd": "448.78",
-    "text": "$448.78",
+    "usd": "447.46",
+    "text": "$447.46",
     "complete": true,
     "assets_unpriced": 0
    },
@@ -4703,8 +4725,8 @@
    },
    "sitting": {
     "value": {
-     "usd": "448.78",
-     "text": "$448.78",
+     "usd": "447.46",
+     "text": "$447.46",
      "complete": true,
      "assets_unpriced": 0
     },
@@ -4712,16 +4734,16 @@
      {
       "chain": "ergo",
       "value": {
-       "usd": "445.49",
-       "text": "$445.49"
+       "usd": "444.18",
+       "text": "$444.18"
       },
       "percent": "99.27"
      },
      {
       "chain": "cardano",
       "value": {
-       "usd": "3.29",
-       "text": "$3.29"
+       "usd": "3.28",
+       "text": "$3.28"
       },
       "percent": "0.73"
      }
@@ -4732,7 +4754,7 @@
    "read_error": null,
    "watchers": {
     "count": 19,
-    "source": "Ergo, repo box of the chain, block 1948720",
+    "source": "Ergo, repo box of the chain, block 1948765",
     "must_agree": 13,
     "reports_allowed": 119,
     "permits": {
@@ -4753,8 +4775,8 @@
       "short": "359,403.2"
      },
      "value": {
-      "usd": "5792.91",
-      "text": "$5,792.91",
+      "usd": "5806.34",
+      "text": "$5,806.34",
       "complete": true,
       "assets_unpriced": 0
      }
@@ -4762,25 +4784,25 @@
     "read_error": null,
     "release_note": null,
     "list": [
-     ["4daa456e","35000.09",11,"65000.09","800","365.43"],
-     ["a91213c3","24300",8,"54300","800","325.15"],
-     ["fbbc16a2","21001.001",7,"51001.001","800","312.74"],
-     ["05cc2399","21000.01",7,"51000.01","800","312.73"],
-     ["15af7187","21000.01",7,"51000.01","800","312.73"],
-     ["1e3aa07b","21000.01",7,"51000.01","800","312.73"],
-     ["26cc987d","21000.01",7,"51000.01","800","312.73"],
-     ["79937633","21000.01",7,"51000.01","800","312.73"],
-     ["81071f67","21000.01",7,"51000.01","800","312.73"],
-     ["a65da1a2","21000.01",7,"51000.01","800","312.73"],
-     ["b7ffef89","21000.01",7,"51000.01","800","312.73"],
-     ["fe8e527a","21000.01",7,"51000.01","800","312.73"],
-     ["4f7bbb24","21000.002",7,"51000.002","800","312.73"],
-     ["2cd5e3bf","18000.001",6,"48000.001","800","301.44"],
-     ["80b059a3","12100",4,"42100","800","279.24"],
-     ["308b2bf3","12001",4,"42001","800","278.86"],
-     ["af85182c","9001",3,"39001","800","267.57"],
-     ["4bef2944","9000.003",3,"39000.003","800","267.57"],
-     ["cd104a4b","9000.001",3,"39000.001","800","267.57"]
+     ["4daa456e","35000.09",11,"65000.09","800","366.29"],
+     ["a91213c3","24300",8,"54300","800","325.91"],
+     ["fbbc16a2","21001.001",7,"51001.001","800","313.46"],
+     ["05cc2399","21000.01",7,"51000.01","800","313.46"],
+     ["15af7187","21000.01",7,"51000.01","800","313.46"],
+     ["1e3aa07b","21000.01",7,"51000.01","800","313.46"],
+     ["26cc987d","21000.01",7,"51000.01","800","313.46"],
+     ["79937633","21000.01",7,"51000.01","800","313.46"],
+     ["81071f67","21000.01",7,"51000.01","800","313.46"],
+     ["a65da1a2","21000.01",7,"51000.01","800","313.46"],
+     ["b7ffef89","21000.01",7,"51000.01","800","313.46"],
+     ["fe8e527a","21000.01",7,"51000.01","800","313.46"],
+     ["4f7bbb24","21000.002",7,"51000.002","800","313.46"],
+     ["2cd5e3bf","18000.001",6,"48000.001","800","302.14"],
+     ["80b059a3","12100",4,"42100","800","279.88"],
+     ["308b2bf3","12001",4,"42001","800","279.50"],
+     ["af85182c","9001",3,"39001","800","268.18"],
+     ["4bef2944","9000.003",3,"39000.003","800","268.18"],
+     ["cd104a4b","9000.001",3,"39000.001","800","268.18"]
     ]
    },
    "traffic": {
@@ -4876,21 +4898,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "460.32769529999996",
-      "text": "$460.32769529999996",
-      "price_time": "2026-12-29T10:44:01Z",
-      "short": "$460.33"
+      "usd": "458.9782079859817",
+      "text": "$458.9782079859817",
+      "price_time": "2026-12-29T12:02:40Z",
+      "short": "$458.98"
      },
      "cause": null,
      "custody_value": {
-      "usd": "471.36",
-      "text": "$471.36",
+      "usd": "469.98",
+      "text": "$469.98",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "448.78",
-      "text": "$448.78",
+      "usd": "447.46",
+      "text": "$447.46",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -4923,14 +4945,14 @@
    "assets_unresolved_names": [],
    "assets_not_read_names": [],
    "custody_value": {
-    "usd": "69.50",
-    "text": "$69.50",
+    "usd": "69.14",
+    "text": "$69.14",
     "complete": true,
     "assets_unpriced": 0
    },
    "owed_value": {
-    "usd": "69.50",
-    "text": "$69.50",
+    "usd": "69.14",
+    "text": "$69.14",
     "complete": true,
     "assets_unpriced": 0
    },
@@ -4962,8 +4984,8 @@
    },
    "sitting": {
     "value": {
-     "usd": "69.50",
-     "text": "$69.50",
+     "usd": "69.14",
+     "text": "$69.14",
      "complete": true,
      "assets_unpriced": 0
     },
@@ -4971,8 +4993,8 @@
      {
       "chain": "ergo",
       "value": {
-       "usd": "69.50",
-       "text": "$69.50"
+       "usd": "69.14",
+       "text": "$69.14"
       },
       "percent": "100.00"
      }
@@ -4983,7 +5005,7 @@
    "read_error": null,
    "watchers": {
     "count": 10,
-    "source": "Ergo, repo box of the chain, block 1948720",
+    "source": "Ergo, repo box of the chain, block 1948765",
     "must_agree": 8,
     "reports_allowed": 50,
     "permits": {
@@ -5004,8 +5026,8 @@
       "short": "150,000.9"
      },
      "value": {
-      "usd": "2901.51",
-      "text": "$2,901.51",
+      "usd": "2908.21",
+      "text": "$2,908.21",
       "complete": true,
       "assets_unpriced": 0
      }
@@ -5013,16 +5035,16 @@
     "read_error": null,
     "release_note": null,
     "list": [
-     ["3327e226","15000.1",5,"45000.1","800","290.15"],
-     ["33545817","15000.1",5,"45000.1","800","290.15"],
-     ["337193cd","15000.1",5,"45000.1","800","290.15"],
-     ["3a0c2cad","15000.1",5,"45000.1","800","290.15"],
-     ["a35fae37","15000.1",5,"45000.1","800","290.15"],
-     ["b0439ba9","15000.1",5,"45000.1","800","290.15"],
-     ["b0e1444d","15000.1",5,"45000.1","800","290.15"],
-     ["bd7c77a2","15000.1",5,"45000.1","800","290.15"],
-     ["f5667f75","15000.1",5,"45000.1","800","290.15"],
-     ["5df90005","15000.002",5,"45000.002","800","290.15"]
+     ["3327e226","15000.1",5,"45000.1","800","290.82"],
+     ["33545817","15000.1",5,"45000.1","800","290.82"],
+     ["337193cd","15000.1",5,"45000.1","800","290.82"],
+     ["3a0c2cad","15000.1",5,"45000.1","800","290.82"],
+     ["a35fae37","15000.1",5,"45000.1","800","290.82"],
+     ["b0439ba9","15000.1",5,"45000.1","800","290.82"],
+     ["b0e1444d","15000.1",5,"45000.1","800","290.82"],
+     ["bd7c77a2","15000.1",5,"45000.1","800","290.82"],
+     ["f5667f75","15000.1",5,"45000.1","800","290.82"],
+     ["5df90005","15000.002",5,"45000.002","800","290.82"]
     ]
    },
    "traffic": {
@@ -5107,10 +5129,10 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.0464892714",
-      "text": "$0.0464892714",
-      "price_time": "2026-12-29T10:44:01Z",
-      "short": "$0.0465"
+      "usd": "0.04624344238907153",
+      "text": "$0.04624344238907153",
+      "price_time": "2026-12-29T12:02:58Z",
+      "short": "$0.0462"
      },
      "cause": {
       "established": true,
@@ -5118,14 +5140,14 @@
       "chart": null
      },
      "custody_value": {
-      "usd": "69.50",
-      "text": "$69.50",
+      "usd": "69.14",
+      "text": "$69.14",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "69.50",
-      "text": "$69.50",
+      "usd": "69.14",
+      "text": "$69.14",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -5163,14 +5185,14 @@
    ],
    "assets_not_read_names": [],
    "custody_value": {
-    "usd": "142780.38",
-    "text": "$142,780.38",
+    "usd": "142692.81",
+    "text": "$142,692.81",
     "complete": true,
     "assets_unpriced": 0
    },
    "owed_value": {
-    "usd": "135905.28",
-    "text": "$135,905.28",
+    "usd": "135823.31",
+    "text": "$135,823.31",
     "complete": true,
     "assets_unpriced": 0
    },
@@ -5194,16 +5216,16 @@
    },
    "custody_coin": {
     "name": "FIRO",
-    "text": "248,723.12566328",
-    "short": "248,723.1"
+    "text": "248,773.12566328",
+    "short": "248,773.1"
    },
    "custody_share": {
-    "percent": "16.23"
+    "percent": "16.20"
    },
    "sitting": {
     "value": {
-     "usd": "135905.28",
-     "text": "$135,905.28",
+     "usd": "135794.63",
+     "text": "$135,794.63",
      "complete": true,
      "assets_unpriced": 0
     },
@@ -5211,57 +5233,57 @@
      {
       "chain": "ergo",
       "value": {
-       "usd": "12740.63",
-       "text": "$12,740.63"
+       "usd": "12730.26",
+       "text": "$12,730.26"
       },
       "percent": "9.37"
      },
      {
       "chain": "ethereum",
       "value": {
-       "usd": "82875.66",
-       "text": "$82,875.66"
+       "usd": "82808.19",
+       "text": "$82,808.19"
       },
       "percent": "60.98"
      },
      {
       "chain": "binance",
       "value": {
-       "usd": "40288.98",
-       "text": "$40,288.98"
+       "usd": "40256.18",
+       "text": "$40,256.18"
       },
       "percent": "29.64"
      }
     ]
    },
-   "pending_count": 0,
-   "pending_oldest_since": null,
+   "pending_count": 1,
+   "pending_oldest_since": "2026-12-29T11:33:19Z",
    "read_error": null,
    "watchers": {
-    "count": 43,
-    "source": "Ergo, repo box of the chain, block 1948720",
-    "must_agree": 27,
-    "reports_allowed": 197,
+    "count": 47,
+    "source": "Ergo, repo box of the chain, block 1948765",
+    "must_agree": 30,
+    "reports_allowed": 234,
     "permits": {
-     "text": "594,207.861",
-     "short": "594,207.9"
+     "text": "706,209.779",
+     "short": "706,209.8"
     },
     "locked": {
      "rsn_collateral": {
-      "text": "2,150,000.000",
-      "short": "2,150,000.0"
+      "text": "2,350,000.000",
+      "short": "2,350,000.0"
      },
      "erg_collateral": {
-      "text": "430.000000000",
-      "short": "430.0"
+      "text": "470.000000000",
+      "short": "470.0"
      },
      "rsn_for_permits": {
-      "text": "594,207.861",
-      "short": "594,207.9"
+      "text": "706,209.779",
+      "short": "706,209.8"
      },
      "value": {
-      "usd": "10393.70",
-      "text": "$10,393.70",
+      "usd": "11603.46",
+      "text": "$11,603.46",
       "complete": true,
       "assets_unpriced": 0
      }
@@ -5269,49 +5291,53 @@
     "read_error": null,
     "release_note": null,
     "list": [
-     ["b5e5244b","30000",9,"80000","10","302.62"],
-     ["f89e4ab1","18001",6,"68001","10","257.46"],
-     ["4abbfe7e","18000.001",6,"68000.001","10","257.45"],
-     ["ab713099","18000.001",6,"68000.001","10","257.45"],
-     ["b2daa6af","18000.001",6,"68000.001","10","257.45"],
-     ["7078ad14","15001",5,"65001","10","246.16"],
-     ["a1929ccc","15000.002",5,"65000.002","10","246.16"],
-     ["35c6c97a","15000.001",5,"65000.001","10","246.16"],
-     ["3c01a3fc","15000.001",5,"65000.001","10","246.16"],
-     ["3f3b9143","15000.001",5,"65000.001","10","246.16"],
-     ["50c42702","15000.001",5,"65000.001","10","246.16"],
-     ["7c8670e3","15000.001",5,"65000.001","10","246.16"],
-     ["7e45744b","15000.001",5,"65000.001","10","246.16"],
-     ["b5c8476e","15000.001",5,"65000.001","10","246.16"],
-     ["d067ab5f","15000.001",5,"65000.001","10","246.16"],
-     ["d37b4863","15000.001",5,"65000.001","10","246.16"],
-     ["d8375703","15000.001",5,"65000.001","10","246.16"],
-     ["f854b0cf","15000.001",5,"65000.001","10","246.16"],
-     ["f9348691","15000.001",5,"65000.001","10","246.16"],
-     ["f97c05a6","15000.001",5,"65000.001","10","246.16"],
-     ["1a9206fc","12100",4,"62100","10","235.24"],
-     ["ab16af9d","12100",4,"62100","10","235.24"],
-     ["87ba84f6","12001.441",4,"62001.441","10","234.87"],
-     ["1cd29c7c","12001.384",4,"62001.384","10","234.87"],
-     ["0647bf8b","12001.001",4,"62001.001","10","234.87"],
-     ["4d5a310e","12001.001",4,"62001.001","10","234.87"],
-     ["340528a6","12001",4,"62001","10","234.87"],
-     ["181129e3","12000.001",4,"62000.001","10","234.87"],
-     ["40b2dbbf","12000.001",4,"62000.001","10","234.87"],
-     ["4a962775","12000.001",4,"62000.001","10","234.87"],
-     ["53ca16fe","12000.001",4,"62000.001","10","234.87"],
-     ["53feb8df","12000.001",4,"62000.001","10","234.87"],
-     ["61d730c1","12000.001",4,"62000.001","10","234.87"],
-     ["8e504851","12000.001",4,"62000.001","10","234.87"],
-     ["97b59a3e","12000.001",4,"62000.001","10","234.87"],
-     ["ac57248d","12000.001",4,"62000.001","10","234.87"],
-     ["b3233358","12000.001",4,"62000.001","10","234.87"],
-     ["bd82d920","12000.001",4,"62000.001","10","234.87"],
-     ["c52426c5","12000.001",4,"62000.001","10","234.87"],
-     ["f94cb2ac","12000.001",4,"62000.001","10","234.87"],
-     ["a58fe3c1","9000.001",3,"59000.001","10","223.58"],
-     ["d61ed861","9000.001",3,"59000.001","10","223.58"],
-     ["e4923d8e","9000.001",3,"59000.001","10","223.58"]
+     ["c54b9673","70000.915",23,"120000.915","10","454.33"],
+     ["b5e5244b","30000",9,"80000","10","303.39"],
+     ["f89e4ab1","18001",6,"68001","10","258.11"],
+     ["4abbfe7e","18000.001",6,"68000.001","10","258.11"],
+     ["ab713099","18000.001",6,"68000.001","10","258.11"],
+     ["b2daa6af","18000.001",6,"68000.001","10","258.11"],
+     ["bb0a2c51","18000.001",6,"68000.001","10","258.11"],
+     ["7078ad14","15001",5,"65001","10","246.79"],
+     ["a1929ccc","15000.002",5,"65000.002","10","246.79"],
+     ["35c6c97a","15000.001",5,"65000.001","10","246.79"],
+     ["3c01a3fc","15000.001",5,"65000.001","10","246.79"],
+     ["3f3b9143","15000.001",5,"65000.001","10","246.79"],
+     ["50c42702","15000.001",5,"65000.001","10","246.79"],
+     ["7c8670e3","15000.001",5,"65000.001","10","246.79"],
+     ["7e45744b","15000.001",5,"65000.001","10","246.79"],
+     ["b5c8476e","15000.001",5,"65000.001","10","246.79"],
+     ["d067ab5f","15000.001",5,"65000.001","10","246.79"],
+     ["d37b4863","15000.001",5,"65000.001","10","246.79"],
+     ["d8375703","15000.001",5,"65000.001","10","246.79"],
+     ["f854b0cf","15000.001",5,"65000.001","10","246.79"],
+     ["f9348691","15000.001",5,"65000.001","10","246.79"],
+     ["f97c05a6","15000.001",5,"65000.001","10","246.79"],
+     ["1a9206fc","12100",4,"62100","10","235.84"],
+     ["ab16af9d","12100",4,"62100","10","235.84"],
+     ["87ba84f6","12001.441",4,"62001.441","10","235.47"],
+     ["1cd29c7c","12001.384",4,"62001.384","10","235.47"],
+     ["0647bf8b","12001.001",4,"62001.001","10","235.47"],
+     ["4d5a310e","12001.001",4,"62001.001","10","235.47"],
+     ["b8ff7c6e","12001.001",4,"62001.001","10","235.47"],
+     ["340528a6","12001",4,"62001","10","235.47"],
+     ["072c657a","12000.001",4,"62000.001","10","235.46"],
+     ["181129e3","12000.001",4,"62000.001","10","235.46"],
+     ["40b2dbbf","12000.001",4,"62000.001","10","235.46"],
+     ["4a962775","12000.001",4,"62000.001","10","235.46"],
+     ["53ca16fe","12000.001",4,"62000.001","10","235.46"],
+     ["53feb8df","12000.001",4,"62000.001","10","235.46"],
+     ["61d730c1","12000.001",4,"62000.001","10","235.46"],
+     ["8e504851","12000.001",4,"62000.001","10","235.46"],
+     ["97b59a3e","12000.001",4,"62000.001","10","235.46"],
+     ["ac57248d","12000.001",4,"62000.001","10","235.46"],
+     ["b3233358","12000.001",4,"62000.001","10","235.46"],
+     ["bd82d920","12000.001",4,"62000.001","10","235.46"],
+     ["c52426c5","12000.001",4,"62000.001","10","235.46"],
+     ["f94cb2ac","12000.001",4,"62000.001","10","235.46"],
+     ["a58fe3c1","9000.001",3,"59000.001","10","224.14"],
+     ["d61ed861","9000.001",3,"59000.001","10","224.14"],
+     ["e4923d8e","9000.001",3,"59000.001","10","224.14"]
     ]
    },
    "traffic": {
@@ -5362,8 +5388,8 @@
      "status": "short if unpaid deposits are owed",
      "within_dust": false,
      "custody": {
-      "text": "248,723.12566328",
-      "short": "248,723.1"
+      "text": "248,773.12566328",
+      "short": "248,773.1"
      },
      "circulating": {
       "total": {
@@ -5398,12 +5424,12 @@
       ]
      },
      "pending": {
-      "count": 0,
+      "count": 1,
       "amount": {
-       "text": "0.00000000",
-       "short": "0.0"
+       "text": "50.00000000",
+       "short": "50.0"
       },
-      "oldest_since": null
+      "oldest_since": "2026-12-29T11:33:19Z"
      },
      "balance": {
       "text": "11,976.40689880",
@@ -5417,10 +5443,10 @@
       6162
      ],
      "price": {
-      "usd": "0.5740534774936228",
-      "text": "$0.5740534774936228",
-      "price_time": "2026-12-29T10:22:53Z",
-      "short": "$0.5741"
+      "usd": "0.5735861226207956",
+      "text": "$0.5735861226207956",
+      "price_time": "2026-12-29T11:53:05Z",
+      "short": "$0.5736"
      },
      "cause": {
       "established": "partly",
@@ -5428,14 +5454,14 @@
       "chart": null
      },
      "custody_value": {
-      "usd": "142780.38",
-      "text": "$142,780.38",
+      "usd": "142692.81",
+      "text": "$142,692.81",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "135905.28",
-      "text": "$135,905.28",
+      "usd": "135823.31",
+      "text": "$135,823.31",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -5544,7 +5570,7 @@
    "read_error": null,
    "watchers": {
     "count": 15,
-    "source": "Ergo, repo box of the chain, block 1948720",
+    "source": "Ergo, repo box of the chain, block 1948765",
     "must_agree": 11,
     "reports_allowed": 67,
     "permits": {
@@ -5565,8 +5591,8 @@
       "short": "340,203.1"
      },
      "value": {
-      "usd": "6948.89",
-      "text": "$6,948.89",
+      "usd": "6966.55",
+      "text": "$6,966.55",
       "complete": true,
       "assets_unpriced": 0
      }
@@ -5574,21 +5600,21 @@
     "read_error": null,
     "release_note": null,
     "list": [
-     ["0ce47734","25000.1",5,"125000.1","10","471.99"],
-     ["352b9b9c","25000.1",5,"125000.1","10","471.99"],
-     ["4c9bd01c","25000.1",5,"125000.1","10","471.99"],
-     ["60277804","25000.1",5,"125000.1","10","471.99"],
-     ["70620d75","25000.1",5,"125000.1","10","471.99"],
-     ["7676a682","25000.1",5,"125000.1","10","471.99"],
-     ["8d60a74f","25000.1",5,"125000.1","10","471.99"],
-     ["a14c0fb9","25000.1",5,"125000.1","10","471.99"],
-     ["e59b9661","25000.1",5,"125000.1","10","471.99"],
-     ["f3cde356","25000.1",5,"125000.1","10","471.99"],
-     ["13108bab","23100",4,"123100","10","464.84"],
-     ["168b0ee5","22100",4,"122100","10","461.08"],
-     ["b647ccc1","20000.002",4,"120000.002","10","453.17"],
-     ["e3eb6b1c","15002.001",3,"115002.001","10","434.36"],
-     ["65d23210","10000.101",2,"110000.101","10","415.53"]
+     ["0ce47734","25000.1",5,"125000.1","10","473.19"],
+     ["352b9b9c","25000.1",5,"125000.1","10","473.19"],
+     ["4c9bd01c","25000.1",5,"125000.1","10","473.19"],
+     ["60277804","25000.1",5,"125000.1","10","473.19"],
+     ["70620d75","25000.1",5,"125000.1","10","473.19"],
+     ["7676a682","25000.1",5,"125000.1","10","473.19"],
+     ["8d60a74f","25000.1",5,"125000.1","10","473.19"],
+     ["a14c0fb9","25000.1",5,"125000.1","10","473.19"],
+     ["e59b9661","25000.1",5,"125000.1","10","473.19"],
+     ["f3cde356","25000.1",5,"125000.1","10","473.19"],
+     ["13108bab","23100",4,"123100","10","466.02"],
+     ["168b0ee5","22100",4,"122100","10","462.25"],
+     ["b647ccc1","20000.002",4,"120000.002","10","454.32"],
+     ["e3eb6b1c","15002.001",3,"115002.001","10","435.46"],
+     ["65d23210","10000.101",2,"110000.101","10","416.59"]
     ]
    },
    "traffic": {
