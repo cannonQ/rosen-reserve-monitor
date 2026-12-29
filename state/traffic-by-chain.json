@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-29T17:20:59Z",
+ "generated_at": "2026-12-29T19:06:11Z",
  "read_me": [
   "deposits = events with fromChain equal to this chain (the user locks or returns there); withdrawals = events with toChain equal to it (the bridge pays there).",
   "Every event is one deposit and one withdrawal. Adding figures over chains counts each event twice; use `total.traffic` and `total.earned`, which hold each event once.",
@@ -35,9 +35,9 @@
  "sources": {
   "events": {
    "source": "https://app.rosen.tech/api/v1/events?offset=N&limit=100",
-   "read_from": "2026-12-29T17:14:21Z",
-   "read_to": "2026-12-29T17:15:22Z",
-   "events": 6110
+   "read_from": "2026-12-29T18:59:22Z",
+   "read_to": "2026-12-29T19:00:23Z",
+   "events": 6112
   },
   "rewards": {
    "source": "https://api.ergoplatform.com/api/v1/transactions/{spendTxId}",
@@ -56,7 +56,7 @@
   "completed": 6100,
   "invalid": 7,
   "seized": 2,
-  "in_flight": 1
+  "in_flight": 3
  },
  "events_with_own_status": [
   {
@@ -3314,7 +3314,7 @@
    "withdrawals": {
     "count": {
      "completed": 1862,
-     "in_flight": 0,
+     "in_flight": 2,
      "invalid": 0,
      "seized": 1
     },
@@ -4782,10 +4782,10 @@
        "network_fee": 75
       },
       "in_flight": {
-       "count": 0,
-       "amount": 0,
-       "bridge_fee": 0,
-       "network_fee": 0
+       "count": 1,
+       "amount": 162372,
+       "bridge_fee": 7780,
+       "network_fee": 25
       },
       "invalid": {
        "count": 0,
@@ -4822,7 +4822,7 @@
        }
       },
       "first": "2025-06-25",
-      "last": "2026-08-24",
+      "last": "2026-12-29",
       "value_completed": {
        "usd_cents": 90903,
        "basis": "at the price on the day of each transfer",
@@ -5262,10 +5262,10 @@
        "network_fee": 190007000029
       },
       "in_flight": {
-       "count": 0,
-       "amount": 0,
-       "bridge_fee": 0,
-       "network_fee": 0
+       "count": 1,
+       "amount": 19179724657315,
+       "bridge_fee": 95898623286,
+       "network_fee": 207000000
       },
       "invalid": {
        "count": 0,
@@ -7796,7 +7796,7 @@
    "earned_on_withdrawals": {
     "events_measured": 1862,
     "events_not_read": 0,
-    "events_without_reward_tx": 0,
+    "events_without_reward_tx": 2,
     "events_invalid": 0,
     "invalid_not_read": 0,
     "events_seized": 1,
@@ -9869,7 +9869,7 @@
    "deposits": {
     "count": {
      "completed": 1985,
-     "in_flight": 0,
+     "in_flight": 2,
      "invalid": 3,
      "seized": 0
     },
@@ -11820,10 +11820,10 @@
        "network_fee": 75
       },
       "in_flight": {
-       "count": 0,
-       "amount": 0,
-       "bridge_fee": 0,
-       "network_fee": 0
+       "count": 1,
+       "amount": 162372,
+       "bridge_fee": 7780,
+       "network_fee": 25
       },
       "invalid": {
        "count": 0,
@@ -11860,7 +11860,7 @@
        }
       },
       "first": "2025-06-25",
-      "last": "2026-08-24",
+      "last": "2026-12-29",
       "value_completed": {
        "usd_cents": 90903,
        "basis": "at the price on the day of each transfer",
@@ -12300,10 +12300,10 @@
        "network_fee": 231043815552
       },
       "in_flight": {
-       "count": 0,
-       "amount": 0,
-       "bridge_fee": 0,
-       "network_fee": 0
+       "count": 1,
+       "amount": 19179724657315,
+       "bridge_fee": 95898623286,
+       "network_fee": 207000000
       },
       "invalid": {
        "count": 0,
@@ -15264,7 +15264,7 @@
    "earned_on_deposits": {
     "events_measured": 1985,
     "events_not_read": 0,
-    "events_without_reward_tx": 0,
+    "events_without_reward_tx": 2,
     "events_invalid": 3,
     "invalid_not_read": 0,
     "events_seized": 0,
@@ -33584,10 +33584,10 @@
     "network_fee": 183176000027
    },
    "in_flight": {
-    "count": 0,
-    "amount": 0,
-    "bridge_fee": 0,
-    "network_fee": 0
+    "count": 1,
+    "amount": 19179724657315,
+    "bridge_fee": 95898623286,
+    "network_fee": 207000000
    },
    "invalid": {
     "count": 0,
@@ -39635,10 +39635,10 @@
     "network_fee": 75
    },
    "in_flight": {
-    "count": 0,
-    "amount": 0,
-    "bridge_fee": 0,
-    "network_fee": 0
+    "count": 1,
+    "amount": 162372,
+    "bridge_fee": 7780,
+    "network_fee": 25
    },
    "invalid": {
     "count": 0,
@@ -39675,7 +39675,7 @@
     }
    },
    "first": "2025-06-25",
-   "last": "2026-08-24",
+   "last": "2026-12-29",
    "value_completed": {
     "usd_cents": 90903,
     "basis": "at the price on the day of each transfer",
@@ -46371,7 +46371,7 @@
   "traffic": {
    "count": {
     "completed": 6100,
-    "in_flight": 1,
+    "in_flight": 3,
     "invalid": 7,
     "seized": 2
    },
@@ -48479,10 +48479,10 @@
       "network_fee": 2418
      },
      "in_flight": {
-      "count": 0,
-      "amount": 0,
-      "bridge_fee": 0,
-      "network_fee": 0
+      "count": 1,
+      "amount": 162372,
+      "bridge_fee": 7780,
+      "network_fee": 25
      },
      "invalid": {
       "count": 0,
@@ -48519,7 +48519,7 @@
       }
      },
      "first": "2024-11-30",
-     "last": "2026-08-24",
+     "last": "2026-12-29",
      "value_completed": {
       "usd_cents": 582192,
       "basis": "at the price on the day of each transfer",
@@ -48959,10 +48959,10 @@
       "network_fee": 5869202997059
      },
      "in_flight": {
-      "count": 0,
-      "amount": 0,
-      "bridge_fee": 0,
-      "network_fee": 0
+      "count": 1,
+      "amount": 19179724657315,
+      "bridge_fee": 95898623286,
+      "network_fee": 207000000
      },
      "invalid": {
       "count": 2,
@@ -49551,7 +49551,7 @@
   "earned": {
    "events_measured": 6100,
    "events_not_read": 0,
-   "events_without_reward_tx": 1,
+   "events_without_reward_tx": 3,
    "events_invalid": 7,
    "invalid_not_read": 0,
    "events_seized": 2,
@@ -55795,6 +55795,32 @@
    "reward_tx": null,
    "detail": "status in_flight, event of 2026-12-29T11:33:19Z",
    "amount": 5000000000
+  },
+  {
+   "kind": "NO REWARD TRANSACTION",
+   "id": 6212,
+   "event": "af5bb46390eae7f3434029d7078a18233b74286c3b63fe4b397bb747f3b66a4d",
+   "from": "cardano",
+   "to": "ergo",
+   "asset": "ERG",
+   "decimals": 9,
+   "date": "2026-12-29",
+   "reward_tx": null,
+   "detail": "status in_flight, event of 2026-12-29T18:41:25Z",
+   "amount": 19179724657315
+  },
+  {
+   "kind": "NO REWARD TRANSACTION",
+   "id": 6213,
+   "event": "7b74f61919b28f1dccf192b97cfa5a8e2cd6ec456db53aa95fef2d454802303b",
+   "from": "cardano",
+   "to": "ergo",
+   "asset": "WALRUS",
+   "decimals": 0,
+   "date": "2026-12-29",
+   "reward_tx": null,
+   "detail": "status in_flight, event of 2026-12-29T18:43:40Z",
+   "amount": 162372
   }
  ]
 }
