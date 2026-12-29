@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "generated": "2026-12-29T09:01:10Z",
- "read_from": "2026-12-29T09:00:49Z",
- "read_to": "2026-12-29T09:01:10Z",
+ "generated": "2026-12-29T10:44:34Z",
+ "read_from": "2026-12-29T10:44:12Z",
+ "read_to": "2026-12-29T10:44:34Z",
  "contracts": "7.2.0",
  "exit": 0,
  "release": {
@@ -21,8 +21,8 @@
  ],
  "source": "api.ergoplatform.com",
  "blocks": [
-  1948663,
-  1948663
+  1948720,
+  1948720
  ],
  "chains": {
   "ergo": {
@@ -1152,13 +1152,13 @@
   },
   "binance": {
    "read_error": null,
-   "watchers": 22,
-   "must_agree": 15,
-   "permits": 461404191,
-   "reports_allowed": 151,
-   "rsn_collateral": 660000000,
-   "erg_collateral": 17600000000000,
-   "rsn_for_permits": 461404191,
+   "watchers": 19,
+   "must_agree": 13,
+   "permits": 359403188,
+   "reports_allowed": 119,
+   "rsn_collateral": 570000000,
+   "erg_collateral": 15200000000000,
+   "rsn_for_permits": 359403188,
    "settings": {
     "batch": 3000000,
     "percent": 60,
@@ -1166,35 +1166,14 @@
     "most": 100
    },
    "repo_box": {
-    "id": "1f14c69f40f88b0242cbe87134d880f694140319e7cab54e003a7aaf5cc8e20d",
-    "written_at": 1948644
+    "id": "5a0f2f7d414d7fdea3417dd01723af236262a707572997bff26bd4c06f172b79",
+    "written_at": 1948673
    },
    "list": [
-    [
-     "bf82f0dd",
-     38000001,
-     12,
-     30000000,
-     800000000000
-    ],
     [
      "4daa456e",
      35000090,
      11,
-     30000000,
-     800000000000
-    ],
-    [
-     "0bf4294e",
-     32001001,
-     10,
-     30000000,
-     800000000000
-    ],
-    [
-     "ac4312ab",
-     32000001,
-     10,
      30000000,
      800000000000
     ],
