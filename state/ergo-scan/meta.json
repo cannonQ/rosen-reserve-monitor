@@ -1,16 +1,8 @@
 {
- "scanned_to": 1948757,
- "scanned_to_id": "647f04f2ceb5c47b0d92b54396d2bf0edd9f0618401ae50482e1ab8934244279",
- "scanned_to_time": 1798544796,
+ "scanned_to": 1948759,
+ "scanned_to_id": "c11d812b2922232f34edcc57c35da366a62b0d4ce5705d7912901a4370a32afc",
+ "scanned_to_time": 1798545182,
  "block_ids": [
-  [
-   1948727,
-   "0c86e9aa1f491fd4bb2aa744993c4db8d61a92c98e7501c8725e17e089b30a49"
-  ],
-  [
-   1948728,
-   "031536a9d3edfc951878f73a646c8655c10b02316814d42cd3ab88d1dc96e154"
-  ],
   [
    1948729,
    "2312954c133394b662099a8eccdabe113ef84b4cdb145eab1bfb121d80beefe3"
@@ -126,16 +118,24 @@
   [
    1948757,
    "647f04f2ceb5c47b0d92b54396d2bf0edd9f0618401ae50482e1ab8934244279"
+  ],
+  [
+   1948758,
+   "aca434b93235dbbdaa6d9a2e0e653f96ea30bd08eab898b76d0813b5b669af02"
+  ],
+  [
+   1948759,
+   "c11d812b2922232f34edcc57c35da366a62b0d4ce5705d7912901a4370a32afc"
   ]
  ],
- "chain_height": 1948757,
+ "chain_height": 1948759,
  "newest": {
   "2e8d798010c4e8878c96ccbd28a6dd895d2e00142b768a5b13ad135434dd303d": 1948762,
   "fadbdd565aebdaf4a7e0abf7c8e38c25c15a4f16283e20f2e047f8e901b2c45e": 1221307
  },
  "reread": 30,
- "read_from": "2026-12-29T12:07:46Z",
- "read_to": "2026-12-29T12:08:06Z",
+ "read_from": "2026-12-29T12:16:28Z",
+ "read_to": "2026-12-29T12:16:47Z",
  "source": "explorer",
  "full_read": {
   "source": "node",
@@ -143,7 +143,7 @@
   "height": 1945678
  },
  "totals": {
-  "2e8d798010c4e8878c96ccbd28a6dd895d2e00142b768a5b13ad135434dd303d": 6301,
+  "2e8d798010c4e8878c96ccbd28a6dd895d2e00142b768a5b13ad135434dd303d": 6303,
   "fadbdd565aebdaf4a7e0abf7c8e38c25c15a4f16283e20f2e047f8e901b2c45e": 1467,
   "7b2e87dacf940d56b08831f7c53841b02ef7c6955300507973242892be8622f7": 403610,
   "df046a9a923b30a90084ffd3e6e6abb300081bebffa00812fe050bf823426482": 82902
