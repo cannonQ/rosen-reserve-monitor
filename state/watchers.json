@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "generated": "2026-12-29T20:50:28Z",
- "read_from": "2026-12-29T20:50:07Z",
- "read_to": "2026-12-29T20:50:28Z",
+ "generated": "2026-12-29T22:18:05Z",
+ "read_from": "2026-12-29T22:17:44Z",
+ "read_to": "2026-12-29T22:18:05Z",
  "contracts": "7.2.0",
  "exit": 0,
  "release": {
@@ -21,19 +21,19 @@
  ],
  "source": "api.ergoplatform.com",
  "blocks": [
-  1949034,
-  1949034
+  1949088,
+  1949088
  ],
  "chains": {
   "ergo": {
    "read_error": null,
-   "watchers": 52,
+   "watchers": 53,
    "must_agree": 33,
-   "permits": 1215653589,
-   "reports_allowed": 401,
-   "rsn_collateral": 1560000000,
-   "erg_collateral": 41600000000000,
-   "rsn_for_permits": 1215653589,
+   "permits": 1247653590,
+   "reports_allowed": 411,
+   "rsn_collateral": 1590000000,
+   "erg_collateral": 42400000000000,
+   "rsn_for_permits": 1247653590,
    "settings": {
     "batch": 3000000,
     "percent": 60,
@@ -41,8 +41,8 @@
     "most": 100
    },
    "repo_box": {
-    "id": "ae2eeedb09ebd4fce3da433548611de3abd70fd542cf8f16bb6d90e45c0e9618",
-    "written_at": 1948990
+    "id": "0eab28f3450b7623e0589c3673cd71c2fa801d1b6731daaa4104ca085da210f2",
+    "written_at": 1949082
    },
    "list": [
     [
@@ -147,6 +147,13 @@
      "bfa7c7e0",
      33000001,
      11,
+     30000000,
+     800000000000
+    ],
+    [
+     "ae2eeedb",
+     32000001,
+     10,
      30000000,
      800000000000
     ],
@@ -1406,13 +1413,13 @@
   },
   "firo": {
    "read_error": null,
-   "watchers": 47,
-   "must_agree": 30,
-   "permits": 706209779,
-   "reports_allowed": 234,
-   "rsn_collateral": 2350000000,
-   "erg_collateral": 470000000000,
-   "rsn_for_permits": 706209779,
+   "watchers": 43,
+   "must_agree": 27,
+   "permits": 594207861,
+   "reports_allowed": 197,
+   "rsn_collateral": 2150000000,
+   "erg_collateral": 430000000000,
+   "rsn_for_permits": 594207861,
    "settings": {
     "batch": 3000000,
     "percent": 60,
@@ -1420,17 +1427,10 @@
     "most": 100
    },
    "repo_box": {
-    "id": "5ad893e018e118a456f681dcd62d332ec23a8a6c7d5846cae9e856da1b400098",
-    "written_at": 1948753
+    "id": "2f7a833f8925e186e2a01739f59de66fa17b323120ba52c8e7a60ce8110d69a9",
+    "written_at": 1949075
    },
    "list": [
-    [
-     "c54b9673",
-     70000915,
-     23,
-     50000000,
-     10000000000
-    ],
     [
      "b5e5244b",
      30000000,
@@ -1461,13 +1461,6 @@
     ],
     [
      "b2daa6af",
-     18000001,
-     6,
-     50000000,
-     10000000000
-    ],
-    [
-     "bb0a2c51",
      18000001,
      6,
      50000000,
@@ -1621,22 +1614,8 @@
      10000000000
     ],
     [
-     "b8ff7c6e",
-     12001001,
-     4,
-     50000000,
-     10000000000
-    ],
-    [
      "340528a6",
      12001000,
-     4,
-     50000000,
-     10000000000
-    ],
-    [
-     "072c657a",
-     12000001,
      4,
      50000000,
      10000000000
