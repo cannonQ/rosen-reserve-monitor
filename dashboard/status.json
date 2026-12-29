@@ -1,10 +1,10 @@
 {
  "schema": 1,
  "sample": false,
- "generated": "2026-12-29T22:44:47Z",
- "read_from": "2026-12-29T22:43:30Z",
- "read_to": "2026-12-29T22:44:12Z",
- "valid_until": "2026-12-30T00:44:12Z",
+ "generated": "2026-12-29T22:50:59Z",
+ "read_from": "2026-12-29T22:48:37Z",
+ "read_to": "2026-12-29T22:50:26Z",
+ "valid_until": "2026-12-30T00:50:26Z",
  "worst_first": [
   "short",
   "unresolved",
@@ -33,32 +33,32 @@
   "assets_within_dust": 20,
   "pending_count": 4,
   "custody_value": {
-   "usd": "978546.73",
-   "text": "$978,546.73",
+   "usd": "978650.92",
+   "text": "$978,650.92",
    "complete": false,
    "assets_unpriced": 30
   },
   "owed_value": {
-   "usd": "971075.90",
-   "text": "$971,075.90",
+   "usd": "971179.50",
+   "text": "$971,179.50",
    "complete": false,
    "assets_unpriced": 30
   },
   "shortfall_value": {
-   "usd": "805.19",
-   "text": "$805.19",
+   "usd": "805.29",
+   "text": "$805.29",
    "complete": true,
    "assets_unpriced": 0
   },
   "shortfall_explained_value": {
-   "usd": "703.06",
-   "text": "$703.06",
+   "usd": "703.05",
+   "text": "$703.05",
    "complete": true,
    "assets_unpriced": 0
   },
   "shortfall_unexplained_value": {
-   "usd": "102.13",
-   "text": "$102.13",
+   "usd": "102.24",
+   "text": "$102.24",
    "complete": true,
    "assets_unpriced": 0
   },
@@ -80,11 +80,11 @@
    "assets_unpriced": 8,
    "is_minimum": true
   },
-  "alarms_count": 19,
+  "alarms_count": 18,
   "sitting": {
    "value": {
-    "usd": "962940.05",
-    "text": "$962,940.05",
+    "usd": "963043.65",
+    "text": "$963,043.65",
     "complete": false,
     "assets_unpriced": 23
    },
@@ -92,17 +92,17 @@
     {
      "chain": "ergo",
      "value": {
-      "usd": "99311.30",
-      "text": "$99,311.30"
+      "usd": "99383.99",
+      "text": "$99,383.99"
      },
-     "percent": "10.31",
+     "percent": "10.32",
      "complete": false
     },
     {
      "chain": "cardano",
      "value": {
-      "usd": "633347.87",
-      "text": "$633,347.87"
+      "usd": "633376.68",
+      "text": "$633,376.68"
      },
      "percent": "65.77",
      "complete": false
@@ -128,8 +128,8 @@
     {
      "chain": "ethereum",
      "value": {
-      "usd": "87525.97",
-      "text": "$87,525.97"
+      "usd": "87528.08",
+      "text": "$87,528.08"
      },
      "percent": "9.09",
      "complete": false
@@ -137,8 +137,8 @@
     {
      "chain": "binance",
      "value": {
-      "usd": "142724.92",
-      "text": "$142,724.92"
+      "usd": "142724.91",
+      "text": "$142,724.91"
      },
      "percent": "14.82",
      "complete": false
@@ -176,7 +176,7 @@
    "registrations": 234,
    "chains_read": 9,
    "chains_total": 9,
-   "source": "Ergo, one repo box for each chain and one collateral box for each watcher, blocks 1949103 to 1949103, from api.ergoplatform.com",
+   "source": "Ergo, one repo box for each chain and one collateral box for each watcher, blocks 1949106 to 1949106, from api.ergoplatform.com",
    "rsn": {
     "text": "13,648,193.866",
     "short": "13,648,193.9"
@@ -626,18 +626,6 @@
    "route": null,
    "txs": [],
    "reviewed": null
-  },
-  {
-   "kind": "NOT READ",
-   "chain": "ethereum",
-   "asset": null,
-   "since": "2026-12-29T22:18:17Z",
-   "text": "payouts on ethereum: lock wallet 0x451698faa07fc68301af622a3ad42205f13c6e4b: BadReply: history stops at nonce 290, the node counts 292",
-   "plain": "The payout history of the bridge's wallet on Ethereum could not be read, so its payouts are not checked and nothing is claimed about them.",
-   "event": null,
-   "route": null,
-   "txs": [],
-   "reviewed": null
   }
  ],
  "chains": [
@@ -701,7 +689,7 @@
     "short": "2,732,790.6"
    },
    "custody_share": {
-    "percent": "63.66"
+    "percent": "63.65"
    },
    "sitting": {
     "value": {
@@ -750,7 +738,7 @@
    "read_error": null,
    "watchers": {
     "count": 53,
-    "source": "Ergo, repo box of the chain, block 1949103",
+    "source": "Ergo, repo box of the chain, block 1949106",
     "must_agree": 33,
     "reports_allowed": 411,
     "permits": {
@@ -922,7 +910,7 @@
      "price": {
       "usd": "0.000000004699489742620318",
       "text": "$0.000000004699489742620318",
-      "price_time": "2026-12-29T22:35:58Z",
+      "price_time": "2026-12-29T22:50:01Z",
       "short": "less than $0.0001"
      },
      "cause": null,
@@ -1074,7 +1062,7 @@
      "price": {
       "usd": "0.001296619260482923",
       "text": "$0.001296619260482923",
-      "price_time": "2026-12-29T22:35:58Z",
+      "price_time": "2026-12-29T22:50:01Z",
       "short": "$0.0013"
      },
      "cause": null,
@@ -1272,7 +1260,7 @@
      "price": {
       "usd": "1.0100470636369856",
       "text": "$1.0100470636369856",
-      "price_time": "2026-12-29T22:35:58Z",
+      "price_time": "2026-12-29T22:50:01Z",
       "short": "$1.0100"
      },
      "cause": null,
@@ -1333,7 +1321,7 @@
      "price": {
       "usd": "0.00011665073780098242",
       "text": "$0.00011665073780098242",
-      "price_time": "2026-12-29T22:35:58Z",
+      "price_time": "2026-12-29T22:50:01Z",
       "short": "$0.0001"
      },
      "cause": null,
@@ -1593,7 +1581,7 @@
      "price": {
       "usd": "0.0000001948751146167979",
       "text": "$0.0000001948751146167979",
-      "price_time": "2026-12-29T22:35:58Z",
+      "price_time": "2026-12-29T22:50:01Z",
       "short": "less than $0.0001"
      },
      "cause": null,
@@ -1662,7 +1650,7 @@
      "price": {
       "usd": "0.007421077392594889",
       "text": "$0.007421077392594889",
-      "price_time": "2026-12-29T22:35:58Z",
+      "price_time": "2026-12-29T22:50:01Z",
       "short": "$0.0074"
      },
      "cause": null,
@@ -1851,7 +1839,7 @@
      "price": {
       "usd": "0.003855748229000774",
       "text": "$0.003855748229000774",
-      "price_time": "2026-12-29T22:35:58Z",
+      "price_time": "2026-12-29T22:50:01Z",
       "short": "$0.0039"
      },
      "cause": null,
@@ -1986,7 +1974,7 @@
      "price": {
       "usd": "0.000008227592763986226",
       "text": "$0.000008227592763986226",
-      "price_time": "2026-12-29T22:35:58Z",
+      "price_time": "2026-12-29T22:50:01Z",
       "short": "less than $0.0001"
      },
      "cause": null,
@@ -2031,14 +2019,14 @@
    "assets_unresolved_names": [],
    "assets_not_read_names": [],
    "custody_value": {
-    "usd": "95346.16",
-    "text": "$95,346.16",
+    "usd": "95349.82",
+    "text": "$95,349.82",
     "complete": false,
     "assets_unpriced": 14
    },
    "owed_value": {
-    "usd": "96034.63",
-    "text": "$96,034.63",
+    "usd": "96038.28",
+    "text": "$96,038.28",
     "complete": false,
     "assets_unpriced": 14
    },
@@ -2070,8 +2058,8 @@
    },
    "sitting": {
     "value": {
-     "usd": "94902.50",
-     "text": "$94,902.50",
+     "usd": "94906.16",
+     "text": "$94,906.16",
      "complete": false,
      "assets_unpriced": 14
     },
@@ -2079,8 +2067,8 @@
      {
       "chain": "ergo",
       "value": {
-       "usd": "13957.73",
-       "text": "$13,957.73"
+       "usd": "13959.29",
+       "text": "$13,959.29"
       },
       "percent": "14.71"
      },
@@ -2095,10 +2083,10 @@
      {
       "chain": "ethereum",
       "value": {
-       "usd": "355.54",
-       "text": "$355.54"
+       "usd": "357.65",
+       "text": "$357.65"
       },
-      "percent": "0.37"
+      "percent": "0.38"
      },
      {
       "chain": "binance",
@@ -2106,7 +2094,7 @@
        "usd": "80569.25",
        "text": "$80,569.25"
       },
-      "percent": "84.90"
+      "percent": "84.89"
      }
     ]
    },
@@ -2115,7 +2103,7 @@
    "read_error": null,
    "watchers": {
     "count": 47,
-    "source": "Ergo, repo box of the chain, block 1949103",
+    "source": "Ergo, repo box of the chain, block 1949106",
     "must_agree": 30,
     "reports_allowed": 309,
     "permits": {
@@ -2394,9 +2382,9 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.014965025198999112",
-      "text": "$0.014965025198999112",
-      "price_time": "2026-12-29T22:36:19Z",
+      "usd": "0.014962890520802609",
+      "text": "$0.014962890520802609",
+      "price_time": "2026-12-29T22:50:06Z",
       "short": "$0.0150"
      },
      "cause": null,
@@ -2509,9 +2497,9 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.01702016541822453",
-      "text": "$0.01702016541822453",
-      "price_time": "2026-12-29T22:36:27Z",
+      "usd": "0.017017737585625786",
+      "text": "$0.017017737585625786",
+      "price_time": "2026-12-29T22:49:12Z",
       "short": "$0.0170"
      },
      "cause": null,
@@ -2578,21 +2566,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.000311878434",
-      "text": "$0.000311878434",
-      "price_time": "2026-12-29T22:43:59Z",
+      "usd": "0.0003163627005233217",
+      "text": "$0.0003163627005233217",
+      "price_time": "2026-12-29T22:22:58Z",
       "short": "$0.0003"
      },
      "cause": null,
      "custody_value": {
-      "usd": "259.98",
-      "text": "$259.98",
+      "usd": "263.72",
+      "text": "$263.72",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "259.98",
-      "text": "$259.98",
+      "usd": "263.72",
+      "text": "$263.72",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -2693,21 +2681,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.09744275735705499",
-      "text": "$0.09744275735705499",
-      "price_time": "2026-12-29T22:36:19Z",
+      "usd": "0.09742885768587026",
+      "text": "$0.09742885768587026",
+      "price_time": "2026-12-29T22:50:06Z",
       "short": "$0.0974"
      },
      "cause": null,
      "custody_value": {
-      "usd": "33.84",
-      "text": "$33.84",
+      "usd": "33.83",
+      "text": "$33.83",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "33.84",
-      "text": "$33.84",
+      "usd": "33.83",
+      "text": "$33.83",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -3316,9 +3304,9 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.122773413",
-      "text": "$0.122773413",
-      "price_time": "2026-12-29T22:43:59Z",
+      "usd": "0.12277279849999999",
+      "text": "$0.12277279849999999",
+      "price_time": "2026-12-29T22:50:22Z",
       "short": "$0.1228"
      },
      "cause": {
@@ -3327,14 +3315,14 @@
       "chart": "reference/ada-tchart.md"
      },
      "custody_value": {
-      "usd": "14299.97",
-      "text": "$14,299.97",
+      "usd": "14299.90",
+      "text": "$14,299.90",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "14988.44",
-      "text": "$14,988.44",
+      "usd": "14988.36",
+      "text": "$14,988.36",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -3579,20 +3567,20 @@
    "assets_unresolved_names": [],
    "assets_not_read_names": [],
    "custody_value": {
-    "usd": "93483.19",
-    "text": "$93,483.19",
+    "usd": "93583.06",
+    "text": "$93,583.06",
     "complete": true,
     "assets_unpriced": 0
    },
    "owed_value": {
-    "usd": "93052.96",
-    "text": "$93,052.96",
+    "usd": "93152.37",
+    "text": "$93,152.37",
     "complete": true,
     "assets_unpriced": 0
    },
    "shortfall_value": {
-    "usd": "102.13",
-    "text": "$102.13",
+    "usd": "102.24",
+    "text": "$102.24",
     "complete": true,
     "assets_unpriced": 0
    },
@@ -3603,8 +3591,8 @@
     "assets_unpriced": 0
    },
    "shortfall_unexplained_value": {
-    "usd": "102.13",
-    "text": "$102.13",
+    "usd": "102.24",
+    "text": "$102.24",
     "complete": true,
     "assets_unpriced": 0
    },
@@ -3614,12 +3602,12 @@
     "short": "1.9461"
    },
    "custody_share": {
-    "percent": "9.55"
+    "percent": "9.56"
    },
    "sitting": {
     "value": {
-     "usd": "93052.96",
-     "text": "$93,052.96",
+     "usd": "93152.37",
+     "text": "$93,152.37",
      "complete": true,
      "assets_unpriced": 0
     },
@@ -3627,16 +3615,16 @@
      {
       "chain": "ergo",
       "value": {
-       "usd": "66100.32",
-       "text": "$66,100.32"
+       "usd": "66170.94",
+       "text": "$66,170.94"
       },
       "percent": "71.04"
      },
      {
       "chain": "cardano",
       "value": {
-       "usd": "26952.64",
-       "text": "$26,952.64"
+       "usd": "26981.43",
+       "text": "$26,981.43"
       },
       "percent": "28.96"
      },
@@ -3655,7 +3643,7 @@
    "read_error": null,
    "watchers": {
     "count": 11,
-    "source": "Ergo, repo box of the chain, block 1949103",
+    "source": "Ergo, repo box of the chain, block 1949106",
     "must_agree": 8,
     "reports_allowed": 100,
     "permits": {
@@ -3796,10 +3784,10 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "48036.980894700006",
-      "text": "$48,036.980894700006",
-      "price_time": "2026-12-29T22:43:59Z",
-      "short": "$48,036.98"
+      "usd": "48088.3",
+      "text": "$48,088.3",
+      "price_time": "2026-12-29T22:50:22Z",
+      "short": "$48,088.30"
      },
      "cause": {
       "established": "partly",
@@ -3807,20 +3795,20 @@
       "chart": null
      },
      "custody_value": {
-      "usd": "93483.19",
-      "text": "$93,483.19",
+      "usd": "93583.06",
+      "text": "$93,583.06",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "93052.96",
-      "text": "$93,052.96",
+      "usd": "93152.37",
+      "text": "$93,152.37",
       "complete": true,
       "assets_unpriced": 0
      },
      "shortfall_value": {
-      "usd": "102.13",
-      "text": "$102.13",
+      "usd": "102.24",
+      "text": "$102.24",
       "complete": true,
       "assets_unpriced": 0
      }
@@ -3922,7 +3910,7 @@
    "read_error": null,
    "watchers": {
     "count": 10,
-    "source": "Ergo, repo box of the chain, block 1949103",
+    "source": "Ergo, repo box of the chain, block 1949106",
     "must_agree": 8,
     "reports_allowed": 50,
     "permits": {
@@ -4429,14 +4417,14 @@
    "assets_unresolved_names": [],
    "assets_not_read_names": [],
    "custody_value": {
-    "usd": "3920.42",
-    "text": "$3,920.42",
+    "usd": "3921.14",
+    "text": "$3,921.14",
     "complete": true,
     "assets_unpriced": 0
    },
    "owed_value": {
-    "usd": "3201.37",
-    "text": "$3,201.37",
+    "usd": "3201.96",
+    "text": "$3,201.96",
     "complete": true,
     "assets_unpriced": 0
    },
@@ -4468,8 +4456,8 @@
    },
    "sitting": {
     "value": {
-     "usd": "3201.37",
-     "text": "$3,201.37",
+     "usd": "3201.96",
+     "text": "$3,201.96",
      "complete": true,
      "assets_unpriced": 0
     },
@@ -4477,16 +4465,16 @@
      {
       "chain": "ergo",
       "value": {
-       "usd": "3138.34",
-       "text": "$3,138.34"
+       "usd": "3138.92",
+       "text": "$3,138.92"
       },
       "percent": "98.03"
      },
      {
       "chain": "cardano",
       "value": {
-       "usd": "63.02",
-       "text": "$63.02"
+       "usd": "63.04",
+       "text": "$63.04"
       },
       "percent": "1.97"
      }
@@ -4497,7 +4485,7 @@
    "read_error": null,
    "watchers": {
     "count": 26,
-    "source": "Ergo, repo box of the chain, block 1949103",
+    "source": "Ergo, repo box of the chain, block 1949106",
     "must_agree": 17,
     "reports_allowed": 147,
     "permits": {
@@ -4648,21 +4636,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "1535.7365604",
-      "text": "$1,535.7365604",
-      "price_time": "2026-12-29T22:43:59Z",
-      "short": "$1,535.74"
+      "usd": "1536.02",
+      "text": "$1,536.02",
+      "price_time": "2026-12-29T22:50:22Z",
+      "short": "$1,536.02"
      },
      "cause": null,
      "custody_value": {
-      "usd": "3920.42",
-      "text": "$3,920.42",
+      "usd": "3921.14",
+      "text": "$3,921.14",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "3201.37",
-      "text": "$3,201.37",
+      "usd": "3201.96",
+      "text": "$3,201.96",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -4693,14 +4681,14 @@
    "assets_unresolved_names": [],
    "assets_not_read_names": [],
    "custody_value": {
-    "usd": "468.09",
-    "text": "$468.09",
+    "usd": "468.03",
+    "text": "$468.03",
     "complete": true,
     "assets_unpriced": 0
    },
    "owed_value": {
-    "usd": "445.66",
-    "text": "$445.66",
+    "usd": "445.61",
+    "text": "$445.61",
     "complete": true,
     "assets_unpriced": 0
    },
@@ -4732,8 +4720,8 @@
    },
    "sitting": {
     "value": {
-     "usd": "445.66",
-     "text": "$445.66",
+     "usd": "445.61",
+     "text": "$445.61",
      "complete": true,
      "assets_unpriced": 0
     },
@@ -4741,8 +4729,8 @@
      {
       "chain": "ergo",
       "value": {
-       "usd": "442.39",
-       "text": "$442.39"
+       "usd": "442.34",
+       "text": "$442.34"
       },
       "percent": "99.27"
      },
@@ -4761,7 +4749,7 @@
    "read_error": null,
    "watchers": {
     "count": 19,
-    "source": "Ergo, repo box of the chain, block 1949103",
+    "source": "Ergo, repo box of the chain, block 1949106",
     "must_agree": 13,
     "reports_allowed": 119,
     "permits": {
@@ -4905,21 +4893,21 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "457.12867200000005",
-      "text": "$457.12867200000005",
-      "price_time": "2026-12-29T22:43:59Z",
-      "short": "$457.13"
+      "usd": "457.07144092499993",
+      "text": "$457.07144092499993",
+      "price_time": "2026-12-29T22:50:22Z",
+      "short": "$457.07"
      },
      "cause": null,
      "custody_value": {
-      "usd": "468.09",
-      "text": "$468.09",
+      "usd": "468.03",
+      "text": "$468.03",
       "complete": true,
       "assets_unpriced": 0
      },
      "owed_value": {
-      "usd": "445.66",
-      "text": "$445.66",
+      "usd": "445.61",
+      "text": "$445.61",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -4952,8 +4940,8 @@
    "assets_unresolved_names": [],
    "assets_not_read_names": [],
    "custody_value": {
-    "usd": "69.11",
-    "text": "$69.11",
+    "usd": "69.10",
+    "text": "$69.10",
     "complete": true,
     "assets_unpriced": 0
    },
@@ -5012,7 +5000,7 @@
    "read_error": null,
    "watchers": {
     "count": 10,
-    "source": "Ergo, repo box of the chain, block 1949103",
+    "source": "Ergo, repo box of the chain, block 1949106",
     "must_agree": 8,
     "reports_allowed": 50,
     "permits": {
@@ -5136,9 +5124,9 @@
      "balance_if_owed": null,
      "owed_events": null,
      "price": {
-      "usd": "0.04622607095",
-      "text": "$0.04622607095",
-      "price_time": "2026-12-29T22:43:59Z",
+      "usd": "0.04622211055",
+      "text": "$0.04622211055",
+      "price_time": "2026-12-29T22:50:22Z",
       "short": "$0.0462"
      },
      "cause": {
@@ -5147,8 +5135,8 @@
       "chart": null
      },
      "custody_value": {
-      "usd": "69.11",
-      "text": "$69.11",
+      "usd": "69.10",
+      "text": "$69.10",
       "complete": true,
       "assets_unpriced": 0
      },
@@ -5268,7 +5256,7 @@
    "read_error": null,
    "watchers": {
     "count": 43,
-    "source": "Ergo, repo box of the chain, block 1949103",
+    "source": "Ergo, repo box of the chain, block 1949106",
     "must_agree": 27,
     "reports_allowed": 197,
     "permits": {
@@ -5573,7 +5561,7 @@
    "read_error": null,
    "watchers": {
     "count": 15,
-    "source": "Ergo, repo box of the chain, block 1949103",
+    "source": "Ergo, repo box of the chain, block 1949106",
     "must_agree": 11,
     "reports_allowed": 67,
     "permits": {

@@ -1,40 +1,8 @@
 {
- "scanned_to": 1949087,
- "scanned_to_id": "bce3d0c7b5e129fa82d11d374f56fed9f17e27f816314c088dd90ed2ea847db9",
- "scanned_to_time": 1798582468,
+ "scanned_to": 1949095,
+ "scanned_to_id": "03a40e1ee78afbcacfaa4d5956b8eb2ab491ac0d1846d917cbfca4a231a5d3ab",
+ "scanned_to_time": 1798582901,
  "block_ids": [
-  [
-   1949057,
-   "b6d8ec115e1f37fd523fc1be25065bbda2c1da7c91b946fbc78fe22a7812d4ce"
-  ],
-  [
-   1949058,
-   "b8f34cfeb2f0707d0e0b17412473ede9e30336bf75a03f12efa248f094749e00"
-  ],
-  [
-   1949059,
-   "c5a291d3352bbce0750f116677de8ce48401629d564d936e0d4356f432b8ac89"
-  ],
-  [
-   1949060,
-   "9447450a0bd56df8afbec60b7d3c0796c61d2514d2d6cacd9d93ee57e66fcd79"
-  ],
-  [
-   1949061,
-   "00582031f68b850646a9275f7e1eadfa107b2a0aedec7715845372ca18e06d67"
-  ],
-  [
-   1949062,
-   "dfebc91ef023816cff1dc37adf9ccb80e6ade82b7155c2ea42e186aafc523955"
-  ],
-  [
-   1949063,
-   "4bd2ae1656bb55ddf413ed8d9fdf4a9a210a1ff1626a8a63c2dd2876449c283d"
-  ],
-  [
-   1949064,
-   "29ae48699cfeea1b0f8e680c63b1e6ad3e19ff6d2cd05dea34fa03698e02c6c2"
-  ],
   [
    1949065,
    "da54bf6160820530900507ff707b7d640c4d8139cdde7e63024634c39bfca1e9"
@@ -126,16 +94,48 @@
   [
    1949087,
    "bce3d0c7b5e129fa82d11d374f56fed9f17e27f816314c088dd90ed2ea847db9"
+  ],
+  [
+   1949088,
+   "b1c85f5b6a3dab875d49e011b0e29ab26730ae3dc6a6fc37e76a03441b59bafc"
+  ],
+  [
+   1949089,
+   "befc007ef16a2eecd3963494112beff01fbc06369c403ba65dd277bbc54a3b24"
+  ],
+  [
+   1949090,
+   "7557100cac511b1fb71f942515630db86a8459781abb9de4df47071e67647581"
+  ],
+  [
+   1949091,
+   "f6e3f73bf321e452a7bb58e8f96ef7a37246aaaded5e3e163a04bb8ebcaa44bc"
+  ],
+  [
+   1949092,
+   "e260427b82b7e7e73cc3b6cc3c021739798808edab158bdc6c90c24534542a06"
+  ],
+  [
+   1949093,
+   "71c290893e3fb3d0207a1927a7e517b41ac4d5278c7d258d348e1180076f45be"
+  ],
+  [
+   1949094,
+   "93eae925abc1e441b1d4017a7c0eeffe33d75655aab868948be013bbdaf90b80"
+  ],
+  [
+   1949095,
+   "03a40e1ee78afbcacfaa4d5956b8eb2ab491ac0d1846d917cbfca4a231a5d3ab"
   ]
  ],
- "chain_height": 1949087,
+ "chain_height": 1949095,
  "newest": {
   "2e8d798010c4e8878c96ccbd28a6dd895d2e00142b768a5b13ad135434dd303d": 1949088,
   "fadbdd565aebdaf4a7e0abf7c8e38c25c15a4f16283e20f2e047f8e901b2c45e": 1221307
  },
  "reread": 30,
- "read_from": "2026-12-29T22:36:23Z",
- "read_to": "2026-12-29T22:36:45Z",
+ "read_from": "2026-12-29T22:47:00Z",
+ "read_to": "2026-12-29T22:47:29Z",
  "source": "explorer",
  "full_read": {
   "source": "node",
