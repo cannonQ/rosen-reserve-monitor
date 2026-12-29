@@ -1,15 +1,15 @@
 {
  "schema": 1,
- "generated": "2026-12-28T23:29:15Z",
- "read_from": "2026-12-28T23:28:54Z",
- "read_to": "2026-12-28T23:29:15Z",
+ "generated": "2026-12-29T01:06:10Z",
+ "read_from": "2026-12-29T01:05:48Z",
+ "read_to": "2026-12-29T01:06:10Z",
  "contracts": "7.2.0",
  "exit": 0,
  "release": {
-  "looked_on": "2026-12-28",
+  "looked_on": "2026-12-29",
   "latest": "7.2.0",
   "latest_on": "2026-12-28",
-  "failed": null
+  "failed": "the request failed, api.github.com: HTTP 403: b'{\"message\":\"API rate limit exceeded for <ip>. (But here\\'s the good news: Authenticated requests get a higher ra"
  },
  "units": "raw: RWT and RSN have 3 decimals, ERG has 9",
  "columns": [
@@ -21,8 +21,8 @@
  ],
  "source": "api.ergoplatform.com",
  "blocks": [
-  1948382,
-  1948383
+  1948416,
+  1948416
  ],
  "chains": {
   "ergo": {
