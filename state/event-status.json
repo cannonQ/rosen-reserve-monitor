@@ -1,7 +1,7 @@
 {
  "about": "The status of every event in the Rosen event list at the last run of checks.run, so that the next run can say what changed. completed: ranges of event ids, first and last. other: the events with another status that is a word. own: the events for which the API gives a status with a reason, or a word for a stopped event. changes: the newest 500 changes seen, of events that were completed or that have or had such a status.",
- "read_from": "2026-12-29T22:20:05Z",
- "read_to": "2026-12-29T22:21:06Z",
+ "read_from": "2026-12-29T22:36:50Z",
+ "read_to": "2026-12-29T22:37:53Z",
  "completed": [
   [
    1,
@@ -85,8 +85,10 @@
    6214,
    6217
   ],
-  "TRIGGERED": [
-   6215,
+  "PAYMENT_SIGNING": [
+   6215
+  ],
+  "PAYMENT_PENDING": [
    6216
   ]
  },
