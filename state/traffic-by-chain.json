@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-29T01:06:20Z",
+ "generated_at": "2026-12-29T01:12:55Z",
  "read_me": [
   "deposits = events with fromChain equal to this chain (the user locks or returns there); withdrawals = events with toChain equal to it (the bridge pays there).",
   "Every event is one deposit and one withdrawal. Adding figures over chains counts each event twice; use `total.traffic` and `total.earned`, which hold each event once.",
