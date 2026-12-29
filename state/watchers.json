@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "generated": "2026-12-29T19:06:00Z",
- "read_from": "2026-12-29T19:05:38Z",
- "read_to": "2026-12-29T19:06:00Z",
+ "generated": "2026-12-29T20:50:28Z",
+ "read_from": "2026-12-29T20:50:07Z",
+ "read_to": "2026-12-29T20:50:28Z",
  "contracts": "7.2.0",
  "exit": 0,
  "release": {
@@ -21,19 +21,19 @@
  ],
  "source": "api.ergoplatform.com",
  "blocks": [
-  1948967,
-  1948966
+  1949034,
+  1949034
  ],
  "chains": {
   "ergo": {
    "read_error": null,
-   "watchers": 51,
-   "must_agree": 32,
-   "permits": 1189653587,
-   "reports_allowed": 393,
-   "rsn_collateral": 1530000000,
-   "erg_collateral": 40800000000000,
-   "rsn_for_permits": 1189653587,
+   "watchers": 52,
+   "must_agree": 33,
+   "permits": 1215653589,
+   "reports_allowed": 401,
+   "rsn_collateral": 1560000000,
+   "erg_collateral": 41600000000000,
+   "rsn_for_permits": 1215653589,
    "settings": {
     "batch": 3000000,
     "percent": 60,
@@ -41,8 +41,8 @@
     "most": 100
    },
    "repo_box": {
-    "id": "7785afaa9d8aba6e95144146928991ac2798e79a5f1499869d07b43bccd4e172",
-    "written_at": 1947731
+    "id": "ae2eeedb09ebd4fce3da433548611de3abd70fd542cf8f16bb6d90e45c0e9618",
+    "written_at": 1948990
    },
    "list": [
     [
@@ -168,6 +168,13 @@
      "d845c7f2",
      27140586,
      9,
+     30000000,
+     800000000000
+    ],
+    [
+     "7785afaa",
+     26000002,
+     8,
      30000000,
      800000000000
     ],
@@ -406,13 +413,13 @@
   },
   "cardano": {
    "read_error": null,
-   "watchers": 48,
+   "watchers": 47,
    "must_agree": 30,
-   "permits": 960373768,
-   "reports_allowed": 317,
-   "rsn_collateral": 1440000000,
-   "erg_collateral": 38400000000000,
-   "rsn_for_permits": 960373768,
+   "permits": 934373766,
+   "reports_allowed": 309,
+   "rsn_collateral": 1410000000,
+   "erg_collateral": 37600000000000,
+   "rsn_for_permits": 934373766,
    "settings": {
     "batch": 3000000,
     "percent": 60,
@@ -420,8 +427,8 @@
     "most": 100
    },
    "repo_box": {
-    "id": "d95f6a22b6b929585edf2cf67b8a4a4ad1390d0e8a39680662c11a6c3efd5af2",
-    "written_at": 1948960
+    "id": "d91f8b916fce2afb53fcbfe6f3351cf8b5e533e47b07c2284412aa9634709242",
+    "written_at": 1948984
    },
    "list": [
     [
@@ -533,13 +540,6 @@
      "7add53a6",
      30000001,
      10,
-     30000000,
-     800000000000
-    ],
-    [
-     "5945687d",
-     26000002,
-     8,
      30000000,
      800000000000
     ],
