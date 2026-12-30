@@ -1081,20 +1081,37 @@ class Binance(Stubbed):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.tmp, self.now = pathlib.Path(tmp.name), 1_800_000_000
+        self.twist = {}    # by source of call data: the reply to a whole batch, or a callable(place in the batch, transaction) for one of it
         for patch in (mock.patch.object(self.b, "CACHE", self.tmp / "cache"), mock.patch.object(self.b, "ENV_FILE", self.tmp / ".env"),
                       mock.patch.object(self.b, "_now", lambda: self.now), mock.patch.dict(os.environ, {"NODEREAL_API_KEY": self.KEY})):
             patch.start()
             self.addCleanup(patch.stop)
 
-    # ---- a stand-in for the two sources
+    # ---- a stand-in for the sources
 
-    def serve(self, rows, count, to=(), tip=None, code="0x", modules=0, page=1000):
-        """rows/to: what the source holds from and to the address. count: the node's transaction count or Safe nonce."""
-        self.routes, self.asked, tip = [], [], tip or self.TIP
+    def serve(self, rows, count, to=(), tip=None, code="0x", modules=0, page=1000, cut=None):
+        """rows/to: what the source holds from and to the address. count: the node's transaction count or Safe nonce. cut: characters of
+        call data that NodeReal lists; the nodes always give it whole."""
+        self.routes, self.asked, self.looked, tip = [], [], [], tip or self.TIP
+        real = {r["hash"]: {"hash": r["hash"], "blockNumber": r["blockNum"], "from": r["from"], "to": r["to"], "input": r["input"]}
+                for r in [*rows, *to] if r["category"] == "external"}
         counts = list(count) if isinstance(count, tuple) else [count]
+
+        def one(source, n, hash_):
+            twist = self.twist.get(source, lambda n, t: {"result": t})
+            return {"jsonrpc": "2.0", "id": n, **twist(n, copy.deepcopy(real.get(hash_)))}
+
+        def batch_of(source, q):
+            self.looked.append((source, [x["params"][0] for x in q]))
+            assert {x["method"] for x in q} == {"eth_getTransactionByHash"}
+            if source in self.twist and not callable(self.twist[source]):
+                return self.twist[source]
+            return [one(source, x["id"], x["params"][0]) for x in q][::-1]    # a batch may be answered in any order
 
         def node(url, body):
             q = json.loads(body)
+            if isinstance(q, list):
+                return batch_of("publicnode", q)
             if q["method"] == "eth_getCode":
                 return {"jsonrpc": "2.0", "id": 1, "result": code}
             if q["method"] == "eth_call" and q["params"][0]["data"].startswith("0xcc2f8452") and modules is not None:
@@ -1109,17 +1126,22 @@ class Binance(Stubbed):
             self.asked.append(q)
             if q["method"] == "eth_blockNumber":
                 return {"jsonrpc": "2.0", "id": 1, "result": hex(tip)}
+            if q["method"] == "eth_getTransactionByHash":
+                twist = self.twist.get("nodereal")
+                return twist if twist is not None and not callable(twist) else one("nodereal", 1, q["params"][0])
             p, = q["params"]
             low, high = int(p["fromBlock"], 16), int(p["toBlock"], 16)    # "latest" would fail here, as it does at the source
             assert 0 <= high - low < 2_000_000, "Block range must be less than 2000000"
             held = [r for r in (rows if "fromAddress" in p else to) if low <= int(r["blockNum"], 16) <= high and r["category"] in p["category"]]
             if "contractAddresses" in p:
                 held = [r for r in held if r["contractAddress"] == p["contractAddresses"][-1]]    # as the source: only the last counts
+            held = [dict(r, input=r["input"][:cut]) if r["category"] == "external" and cut else r for r in held]
             at, size = int(p.get("pageKey", "0")), min(page, int(p["maxCount"], 16))
             more = str(at + size) if at + size < len(held) else ""
             return {"jsonrpc": "2.0", "id": 1, "result": {"pageKey": more, "transfers": held[at:at + size]}}
         self.route("publicnode", node)
         self.route("nodereal", keyed)
+        self.route("bnbchain", lambda url, body: batch_of("bnbchain", json.loads(body)))
 
     def windows(self):
         return [q["params"][0] for q in self.asked if q["method"] == "nr_getAssetTransfers"]
@@ -1493,6 +1515,563 @@ class Binance(Stubbed):
                 self.now += 90_000
                 got = self.safe(calls, rows, count, **more)
                 self.assertRegex(got.unproven, want) if want else self.assertIsNone(got.unproven)
+
+    # ---- the call data, from the chain's own nodes
+
+    A, B, CUT = "bsc-rpc.publicnode.com", "bsc-dataseed.bnbchain.org", 22
+
+    def paid(self, n, **more):
+        """A token payout with bytes after the transfer(), as the bridge writes them, and its token row."""
+        return [self.row(n, to=self.TOKEN, value="0x0", input=self.call(7 + n) + f"{n:064x}", **more), self.row(n, "20", value=hex(7 + n), **more)]
+
+    def stand_ins(self):
+        return [q["params"][0] for q in self.asked if q["method"] == "eth_getTransactionByHash"]
+
+    def saved(self, side="from", addr=None):
+        return json.loads(self.b._file(addr or self.L, side).read_text())
+
+    def marks(self, **more):
+        return [r.get("confirmed") for r in self.saved(**more)["rows"] if r["kind"] == "external"]
+
+    def before_the_change(self, read):
+        """What `read` gave and saved while the call data was taken from NodeReal as it stood there."""
+        with mock.patch.object(self.b, "_fill", lambda key, tables, used: ""):
+            return read()
+
+    def cut_table(self):
+        """The saved table as the failed runs left it: the older payout whole, the newer one cut, no mark, and the note."""
+        old, new = self.paid(0), self.paid(1, block=46_900_000)
+        self.before_the_change(lambda: self.spends(old, 1, tip=45_000_000))
+        with self.assertRaisesRegex(BadReply, "short transfer") as e:
+            self.before_the_change(lambda: self.spends(old + new, 2, tip=47_000_000, cut=self.CUT))
+        d = self.saved()
+        self.assertEqual([len(r["input"]) for r in d["rows"] if r["kind"] == "external"], [202, self.CUT])
+        self.assertEqual((self.marks(), d["failed"]["raised"], d["failed"]["count"], d["failed"]["why"]), ([None, None], True, 2, str(e.exception)))
+        return old + new
+
+    def test_the_first_read_of_a_cut_table_needs_no_new_history(self):
+        for wait in (0, 1_800, 3_600, 80_000):    # the note still stands, or no longer does
+            with self.subTest(wait):
+                self.b._file(self.L, "from").unlink(missing_ok=True)
+                rows = self.cut_table()
+                self.now += wait
+                got = self.spends(rows, 2, tip=47_100_000, cut=self.CUT)
+                self.assertEqual(self.asked, [])
+                self.assertEqual(self.looked, [(h, [rows[0]["hash"], rows[2]["hash"]]) for h in ("publicnode", "bnbchain")])
+                self.assertEqual([s["outputs"] for s in got], [[{"address": self.TO, "amount": 0, "tokens": [{"token": self.TOKEN, "amount": n}]}] for n in (8, 7)])
+                self.assertEqual([s["input"] for s in got], [rows[2]["input"], rows[0]["input"]])
+                self.assertEqual(self.marks(), [True, True])
+                self.assertEqual([r["input"] for r in self.saved()["rows"] if r["kind"] == "external"], [rows[0]["input"], rows[2]["input"]])
+                self.assertEqual((self.saved()["checked"], "failed" in self.saved()), (2, False))
+                self.assertIn(f"call data: 2 transactions looked up in this read, on {self.A} and {self.B}, which must agree; "
+                              f"0 taken from the saved table; {self.b.HOST} did not stand in", got.notes)
+                again = self.spends(rows, 2, tip=47_100_000, cut=self.CUT)
+                self.assertEqual((self.asked, self.looked, again), ([], [], got))
+                self.assertIn("call data: none looked up in this read, 2 taken from the saved table", again.notes)
+
+    def test_a_cut_table_whose_count_moved_is_read_as_usual(self):
+        rows = self.cut_table() + self.paid(2, block=47_050_000)
+        got = self.spends(rows, 3, tip=47_100_000, cut=self.CUT)
+        self.assertEqual((len(got), len(self.windows()), self.marks()), (3, 1, [True] * 3))
+
+    def test_a_cut_table_older_than_a_day_is_read_as_usual(self):
+        rows = self.cut_table()
+        self.now += 86_400
+        self.assertEqual((len(self.spends(rows, 2, tip=47_100_000, cut=self.CUT)), len(self.windows())), (2, 1))
+
+    def test_a_hold_for_another_reason_stands_though_call_data_is_missing(self):
+        rows = self.paid(0)
+        with self.assertRaisesRegex(BadReply, "the node counts 2") as first:
+            self.before_the_change(lambda: self.spends(rows, 2))
+        self.now += 3_599
+        with self.assertRaises(BadReply) as e:
+            self.spends(rows, 2)
+        self.assertTrue(str(e.exception).startswith(str(first.exception)))
+        self.assertIn("not asked again before", str(e.exception))
+        self.assertEqual((self.asked, self.looked), ([], []))
+        self.now += 1
+        with self.assertRaisesRegex(BadReply, "the node counts 2"):
+            self.spends(rows, 2)
+        self.assertEqual(len(self.asked), 2)
+
+    def test_a_transfer_that_is_really_short_is_held_like_any_failed_check(self):
+        rows = [self.row(0, to=self.TOKEN, input="0xa9059cbb" + "00" * 6)]
+        for wait, calls, looked in ((0, 2, 2), (3_599, 0, 0), (1, 2, 0)):
+            self.now += wait
+            with self.assertRaisesRegex(BadReply, "short transfer"):
+                self.spends(rows, 1)
+            self.assertEqual((len(self.asked), len(self.looked)), (calls, looked))
+
+    def test_two_nodes_that_differ(self):
+        rows = self.paid(0) + self.paid(1)
+        self.twist["bnbchain"] = lambda n, t: {"result": dict(t, input=t["input"][:-1] + "f") if t["hash"] == rows[2]["hash"] else t}
+        want = f"^{rows[2]['hash']}: {self.A} and {self.B} give different call data"
+        with self.assertRaisesRegex(BadReply, want):
+            self.spends(rows, 2, cut=self.CUT)
+        self.assertEqual((self.marks(), len(self.windows()), self.stand_ins()), ([True, None], 1, []))
+        self.assertEqual([len(r["input"]) for r in self.saved()["rows"] if r["kind"] == "external"], [202, self.CUT])
+        with self.assertRaisesRegex(BadReply, want):    # looked up again at once, and no new history is paid for
+            self.spends(rows, 2, cut=self.CUT)
+        self.assertEqual((self.asked, [h for _, h in self.looked]), ([], [[rows[2]["hash"]]] * 2))
+        self.twist.clear()
+        self.assertEqual((len(self.spends(rows, 2, cut=self.CUT)), self.asked), (2, []))
+
+    def test_one_bad_transaction_does_not_cost_the_others_their_call_data(self):
+        rows = [self.row(n) for n in range(3)]
+        self.before_the_change(lambda: self.spends(rows, 3))
+        self.twist["bnbchain"] = lambda n, t: {"result": dict(t, input="0x12") if t["hash"] == rows[0]["hash"] else t}
+        for looked in (3, 1):    # no paid read here: the table is still good for its list of transactions
+            with self.assertRaisesRegex(BadReply, "give different call data"):
+                self.spends(rows, 3)
+            self.assertEqual((self.asked, [len(h) for _, h in self.looked], self.marks()), ([], [looked] * 2, [None, True, True]))
+
+    def test_a_check_that_fails_after_the_cut_table_was_filled_is_held(self):
+        rows = self.cut_table()
+        d = self.saved()
+        d["rows"] = [r for r in d["rows"] if r["kind"] == "external"]
+        self.b._save(d)
+        self.now += 1_800
+        for held in (False, True):
+            with self.assertRaisesRegex(BadReply, "no token row for the transfer") as e:
+                self.spends(rows, 2, cut=self.CUT)
+            self.assertEqual("not asked again before " + self.b._utc(self.now + 3_600) in str(e.exception), held)
+            self.assertEqual(self.asked, [])
+
+    def test_upper_case_is_the_same_call_data(self):
+        self.twist["bnbchain"] = lambda n, t: {"result": dict(t, input="0x" + t["input"][2:].upper(), **{"from": "0x" + t["from"][2:].upper()})}
+        self.assertEqual(self.spends(self.paid(0), 1, cut=self.CUT)[0]["input"], self.paid(0)[0]["input"])
+
+    def test_nodereal_stands_in_for_one_node(self):
+        rows = self.paid(0) + self.paid(1)
+        whole = [rows[0]["hash"], rows[2]["hash"]]
+        archive = {"error": {"code": -32000, "message": "Archive requests require a personal token"}}
+        for node, host in (("publicnode", self.A), ("bnbchain", self.B)):
+            for name, twist, asked, tries in (
+                    ("HTTP 503", (503, b"busy"), whole, 2), ("HTTP 403", (403, b"no"), whole, 1), ("timeout", TimeoutError("t"), whole, 2),
+                    ("one error object", {"error": {"code": 1}}, whole, 2), ("a short batch", [{"id": 1, "result": None}], whole, 2),
+                    ("a reply too many", [{"id": n, "result": None} for n in (1, 2, 2)], whole, 2),
+                    ("an error beside a result", lambda n, t: {"result": t} | (archive if n == 2 else {}), whole[1:], 1),
+                    ("an error for one", lambda n, t: archive if n == 2 else {"result": t}, whole[1:], 1),
+                    ("null for one", lambda n, t: {"result": None if n == 2 else t}, whole[1:], 1),
+                    ("not mined there", lambda n, t: {"result": dict(t, blockNumber=None) if n == 1 else t}, whole[:1], 1)):
+                with self.subTest(name, node=node):
+                    self.b._file(self.L, "from").unlink(missing_ok=True)
+                    self.twist = {node: twist}
+                    got = self.spends(rows, 2, cut=self.CUT)
+                    self.assertEqual(([s["input"] for s in got], self.marks()), ([rows[2]["input"], rows[0]["input"]], [True, True]))
+                    self.assertEqual((self.stand_ins(), sum(h == node for h, _ in self.looked)), (asked, tries))
+                    self.assertIn(f"{self.b.HOST} stood in for {host} for {len(asked)} of them", " ".join(got.notes))
+                    self.assertIn(self.b.CALLS + f"1 eth_blockNumber, {len(asked)} eth_getTransactionByHash, 1 nr_getAssetTransfers "
+                                  f"({255 + 15 * len(asked)} units)", got.notes)
+
+    def test_the_stand_in_must_agree_too(self):
+        rows = self.paid(0)
+        for name, twist, want in (("other data", lambda n, t: {"result": dict(t, input=t["input"] + "00")}, "give different call data"),
+                                  ("cut", lambda n, t: {"result": dict(t, input=t["input"][:22])}, "give different call data"),
+                                  ("other block", lambda n, t: {"result": dict(t, blockNumber="0x1")}, "it is in block 1"),
+                                  ("not mined", lambda n, t: {"result": dict(t, blockNumber=None)}, "not in a block"),
+                                  ("unknown", lambda n, t: {"result": None}, "no result, asked for")):
+            with self.subTest(name):
+                self.now += 90_000
+                self.twist = {"publicnode": (503, b"busy"), "nodereal": twist}
+                with self.assertRaisesRegex(BadReply, want) as e:
+                    self.spends(rows, 1, cut=self.CUT)
+                self.assertIn(rows[0]["hash"], str(e.exception))
+                self.assertEqual(self.marks(), [None])
+
+    def test_a_stand_in_without_an_answer_is_tried_again_without_a_new_history(self):
+        self.twist = {"publicnode": (503, b"busy"), "nodereal": (500, b"busy")}
+        with self.assertRaisesRegex(SourceError, "eth_getTransactionByHash: HTTP 500$"):    # the words that checks/reserves.py tries again for
+            self.spends(self.paid(0), 1, cut=self.CUT)
+        self.assertEqual(len(self.windows()), 1)
+        self.twist.pop("nodereal")
+        got = self.spends(self.paid(0), 1, cut=self.CUT)
+        self.assertEqual(len(got), 1)
+        self.assertIn(f"tokens moved by someone else's transaction after {self.b._utc(self.now)} are not seen", got.notes)
+        self.assertEqual((len(self.windows()), len(self.stand_ins())), (0, 1))
+
+    def test_both_nodes_down(self):
+        self.twist = {"publicnode": (503, b"SECRET"), "bnbchain": TimeoutError("SECRET 192.0.2.7")}
+        with self.assertRaises(BadReply) as e:
+            self.spends(self.paid(0), 1, cut=self.CUT)
+        self.assertEqual(str(e.exception), f"neither {self.A} nor {self.B} gave the call data of 1 transactions, the first "
+                         f"{0:#066x}; {self.A}: HTTP 503; {self.B}: no answer")
+        self.assertEqual((self.stand_ins(), self.marks()), ([], [None]))
+
+    def test_a_list_that_is_not_the_beginning_of_the_call_data(self):
+        rows = self.paid(0)
+        self.twist = {h: lambda n, t: {"result": dict(t, input="0x1234" + t["input"][6:])} for h in ("publicnode", "bnbchain")}
+        with self.assertRaisesRegex(BadReply, f"^{rows[0]['hash']}: the call data {self.b.HOST} lists is not the beginning"):
+            self.spends(rows, 1, cut=self.CUT)
+        self.assertEqual(self.marks(), [None])
+
+    def test_a_node_that_gives_something_else_than_the_transaction(self):
+        rows = self.paid(0)
+        for change, want in (({"hash": f"0x{9:064x}"}, "another transaction"), ({"blockNumber": "0x1"}, "it is in block 1"), ({"from": self.TO}, "is not the wallet"),
+                             ({"input": "SECRET"}, "not a transaction with call data"), ({"input": "0x123"}, "not a transaction with call data"),
+                             ({"blockNumber": "SECRET"}, "not a transaction with call data"), ({"input": None}, "not a transaction with call data"),
+                             ({"blockNumber": "0x" + "f" * 5000}, "not a transaction with call data")):    # more digits than Python prints
+            for node, host in (("publicnode", self.A), ("bnbchain", self.B)):
+                with self.subTest(change, node=node):
+                    self.now += 90_000
+                    self.twist = {node: lambda n, t: {"result": dict(t, **change)}}
+                    with self.assertRaisesRegex(BadReply, want) as e:
+                        self.spends(rows, 1, cut=self.CUT)
+                    self.assertTrue(str(e.exception).startswith(f"{host}: eth_getTransactionByHash of {rows[0]['hash']}: "))
+                    self.assertNotRegex(str(e.exception) + repr(e.exception.__context__), "SECRET|Error")
+                    self.assertLess(len(str(e.exception)), 300)
+                    self.assertEqual((self.marks(), self.stand_ins()), ([None], []))
+                    with self.assertRaisesRegex(BadReply, want):    # and no new history is paid for
+                        self.spends(rows, 1, cut=self.CUT)
+                    self.assertEqual(self.asked, [])
+
+    def wrong_in_one_list(self, bad, true, want):
+        """NodeReal lists `bad` in one read and the truth in every later one; the nodes give `true` for it all the time."""
+        rows, real = self.paid(0), {h: lambda n, t: {"result": dict(t, **true) if t["hash"] == bad[0]["hash"] else t} for h in ("publicnode", "bnbchain")}
+        # the nodes see it in the paid read, or only in a later one; the last time nothing is read before the hour is over
+        for down, waits in ((False, (1_800, 1_799)), (True, (1_800, 1_799)), (False, ())):
+            with self.subTest(down=down, waits=waits):
+                self.b._file(self.L, "from").unlink(missing_ok=True)
+                self.twist = dict.fromkeys(real, (503, b"busy")) if down else real
+                with self.assertRaisesRegex(BadReply, "^neither" if down else want):
+                    self.spends(bad, 1, cut=self.CUT)
+                self.assertEqual(len(self.windows()), 1)
+                self.twist = real
+                for wait in waits:    # tried again for nothing
+                    self.now += wait
+                    with self.assertRaisesRegex(BadReply, want):
+                        self.spends(bad, 1, cut=self.CUT)
+                    self.assertEqual((self.asked, len(self.looked)), ([], 2))
+                    self.assertEqual(self.saved()["failed"]["list_differs"], int(bad[0]["blockNum"], 16))
+                self.now += 3_600 - sum(waits)    # the hour is over: the list is paid for once more
+                got = self.spends(rows, 1, cut=self.CUT)
+                self.assertEqual(([s["input"] for s in got], len(self.windows()), self.marks()), ([rows[0]["input"]], 1, [True]))
+                self.assertNotIn("failed", self.saved())
+
+    def test_a_list_with_a_wrong_block_is_read_again_after_an_hour(self):
+        rows = self.paid(0)
+        self.wrong_in_one_list([dict(r, blockNum=hex(40_000_099)) for r in rows], {"blockNumber": rows[0]["blockNum"]},
+                               f"it is in block 40000100, {self.b.HOST} lists it in block 40000099$")
+
+    def test_a_list_with_wrong_call_data_is_read_again_after_an_hour(self):
+        rows = self.paid(0)
+        self.wrong_in_one_list([dict(rows[0], input="0xdeadbeef"), rows[1]], {"input": rows[0]["input"]}, "is not the beginning")
+
+    def test_a_list_with_a_transaction_of_another_wallet_is_read_again_after_an_hour(self):
+        self.wrong_in_one_list([dict(r, hash=f"0x{9:064x}") for r in self.paid(0)], {"from": self.TO}, 'its "from" is not the wallet')
+
+    def one_wrong_row(self, block):
+        """(the true list, the list with the second of three payouts one block too low). The nodes give the true block."""
+        rows = self.paid(0) + self.paid(1, block=block + 1) + self.paid(2, block=46_900_000)
+        bad = [dict(r, blockNum=hex(block)) if r["hash"] == rows[2]["hash"] else r for r in rows]
+        real = lambda n, t: {"result": dict(t, blockNumber=hex(block + 1)) if t["hash"] == rows[2]["hash"] else t}
+        self.b._file(self.L, "from").unlink(missing_ok=True)
+        self.twist = {h: real for h in ("publicnode", "bnbchain")}
+        return rows, bad
+
+    def reads(self, rows, hours, count=3):
+        """{hour: (first block asked for, windows)} of the paid reads among hourly ones that all fail for the wrong row."""
+        paid = {}
+        for hour in hours:
+            with self.assertRaisesRegex(BadReply, "lists it in block"):
+                self.spends(rows, count, tip=47_000_000, cut=self.CUT)
+            if self.asked:
+                paid[hour] = (int(self.windows()[0]["fromBlock"], 16), len(self.windows()))
+            self.now += 3_600
+        return paid
+
+    def test_an_old_wrong_row_is_read_again_after_a_day(self):
+        rows, bad = self.one_wrong_row(43_999_999)
+        self.assertEqual(self.reads(bad, [0]), {0: (40_000_000, 4)})
+        self.assertEqual(self.reads(rows, range(1, 24)), {})    # tried again for nothing
+        self.assertEqual((self.marks(), self.saved()["failed"]["list_differs"]), ([True, None, True], 43_999_999))
+        got = self.spends(rows, 3, tip=47_000_000, cut=self.CUT)
+        self.assertEqual((int(self.windows()[0]["fromBlock"], 16), len(self.windows())), (42_999_999, 3))    # back to the row, less the overlap
+        self.assertEqual(([s["height"] for s in got], self.marks()), ([46_900_000, 44_000_000, 40_000_100], [True] * 3))
+        self.assertEqual([h for _, h in self.looked], [[rows[2]["hash"]]] * 2)    # the others keep their call data
+        self.assertNotIn("failed", self.saved())
+
+    def test_an_old_row_that_stays_wrong_is_paid_for_once_a_day(self):
+        _, bad = self.one_wrong_row(43_999_999)
+        self.assertEqual(self.reads(bad, range(60)), {0: (40_000_000, 4), 24: (42_999_999, 3), 48: (42_999_999, 3)})
+
+    def test_the_hour_is_for_a_row_that_a_top_up_reads_again(self):
+        for block, hour in ((46_000_001, 1), (46_000_000, 24)):
+            with self.subTest(block):
+                rows, bad = self.one_wrong_row(block)
+                self.reads(bad, [0])
+                self.assertEqual(self.reads(rows, range(1, hour)), {})
+                self.assertEqual(len(self.spends(rows, 3, tip=47_000_000, cut=self.CUT)), 3)
+                self.assertEqual((int(self.windows()[0]["fromBlock"], 16), len(self.windows())), (block - 1_000_000, 2))
+
+    def test_a_note_of_another_count_goes_back_too(self):
+        _, bad = self.one_wrong_row(43_999_999)
+        self.reads(bad, [0])
+        self.assertEqual(self.reads(bad + self.paid(3, block=46_950_000), [1], count=4), {1: (42_999_999, 3)})
+
+    def test_a_busy_wallet_is_read_when_the_count_moves(self):
+        rows, bad = self.one_wrong_row(43_999_999)
+        self.reads(bad, [0])
+        self.assertEqual(self.reads(rows, range(1, 20)), {})
+        self.assertEqual(len(self.spends(rows + self.paid(3, block=46_950_000), 4, tip=47_000_000, cut=self.CUT)), 4)
+        self.assertEqual((int(self.windows()[0]["fromBlock"], 16), len(self.windows())), (42_999_999, 3))
+        self.assertNotIn("failed", self.saved())
+
+    def test_a_busy_wallet_goes_far_back_once_a_day(self):
+        _, bad = self.one_wrong_row(43_999_999)
+        paid = {}
+        for hour in range(80):    # the count moves every 5 hours
+            new = [r for n in range(hour // 5) for r in self.paid(3 + n, block=46_950_000 + n)]
+            paid.update(self.reads(bad + new, [hour], count=3 + hour // 5))
+        self.assertEqual(paid, {0: (40_000_000, 4)} | {h: (42_999_999, 3) if h in (5, 30, 55) else (46_000_001, 1) for h in range(5, 80, 5)})
+
+    def test_the_time_of_going_back_counts_for_the_same_block_only(self):
+        for free in (True, False):    # the note about the other block is written in a free read, or in a paid one
+            with self.subTest(free=free):
+                _, bad = self.one_wrong_row(43_999_999)
+                self.reads(bad, [0])
+                bad, count, started = bad + self.paid(3, block=46_950_000), 4, self.now
+                real = {h: lambda n, t: {"result": dict(t, blockNumber=hex(int(t["blockNumber"], 16) + (t["hash"] in wrong)))} for h in self.twist}
+                self.twist, wrong = real, {bad[2]["hash"], bad[6]["hash"]}
+                self.assertEqual(self.reads(bad, [1], count), {1: (42_999_999, 3)})
+                note = self.saved()["failed"]
+                self.assertEqual((note["list_differs"], note["went_back"]), (43_999_999, started))
+                self.assertEqual(self.reads(bad, [2], count), {})    # the same block in a free read
+                self.assertEqual(self.saved()["failed"]["went_back"], started)
+                wrong.remove(bad[2]["hash"])
+                if not free:
+                    bad, count = bad + self.paid(4, block=46_960_000), 5
+                self.assertEqual(self.reads(bad, [3], count), {} if free else {3: (46_000_001, 1)})
+                self.assertEqual((self.saved()["failed"]["list_differs"], self.saved()["failed"]["went_back"]), (46_950_000, 0))
+                self.assertEqual(self.reads(bad, [4], count), {4: (45_950_000, 1)})    # so this one goes back, to the other block
+
+    def test_a_read_that_breaks_off_after_going_back_goes_on_and_not_back_again(self):
+        _, bad = self.one_wrong_row(43_999_999)
+        self.reads(bad, [0])
+        bad, started = bad + self.paid(3, block=46_950_000), self.now
+        for got in ([], [42_999_999], [43_999_998]):    # no answer to the first window, then each time one window further
+            self.serve(bad, 4, tip=47_000_000, cut=self.CUT)
+            real = self.routes[1][1]
+            self.routes[1] = ("nodereal", lambda url, body: (500, b"busy") if len(self.windows()) == len(got) and b"nr_get" in body else real(url, body))
+            with self.assertRaisesRegex(SourceError, "HTTP 500"):
+                self.b.spends(self.L, 0)
+            self.assertEqual([int(w["fromBlock"], 16) for w in self.windows()], got)
+            self.assertEqual(self.saved()["failed"]["went_back"], started)
+            self.now += 3_600
+        self.assertEqual(self.reads(bad, [4], count=4), {4: (44_999_997, 2)})
+        self.assertEqual(self.saved()["failed"]["went_back"], started)
+        self.assertEqual(self.reads(bad + self.paid(4, block=46_960_000), [5], count=5), {5: (46_000_001, 1)})
+
+    def test_the_lowest_block_that_does_not_fit_is_raised_and_noted(self):
+        rows = [self.row(0), self.row(5), self.row(3)]
+        self.before_the_change(lambda: self.spends(rows, 3))
+        self.twist = {"bnbchain": lambda n, t: {"result": dict(t, input="0x12") if t["hash"] == rows[0]["hash"] else dict(t, blockNumber="0x1")}}
+        for first in (False, True):    # in a free read there is no note to put it in; in a paid one there is
+            if first:
+                self.b._file(self.L, "from").unlink()
+            with self.assertRaisesRegex(BadReply, f"of {rows[2]['hash']}: it is in block 1, .* in block 40000103$"):
+                self.spends(rows, 3)
+        self.assertEqual(self.saved()["failed"]["list_differs"], 40_000_103)
+
+    def test_a_half_read_table_is_read_on_and_not_checked(self):
+        """The wrong row is in the last OVERLAP blocks at the first tip, no longer at the second: a note with its real count
+        would then let the next read do without the list. The later execution is dropped by the first window and comes with the second."""
+        approve = "0x095ea7b3" + self.call(1)[10:]
+        good = [self.executed(0, self.TOKEN, 0, approve, block=46_000_002), self.executed(1, self.TOKEN, 0, approve, block=47_000_000)]
+        bad = [dict(good[0], blockNum=hex(46_000_001)), good[1]]
+        self.twist = {h: lambda n, t: {"result": dict(t, blockNumber=good[0]["blockNum"]) if t["hash"] == good[0]["hash"] else t}
+                      for h in ("publicnode", "bnbchain")}
+        with self.assertRaisesRegex(BadReply, "lists it in block 46000001$"):
+            self.safe(bad, [], 2, tip=47_000_000, cut=self.CUT)
+        self.now += 3_600
+        self.serve([], 2, to=good, code="0x6080", tip=47_100_000, cut=self.CUT)
+        real, asked = self.routes[1][1], []
+
+        def breaks(url, body):
+            asked.extend([1] if b"toAddress" in body else [])
+            return (500, b"busy") if len(asked) == 2 else real(url, body)
+        self.routes[1] = ("nodereal", breaks)
+        with self.assertRaisesRegex(SourceError, "HTTP 500"):
+            self.b.spends(self.SAFE, 0)
+        half = self.saved("to", self.SAFE)
+        self.assertEqual((half["read_to"], [r["hash"] for r in half["rows"]]), (46_999_999, [good[0]["hash"]]))
+        got = self.safe(good, [], 2, tip=47_100_000, cut=self.CUT)
+        self.assertEqual(([s["height"] for s in got], got.unproven), ([47_000_000, 46_000_002], None))
+        self.assertEqual([int(w["fromBlock"], 16) for w in self.windows()], [46_100_001, 46_000_000])    # both tables, the second from where it broke off
+
+    def test_going_back_never_goes_forward_or_before_the_start(self):
+        for read_to, block, want in ((45_000_000, 44_000_000, 43_999_999), (45_000_000, 46_000_000, 45_000_000), (45_000_000, 5, 39_999_999)):
+            d = dict(self.b._load(self.L, "from"), read_to=read_to)
+            self.b._go_back([d], block)
+            self.assertEqual((d["read_to"], self.saved()["read_to"]), (want, want))
+
+    def test_a_safe_goes_back_in_both_tables_though_the_read_breaks_off(self):
+        good = [self.executed(0, self.TO, 5, "0x", block=44_000_000)]
+        bad, rows = [dict(good[0], blockNum=hex(43_999_999))], [self.row(0, "internal", block=44_000_000)]
+        self.twist = {h: lambda n, t: {"result": dict(t, blockNumber=hex(44_000_000))} for h in ("publicnode", "bnbchain")}
+        with self.assertRaisesRegex(BadReply, "lists it in block 43999999$"):
+            self.safe(bad, rows, 1, tip=47_000_000, cut=self.CUT)
+        self.now += 86_400
+        self.serve([dict(r, **{"from": self.SAFE}) for r in rows], 1, to=good, code="0x6080", tip=47_000_000, cut=self.CUT)
+        real = self.routes[1][1]
+        self.routes[1] = ("nodereal", lambda url, body: (500, b"busy") if b"toAddress" in body else real(url, body))
+        with self.assertRaisesRegex(SourceError, "HTTP 500"):
+            self.b.spends(self.SAFE, 0)
+        self.assertEqual(int(self.windows()[0]["fromBlock"], 16), 42_999_999)
+        got = self.safe(good, rows, 1, tip=47_000_000, cut=self.CUT)
+        self.assertEqual([int(w["fromBlock"], 16) for w in self.windows() if "toAddress" in w][0], 42_999_999)
+        self.assertEqual((len(got), got.unproven), (1, None))
+
+    def test_a_short_call_stays_what_it_is(self):
+        rows = [self.row(0), self.row(1, input="0x12345678"), self.row(2, input="0x" + "ab" * 10)]
+        for cut in (None, self.CUT):
+            self.now += 90_000
+            self.b._file(self.L, "from").unlink(missing_ok=True)
+            got = self.spends(rows, 3, cut=cut)
+            self.assertEqual([s["input"] for s in got], ["0x" + "ab" * 10, "0x12345678", "0x"])
+            self.assertEqual(self.marks(), [True] * 3)
+
+    def test_a_row_without_the_mark_is_looked_up_whatever_it_holds(self):
+        rows = [self.row(0), self.row(1, input="0x" + "12" * 10), self.row(2, input="0x" + "ab" * 300)]    # 22 characters, and far more
+        self.before_the_change(lambda: self.spends(rows, 3))
+        self.assertEqual((self.marks(), self.saved()["checked"]), ([None] * 3, 3))
+        self.spends(rows, 3)    # a good table that needs no paid read is filled and saved too
+        self.assertEqual((self.asked, [len(h) for _, h in self.looked], self.marks()), ([], [3, 3], [True] * 3))
+        self.spends(rows, 3)
+        self.assertEqual((self.asked, self.looked), ([], []))
+
+    def test_a_lost_table_is_read_in_batches(self):
+        rows = [r for n in range(120) for r in self.paid(n)]
+        self.assertEqual(len(self.spends(rows, 120, cut=self.CUT)), 120)
+        for node in ("publicnode", "bnbchain"):
+            asked = [h for source, h in self.looked if source == node]
+            self.assertEqual([len(h) for h in asked], [50, 50, 20])
+            self.assertEqual(sum(asked, []), [f"0x{n:064x}" for n in range(120)])
+        self.assertEqual(self.stand_ins(), [])
+
+    def test_nodereal_stands_in_for_at_most_60(self):
+        for n, fails in ((60, False), (61, True)):
+            with self.subTest(n):
+                self.b._file(self.L, "from").unlink(missing_ok=True)
+                self.twist = {"bnbchain": (503, b"busy")}
+                rows = [self.row(i) for i in range(n)]
+                if fails:
+                    with self.assertRaisesRegex(BadReply, f"the public node {self.B} could not be read for 61 transactions, the first {rows[0]['hash']}"):
+                        self.spends(rows, n)
+                    self.assertEqual((len(self.stand_ins()), self.marks()), (60, [True] * 60 + [None]))    # what it gave is saved
+                else:
+                    self.assertEqual((len(self.spends(rows, n)), len(self.stand_ins())), (60, 60))
+                self.assertEqual([len(h) for source, h in self.looked if source == "bnbchain"], [50, 50])    # tried twice, then left alone
+        self.assertEqual((len(self.spends(rows, 61)), self.windows(), self.stand_ins()), (61, [], [rows[60]["hash"]]))    # the next read goes on
+        self.assertEqual(self.marks(), [True] * 61)
+
+    def test_a_node_that_fails_in_a_later_batch(self):
+        rows = [self.row(n) for n in range(60)]
+        self.serve(rows, 60)
+        real, sizes = self.routes[2][1], []
+
+        def breaks(url, body):
+            sizes.append(len(json.loads(body)))
+            return (503, b"busy") if len(sizes) > 1 else real(url, body)
+        self.routes[2] = ("bnbchain", breaks)
+        got = self.b.spends(self.L, 0)
+        self.assertEqual((len(got), sizes, self.marks()), (60, [50, 10, 10], [True] * 60))
+        self.assertEqual(self.stand_ins(), [r["hash"] for r in rows[50:]])    # what the node gave before is used
+        self.assertIn(f"{self.b.HOST} stood in for {self.B} for 10 of them", " ".join(got.notes))
+
+    def test_what_was_filled_is_saved_though_a_later_check_fails(self):
+        rows = self.paid(0) + self.paid(1)
+        with self.assertRaisesRegex(BadReply, "no token row for the transfer"):
+            self.spends(rows[:3], 2, cut=self.CUT)
+        self.assertEqual(self.marks(), [True, True])
+        self.now += 3_600
+        self.assertEqual((len(self.spends(rows, 2, cut=self.CUT)), self.looked), (2, []))
+        self.b._file(self.L, "from").unlink()
+        self.before_the_change(lambda: self.spends(rows, 2))    # and without a paid read
+        d = self.saved()
+        d["rows"] = [r for r in d["rows"] if r["kind"] == "external"]
+        self.b._save(d)
+        for looked in (2, 0):
+            with self.assertRaisesRegex(BadReply, "no token row for the transfer"):
+                self.spends(rows, 2)
+            self.assertEqual((self.marks(), self.asked, len(self.looked)), ([True, True], [], looked))
+
+    def test_a_top_up_keeps_confirmed_call_data(self):
+        rows = self.paid(0) + self.paid(1)
+        self.spends(rows, 2, cut=self.CUT)
+        got = self.spends(rows + self.paid(2), 3, cut=self.CUT)    # NodeReal lists all three again, cut
+        self.assertEqual((len(self.windows()), [h for _, h in self.looked]), (1, [[f"0x{2:064x}"]] * 2))
+        self.assertEqual(([s["input"] for s in got], self.marks()), ([r["input"] for r in self.paid(2)[:1] + rows[2:3] + rows[:1]], [True] * 3))
+        self.assertIn("2 taken from the saved table", " ".join(got.notes))
+        self.now += 90_000
+        d = self.saved()    # what is saved does not fit what NodeReal lists now
+        d["rows"][0]["input"] = "0x12" + d["rows"][0]["input"][4:]
+        self.b._save(d)
+        got = self.spends(rows + self.paid(2), 3, cut=self.CUT)
+        self.assertEqual([h for _, h in self.looked], [[rows[0]["hash"]]] * 2)
+        self.assertEqual(got[-1]["input"], rows[0]["input"])
+
+    def test_a_transaction_listed_in_another_block_is_looked_up_again(self):
+        rows = self.paid(0)
+        self.spends(rows, 1, cut=self.CUT)
+        self.now += 90_000
+        moved = [dict(r, blockNum=hex(40_000_107)) for r in rows]
+        self.twist = {h: lambda n, t: {"result": dict(t, blockNumber=rows[0]["blockNum"])} for h in ("publicnode", "bnbchain")}
+        with self.assertRaisesRegex(BadReply, f"it is in block 40000100, {self.b.HOST} lists it in block 40000107$"):
+            self.spends(moved, 1, cut=self.CUT)
+        self.assertEqual((len(self.windows()), self.marks()), (1, [None]))
+        self.twist.clear()    # now the nodes have it there too
+        got = self.spends(moved, 1, cut=self.CUT)
+        self.assertEqual(([(s["height"], s["input"]) for s in got], self.asked, self.marks()), ([(40_000_107, rows[0]["input"])], [], [True]))
+
+    def test_a_safe_with_cut_call_data(self):
+        approve = "0x095ea7b3" + self.call(1)[10:]
+        calls = [self.executed(0, self.TOKEN, 0, approve), self.executed(1, self.TO, 5, "0x"), self.row(3, **{"from": self.TO, "to": self.SAFE})]
+        rows = [self.row(1, "internal")]
+        old = self.before_the_change(lambda: self.safe(calls, rows, 2, cut=self.CUT))
+        self.assertRegex(old.unproven, "^the execTransaction call data of .* cannot be read$")
+        got = self.safe(calls, rows, 2, cut=self.CUT)    # in the same hour
+        self.assertEqual((self.asked, [len(h) for _, h in self.looked], got.unproven), ([], [3, 3], None))
+        self.assertEqual({s["input"] for s in got}, {approve, None})
+        self.assertEqual(self.marks(side="to", addr=self.SAFE), [True] * 3)
+        got = self.safe(calls, rows, 2, cut=self.CUT)
+        self.assertEqual((self.asked, self.looked, got.unproven, len(got)), ([], [], None, 2))
+        self.now += 90_000
+        self.twist = {"publicnode": lambda n, t: {"result": dict(t, to=self.TO)}}    # a new row, sent to somebody else as this node says
+        with self.assertRaisesRegex(BadReply, 'its "to" is not the wallet'):
+            self.safe(calls + [self.executed(4, self.TO, 5, "0x")], rows, 3, cut=self.CUT)
+
+    def test_a_safe_whose_check_gets_no_answer_is_checked_again_without_a_new_history(self):
+        calls, rows = [self.executed(0, self.TO, 5, "0x")], [self.row(0, "internal")]
+        self.before_the_change(lambda: self.safe(calls, rows, 1, cut=self.CUT))
+        with mock.patch.object(self.b, "_modules", side_effect=SourceError("no answer")), self.assertRaises(SourceError):
+            self.safe(calls, rows, 1, cut=self.CUT)
+        self.assertEqual(self.marks(side="to", addr=self.SAFE), [True])
+        got = self.safe(calls, rows, 1, cut=self.CUT)
+        self.assertEqual((self.asked, self.looked, got.unproven, len(got)), ([], [], None, 1))
+
+    def test_the_first_fill_of_a_safe_that_fails_needs_no_new_history(self):
+        calls, rows = [self.executed(0, self.TO, 5, "0x")], [self.row(0, "internal")]
+        self.twist = {"publicnode": (503, b"busy"), "bnbchain": (503, b"busy")}
+        with self.assertRaisesRegex(BadReply, "neither"):
+            self.safe(calls, rows, 1, cut=self.CUT)
+        self.twist.clear()
+        got = self.safe(calls, rows, 1, cut=self.CUT)
+        self.assertEqual((self.asked, got.unproven, len(got)), ([], None, 1))
+
+    def test_a_transaction_sent_while_the_call_data_was_not_there_is_read(self):
+        self.twist = {"publicnode": (503, b"busy"), "bnbchain": (503, b"busy")}
+        with self.assertRaisesRegex(BadReply, "neither"):
+            self.spends(self.paid(0), (1, 2), cut=self.CUT)
+        self.twist.clear()
+        self.assertEqual((len(self.spends(self.paid(0) + self.paid(1), 2, cut=self.CUT)), len(self.windows())), (2, 1))
+
+    def test_the_public_nodes_get_no_key(self):
+        self.spends(self.paid(0), 1, cut=self.CUT)
+        for url, body, headers, _ in self.calls:
+            if "nodereal" not in url:
+                self.assertNotIn(self.KEY, url + body.decode() + str(headers))
+                self.assertEqual(headers["User-Agent"], "rosen-reserve-monitor/0")
 
     # ---- the key
 

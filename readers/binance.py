@@ -1,6 +1,6 @@
-"""BNB Smart Chain ("binance" in Rosen). Balances and supply over JSON-RPC (publicnode, no key); history from
-NodeReal's nr_getAssetTransfers, which needs a free key: no source without a key worked reliably on 2026-12-24. Native unit wei;
-tokens in raw units.
+"""BNB Smart Chain ("binance" in Rosen). Balances and supply over JSON-RPC (publicnode, no key); the list of transactions from
+NodeReal's nr_getAssetTransfers, which needs a free key: no source without a key worked reliably on 2026-12-24. Their call data
+from two public nodes (NODES, no key). Native unit wei; tokens in raw units.
 
 Key: the environment variable NODEREAL_API_KEY, or else the line NODEREAL_API_KEY=... of the file .env at the repository
 root. Without it `spends` raises NotAvailable. The key is part of the request URL, so it is removed from every reply before the
@@ -16,6 +16,13 @@ its contract is not a binance tokenId of the release token map. A mapped token c
 when it moves a balance, so a real transferFrom is kept. The notes count what was dropped and show the newest of other contracts.
 An execution of a Safe is the wallet's own, whoever sent the transaction. One that is not a plain payment or the transfer() of a
 mapped token is an entry with sent_by_addr=True and the inner call data as "input", also when it moved nothing. Its fee is None.
+
+Call data. Since 2026-12-30 NodeReal gives only the first characters of it, so it is never used as it stands there. Each transaction is
+looked up by its id on both NODES. Both must give this transaction, in the block NodeReal names and with the wallet on its side, and
+the same call data, and what NodeReal lists must be the beginning of it. If one node gives nothing, NodeReal's own
+eth_getTransactionByHash stands in for it, for at most STAND_INS transactions of one read: two sources always agree, or the read
+raises. A row of the saved table with "confirmed" holds call data proven this way and is not looked up again. A row without it is
+looked up, whatever it holds: a cut call data and a short one look the same.
 
 Completeness. The whole history is always read or taken from the saved table, whatever `since` is, and checked whole:
   key wallet   the transactions it sent must be as many as publicnode's eth_getTransactionCount, and every successful
@@ -36,6 +43,11 @@ so a broken read goes on where it stopped. A top-up reads the last OVERLAP block
 reorganised blocks and picks up late ones. After a good check the saved table is used while the count stands still, for at most a
 day. After a failed or unproven check the same reason is given again while the count stands still, for at most an hour (HOLD).
 A call that got no answer (network, HTTP status, JSON-RPC error) is not a check: the next run calls again.
+Call data that could not be confirmed is looked up again by the next read, which then checks the saved table without a new history
+from NodeReal, while the count stands still and for at most a day (_only_call_data). If what NodeReal lists does not fit what the nodes
+give (another block, another wallet, other first characters of the call data), its list may be wrong. The next paid read then
+goes back to that row, for the same block about once a day (sooner if both nodes failed in between), because going far back costs many calls. The paid read comes when
+the count moves, or else after an hour (HOLD) if the row is in the last OVERLAP blocks, and after a day if it is older.
 """
 import contextlib
 import json
@@ -46,9 +58,9 @@ import time
 from collections import Counter
 from decimal import Decimal
 
-from . import BadReply, NotAvailable, SourceError, _http
+from . import BadReply, NotAvailable, ReaderError, SourceError, _http
 from ._evm import History, Rpc, _address, quantity
-from ._http import as_list, entry, need, newest_first, spend
+from ._http import as_list, entry, fetch, need, newest_first, spend
 from .ethereum import TRANSFER, _add
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -63,7 +75,11 @@ MAX_PAGES = 20        # page keys of one window must stay below this: more is no
 FULL_CHECK = 86400    # seconds a saved table may be used without a read
 CALLS = "NodeReal calls for this read: "
 HOLD = 3600           # seconds a failed or unproven check stands before it is paid for again
-UNITS = {"nr_getAssetTransfers": 250, "eth_blockNumber": 5}
+LOOK_UP = "eth_getTransactionByHash"
+UNITS = {"nr_getAssetTransfers": 250, "eth_blockNumber": 5, LOOK_UP: 15}
+BATCH = 50            # transactions looked up in one request to a public node
+NODE_TRIES = 2        # requests for one batch. A node that fails them is not asked again in this read
+STAND_INS = 60        # most transactions NodeReal looks up in one read, in place of a public node: each is a call of its own
 EXEC = "0x6a761202"   # Safe: execTransaction(...)
 ENABLE_MODULE = "0x610b5925"
 MOVES = {"call", "create", "create2", "selfdestruct", "suicide"}    # internal frames that carry value away
@@ -75,6 +91,7 @@ TOKENS = sorted(t for t in MAPPED if re.fullmatch("0x[0-9a-f]{40}", t))
 _http.SLOW_HOSTS[HOST] = 2.0    # 250 units a call, 150 a second allowed
 _http.NO_REDIRECT_HOSTS.add(HOST)    # the key is in the URL
 _rpc = Rpc("binance", "https://bsc-rpc.publicnode.com", "bnb")
+NODES = (_rpc, Rpc("binance", "https://bsc-dataseed.bnbchain.org", "bnb"))    # run by two different companies: both give the call data of old transactions
 _now = time.time
 
 
@@ -228,12 +245,13 @@ def _save(d):
 
 
 @contextlib.contextmanager
-def _remember(d, count, used):
-    """Save a check that fails after a paid read, so that it is not paid for again before HOLD is over."""
+def _remember(d, count, new):
+    """Save a check that fails after a paid read, or after the call data was filled in, so that it is not paid for again before HOLD
+    is over. `new` is empty or False if the check says nothing new."""
     try:
         yield
     except BadReply as e:
-        if used and not getattr(e, "unanswered", False):
+        if new and not getattr(e, "unanswered", False):
             _fail(d, count, str(e), True)
             _save(d)
         raise
@@ -249,6 +267,21 @@ def _held(d, count):
     return f if f and f["count"] == count and 0 <= _now() - f["at"] < HOLD else None
 
 
+def _only_call_data(tables, count):
+    """True if the last check failed only because call data was cut or could not be confirmed, and some still is not, or all of it is
+    now ("filled") and the check after that did not come to an end. The list of transactions was read to its end then, so with the
+    same count, and for a day, the saved tables can be checked without a paid read. If a row of the list did not fit what the nodes
+    give ("list_differs", its block), the list itself may be wrong. It is still used for the day, but only for an hour (HOLD) if the
+    row is in the last OVERLAP blocks: a top-up reads those again anyway. Every paid read goes back to the row (_go_back), unless one
+    did so for the same block less than a day before ("went_back").
+    The two texts are those of the notes saved before call data was read from the nodes."""
+    f = tables[0].get("failed")
+    return bool(f and f["count"] == count and all(0 <= _now() - d["read_at"] < FULL_CHECK for d in tables)
+                and not ((f.get("list_differs") or 0) > tables[0]["read_to"] - OVERLAP and _now() - f["at"] >= HOLD)
+                and (f.get("call_data") or re.search(r"short transfer\(\) call$|^the execTransaction call data of \w+ cannot be read$", f["why"]))
+                and (f.get("filled") or any(r["kind"] == "external" and not _confirmed(r) for d in tables for r in d["rows"])))
+
+
 def _cut(d, low):
     """The block ranges below `low` where only mapped tokens were asked for."""
     return [[a, min(b, low - 1)] for a, b in d.get("mapped_only", []) if a < low]
@@ -259,20 +292,156 @@ def _unseen(d, r, token):
     return token not in MAPPED and any(a <= r["block"] <= b for a, b in d.get("mapped_only", []))
 
 
+def _go_back(tables, block):
+    """Let the next top-up read the list again from `block`, where a row did not fit what the nodes give. Saved for all tables before
+    any of them is read, so a read that breaks off does not forget it."""
+    for d in tables:
+        d["read_to"] = max(START - 1, min(d["read_to"], block - 1))
+        _save(d)
+
+
 def _top_up(key, d, tip, used):
     """Read from the last block read, less the overlap, up to `tip`."""
     d["checked"] = None
     started = int(_now())
+    known = {(r["hash"], r["block"]): r["input"] for r in d["rows"] if _confirmed(r)}
     low = max(START, d["read_to"] - OVERLAP + 1)
     while low <= tip:
         high = min(low + SPAN - 1, tip)
         fresh, mapped_only = _window(key, d["address"], d["side"], low, high, used)
+        for r in fresh:
+            if r["kind"] == "external" and known.get((r["hash"], r["block"]), "").startswith(r["input"]):
+                r["input"], r["confirmed"] = known[r["hash"], r["block"]], True
         d["rows"] = [r for r in d["rows"] if r["block"] < low] + fresh
         d["mapped_only"] = _cut(d, low) + ([[low, high]] if mapped_only else [])
         d["read_to"] = high
         _save(d)
         low = high + 1
     d["read_at"] = started
+
+
+# ------------------------------------------------------------------ call data
+
+def _confirmed(r):
+    return r["kind"] == "external" and r.get("confirmed") is True
+
+
+def _host(rpc):
+    return rpc.url.split("/")[2]
+
+
+def _look_up(rpc, hashes):
+    """({hash: transaction, or None if the node cannot give it}, None), or ({}, why) if the node failed. No text of the reply is kept."""
+    def check(d):
+        rows = {r["id"]: r for r in as_list(d, "JSON-RPC batch")}
+        need(len(d) == len(hashes) and set(rows) == set(range(1, len(hashes) + 1)), "JSON-RPC batch: ids do not match")
+        return {h: rows[n].get("result") if rows[n].get("error") is None else None for n, h in enumerate(hashes, 1)}
+    try:
+        return fetch(rpc.url, check, body=[{"jsonrpc": "2.0", "id": n, "method": LOOK_UP, "params": [h]} for n, h in enumerate(hashes, 1)],
+                     tries=NODE_TRIES), None
+    except BadReply:
+        return {}, "bad reply"
+    except SourceError as e:
+        status = re.match(r"\S+: (HTTP [0-9]+)", str(e))
+        return {}, status[1] if status else "no answer"
+
+
+def _fits(condition, message, block):
+    """As `need`, for what NodeReal's list says of a row in `block`: the error carries the block, so that the list is read again from
+    there (_only_call_data, _go_back)."""
+    if not condition:
+        x = BadReply(message)
+        x.list_differs = block
+        raise x
+
+
+def _given(t, r, addr, side, host):
+    """The call data in the reply `t` of one source for the row `r`, None if it has no such transaction in a block. BadReply if the
+    reply is not this transaction."""
+    if t is None:
+        return None
+    what = f"{host}: {LOOK_UP} of {r['hash']}"
+    try:
+        hash_, party, data = t["hash"].lower(), (t[side] or "").lower(), t["input"].lower()
+        block = None if t["blockNumber"] is None else quantity(t["blockNumber"])
+        good = re.fullmatch("0x([0-9a-f]{2})*", data) and (block is None or block < 2 ** 63)
+    except (BadReply, KeyError, TypeError, AttributeError):
+        good = None
+    need(good, f"{what}: the reply is not a transaction with call data")
+    need(hash_ == r["hash"], f"{what}: the reply is another transaction")
+    if block is None:    # not mined, as far as this source knows
+        return None
+    _fits(block == r["block"], f"{what}: it is in block {block}, {HOST} lists it in block {r['block']}", r["block"])
+    _fits(party == addr, f"{what}: its \"{side}\" is not the wallet {addr}", r["block"])
+    return data
+
+
+def _confirm(r, one, other):
+    """Put the call data that two sources gave, each as (host, call data), in the row."""
+    need(one[1] == other[1], f"{r['hash']}: {one[0]} and {other[0]} give different call data for this transaction")
+    _fits(one[1].startswith(r["input"]),
+          f"{r['hash']}: the call data {HOST} lists is not the beginning of the one that {one[0]} and {other[0]} give", r["block"])
+    r["input"], r["confirmed"] = one[1], True
+
+
+def _fill(key, tables, used):
+    """Get the call data of every sent or received transaction that is not confirmed yet, and save it. Returns a line for the notes.
+    What two sources confirmed is saved also when another transaction then raises."""
+    rows = [(d, r) for d in tables for r in d["rows"] if r["kind"] == "external"]
+    todo = [(d, r) for d, r in rows if not _confirmed(r)]
+    kept = f"{len(rows) - len(todo)} taken from the saved table"
+    if not todo:
+        return f"call data: none looked up in this read, {kept}"
+    hosts = [_host(rpc) for rpc in NODES]
+    replies, down = {h: {} for h in hosts}, {}
+    for i in range(0, len(todo), BATCH):
+        for rpc, host in zip(NODES, hosts):
+            if host not in down:
+                got, why = _look_up(rpc, [r["hash"] for _, r in todo[i:i + BATCH]])
+                replies[host].update(got)
+                if why:
+                    down[host] = why
+    wrong, one_only, unknown = [], [], []
+    try:
+        for d, r in todo:
+            try:
+                got = {h: _given(replies[h].get(r["hash"]), r, d["address"], d["side"], h) for h in hosts}
+                have = [(h, data) for h, data in got.items() if data is not None]
+                if len(have) == 2:
+                    _confirm(r, *have)
+                elif have:
+                    one_only.append((d, r, have[0]))
+                else:
+                    unknown.append(r["hash"])
+            except BadReply as e:
+                wrong.append(e)
+        if wrong:    # first what does not fit NodeReal's list, the lowest block of it
+            raise min(wrong, key=lambda e: getattr(e, "list_differs", float("inf")))
+        failed = "".join(f"; {h}: {why}" for h, why in down.items())
+        need(not unknown, f"neither {' nor '.join(hosts)} gave the call data of {len(unknown)} transactions, the first "
+             f"{unknown[0] if unknown else ''}{failed}")
+        silent = Counter(h for _, _, (had, _) in one_only for h in hosts if h != had)
+        for d, r, have in one_only[:STAND_INS]:
+            data = _given(_stand_in(key, r["hash"], used), r, d["address"], d["side"], HOST)
+            need(data is not None, f"{HOST}: {LOOK_UP} of {r['hash']}: not in a block, and only {have[0]} gave its call data")
+            _confirm(r, have, (HOST, data))
+        need(len(one_only) <= STAND_INS, f"the public node {' and '.join(silent)} could not be read for {len(one_only)} transactions, the "
+             f"first {one_only[0][1]['hash'] if one_only else ''}: {HOST} stands in for at most {STAND_INS} in one read{failed}")
+    finally:
+        for d in tables:
+            if any(t is d and _confirmed(r) for t, r in todo):
+                _save(d)
+    return (f"call data: {len(todo)} transactions looked up in this read, on {' and '.join(hosts)}, which must agree; {kept}; "
+            + (f"{HOST} stood in for " + " and ".join(f"{h} for {n} of them" for h, n in silent.items()) if silent else f"{HOST} did not stand in"))
+
+
+def _stand_in(key, hash_, used):
+    """The transaction from NodeReal's standard call."""
+    try:
+        return _ask(key, LOOK_UP, [hash_], used)
+    except BadReply as e:    # one without an answer (SourceError) goes on as it is: checks/reserves.py knows it by its text and tries again
+        said = str(e)
+    raise BadReply(f"{said}, asked for {hash_}")
 
 
 # ------------------------------------------------------------------ spends
@@ -304,21 +473,46 @@ def spends(addr, since):
     count = _safe_nonce if contract else _rpc.nonce
     before = after = count(addr)
     tables = [_load(addr, side) for side in (("from", "to") if contract else ("from",))]
-    used, held = Counter(), None
-    if before is None or any(d["checked"] != before or not 0 <= _now() - d["read_at"] < FULL_CHECK for d in tables):
+    used, held, paid = Counter(), None, False
+    stale = before is None or any(d["checked"] != before or not 0 <= _now() - d["read_at"] < FULL_CHECK for d in tables)
+    again = stale and _only_call_data(tables, before)
+    if stale and not again:
         held = _held(tables[0], before)
         if held and held["raised"]:
             raise BadReply(f"{held['why']} (found {_utc(held['at'])}; while the count stands still NodeReal is not asked again before "
                            f"{_utc(held['at'] + HOLD)})")
         if not held:
-            tables[0].pop("failed", None)
+            note = tables[0].pop("failed", None) or {}
             with _remember(tables[0], before, used):
                 tip = _field({"eth_blockNumber": _ask(key, "eth_blockNumber", [], used)}, "eth_blockNumber", quantity)
+                if note.get("list_differs"):    # kept for a read that breaks off. No count is -1, so it holds nothing
+                    tables[0]["failed"] = dict(note, count=-1)
+                    if not 0 <= _now() - note.get("went_back", 0) < FULL_CHECK:
+                        tables[0]["failed"]["went_back"] = int(_now())
+                        _go_back(tables, note["list_differs"])
                 for d in tables:
                     _top_up(key, d, tip, used)
-            after = count(addr)
+            after, paid = count(addr), True
+    if again:
+        tables[0]["failed"]["filled"] = True
+    try:
+        filled = _fill(key, tables, used)
+        if again:    # tried again until a check has an answer, which then replaces this note
+            _save(tables[0])
+    except ReaderError as e:
+        block, note = getattr(e, "list_differs", None), tables[0].get("failed", {})
+        went_back = note.get("went_back") if block and block == note.get("list_differs") else None    # counts for this block only
+        if again and block:
+            note.update(list_differs=block, went_back=went_back or 0)
+            _save(tables[0])
+        if paid:    # the list was read to its end: at the count `before` the next read needs no new one, see _only_call_data
+            _fail(tables[0], before, str(e), True)
+            tables[0]["failed"].update(call_data=True, list_differs=block, went_back=went_back or 0)
+            for d in tables:
+                _save(d)
+        raise
     rows, runs = tables[0]["rows"], set()
-    with _remember(tables[0], after, used):
+    with _remember(tables[0], after, paid or again):
         if contract:
             sent = []
             good, unproven, runs, found = _check_safe(addr, tables[1]["rows"], tables[0], before, after)
@@ -353,8 +547,9 @@ def spends(addr, since):
         else:
             _add(s["inputs"][0]["tokens"], r["token"], r["value"])
             s["outputs"].append(entry(r["to"], 0, [{"token": r["token"], "amount": r["value"]}]))
-    if used:
+    if paid or again:
         for d in tables:
+            d.pop("failed", None)
             d["checked"] = before if contract else len(sent)
             if unproven:
                 _fail(d, after, unproven, False)
@@ -365,6 +560,7 @@ def spends(addr, since):
              f"{kinds['external']} sent transactions, {kinds['20']} token rows, {kinds['internal']} internal rows"]
     notes += good
     notes.append("token rows dropped, in transactions the wallet did not send: " + (", ".join(f"{n} {k}" for k, n in sorted(dropped.items())) or "none"))
+    notes.append(filled)
     if others:
         newest = sorted(others, key=lambda r: (-r["block"], r["hash"], r["index"]))[:5]
         notes.append(f"token rows dropped of a contract not in the token map, the newest {len(newest)} of {len(others)}: "
@@ -374,7 +570,7 @@ def spends(addr, since):
     notes.append(CALLS + (", ".join(f"{n} {m}" for m, n in sorted(used.items()))
                  + f" ({sum(UNITS[m] * n for m, n in used.items())} units)" if used else "none, the saved table was used"
                  + (f"; the check of {_utc(held['at'])} stands until {_utc(held['at'] + HOLD)}" if held else "")))
-    if not used:
+    if not paid:
         notes.append(f"tokens moved by someone else's transaction after {_utc(read['read_at'])} are not seen")
     return History(newest_first(s for s in found.values() if s["time"] >= since), notes, unproven)
 

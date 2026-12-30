@@ -163,7 +163,9 @@ The step also needs prices. If the price table ends more than three days before 
 
 ### The Binance key
 
-Binance's spend history needs a free key from NodeReal (`dashboard.nodereal.io`). Put it in a file named `.env` in this folder as `NODEREAL_API_KEY=` followed by the key. The file is git-ignored and the key is never printed or saved anywhere else. Without it everything else runs, and Binance payouts are reported as not covered.
+The list of transactions of the bridge's Binance wallets comes from NodeReal and needs a free key (`dashboard.nodereal.io`). Put it in a file named `.env` in this folder as `NODEREAL_API_KEY=` followed by the key. The file is git-ignored and the key is never printed or saved anywhere else. Without it everything else runs, and Binance payouts are reported as not covered.
+
+The call data of each transaction, which names the recipient and the amount of a token payment, is read from two public nodes, and they must agree. If one of them does not give it, NodeReal stands in for that node, for up to 60 transactions in one read. If two sources do not agree, the wallet is reported as not read. Call data that two sources confirmed is saved and not read again.
 
 ### An Ergo node of your own
 
