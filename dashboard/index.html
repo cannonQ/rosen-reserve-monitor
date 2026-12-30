@@ -32,6 +32,10 @@
     --on-short: #ffffff;
     --on-not-read: #ffffff;
 
+    /* A slow transfer. It is no state of the reserves, so it has an amber of its own and never the red of missing money. */
+    --slow: #854d0e;
+    --bg-slow: #fefce8;
+
     /* The two series of the history charts. They are not state colours: a state always comes with its word. */
     --h1: #0b7fab;
     --h2: #cf5a1c;
@@ -61,6 +65,9 @@
 
       --on-short: #161614;
       --on-not-read: #161614;
+
+      --slow: #facc15;
+      --bg-slow: #2a2410;
 
       --h1: #2f9fc4;
       --h2: #e07a3c;
@@ -269,6 +276,58 @@
     border-top: 1px solid var(--rule-soft);
   }
   @media (max-width: 359px) { body { padding: 6px; } .sheet { padding: 10px; } .card-foot { padding-left: 8px; padding-right: 8px; } }
+
+  /* Transfers: the list over the cards, the counts in the corner of a card, and the page with all of them. */
+  .moves { margin-bottom: 16px; font-size: 13px; }
+  .moves h2 { margin: 0 0 4px; font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+  .moves p { margin: 6px 0 0; }
+  .moves p a, .moves-table a, .moves-page details a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  .move { display: grid; grid-template-columns: 52px minmax(0, 1fr) 140px 120px 170px; gap: 2px 10px; align-items: center; padding: 4px 6px; border-top: 1px solid var(--rule-soft); color: var(--ink); text-decoration: none; }
+  .move:last-of-type { border-bottom: 1px solid var(--rule-soft); }
+  .move:hover { background: var(--bg); }
+  .move-amount, .move-state { text-align: right; }
+  .move-time { color: var(--muted); }
+  .move-word { display: none; }
+  .route { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; }
+  .route > span { display: inline-flex; align-items: center; gap: 5px; }
+  .t-slow { color: var(--slow); font-weight: 700; }
+  .t-tag { background: var(--bg-slow); border: 1px solid var(--slow); padding: 1px 6px; }
+  .t-quiet { color: var(--muted); }
+  .move:focus-visible, .moves a:focus-visible, .moves-table a:focus-visible, .moves-page summary:focus-visible, .moves-page details a:focus-visible, .card-counts a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  @media (max-width: 800px) {
+    .move { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 3px 8px; padding: 6px 2px; font-size: 12px; }
+    .move-time { grid-area: 2 / 1 / 3 / 3; }
+    .move-state { grid-area: 2 / 2 / 3 / 4; }
+    .move-word { display: inline; }
+  }
+  @media (max-width: 389px) { .move-word { display: none; } }
+  /* The counts are links of their own, so they lie over the foot of the card and not in the card's link. The card keeps as much room free as they have lines. */
+  .card-cell { position: relative; display: flex; }
+  .card-cell > .passport-card { flex: 1; min-width: 0; padding-bottom: calc(var(--lines) * 24px + 10px); }
+  .card-cell > .passport-card:hover { transform: none; }
+  .card-counts { position: absolute; left: 12px; right: 12px; bottom: 5px; border-top: 1px solid var(--rule-soft); padding-top: 2px; font-size: 11px; line-height: 24px; white-space: nowrap; }
+  .card-counts a { display: block; color: var(--ink); text-decoration: none; }
+  .card-counts a:hover { text-decoration: underline; }
+  .card-counts b { display: inline-block; width: 24px; font-weight: 400; color: var(--muted); }
+
+  .moves-page h1 { margin: 0 0 4px; font-size: 26px; }
+  .moves-page p { margin: 0 0 8px; font-size: 13px; }
+  .moves-page details { margin: 14px 0; font-size: 13px; }
+  .moves-page summary { cursor: pointer; }
+  table.ledger.moves-table { font-size: 12px; margin-bottom: 14px; }
+  .moves-table .tx { display: block; }
+  .moves-table tr.has-full > td { border-bottom: 0; }
+  .moves-table tr.full > td { padding-top: 0; }
+  .moves-table tbody[data-row] { outline: 2px solid var(--ink); background: var(--bg); }
+  @media (max-width: 900px) { .moves-table tbody[data-row] { padding: 0 6px; margin: 0 -6px; } }
+  @media (min-width: 901px) {
+    .moves-table th:nth-child(1) { width: 8%; }
+    .moves-table th:nth-child(2) { width: 20%; }
+    .moves-table th:nth-child(3), .moves-table th:nth-child(4) { width: 12%; }
+    .moves-table th:nth-child(5), .moves-table th:nth-child(6), .moves-table th:nth-child(7) { width: 11%; }
+    .moves-table th:nth-child(8) { width: 15%; }
+    .moves-page details th:last-child { width: 44%; }
+  }
 
   /* Verdict Strip */
   .verdict-box {
@@ -759,6 +818,10 @@ function shiftSampleTimes(sample) {
       }
     });
   }
+  // The sample's chains are invented, and the rules of the file let a transfer name real ones only. Here each stands for the sample chain in the same place.
+  const own = key => copy.chains[Object.keys(CHAIN_LOOKS).indexOf(key)].key, moves = copy.recent_transfers;
+  moves.transfers.forEach(r => { r.from = own(r.from); r.to = own(r.to); });
+  moves.counts.forEach(c => { c.chain = own(c.chain); });
   return copy;
 }
 
@@ -795,6 +858,41 @@ const SAMPLE_DATA = {
     {"kind": "NOT READ", "chain": "juniper", "asset": null, "since": "2026-12-24T06:10:00Z", "text": "Juniper could not be read.",
      "plain": "Juniper did not answer, so nothing on it could be checked.", "event": null, "route": null, "txs": [], "reviewed": null}
   ],
+  "recent_transfers": {"read_error":null,"late_after_hours":3,"window_hours":72,"payouts_read":"2026-12-24T11:59:00Z","wallets_read":["2026-12-24T11:58:10Z","2026-12-24T12:00:05Z"],"list_read":"2026-12-24T11:58:30Z","triggers_read":true,"sources":{"transfers and amounts":"Rosen's event list","due":"the amount less both fees of the list, in units of the receiving chain","payouts":"our own payout check, spends since 2026-11-24 11:59:00 UTC","hot wallets":"chain reads of the reserve check"},
+    "counts": [
+      {"chain":"ergo","payouts_checked":true,"from":{"active":1,"slow":3,"processed":3,"processed_late":1,"not_read":1,"slow_older":0},"to":{"active":1,"slow":1,"processed":3,"processed_late":1,"not_read":0,"slow_older":0}},
+      {"chain":"cardano","payouts_checked":true,"from":{"active":1,"slow":2,"processed":0,"processed_late":0,"not_read":0,"slow_older":1},"to":{"active":0,"slow":2,"processed":2,"processed_late":0,"not_read":0,"slow_older":0}},
+      {"chain":"bitcoin","payouts_checked":true,"from":{"active":0,"slow":0,"processed":1,"processed_late":0,"not_read":0,"slow_older":0},"to":{"active":0,"slow":0,"processed":1,"processed_late":1,"not_read":0,"slow_older":0}},
+      {"chain":"bitcoin-runes","payouts_checked":true,"from":{"active":0,"slow":0,"processed":0,"processed_late":0,"not_read":0,"slow_older":0},"to":{"active":0,"slow":1,"processed":0,"processed_late":0,"not_read":0,"slow_older":0}},
+      {"chain":"ethereum","payouts_checked":true,"from":{"active":0,"slow":0,"processed":0,"processed_late":0,"not_read":0,"slow_older":0},"to":{"active":1,"slow":1,"processed":0,"processed_late":0,"not_read":0,"slow_older":0}},
+      {"chain":"binance","payouts_checked":true,"from":{"active":0,"slow":0,"processed":1,"processed_late":1,"not_read":0,"slow_older":0},"to":{"active":0,"slow":1,"processed":0,"processed_late":0,"not_read":0,"slow_older":1}},
+      {"chain":"doge","payouts_checked":true,"from":{"active":0,"slow":1,"processed":1,"processed_late":0,"not_read":0,"slow_older":0},"to":{"active":0,"slow":0,"processed":1,"processed_late":0,"not_read":0,"slow_older":0}},
+      {"chain":"firo","payouts_checked":false,"from":{"active":0,"slow":1,"processed":1,"processed_late":0,"not_read":0,"slow_older":0},"to":{"active":0,"slow":0,"processed":0,"processed_late":0,"not_read":1,"slow_older":0}},
+      {"chain":"handshake","payouts_checked":true,"from":{"active":0,"slow":0,"processed":0,"processed_late":0,"not_read":0,"slow_older":0},"to":{"active":0,"slow":1,"processed":0,"processed_late":0,"not_read":0,"slow_older":0}}
+    ],
+    "transfers": [
+      {"event":90452,"event_id":"010418b5dbd986a57f91f962554e9f7115781b1e491c9602c3996ef8f65db2c5","from":"cardano","to":"ergo","token":{"from":"Pebble","to":"Pebble"},"amount":{"text":"1,250.000000","short":"1,250.0","raw":"1250000000","decimals":6},"due":{"text":"1,237.500000","short":"1,237.5","raw":"1237500000","decimals":6},"deposit":{"tx":"95c8b60d735dcc197138a8cf25ec7e1ab077a872db99b55bbdf3e826ee9f448e","time":"2026-12-24T11:35:00Z","from_chain":true,"source":"chain read, an invented source","listed":"2026-12-24T11:36:35Z"},"trigger":null,"payout":null,"state":"active","seconds":1440,"hours":"0.4","note":null,"maybe_paid":false,"hot_wallet":null},
+      {"event":90451,"event_id":"21af8f8bf91ec9a5701c3e4797a22c4e8f99c475eda0e059545f7f422180d3e4","from":"ergo","to":"ethereum","token":{"from":"ALD","to":"ALD"},"amount":{"text":"640.250000000","short":"640.3","raw":"640250000000","decimals":9},"due":{"text":"633.100000000","short":"633.1","raw":"633100000000","decimals":9},"deposit":{"tx":"ea6c47d9c87ad042006c6342a915c922d9ad8e2d7f00b6184cc962052d83e5de","time":"2026-12-24T10:44:00Z","from_chain":true,"source":"chain read, an invented source","listed":"2026-12-24T10:45:35Z"},"trigger":{"tx":"bacd5bf8c8db8e854616ef4bff7289f08fce09967e1d70ac16c5ffbfc7b93ab0","time":"2026-12-24T11:02:00Z","source":"our own table of Ergo"},"payout":null,"state":"active","seconds":4500,"hours":"1.2","note":null,"maybe_paid":false,"hot_wallet":null},
+      {"event":90450,"event_id":"61040611035f70ceaafb43546dac31c0bfa9b662e154852e3725b90586723334","from":"ergo","to":"cardano","token":{"from":"Moss","to":"Moss"},"amount":{"text":"88.500","short":"88.5","raw":"88500","decimals":3},"due":{"text":"80.000","short":"80.0","raw":"80000","decimals":3},"deposit":{"tx":"652af45c15ed228aa4eda8a80fba03787405a6bb390620ebc0aaf1f358f17c71","time":"2026-12-24T10:05:00Z","from_chain":true,"source":"chain read, an invented source","listed":"2026-12-24T10:06:35Z"},"trigger":{"tx":"632e5caa6aa88c533a55f747a9617a477fc540633639035447162d624a7339e7","time":"2026-12-24T10:23:00Z","source":"our own table of Ergo"},"payout":{"tx":"6d364b659072e8cf14476e856e9cdb51dd66d6fd3c79ae8898093fe75843a077","time":"2026-12-24T11:02:00Z","rule":"txid","source":"our own payout check"},"state":"processed","seconds":3420,"hours":"0.9","note":null,"maybe_paid":false,"hot_wallet":null},
+      {"event":90449,"event_id":"e020db2d703a6c2448a93e392aa58a90c870aac2739e181438a95e5e6405740f","from":"cardano","to":"ergo","token":{"from":"BIR","to":"BIR"},"amount":{"text":"4,100.000000","short":"4,100.0","raw":"4100000000","decimals":6},"due":{"text":"4,059.000000","short":"4,059.0","raw":"4059000000","decimals":6},"deposit":{"tx":"7840f7a354be9d8d09aa7ccade221ce65f354ddbbab66c360067c805977e63ad","time":"2026-12-24T08:32:00Z","from_chain":true,"source":"chain read, an invented source","listed":"2026-12-24T08:33:35Z"},"trigger":{"tx":"ad3710911b9f2702674941298beed3c2df41d82884d2d221a6a2f0d81993cc59","time":"2026-12-24T08:50:00Z","source":"our own table of Ergo"},"payout":null,"state":"slow","seconds":12420,"hours":"3.4","note":null,"maybe_paid":false,"hot_wallet":{"finding":"enough","address":"invented-hot-wallet-90449","token":{"name":"BIR","holds":{"text":"48,300.000000","short":"48,300.0","raw":"48300000000","decimals":6},"needs":{"text":"4,059.000000","short":"4,059.0","raw":"4059000000","decimals":6},"enough":true},"fee":{"name":"ALD","holds":{"text":"1,200.500000000","short":"1,200.5","raw":"1200500000000","decimals":9},"needs":{"text":"0.003300000","short":"0.0033","raw":"3300000","decimals":9},"with_payouts":{"text":"0.000000000","short":"0.0","raw":"0","decimals":9},"older_unpaid":[],"enough":true,"on_top":false,"source":"the highest chain fee of the bridge on this chain since 2026-11-24 11:59:00 UTC, by our own payout check"},"older_unpaid":[],"wallet_read":["2026-12-24T11:59:10Z","2026-12-24T11:59:40Z"],"wallet_was_read":true,"payouts_read":"2026-12-24T11:59:00Z","source":"chain read, an invented source","note":null}},
+      {"event":90448,"event_id":"9cb7449a6ad10f9eb222a199594b6609ae41d4f184dfc10207b837b9bd459c71","from":"ergo","to":"bitcoin","token":{"from":"CED","to":"CED"},"amount":{"text":"0.01250000","short":"0.0125","raw":"1250000","decimals":8},"due":{"text":"0.01210000","short":"0.0121","raw":"1210000","decimals":8},"deposit":{"tx":"96aa7013feab959d45e57caecd664e253156a32385a58b6f1dbac37af3813584","time":"2026-12-24T06:47:00Z","from_chain":true,"source":"chain read, an invented source","listed":"2026-12-24T06:48:35Z"},"trigger":{"tx":"a5d37b611ed6023e4fc0432f850ee60f4d0be23b56ad60734e0b450618ce2cfd","time":"2026-12-24T07:05:00Z","source":"our own table of Ergo"},"payout":{"tx":"70e5de50d0c0de3fb87615f5329a26e17e88677b18d0133e44da7f225718c7e1","time":"2026-12-24T11:07:59Z","rule":"txid","source":"our own payout check"},"state":"processed","seconds":15659,"hours":"4.3","note":null,"maybe_paid":false,"hot_wallet":null},
+      {"event":90446,"event_id":"aa12f815ba3faf8312189c3119122ba9262da39e5d19139250cb3e84c1631734","from":"ergo","to":"firo","token":{"from":"JUN","to":"JUN"},"amount":{"text":"14.75000000","short":"14.8","raw":"1475000000","decimals":8},"due":{"text":"14.50000000","short":"14.5","raw":"1450000000","decimals":8},"deposit":{"tx":"ebc64794b0bb383bc494d41e6762161c9053cfd99cc97f8b12633ee4e26afd37","time":"2026-12-24T04:53:00Z","from_chain":true,"source":"chain read, an invented source","listed":"2026-12-24T04:54:35Z"},"trigger":{"tx":"34a3a6c78291aa1e31c16a60d2b1ce24b1c3ba55655ef9452b82ae9fe94454a1","time":"2026-12-24T05:11:00Z","source":"our own table of Ergo"},"payout":null,"state":"not_read","seconds":null,"hours":null,"note":"whether it was paid is not known, the hot wallet's history on the receiving chain was not read","maybe_paid":false,"hot_wallet":null},
+      {"event":90445,"event_id":"9b66241a3ed6e72e5123b65797e1d26d18234dd6dba7707711bcc9e8dbade3bb","from":"ergo","to":"binance","token":{"from":"ALD","to":"ALD"},"amount":{"text":"22.400000000","short":"22.4","raw":"22400000000","decimals":9},"due":{"text":"22.100000000","short":"22.1","raw":"22100000000","decimals":9},"deposit":{"tx":"dc9d87dcfa5a13c986b459ed1694e7e306fb227e4b429cab3cd540ad2f5e5efa","time":"2026-12-24T02:32:00Z","from_chain":true,"source":"chain read, an invented source","listed":"2026-12-24T02:33:35Z"},"trigger":{"tx":"94350d1ca1a39d93119e143749e0e87e43e7be0b9386c1d3a3d771e410013ca9","time":"2026-12-24T02:50:00Z","source":"our own table of Ergo"},"payout":null,"state":"slow","seconds":34020,"hours":"9.4","note":null,"maybe_paid":false,"hot_wallet":{"finding":"not enough","address":"invented-hot-wallet-90445","token":{"name":"ALD","holds":{"text":"12.500000000","short":"12.5","raw":"12500000000","decimals":9},"needs":{"text":"32.100000000","short":"32.1","raw":"32100000000","decimals":9},"enough":false},"fee":{"name":"FIR","holds":{"text":"0.840000000000000000","short":"0.8400","raw":"840000000000000000","decimals":18},"needs":{"text":"0.005200000000000000","short":"0.0052","raw":"5200000000000000","decimals":18},"with_payouts":{"text":"0.000000000000000000","short":"0.0","raw":"0","decimals":18},"older_unpaid":[],"enough":true,"on_top":false,"source":"the highest chain fee of the bridge on this chain since 2026-11-24 11:59:00 UTC, by our own payout check"},"older_unpaid":[90431],"wallet_read":["2026-12-24T11:59:10Z","2026-12-24T11:59:40Z"],"wallet_was_read":true,"payouts_read":"2026-12-24T11:59:00Z","source":"chain read, an invented source","note":"the wallet was read after the payouts: a payout made between the two reads is missing in it and not yet seen"}},
+      {"event":90444,"event_id":"8134d99b458bc18eed36a3cae0cf86b77c104a53797c5a011f8a50ce6968fba6","from":"bitcoin","to":"ergo","token":{"from":"CED","to":"CED"},"amount":{"text":"0.64000000","short":"0.6400","raw":"64000000","decimals":8},"due":{"text":"0.63680000","short":"0.6368","raw":"63680000","decimals":8},"deposit":{"tx":"247983fa18f037c1ee2c7b908efc42cd5e2c893e1f9d30ac80140617b77632fb","time":"2026-12-23T23:41:00Z","from_chain":true,"source":"chain read, an invented source","listed":"2026-12-23T23:42:35Z"},"trigger":{"tx":"c7ab988049bdc22c10ad3bfbe021ba871f7f0138511a4ae459123bb81a3e7dc0","time":"2026-12-23T23:59:00Z","source":"our own table of Ergo"},"payout":{"tx":"d4a8a90160250a5a6cee23e7a99916e3a73eb84b6974408f7694e91886e6cda2","time":"2026-12-24T00:50:00Z","rule":"txid","source":"our own payout check"},"state":"processed","seconds":4140,"hours":"1.1","note":null,"maybe_paid":false,"hot_wallet":null},
+      {"event":90443,"event_id":"ccc94658f1f836af4f200b0f393e55e077b7f049231552f6633346cf39e1bd27","from":"firo","to":"ethereum","token":{"from":null,"to":null},"amount":null,"due":null,"deposit":{"tx":"a00f8e0a5a384dc3a1201565b5de78c0dcda0df806ca1c59309c72827057936b","time":"2026-12-23T22:10:00Z","from_chain":true,"source":"chain read, an invented source","listed":"2026-12-23T22:11:35Z"},"trigger":{"tx":"077f013c4fcc7b24ed6978eedac46a3b784c6c28df7cd4c8445cfe5ad0f7217c","time":"2026-12-23T22:28:00Z","source":"our own table of Ergo"},"payout":null,"state":"slow","seconds":49740,"hours":"13.8","note":"the amount due is not known: the token is not known on the receiving chain","maybe_paid":false,"hot_wallet":{"finding":"not read","address":"invented-hot-wallet-90443","token":null,"fee":null,"older_unpaid":[],"wallet_read":["2026-12-24T11:59:10Z","2026-12-24T11:59:40Z"],"wallet_was_read":true,"payouts_read":"2026-12-24T11:59:00Z","source":"chain read, an invented source","note":"the amount due is not known: the token is not known on the receiving chain"}},
+      {"event":90442,"event_id":"3898adc0f5b71f2ca2b0a0a536c799198dca684ed2365d77fdd1f342d9e923af","from":"ergo","to":"doge","token":{"from":"HAW","to":"HAW"},"amount":{"text":"12.000000","short":"12.0","raw":"12000000","decimals":6},"due":{"text":"0.000000","short":"0.0","raw":"0","decimals":6},"deposit":{"tx":"122112ac61e603af418cb6a414acd03f2570e792fd8fce00c83ebea5f8aa2993","time":"2026-12-23T20:23:00Z","from_chain":true,"source":"chain read, an invented source","listed":"2026-12-23T20:24:35Z"},"trigger":{"tx":"673b9ef31ad2e9762fb0902a52167df5ff5adcf1bdd56b0b95c95a55c0466d1d","time":"2026-12-23T20:41:00Z","source":"our own table of Ergo"},"payout":{"tx":"9dbb517159f9ff1dd4d7de133004eb9bcb9fcf042106c10b0d3444f3ba891a3a","time":"2026-12-23T21:11:00Z","rule":"txid","source":"our own payout check"},"state":"processed","seconds":2880,"hours":"0.8","note":null,"maybe_paid":false,"hot_wallet":null},
+      {"event":90441,"event_id":"ebbe35887ab88e2fe3ba7d1398d95b5440bb2ddc3ba0a711c9c960e3bece60fc","from":"handshake","to":"ergo","token":{"from":"BWN","to":"BWN"},"amount":{"text":"310.000000","short":"310.0","raw":"310000000","decimals":6},"due":{"text":"305.000000","short":"305.0","raw":"305000000","decimals":6},"deposit":{"tx":"31858385601e566a9b04f409c88ca9b00ed5ea4c3acac287d25a90950b8ad5cf","time":"2026-12-23T17:47:00Z","from_chain":true,"source":"chain read, an invented source","listed":"2026-12-23T17:48:35Z"},"trigger":null,"payout":null,"state":"stopped","seconds":null,"hours":null,"note":"the Rosen API gives it the status Invalid","maybe_paid":false,"hot_wallet":null},
+      {"event":90440,"event_id":"5f2a0bea021879ed651bb95462e8236fdb6d2de3135a9ff5b6ad4369801e82df","from":"cardano","to":"bitcoin-runes","token":{"from":"DGW","to":"DGW"},"amount":{"text":"9,000.000000","short":"9,000.0","raw":"9000000000","decimals":6},"due":{"text":"8,910.000000","short":"8,910.0","raw":"8910000000","decimals":6},"deposit":{"tx":"7bd7e26cabf52ac6f534176784c50f6cb1d3a133a4431923cc8f3dda6ca44de4","time":"2026-12-23T14:56:00Z","from_chain":true,"source":"chain read, an invented source","listed":"2026-12-23T14:57:35Z"},"trigger":{"tx":"9477bd680c96fe2ff8a43627d0de6f63ed403a655c75c8ad831428c8315eded6","time":"2026-12-23T15:14:00Z","source":"our own table of Ergo"},"payout":null,"state":"slow","seconds":75780,"hours":"21.0","note":"a payout of it was seen that is not confirmed yet","maybe_paid":true,"hot_wallet":{"finding":"fee not known","address":"invented-hot-wallet-90440","token":{"name":"DGW","holds":{"text":"11,000.000000","short":"11,000.0","raw":"11000000000","decimals":6},"needs":{"text":"8,910.000000","short":"8,910.0","raw":"8910000000","decimals":6},"enough":true},"fee":{"name":"CED","holds":{"text":"0.03100000","short":"0.0310","raw":"3100000","decimals":8},"needs":null,"with_payouts":{"text":"0.00000000","short":"0.0","raw":"0","decimals":8},"older_unpaid":[],"enough":null,"on_top":false,"source":"not known, our own payout check has no payout on this chain since 2026-11-24 11:59:00 UTC"},"older_unpaid":[],"wallet_read":["2026-12-24T11:59:10Z","2026-12-24T11:59:40Z"],"wallet_was_read":true,"payouts_read":"2026-12-24T11:59:00Z","source":"chain read, an invented source","note":null}},
+      {"event":90439,"event_id":"800d2250ae9d6185ff5105f3d08a07c2709887a6a1e4c0ef423f60cf818d8609","from":"ergo","to":"handshake","token":{"from":"BWN","to":"BWN"},"amount":{"text":"75.500000","short":"75.5","raw":"75500000","decimals":6},"due":{"text":"70.500000","short":"70.5","raw":"70500000","decimals":6},"deposit":{"tx":"379ccdac739e882e29e44e07e86555c5a3ef445c6251b791a97ec1fe350946df","time":"2026-12-23T09:41:00Z","from_chain":true,"source":"chain read, an invented source","listed":"2026-12-23T09:42:35Z"},"trigger":{"tx":"6ef93d9d92147e47703e575ed510d2d3cfc0253e81ed760608af81766a77066d","time":"2026-12-23T09:59:00Z","source":"our own table of Ergo"},"payout":null,"state":"slow","seconds":94680,"hours":"26.3","note":null,"maybe_paid":false,"hot_wallet":{"finding":"not read","address":null,"token":null,"fee":null,"older_unpaid":[],"wallet_read":null,"wallet_was_read":false,"payouts_read":"2026-12-24T11:59:00Z","source":"chain read, an invented source","note":"the hot wallet was not read in this run"}},
+      {"event":90438,"event_id":"1dbcddd44ee29dd8743321063398150d99ab381e1e6dc2533a254c95bca4d9a3","from":"doge","to":"ergo","token":{"from":"HAW","to":"HAW"},"amount":{"text":"2,500.00000000","short":"2,500.0","raw":"250000000000","decimals":8},"due":{"text":"2,475.00000000","short":"2,475.0","raw":"247500000000","decimals":8},"deposit":{"tx":"10ed6d246c14a84c34b49ac7eba732463c565b680a10b6cf619d11954fdcb3a2","time":"2026-12-23T05:17:00Z","from_chain":false,"source":"deposit time from Rosen's list, chain not read","listed":"2026-12-23T05:18:35Z"},"trigger":{"tx":"cb61f7635b4768b398ec52fcd08d9eed17f15fb14905bb1746314737df2e64ed","time":"2026-12-23T05:35:00Z","source":"our own table of Ergo"},"payout":{"tx":"2115f4b479f753e98b7e21654ee287225742f7f649f6adc0eb796fd77b5a0534","time":"2026-12-23T07:29:00Z","rule":"txid","source":"our own payout check"},"state":"processed","seconds":7920,"hours":"2.2","note":"the deposit was not read from its chain: not asked, the source gave no answer earlier in this run","maybe_paid":false,"hot_wallet":null},
+      {"event":90436,"event_id":"61f5ee9595f6342b29d8d28f823fa8abc26ed4ef1b05e7a7658072e2f1785d67","from":"ergo","to":"cardano","token":{"from":"Fern","to":"Fern"},"amount":{"text":"310.00","short":"310.0","raw":"31000","decimals":2},"due":{"text":"306.90","short":"306.9","raw":"30690","decimals":2},"deposit":{"tx":"e3d414af17ebd61007e8baf864326a11d46f9667817bccef0fdddb6d5638a6e0","time":"2026-12-23T02:35:00Z","from_chain":true,"source":"chain read, an invented source","listed":"2026-12-23T02:36:35Z"},"trigger":{"tx":"d9214087b908d11a99a2b5e5290f4e9ba53b3ab8871047d7be58f4a5e890711c","time":"2026-12-23T02:53:00Z","source":"our own table of Ergo"},"payout":null,"state":"slow","seconds":120240,"hours":"33.4","note":null,"maybe_paid":false,"hot_wallet":{"finding":"not enough","address":"invented-hot-wallet-90436","token":{"name":"Fern","holds":{"text":"900.00","short":"900.0","raw":"90000","decimals":2},"needs":{"text":"306.90","short":"306.9","raw":"30690","decimals":2},"enough":true},"fee":{"name":"BIR","holds":{"text":"0.100000","short":"0.1000","raw":"100000","decimals":6},"needs":{"text":"0.350000","short":"0.3500","raw":"350000","decimals":6},"with_payouts":{"text":"8.000000","short":"8.0000","raw":"8000000","decimals":6},"older_unpaid":[90434],"enough":false,"on_top":false,"source":"the highest chain fee of the bridge on this chain since 2026-11-24 11:59:00 UTC, by our own payout check"},"older_unpaid":[],"wallet_read":["2026-12-24T11:59:10Z","2026-12-24T11:59:40Z"],"wallet_was_read":true,"payouts_read":"2026-12-24T11:59:00Z","source":"chain read, an invented source","note":"the wallet was read after the payouts: a payout made between the two reads is missing in it and not yet seen"}},
+      {"event":90435,"event_id":"ac0cba1db2c74930c3922981d95073ca559035576c17256e684036283f18e01c","from":"binance","to":"ergo","token":{"from":"FIR","to":"FIR"},"amount":{"text":"1.500000000000000000","short":"1.5000","raw":"1500000000000000000","decimals":18},"due":{"text":"1.485000000000000000","short":"1.4850","raw":"1485000000000000000","decimals":18},"deposit":{"tx":"0xcb6d385b6c157e5521dce592481047362f0d7edd54c0d2e68e9e94def258be28","time":"2026-12-22T18:11:00Z","from_chain":true,"source":"chain read, an invented source","listed":"2026-12-22T18:12:35Z"},"trigger":{"tx":"94c6be9e6361c18cd1b17f1a0ff93ff3e6def84bc85540fd95725b0d8a35d90d","time":"2026-12-22T18:29:00Z","source":"our own table of Ergo"},"payout":{"tx":"ecd094528a99640bc85463e0f99dbbfd5c00947265706571d422fa5876d04beb","time":"2026-12-23T00:53:00Z","rule":"txid","source":"our own payout check"},"state":"processed","seconds":24120,"hours":"6.7","note":null,"maybe_paid":false,"hot_wallet":null},
+      {"event":90434,"event_id":"0821b12dc7f7c79a92a9a3d1873e1482a5cf25f2d6b11a94c88966fb50dc0cf7","from":"doge","to":"cardano","token":{"from":"BIR","to":"BIR"},"amount":{"text":"6.400000","short":"6.4000","raw":"6400000","decimals":6},"due":{"text":"5.000000","short":"5.0000","raw":"5000000","decimals":6},"deposit":{"tx":"bd6c2d423d671be854565b99f788d78ce7c28a9aea6cb70dd979b176e3cf2913","time":"2026-12-22T11:20:00Z","from_chain":true,"source":"chain read, an invented source","listed":"2026-12-22T11:21:35Z"},"trigger":{"tx":"1a53dd99445ba524ff7084741e20c463f9bfe285f1a926313ff6317ae4748cc5","time":"2026-12-22T11:38:00Z","source":"our own table of Ergo"},"payout":null,"state":"slow","seconds":175140,"hours":"48.6","note":null,"maybe_paid":false,"hot_wallet":{"finding":"not enough","address":"invented-hot-wallet-90434","token":{"name":"BIR","holds":{"text":"0.100000","short":"0.1000","raw":"100000","decimals":6},"needs":{"text":"5.000000","short":"5.0000","raw":"5000000","decimals":6},"enough":false},"fee":{"name":"BIR","holds":{"text":"0.100000","short":"0.1000","raw":"100000","decimals":6},"needs":{"text":"0.350000","short":"0.3500","raw":"350000","decimals":6},"with_payouts":null,"older_unpaid":[],"enough":false,"on_top":true,"source":"the highest chain fee of the bridge on this chain since 2026-11-24 11:59:00 UTC, by our own payout check"},"older_unpaid":[],"wallet_read":["2026-12-24T11:59:10Z","2026-12-24T11:59:40Z"],"wallet_was_read":true,"payouts_read":"2026-12-24T11:59:00Z","source":"chain read, an invented source","note":"the wallet was read after the payouts: a payout made between the two reads is missing in it and not yet seen"}},
+      {"event":90433,"event_id":"d4c6923364b842f678a8b3380258e32a487040e2d8f30dab2ac19fa348349c0f","from":"firo","to":"cardano","token":{"from":"JUN","to":"JUN"},"amount":{"text":"60.00000000","short":"60.0","raw":"6000000000","decimals":8},"due":{"text":"59.40000000","short":"59.4","raw":"5940000000","decimals":8},"deposit":{"tx":"6910580ff5156d085bfc57e553556ae41de89affd88a5ac2ef5190c47c958172","time":"2026-12-22T04:47:00Z","from_chain":true,"source":"chain read, an invented source","listed":"2026-12-22T04:48:35Z"},"trigger":{"tx":"ad8877efa5ba98eeed399e3728210baf9229954bc86b4bd3bc9a8ba1abfa93b7","time":"2026-12-22T05:05:00Z","source":"our own table of Ergo"},"payout":{"tx":"678043298782762efd5d537669d169aa506f87fb804a1228d458116814b95306","time":"2026-12-22T05:50:00Z","rule":"txid","source":"our own payout check"},"state":"processed","seconds":3780,"hours":"1.0","note":null,"maybe_paid":false,"hot_wallet":null},
+      {"event":90431,"event_id":"a2c975ba8c623a0485fb326d5407029602876cc6f0d5d95f46584852b2c538cd","from":"cardano","to":"binance","token":{"from":"ALD","to":"ALD"},"amount":{"text":"10.100000000","short":"10.1","raw":"10100000000","decimals":9},"due":{"text":"10.000000000","short":"10.0","raw":"10000000000","decimals":9},"deposit":{"tx":"a7514c7550b391dd1eb3c89047d4dc2f9b1dcceacf066826dab258682989e6b7","time":"2026-12-21T08:29:00Z","from_chain":true,"source":"chain read, an invented source","listed":"2026-12-21T08:30:35Z"},"trigger":{"tx":"e64ee977d5f07af4f361facb7eba467481ee5592ab20d06b50f63fcea9275f89","time":"2026-12-21T08:47:00Z","source":"our own table of Ergo"},"payout":null,"state":"slow","seconds":271800,"hours":"75.5","note":null,"maybe_paid":false,"hot_wallet":{"finding":"enough","address":"invented-hot-wallet-90431","token":{"name":"ALD","holds":{"text":"12.500000000","short":"12.5","raw":"12500000000","decimals":9},"needs":{"text":"10.000000000","short":"10.0","raw":"10000000000","decimals":9},"enough":true},"fee":{"name":"FIR","holds":{"text":"0.840000000000000000","short":"0.8400","raw":"840000000000000000","decimals":18},"needs":{"text":"0.005200000000000000","short":"0.0052","raw":"5200000000000000","decimals":18},"with_payouts":{"text":"0.000000000000000000","short":"0.0","raw":"0","decimals":18},"older_unpaid":[],"enough":true,"on_top":false,"source":"the highest chain fee of the bridge on this chain since 2026-11-24 11:59:00 UTC, by our own payout check"},"older_unpaid":[],"wallet_read":["2026-12-24T11:59:10Z","2026-12-24T11:59:40Z"],"wallet_was_read":true,"payouts_read":"2026-12-24T11:59:00Z","source":"chain read, an invented source","note":null}},
+      {"event":90430,"event_id":"c98a44c7a83e3b4172e39b60f04458fecced185b045c079014a4d975a68c74e9","from":"bitcoin","to":"ergo","token":{"from":"CED","to":"CED"},"amount":{"text":"0.20000000","short":"0.2000","raw":"20000000","decimals":8},"due":{"text":"0.19900000","short":"0.1990","raw":"19900000","decimals":8},"deposit":{"tx":"9e090e75486241d787c88b5f6b56d9c4e938905d7144521d78996c82e9134fc4","time":"2026-12-21T03:29:00Z","from_chain":true,"source":"chain read, an invented source","listed":"2026-12-21T03:30:35Z"},"trigger":{"tx":"ec2708ee61429eb319eb957d4538271db297da2925c04fab06a4547670155896","time":"2026-12-21T03:47:00Z","source":"our own table of Ergo"},"payout":{"tx":"e011632100dd8e522fb83eb5450d76e79f9a1d0018651b2f8538eabd45d9731d","time":"2026-12-22T19:41:00Z","rule":"txid","source":"our own payout check"},"state":"processed","seconds":144720,"hours":"40.2","note":null,"maybe_paid":false,"hot_wallet":null}
+    ],
+    "left_out": [{"event":90447,"why":"from or to a chain that this monitor does not know"}]},
   "chains": [
     {"order":1,"key":"alder","name":"Alder","badge":"A","verdict":"covered","verdict_line":"3 of 4 assets are balanced. Balanced once tx fees are counted: 1. Nothing bridged: 1.","card_line":"","assets_total":4,"assets_covered":3,"assets_nothing_bridged":1,"assets_in_flight":0,"assets_short":0,"assets_short_explained":0,"assets_unresolved":0,"assets_not_read":0,"assets_within_dust":1,"assets_short_names":[],"assets_short_explained_names":[],"assets_unresolved_names":[],"assets_in_flight_names":[],"assets_not_read_names":[],"custody_value":{"usd":"2099800.74","text":"$2,099,800.74","complete":false,"assets_unpriced":2},"custody_coin":{"name":"ALD","text":"1,840,250.000000000","short":"1,840,250.0"},"custody_share":{"percent":"69.47"},"owed_value":{"usd":"2099800.74","text":"$2,099,800.74","complete":false,"assets_unpriced":2},"shortfall_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"shortfall_explained_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"shortfall_unexplained_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"pending_count":0,"pending_oldest_since":null,"read_error":null,"watchers":{"count":6,"source":"The hub chain, repo box of the chain, block 1000000","must_agree":5,"reports_allowed":54,"permits":{"text":"169,500.003","short":"169,500.0"},"locked":{"rsn_collateral":{"text":"180,000.000","short":"180,000.0"},"erg_collateral":{"text":"4,800.000000000","short":"4,800.0"},"rsn_for_permits":{"text":"169,500.003","short":"169,500.0"},"value":{"usd":"3798.00","text":"$3,798.00","complete":true,"assets_unpriced":0}},"read_error":null,"release_note":null,"list":[["36f675cc","60000.001",20,"90000.001","800","760.00"],["099950d8","38500",12,"68500","800","674.00"],["1600a35a","26500",8,"56500","800","626.00"],["6f03675a","24000.001",8,"54000.001","800","616.00"],["6b0d549b","11500",3,"41500","800","566.00"],["11e20b8f","9000.001",3,"39000.001","800","556.00"]]},"traffic":{"deposits":{"count":2630},"withdrawals":{"count":1915},"value_completed":{"usd":"9412300.55","text":"$9,412,300.55","complete":true,"assets_unpriced":0,"is_minimum":true},"bridge_fee_value":{"usd":"51240.10","text":"$51,240.10","complete":true,"assets_unpriced":0,"is_minimum":true},"network_fee_value":{"usd":"3980.42","text":"$3,980.42","complete":true,"assets_unpriced":0,"is_minimum":true},"basis":"at the price on the day of each transfer"},"rewards":{"token":"REWARD","watchers":{"text":"1,610,000.000","short":"1,610,000.0"},"guards":{"text":"690,000.000","short":"690,000.0"},"watchers_percent":"70.000","guards_percent":"30.000"},"assets":[{"key":"alder:ALD","name":"ALD","decimals":9,"status":"covered","within_dust":false,"custody":{"text":"1,840,250.000000000","short":"1,840,250.0"},"circulating":{"total":{"text":"1,840,250.000000000","short":"1,840,250.0"},"by_chain":[{"chain":"birch","amount":{"text":"1,210,000.000000000","short":"1,210,000.0"},"percent":"65.75"},{"chain":"cedar","amount":{"text":"402,250.000000000","short":"402,250.0"},"percent":"21.86"},{"chain":"fir","amount":{"text":"228,000.000000000","short":"228,000.0"},"percent":"12.39"}]},"pending":{"count":0,"amount":{"text":"0.000000000","short":"0.0"},"oldest_since":null},"balance":{"text":"0.000000000","short":"0.0"},"balance_if_owed":null,"owed_events":null,"price":{"usd":"1.14","text":"$1.14","price_time":"2026-12-24T11:58:00Z","short":"$1.1400"},"cause":null,"custody_value":{"usd":"2097885.00","text":"$2,097,885.00","complete":true,"assets_unpriced":0},"owed_value":{"usd":"2097885.00","text":"$2,097,885.00","complete":true,"assets_unpriced":0},"shortfall_value":null},{"key":"alder:Moss","name":"Moss","decimals":3,"status":"covered","within_dust":false,"custody":{"text":"73,400.000","short":"73,400.0"},"circulating":{"total":{"text":"73,400.000","short":"73,400.0"},"by_chain":[{"chain":"birch","amount":{"text":"73,400.000","short":"73,400.0"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.000","short":"0.0"},"oldest_since":null},"balance":{"text":"0.000","short":"0.0"},"balance_if_owed":null,"owed_events":null,"price":{"usd":"0.0261","text":"$0.0261","price_time":"2026-12-24T11:58:00Z","short":"$0.0261"},"cause":null,"custody_value":{"usd":"1915.74","text":"$1,915.74","complete":true,"assets_unpriced":0},"owed_value":{"usd":"1915.74","text":"$1,915.74","complete":true,"assets_unpriced":0},"shortfall_value":null},{"key":"alder:Fern","name":"Fern","decimals":2,"status":"covered","within_dust":true,"custody":{"text":"51,200.00","short":"51,200.0"},"circulating":{"total":{"text":"51,200.01","short":"51,200.0"},"by_chain":[{"chain":"birch","amount":{"text":"51,200.01","short":"51,200.0"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.00","short":"0.0"},"oldest_since":null},"balance":{"text":"-0.01","short":"-0.0100"},"balance_if_owed":null,"owed_events":null,"price":null,"cause":null,"custody_value":null,"owed_value":null,"shortfall_value":null},{"key":"alder:Lichen","name":"Lichen","decimals":0,"status":"nothing bridged","within_dust":false,"custody":{"text":"0","short":"0.0"},"circulating":{"total":{"text":"0","short":"0.0"},"by_chain":[]},"pending":{"count":0,"amount":{"text":"0","short":"0.0"},"oldest_since":null},"balance":{"text":"0","short":"0.0"},"balance_if_owed":null,"owed_events":null,"price":null,"cause":null,"custody_value":null,"owed_value":null,"shortfall_value":null}],"sitting":{"value":{"usd":"2099800.74","text":"$2,099,800.74","complete":false,"assets_unpriced":1},"by_chain":[{"chain":"birch","value":{"usd":"1381315.74","text":"$1,381,315.74"},"percent":"65.78"},{"chain":"cedar","value":{"usd":"458565.00","text":"$458,565.00"},"percent":"21.84"},{"chain":"fir","value":{"usd":"259920.00","text":"$259,920.00"},"percent":"12.38"}]}},
     {"order":2,"key":"birch","name":"Birch","badge":"B","verdict":"short","verdict_line":"Pebble is short by 4,200.0. The cause is not established. Balanced, with transfers in flight: Acorn. 3 of 5 assets are balanced.","card_line":"Short 4,200.0 Pebble. Cause not established.","assets_total":5,"assets_covered":3,"assets_nothing_bridged":0,"assets_in_flight":1,"assets_short":1,"assets_short_explained":0,"assets_unresolved":0,"assets_not_read":0,"assets_within_dust":0,"assets_short_names":["Pebble"],"assets_short_explained_names":[],"assets_unresolved_names":[],"assets_in_flight_names":["Acorn"],"assets_not_read_names":[],"custody_value":{"usd":"24932.60","text":"$24,932.60","complete":false,"assets_unpriced":3},"custody_coin":{"name":"BIR","text":"48,300.000000","short":"48,300.0"},"custody_share":{"percent":"0.82"},"owed_value":{"usd":"25151.00","text":"$25,151.00","complete":false,"assets_unpriced":3},"shortfall_value":{"usd":"218.40","text":"$218.40","complete":true,"assets_unpriced":0},"shortfall_explained_value":{"usd":"0.00","text":"$0.00","complete":true,"assets_unpriced":0},"shortfall_unexplained_value":{"usd":"218.40","text":"$218.40","complete":true,"assets_unpriced":0},"pending_count":2,"pending_oldest_since":"2026-12-24T09:41:00Z","read_error":null,"watchers":{"count":5,"source":"The hub chain, repo box of the chain, block 1000000","must_agree":5,"reports_allowed":61,"permits":{"text":"188,000.102","short":"188,000.1"},"locked":{"rsn_collateral":{"text":"150,000.000","short":"150,000.0"},"erg_collateral":{"text":"4,000.000000000","short":"4,000.0"},"rsn_for_permits":{"text":"188,000.102","short":"188,000.1"},"value":{"usd":"3352.00","text":"$3,352.00","complete":true,"assets_unpriced":0}},"read_error":null,"release_note":null,"list":[["953f48f1","92500",30,"122500","800","890.00"],["f29d0da9","60000.1",20,"90000.1","800","760.00"],["0fd630f1","15000.001",5,"45000.001","800","580.00"],["93bd04cf","11500",3,"41500","800","566.00"],["95e60af5","9000.001",3,"39000.001","800","556.00"]]},"traffic":{"deposits":{"count":1740},"withdrawals":{"count":2390},"value_completed":{"usd":"6120044.18","text":"$6,120,044.18","complete":true,"assets_unpriced":0,"is_minimum":true},"bridge_fee_value":{"usd":"33870.66","text":"$33,870.66","complete":true,"assets_unpriced":0,"is_minimum":true},"network_fee_value":{"usd":"2410.09","text":"$2,410.09","complete":true,"assets_unpriced":0,"is_minimum":true},"basis":"at the price on the day of each transfer"},"rewards":{"token":"REWARD","watchers":{"text":"1,204,000.000","short":"1,204,000.0"},"guards":{"text":"516,000.000","short":"516,000.0"},"watchers_percent":"70.000","guards_percent":"30.000"},"assets":[{"key":"birch:BIR","name":"BIR","decimals":6,"status":"covered","within_dust":false,"custody":{"text":"48,300.000000","short":"48,300.0"},"circulating":{"total":{"text":"48,300.000000","short":"48,300.0"},"by_chain":[{"chain":"alder","amount":{"text":"48,300.000000","short":"48,300.0"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.000000","short":"0.0"},"oldest_since":null},"balance":{"text":"0.000000","short":"0.0"},"balance_if_owed":null,"owed_events":null,"price":{"usd":"0.37","text":"$0.37","price_time":"2026-12-24T11:58:00Z","short":"$0.3700"},"cause":null,"custody_value":{"usd":"17871.00","text":"$17,871.00","complete":true,"assets_unpriced":0},"owed_value":{"usd":"17871.00","text":"$17,871.00","complete":true,"assets_unpriced":0},"shortfall_value":null},{"key":"birch:Pebble","name":"Pebble","decimals":6,"status":"short","within_dust":false,"custody":{"text":"135,800.000000","short":"135,800.0"},"circulating":{"total":{"text":"140,000.000000","short":"140,000.0"},"by_chain":[{"chain":"alder","amount":{"text":"140,000.000000","short":"140,000.0"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.000000","short":"0.0"},"oldest_since":null},"balance":{"text":"-4,200.000000","short":"-4,200.0"},"balance_if_owed":null,"owed_events":null,"price":{"usd":"0.052","text":"$0.052","price_time":"2026-12-24T11:58:00Z","short":"$0.0520"},"cause":{"established":false,"text":"Cause not established."},"custody_value":{"usd":"7061.60","text":"$7,061.60","complete":true,"assets_unpriced":0},"owed_value":{"usd":"7280.00","text":"$7,280.00","complete":true,"assets_unpriced":0},"shortfall_value":{"usd":"218.40","text":"$218.40","complete":true,"assets_unpriced":0}},{"key":"birch:Acorn","name":"Acorn","decimals":0,"status":"covered, pending in flight","within_dust":false,"custody":{"text":"9,150","short":"9,150.0"},"circulating":{"total":{"text":"9,000","short":"9,000.0"},"by_chain":[{"chain":"alder","amount":{"text":"9,000","short":"9,000.0"},"percent":"100.00"}]},"pending":{"count":2,"amount":{"text":"150","short":"150.0"},"oldest_since":"2026-12-24T09:41:00Z"},"balance":{"text":"0","short":"0.0"},"balance_if_owed":null,"owed_events":null,"price":null,"cause":null,"custody_value":null,"owed_value":null,"shortfall_value":null},{"key":"birch:Thistle","name":"Thistle","decimals":6,"status":"covered","within_dust":false,"custody":{"text":"2,000.000000","short":"2,000.0"},"circulating":{"total":{"text":"2,000.000000","short":"2,000.0"},"by_chain":[{"chain":"alder","amount":{"text":"2,000.000000","short":"2,000.0"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.000000","short":"0.0"},"oldest_since":null},"balance":{"text":"0.000000","short":"0.0"},"balance_if_owed":null,"owed_events":null,"price":null,"cause":null,"custody_value":null,"owed_value":null,"shortfall_value":null},{"key":"birch:Reed","name":"Reed","decimals":6,"status":"covered","within_dust":false,"custody":{"text":"610.000000","short":"610.0"},"circulating":{"total":{"text":"610.000000","short":"610.0"},"by_chain":[{"chain":"alder","amount":{"text":"610.000000","short":"610.0"},"percent":"100.00"}]},"pending":{"count":0,"amount":{"text":"0.000000","short":"0.0"},"oldest_since":null},"balance":{"text":"0.000000","short":"0.0"},"balance_if_owed":null,"owed_events":null,"price":null,"cause":null,"custody_value":null,"owed_value":null,"shortfall_value":null}],"sitting":{"value":{"usd":"25151.00","text":"$25,151.00","complete":false,"assets_unpriced":3},"by_chain":[{"chain":"alder","value":{"usd":"25151.00","text":"$25,151.00"},"percent":"100.00"}]}},
@@ -823,7 +921,8 @@ let state = {
   data: null,         // the last good file
   judged: null,       // the verdicts worked out from it, see judge()
   builtIn: false,     // true when data is the built-in sample (preview only)
-  view: null,         // null for the landing page, or a chain key
+  view: null,         // null for the landing page, a chain key, or the address of the transfers, see transferRoute()
+  aim: false,         // the page was opened at one transfer, and is still to be scrolled to it
   readings: [],       // the kept readings a reader can choose, newest first, see readReadings(). Empty: there is no list
   readingsFor: null,  // the status file the list was read beside, by its generated time
   chosen: "",         // the name of the chosen earlier reading, or "" for the latest
@@ -953,6 +1052,7 @@ function tryAllPages(d, judged) {
       const shown = drawable(d, how);
       part(renderLanding(shown, judged, how));
       shown.chains.forEach(c => part(renderChain(shown, judged, c, how)));
+      if (transfersOf(shown)) part(renderTransfers(shown, how, {}));
     }
   } finally { historyDrawn = true; }
 }
@@ -1159,13 +1259,24 @@ function viewFromAddress() {
 function followAddress() {
   const left = state.view;
   state.view = viewFromAddress();
+  state.aim = false;
   render();
+  if (goToTransfer()) return;
   window.scrollTo({ top: 0 });
-  // Keyboard focus goes to the card just left, or else to the heading of the page.
+  // Keyboard focus goes to the card, the counts or the transfer just left, or else to the heading of the page.
   const app = document.getElementById("app");
   const card = state.view === null && left !== null
-    ? [...app.querySelectorAll("[data-chain]")].find(el => el.getAttribute("href") === chainAddress(left)) : null;
+    ? [...app.querySelectorAll("[data-chain], [data-counts], [data-transfer]")].find(el => el.getAttribute("href") === chainAddress(left)) : null;
   if (card) card.focus(); else focusOn(app.querySelector("h1"));
+}
+
+// Scrolls to the transfer the address names. False when the page has none.
+function goToTransfer() {
+  const row = document.getElementById("app").querySelector("[data-row]");
+  if (!row) return false;
+  row.scrollIntoView({ block: "center" });
+  focusOn(row);
+  return true;
 }
 
 // Gives the focus to a part of the page that is not a link.
@@ -1331,6 +1442,210 @@ function txAddress(t) {
 function txLink(t, words, place) {
   const url = txAddress(t), title = hasText(t.txid) ? ` title="${esc(t.txid)}"` : "";
   return url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-tx="${esc(place)}"${title}>${esc(words)}</a>` : `<span${title}>${esc(words)}</span>`;
+}
+
+// ---- transfers: the list over the cards, the counts on a card, and the page with all of them
+
+const TRANSFER_WORDS = { active: "active", slow: "slow", processed: "processed", stopped: "stopped", not_read: "not read" };
+const TRANSFER_COUNTS = ["active", "slow", "processed", "processed_late", "not_read", "slow_older"];
+const TRANSFERS_SHOWN = 10;
+
+// The block of the recent transfers: null when the file has none, { why } when it was not read, or the block. One entry in a wrong form and none of it is used.
+function transfersOf(d) {
+  const b = d.recent_transfers, objects = v => Array.isArray(v) && v.every(isObject), orNull = v => v === null || isObject(v);
+  if (b === undefined) return null;
+  if (isObject(b) && hasText(b.read_error)) return { why: b.read_error };
+  const good = isObject(b) && isCount(b.late_after_hours) && isCount(b.window_hours) && isObject(b.sources) && objects(b.transfers) && objects(b.counts) && objects(b.left_out)
+    && b.transfers.every(r => isCount(r.event) && [r.from, r.to].every(k => typeof k === "string" && k !== "") && Object.prototype.hasOwnProperty.call(TRANSFER_WORDS, r.state)
+      && isObject(r.token) && isObject(r.deposit) && [r.amount, r.due, r.trigger, r.payout].every(orNull) && (r.state === "slow" ? isObject(r.hot_wallet) : r.hot_wallet === null))
+    && b.counts.every(c => typeof c.chain === "string" && [c.from, c.to].every(n => isObject(n) && TRANSFER_COUNTS.every(k => isCount(n[k]))));
+  return good ? b : { why: "the list is damaged" };
+}
+
+// What an address asks for: "#transfers", "#transfers-out-KEY" and "#transfers-in-KEY" for one chain, or "#transfer-NUMBER". null for any other.
+function transferRoute(d, view) { return transfersOf(d) ? transferAddress(d, view) : null; }
+
+function transferAddress(d, view) {
+  const one = view.match(/^transfer-(\d{1,12})$/), some = view.match(/^transfers(?:-(out|in)-([^]+))?$/);
+  if (!one && !some || some && some[1] && !findChain(d.chains, some[2])) return null;
+  return one ? { event: Number(one[1]) } : some[1] ? { way: some[1], chain: some[2] } : {};
+}
+
+// Only a live reading ends now.
+function windowWords(b, how) { return how === "live" ? `last ${commas(b.window_hours)} hours` : `${commas(b.window_hours)} hours before this reading`; }
+
+// Took longer than the limit, though it is paid.
+function wasSlow(r, b) { return r.state === "processed" && isCount(r.seconds) && r.seconds > b.late_after_hours * 3600; }
+
+// The amber is only for a live reading, as every colour of a state.
+function slowClass(how, tag) { return how === "live" ? `t-slow${tag ? " t-tag" : ""}` : ""; }
+
+// "active 1.2 h", "slow 9.4 h", "processed in 0.9 h".
+function transferState(r, b, how) {
+  const hours = hasText(r.hours) ? ` ${r.state === "processed" ? "in " : ""}<span class="mono">${esc(r.hours)}</span> h` : "";
+  if (r.state === "slow") return `<span class="${slowClass(how, true)}">slow${hours}</span>`;
+  const words = TRANSFER_WORDS[r.state] + hours;
+  return r.state === "active" ? words : `<span class="t-quiet">${words}</span>${wasSlow(r, b) ? ` <span class="${slowClass(how)}">(slow)</span>` : ""}`;
+}
+
+function transferRouteHtml(d, r) {
+  const end = key => { const c = findChain(d.chains, key) || { key, name: key };
+    return `<span><span class="medallion sans" style="width:18px;height:18px;font-size:8px;border-width:1px;${chainFill(c)}">${chainMark(c)}</span>${bdi(hasText(c.name) ? c.name : key)}</span>`; };
+  return `<span class="route">${end(r.from)}<span>→</span>${end(r.to)}</span>`;
+}
+
+// What stands in place of a trigger that the file does not give. A file from before `triggers_read` does not say whether they were read.
+function noTrigger(r, b) { return b.triggers_read === false ? "not read" : ["active", "slow"].includes(r.state) ? "none yet" : "not known"; }
+
+function transferAmount(x, name) { return isObject(x) && hasText(x.text) ? `${fmtCoin(x)}${hasText(name) ? ` ${bdi(name)}` : ""}` : "not read"; }
+
+// The newest transfers, the slow ones first. A stopped one is only on the page with all of them.
+function renderNewest(d, how) {
+  const b = transfersOf(d);
+  if (!b) return "";
+  if (hasText(b.why)) return `<section class="moves sans"><p><a href="#transfers" data-counts="transfers">Transfers: not read</a></p></section>`;
+  const rows = b.transfers.filter(r => r.state !== "stopped"), first = [...rows.filter(r => r.state === "slow"), ...rows.filter(r => r.state !== "slow")].slice(0, TRANSFERS_SHOWN);
+  return `<section class="moves sans"><h2>Newest transfers</h2>
+      ${first.map(r => `<a class="move" href="${esc(chainAddress(`transfer-${r.event}`))}" data-transfer="${r.event}"><span class="mono">${r.event}</span>${transferRouteHtml(d, r)}<span class="move-amount">${transferAmount(r.amount, r.token.from)}</span><span class="move-time" title="deposit time${r.deposit.from_chain === true ? "" : " from Rosen's list"}"><span class="move-word">deposit </span>${esc(stampTime(r.deposit.time))}</span><span class="move-state">${transferState(r, b, how)}</span></a>`).join("")}
+      <p>${b.transfers.length ? "" : `No transfers in the ${windowWords(b, how)}. `}<a href="#transfers" data-counts="transfers">All transfers</a></p>
+    </section>`;
+}
+
+// "1 active | 1 slow | 6 processed (2 slow)". A zero is grey, and amber is only for a slow one.
+function countWords(n, how) {
+  const one = (k, slow) => `<span class="${n[k] === 0 ? "t-quiet" : slow ? slowClass(how) : ""}">${commas(n[k])} ${k}</span>`;
+  return `${one("active")} | ${one("slow", true)} | ${one("processed")}${n.processed_late ? ` <span class="${slowClass(how)}">(${commas(n.processed_late)} slow)</span>` : ""}`;
+}
+
+// What the three counts leave out, or "".
+function otherCounts(n, how) {
+  return [n.not_read ? `${commas(n.not_read)} not read` : "", n.slow_older ? `<span class="${slowClass(how)}">${commas(n.slow_older)} older, slow</span>` : ""].filter(Boolean).join(" | ");
+}
+
+// The counts of a chain, for the corner of its card: { lines, html }, or null when the file has none for it.
+function cardCounts(d, c, how) {
+  const b = transfersOf(d), own = b && !hasText(b.why) ? b.counts.find(x => x.chain === c.key) : null;
+  if (!own) return null;
+  const ways = [["out", own.from, "Sent from"], ["in", own.to, "To be received on"]], more = ways.map(([, n]) => otherCounts(n, how));
+  return { lines: 2 + more.filter(Boolean).length, html: `<div class="card-counts sans">${ways.map(([way, n, says], i) => {
+    const title = `${says} ${txt(c.name)}, ${windowWords(b, how)}`, counts = [countWords(n, how), more[i]].filter(Boolean).join(", ").replace(/<[^>]*>/g, "").replace(/ \| /g, ", ");
+    return `<a href="${esc(chainAddress(`transfers-${way}-${c.key}`))}" data-counts="${esc(`transfers-${way}-${c.key}`)}" title="${title}" aria-label="${title}: ${counts}"><b>${way}</b>${countWords(n, how)}${more[i] ? `<br><b></b>${more[i]}` : ""}</a>`; }).join("")}</div>` };
+}
+
+const TRANSFER_COLUMNS = ["Transfer", "Route", "Amount", "Amount due", "Deposit, UTC", "Trigger, UTC", "Payout, UTC", "State"];
+
+// "24 Dec 11:35", for a column that says UTC in its head.
+function clockTime(v) { return esc(stampTime(v).replace(/ UTC$/, "")); }
+
+// The time of a transaction and under it its id, short, as a link.
+function transferTx(chain, x, place) {
+  if (!isObject(x)) return "—";
+  return `${hasText(x.time) ? clockTime(x.time) : "time not read"}${hasText(x.tx) ? ` <span class="tx mono">${txLink({ chain, txid: x.tx }, `${String(x.tx).slice(0, 10)}…`, place)}</span>` : ""}`;
+}
+
+// Two amounts that one line compares: the short figures, or the exact ones when only those differ.
+function comparedAmounts(x, z) {
+  const shown = [x, z].map(shortText), exact = [x, z].map(v => isObject(v) && hasText(v.text) ? String(v.text).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "") : v);
+  return (shown[0] === shown[1] && exact[0] !== exact[1] ? exact : [x, z].map((v, i) => shown[i])).map((v, i) => `<span class="mono"${exactTitle([x, z][i])}>${txt(v)}</span>`);
+}
+
+// The sum of two amounts of one coin, made of whole numbers. The first alone when there is no second one that can be added.
+function addedAmount(x, z) {
+  const whole = v => isObject(v) && /^\d+$/.test(v.raw) && isCount(v.decimals) && v.decimals <= 30;
+  if (!whole(x) || !whole(z) || x.decimals !== z.decimals) return x;
+  const digits = (BigInt(x.raw) + BigInt(z.raw)).toString().padStart(x.decimals + 1, "0"), at = digits.length - x.decimals;
+  const exact = digits.slice(0, at) + (x.decimals ? `.${digits.slice(at)}` : "");
+  return { text: commas(exact), short: shortAmount(exact) };
+}
+
+// Whether the finding on a hot wallet has its amounts and agrees with its own two answers.
+function walletFits(w) {
+  const t = w.token, f = w.fee;
+  if (!isObject(t) || !isObject(f) || ![t.holds, t.needs].every(x => isObject(x) && hasText(x.text))) return false;
+  return w.finding === "enough" ? t.enough === true && f.enough === true : w.finding === "not enough" ? t.enough === false || f.enough === false
+    : w.finding === "fee not known" && t.enough === true && f.enough === null;
+}
+
+// The older transfers that are in what the wallet needs of the token. Where that is the chain's own coin, those that take coin with another token are in it too.
+function olderOf(w) {
+  const list = v => Array.isArray(v) ? v : [];
+  return new Set([...list(w.older_unpaid), ...(w.fee.on_top === true ? list(w.fee.older_unpaid) : [])]).size;
+}
+
+// Whether the hot wallet can pay a slow transfer, in one line.
+function walletWords(w) {
+  if (w.finding === "not read") return `Hot wallet: not ${w.wallet_was_read === true ? "known" : "read"}${hasText(w.note) ? `, ${bdi(w.note)}` : ""}`;
+  if (!walletFits(w)) return "Hot wallet: not read";
+  const t = w.token, f = w.fee;
+  const n = olderOf(w), older = n ? ` with ${many(n, "older transfer")}` : "";
+  const [holds, needs] = comparedAmounts(t.holds, t.needs), pair = `${holds} ${bdi(t.name)}, needs ${needs}${older}`;
+  if (w.finding === "enough") return `Hot wallet holds enough to pay it: ${pair}`;
+  if (w.finding === "fee not known") return `Hot wallet holds enough ${bdi(t.name)}: ${pair}. The chain fee is not known`;
+  // What the wallet needs of the chain's own coin: the fee, and the coin that goes along with a payout of a token on some chains.
+  const [coin, fee] = comparedAmounts(f.holds, addedAmount(f.needs, f.with_payouts)), forWhat = `the chain fee${isObject(f.with_payouts) && !isZeroAmount(f.with_payouts.text) ? " and the coin that goes with the payouts" : ""}`;
+  const lacks = [t.enough === true ? "" : pair, f.enough !== false ? "" : f.on_top === true ? `${t.enough === true ? `${pair}, and` : "and needs"} ${fee} ${bdi(f.name)} on top for ${forWhat}` : `${coin} ${bdi(f.name)}, needs ${fee} for ${forWhat}`].filter(Boolean);
+  return `Hot wallet holds ${lacks.join(f.on_top === true ? " " : "; and ")}: <strong>needs a top-up</strong>`;
+}
+
+// What the hot wallet holds of the chain's own coin and what that must cover, or "" without figures.
+function coinWords(w) {
+  if (!walletFits(w) || !isObject(w.fee.holds) || !hasText(w.fee.holds.text)) return "";
+  const f = w.fee, out = isObject(f.with_payouts) && !isZeroAmount(f.with_payouts.text) ? f.with_payouts : null, known = isObject(f.needs) && hasText(f.needs.text), n = f.on_top === true ? olderOf(w) : Array.isArray(f.older_unpaid) ? f.older_unpaid.length : 0;
+  const [holds, needs] = comparedAmounts(f.holds, known ? addedAmount(f.needs, out) : f.holds), older = n ? `, with ${many(n, "older transfer")}` : "";
+  const goes = f.on_top === true ? `${transferAmount(w.token.needs)} to pay it` : out ? `${transferAmount(out)} that goes out with the payouts` : "";
+  if (!known) return `holds ${holds} ${bdi(f.name)}, needs ${goes ? `${goes}${older}, and ` : ""}a chain fee that is not known`;
+  if (f.on_top === true) return `holds ${holds} ${bdi(f.name)}, needs ${goes}${older}, and ${transferAmount(f.needs)} on top for the chain fee`;
+  return `holds ${holds} ${bdi(f.name)}, needs ${needs}${out ? `: ${transferAmount(f.needs)} for the chain fee and ${goes}` : " for the chain fee"}${older}`;
+}
+
+// Where the figures of the page were read, for each transfer, behind a closed toggle.
+function transferSources(b, rows) {
+  const line = x => isObject(x) ? txt(x.source) : "—";
+  const wallet = w => !isObject(w) ? "—" : [txt(w.source), Array.isArray(w.wallet_read) && hasText(w.wallet_read[1]) ? `read ${esc(stampTime(w.wallet_read[1]))}` : "", hasText(w.address) ? `address <span class="mono">${esc(w.address)}</span>` : "",
+    coinWords(w), isObject(w.fee) && hasText(w.fee.source) ? `chain fee: ${bdi(w.fee.source)}` : "", w.finding !== "not read" && hasText(w.note) ? bdi(w.note) : ""].filter(Boolean).join("; ");
+  const read = [["Rosen's list", b.list_read], ["payouts", b.payouts_read], ["hot wallets", Array.isArray(b.wallets_read) ? b.wallets_read[1] : null]].map(([what, t]) => `${what} ${hasText(t) ? esc(stampTime(t)) : "not read"}`).join(", ");
+  return table("transfer-sources", "Where each number was read", [["Transfer"], ["Deposit"], ["Trigger"], ["Payout"], ["Hot wallet"]], rows.map(r => [r.event, line(r.deposit), line(r.trigger), line(r.payout), wallet(r.hot_wallet)]),
+    `Read: ${read}.${Object.keys(b.sources).map(k => `<br>${esc(k.replace(/^./, x => x.toUpperCase()))}: ${txt(b.sources[k])}`).join("")}`, true);
+}
+
+function renderTransfers(d, how, route) {
+  const b = transfersOf(d), failed = hasText(b.why), nameOf = key => bdi(chainMetaByKey(d.chains, key).name);
+  const mine = r => !route.way || r[route.way === "out" ? "from" : "to"] === route.chain;
+  const rows = failed ? [] : b.transfers.filter(mine);
+  const tables = rows.map(r => {
+    const id = `transfer ${r.event}`, at = r.event === route.event;
+    const read = [["deposit", r.deposit], ["trigger", r.trigger], ["payout", r.payout], ["hot wallet", r.hot_wallet]].filter(([, x]) => isObject(x) && hasText(x.source)).map(([what, x]) => `${what}: ${bdi(x.source)}${what === "hot wallet" && coinWords(x) ? `, ${coinWords(x)}` : ""}`).join("; ");
+    const more = [r.state === "slow" ? walletWords(r.hot_wallet) : "", hasText(r.note) ? bdi(String(r.note).replace(/^[a-z]/, x => x.toUpperCase())) : "", at && read ? `<span class="t-quiet">Read from: ${read}</span>` : ""].filter(Boolean);
+    const cells = [`<strong class="mono">${r.event}</strong>`, transferRouteHtml(d, r), transferAmount(r.amount, r.token.from), transferAmount(r.due, r.token.to),
+      transferTx(r.from, r.deposit, `${id} deposit`) + (r.deposit.from_chain === true ? "" : `<span class="t-quiet">time from Rosen's list</span>`),
+      r.trigger ? transferTx("ergo", r.trigger, `${id} trigger`) : noTrigger(r, b), r.payout ? transferTx(r.to, r.payout, `${id} payout`) : "—", transferState(r, b, how)];
+    return `<tbody${at ? ` data-row="${r.event}"` : ""}><tr${more.length ? ` class="has-full"` : ""}>${cells.map((v, i) => `<td data-label="${TRANSFER_COLUMNS[i]}">${v}</td>`).join("")}</tr>${
+      more.length ? `<tr class="full"><td colspan="${TRANSFER_COLUMNS.length}">${more.map(x => `<div>${x}</div>`).join("")}</td></tr>` : ""}</tbody>`;
+  }).join("");
+  const own = failed ? null : route.way ? b.counts.find(c => c.chain === route.chain) : { to: Object.fromEntries(TRANSFER_COUNTS.map(k => [k, b.counts.reduce((n, c) => n + c.to[k], 0)])) };
+  const n = own && own[route.way === "out" ? "from" : "to"], stopped = rows.filter(r => r.state === "stopped").length;
+  // A transfer deposited before the window and paid within it is in the rows and in no count: the line says how many, so that it adds up to the rows.
+  const olderPaid = n && isCount(n.processed) ? rows.filter(r => r.state === "processed").length - n.processed : 0;
+  const words = n ? [countWords(n, how), otherCounts(n, how), olderPaid > 0 ? `${commas(olderPaid)} older, paid in these hours` : "", stopped ? `${commas(stopped)} stopped` : ""].filter(Boolean).join(" | ") : "";
+  const other = route.way === "out" ? "in" : "out";
+  return `<main class="sheet">
+    ${standingBanner(d, how)}
+    <header class="masthead sans">
+      <div class="masthead-title">Independent Bridge Monitor ${sampleTag(d)}</div>
+      <a class="btn" href="#" data-home="1">← All ${d.chains.length} Chains</a>
+      ${readingPicker()}
+    </header>
+    <div class="moves-page sans">
+    <h1>Transfers${route.way ? ` ${route.way === "out" ? "from" : "to"} ${nameOf(route.chain)}` : ""}</h1>
+    ${failed ? `<p>Transfers: not read. ${bdi(b.why)}</p>` : `<p>${words ? `${windowWords(b, how).replace(/^l/, "L")}: ${words}` : "Counts: not read"}</p>
+    <p class="t-quiet">Slow: not paid ${commas(b.late_after_hours)} hours after the deposit. Payouts read ${esc(minuteText(b.payouts_read))}.</p>
+    ${route.way ? `<p><a class="btn" href="#transfers" data-counts="transfers">All transfers</a> <a class="btn" href="${esc(chainAddress(`transfers-${other}-${route.chain}`))}" data-counts="${esc(`transfers-${other}-${route.chain}`)}">${other === "out" ? "From" : "To"} ${nameOf(route.chain)}</a></p>` : ""}
+    ${route.event !== undefined && !rows.some(r => r.event === route.event) ? `<p><strong>Transfer ${route.event} is not in this list.</strong></p>` : ""}
+    ${rows.length ? `<table class="ledger stack moves-table"><thead><tr>${TRANSFER_COLUMNS.map(x => `<th>${x}</th>`).join("")}</tr></thead>${tables}</table>` : `<p>None.</p>`}
+    ${b.left_out.map(x => `<p>Left out: ${hasText(x.event) ? `transfer ${txt(x.event)}` : "a transfer without a number"}, ${txt(x.why)}</p>`).join("")}
+    ${rows.length ? transferSources(b, rows) : ""}`}
+    </div>
+  </main>`;
 }
 
 // The sentence in plain words, with each "transaction A" in it linked if this alarm lists that transaction once.
@@ -1569,7 +1884,8 @@ function renderLanding(d, judged, how) {
       : judged.chains.get(c).differs ? DISAGREES
       : (unknown ? "Not read. The file gives a state this page does not know." : cardLine(c, how));
     const [held, worth] = forceUnread || unknown ? ["—", ""] : custodyParts(c, how);
-    return `<a class="passport-card v-${lookOf(v, how)}" href="${esc(chainAddress(c.key))}" data-chain="${esc(c.key)}">
+    const counts = cardCounts(d, c, how);
+    return `${counts ? `<div class="card-cell" style="--lines:${counts.lines}">` : ""}<a class="passport-card v-${lookOf(v, how)}" href="${esc(chainAddress(c.key))}" data-chain="${esc(c.key)}">
       <div class="card-top">
         <div class="medallion sans" style="${chainFill(c)}">${chainMark(c)}</div>
         <div>
@@ -1585,7 +1901,7 @@ function renderLanding(d, judged, how) {
         ${pendingLine}
       </div>
       ${line ? `<div class="card-foot sans">${line}</div>` : ""}
-    </a>`;
+    </a>${counts ? `${counts.html}</div>` : ""}`;
   }).join("");
 
   const verdictParts = (judged.counts || [])
@@ -1625,7 +1941,7 @@ function renderLanding(d, judged, how) {
       ${readingPicker()}
     </header>
     <div class="top-verdict">${part(forceUnread ? renderStamp("not_read", "not_read", how, true) : renderStamp(judged.verdict, judged.shown, how, true, d.read_to))}</div>
-    <div class="top-notes sans">${topNotes}</div>
+    <div class="top-notes sans">${topNotes}</div>${part(renderNewest(d, how))}
     <section class="grid">${cards}</section>
     <section class="verdict-box">
       <h1 class="verdict-main">${verdictLine}</h1>
@@ -2433,7 +2749,10 @@ function pageHtml() {
   let chain = null;
   if (state.view !== null) {
     chain = findChain(on.data.chains, state.view);
-    if (!chain) {
+    const route = chain ? null : transferRoute(on.data, state.view);
+    if (route) return renderTransfers(on.data, on.how, route);
+    // An earlier reading from before the list of transfers shows the front page, and the address stays for the next reading.
+    if (!chain && !(state.chosen && !transfersOf(on.data) && transferAddress(on.data, state.view))) {
       // The chain is not in this file: go back to the landing page and drop it from the address.
       state.view = null;
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
@@ -2504,7 +2823,7 @@ function render() {
   drawnHtml = html;
   // A reload replaces the page, so put the keyboard focus back where it was.
   const focused = document.activeElement;
-  const kept = ["data-chain", "data-home", "data-alarm-link", "data-alarm-list", "data-span", "data-coin", "data-chart", "data-summary", "data-tx", "data-reading"];
+  const kept = ["data-chain", "data-home", "data-alarm-link", "data-alarm-list", "data-span", "data-coin", "data-chart", "data-summary", "data-tx", "data-reading", "data-transfer", "data-counts", "data-row"];
   const mark = focused && app.contains(focused) ? kept.find(k => focused.hasAttribute(k)) : undefined;
   const onHeading = focused && app.contains(focused) && focused.tagName === "H1";
   const value = mark ? focused.getAttribute(mark) : null;
@@ -2512,9 +2831,11 @@ function render() {
   fitCoins();
   if (mark) {
     const next = [...app.querySelectorAll(`[${mark}]`)].find(el => el.getAttribute(mark) === value);
-    if (next && mark === "data-alarm-list") focusOn(next);
+    if (next && (mark === "data-alarm-list" || mark === "data-row")) focusOn(next);
     else if (next) next.focus({ preventScroll: true });
   } else if (onHeading) focusOn(app.querySelector("h1"));
+  // Opened at a transfer: the page goes to it once, with the first reading that is drawn.
+  if (state.aim && readingShown()) { state.aim = false; goToTransfer(); }
   announce(words);
 }
 
@@ -2538,6 +2859,7 @@ function buildToolbar() {
 
 function start() {
   state.view = viewFromAddress();
+  state.aim = true;
   state.chosen = readingFromAddress();
   if (!state.chosen && !isPreview && new URLSearchParams(window.location.search).has("reading")) putReadingInAddress("", true);
   render();

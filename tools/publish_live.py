@@ -13,7 +13,9 @@ publish the new one on the branch `live`. The monitor itself knows nothing of it
     python3 -B -m tools.publish_live trim-cache                     remove the saved replies of the reserve check from .cache, say how large .cache is.
                                                                     Exit 0 in any case: what is left there is looked through all the same
     python3 -B -m tools.publish_live stage --tree DIR --summary FILE --code N --since UNIX
-                                                                    build in DIR what goes on `live`. Exit 1 when the run gave no reading
+                                                                    build in DIR what goes on `live`. Exit 1 when the run gave no reading. Then say which
+                                                                    messages about slow transfers would be posted (tools/messages.py). Nothing is posted,
+                                                                    and a fault there costs the messages and nothing else
     python3 -B -m tools.publish_live sweep PATH ...                 look for the key of NODEREAL_API_KEY in these files. Exit 1 when it is there
                                                                     or when a file or folder cannot be looked through
     python3 -B -m tools.publish_live report --summary FILE --progress FILE --prices FILE --stage FILE --cache FILE --code N
@@ -32,6 +34,7 @@ What a run takes over from `live` (INHERITED). It is all that a run writes in th
   state/custody-by-chain.json     a reserve check that fails takes the time of the last good read from it
   state/traffic-by-chain.json     the traffic check compares the events it measured with those in it, and leaves it as it is until it has read all
   state/watchers.json             the watcher step remembers in it on which day it last looked for a new contract release, and which one was the newest
+  state/transfer-messages.json    which messages about slow transfers were due, so that none is made twice. `stage` writes it into the new tree and not here
   state/ergo-scan/*.jsonl, meta.json (and the same with .new)
                                   the monitor's table of the bridge's records on Ergo. A run reads only the blocks after it. The four files belong
                                   together. A .new file is a save that was cut off, and the next load finishes it
@@ -86,7 +89,7 @@ BEFORE = "refs/monitor/live-before"     # the commit of `live` that this run too
 TIME = r"\d{8}T\d{6}Z"
 TABLE = re.compile(r"state/ergo-scan/((triggers|commitments|rejected)\.jsonl|meta\.json)(\.new)?")
 READING = re.compile(rf"dashboard/readings/({TIME}|index)\.json")
-INHERITED = re.compile(rf"state/((alarms-seen|event-status)(\.damaged-{TIME})?|reserves-{TIME}|payout-replay-{TIME}|custody-by-chain|traffic-by-chain|watchers|"
+INHERITED = re.compile(rf"state/((alarms-seen|event-status)(\.damaged-{TIME})?|reserves-{TIME}|payout-replay-{TIME}|custody-by-chain|traffic-by-chain|watchers|transfer-messages|"
                        rf"ergo-scan/deposit-alarms)\.json|{TABLE.pattern}|dashboard/(status|history)\.json|{READING.pattern}")
 MEMORY, STATUS, META = "state/alarms-seen.json", "dashboard/status.json", "state/ergo-scan/meta.json"
 PRICES = "reference/prices-daily.json"
@@ -398,6 +401,8 @@ def outcome(text):
 
 def page_address(repository):
     owner, _, name = repository.partition("/")
+    if name.lower() == f"{owner.lower()}.github.io":        # the owner's own site has the host for itself
+        return f"https://{owner.lower()}.github.io/"
     return f"https://{owner.lower()}.github.io/{name}/"
 
 
@@ -428,6 +433,18 @@ def stage(root, tree, code, since, summary, repository=PROJECT):
     (tree / "README.md").write_text(README.format(page=page_address(repository)))
     files_in(tree)      # no link
     return tree
+
+
+def slow_transfers(tree, repository):
+    """The messages about slow transfers that are due, for the log, and their memory into the tree. Never raises. repository: OWNER/NAME, or None when it is not
+    known: then the messages have no link."""
+    try:
+        from tools import messages      # here, so that a fault in it stops nothing else
+        page = page_address(repository) if re.fullmatch(r"[\w.-]+/[\w.-]+", repository or "") else None
+        encoding = sys.stdout.encoding or "utf-8"
+        return messages.run(tree, page).encode(encoding, "backslashreplace").decode(encoding)
+    except Exception as e:      # whatever it was, the reading is published
+        return f"The messages about slow transfers were not made in this run: {type(e).__name__}"
 
 
 def publish(root, tree, summary, remote=REMOTE):
@@ -580,7 +597,8 @@ def main(argv=None):
             print(trim_cache(ROOT))
         elif args.what == "stage":
             stage(ROOT, args.tree, args.code, args.since, text(args.summary), os.environ.get("GITHUB_REPOSITORY") or PROJECT)
-            print("The tree for the branch is built")
+            print("The tree for the branch is built", flush=True)
+            print(slow_transfers(args.tree, os.environ.get("GITHUB_REPOSITORY")))
         elif args.what == "sweep":
             key = os.environ.get(KEY, "")
             found = sweep(args.paths, key)

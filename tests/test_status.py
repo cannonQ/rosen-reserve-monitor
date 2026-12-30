@@ -79,6 +79,7 @@ class Shape(unittest.TestCase):
     def test_the_fields_are_those_of_the_sample(self):
         sample = json.loads((ROOT / "dashboard/sample-status.json").read_text())
         doc = status.build(custody(), traffic(), [ALARM], AT)
+        self.assertEqual(status.transfer_faults(sample.pop("recent_transfers")), [])       # checks/run.py puts this one in after build
         self.assertEqual(set(doc), set(sample))
         self.assertEqual(set(doc["bridge"]), set(sample["bridge"]))
         for part, there in ((doc["chains"][0], sample["chains"][0]), (doc["chains"][0]["assets"][0], sample["chains"][0]["assets"][0]), (doc["alarms"][0], sample["alarms"][0])):
@@ -1092,13 +1093,14 @@ new Function("require", "process", "doc", head + `
   const p = await open({ reply: doc }), out = { top: top(p.html()), word: topWords(p.html()), cards: cardStates(p.html()), landing: text(p.html()), chains: {} };
   let bad = BAD_WORD.test(text(p.html()));
   for (const c of doc.chains) { const h = p.go(c.key); out.chains[c.key] = text(h); bad = bad || BAD_WORD.test(text(h)); }
+  if (doc.recent_transfers) { const h = p.go("transfers"); out.transfers = text(h); bad = bad || BAD_WORD.test(out.transfers); }
   out.bad = bad; console.log(JSON.stringify(out));
 })();`)(require, process, doc);
 """
 
 
 def on_page(doc, at):
-    """What dashboard/index.html draws from the file, in the stand-in browser of dashboard/check.js."""
+    """What dashboard/index.html draws from the file, in the stand-in browser of dashboard/check.js. `transfers` is the page of the transfers, where the file has them."""
     with tempfile.NamedTemporaryFile("w", suffix=".json") as f:
         json.dump(doc, f)
         f.flush()

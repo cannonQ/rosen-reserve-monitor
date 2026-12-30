@@ -48,11 +48,12 @@ Nine chains: Ergo, Cardano, Bitcoin, Bitcoin Runes, Ethereum, Binance, Dogecoin,
 | The monitor's own table of the bridge's records on Ergo | Built. Every transfer since 2023-12-21, over 6,000 |
 | Traffic, fees and rewards | Built. A fresh copy first has to read about 6,100 reward transactions, see "The first run in a fresh copy" |
 | Registered watchers of each chain, and what they have locked | Built. See "The registered watchers" |
+| Recent transfers, and how long each waits to be paid | Built. See "Recent transfers" |
 | Daily price table | Built |
 | One command that runs every check and remembers its alarms | Built |
 | Page with one card per chain, and history | Built. Open `dashboard/index.html` from a local web server |
 | Hourly runs on GitHub and a hosted page | Built. See "Running it every hour on GitHub". The page is at the address at the top |
-| Alerts | Not built |
+| Alerts | Not built. The hourly run writes into its log which messages about slow transfers would be posted. Nothing is sent |
 
 ## How to run it
 
@@ -97,6 +98,18 @@ Registered means that a watcher holds permits and has not given them back. It do
 The ids of these boxes belong to one release of Rosen's contracts. Once a day the step looks up the newest release on GitHub. If Rosen has published another one, the run and the page say in one sentence that the watcher figures may be out of date. If the look fails, the summary has one line about it and nothing else changes.
 
 `dashboard/history.json` keeps the number of watchers, how many must agree, and the RSN and ERG locked for each chain. The page has no chart of them yet.
+
+### Recent transfers
+
+The front page shows ten transfers, slow ones first. A second view has all of the last 72 hours, newest first, and older ones that are still not paid. Each chain's card counts the ones sent from it and the ones to be received on it: active, slow and processed.
+
+The clock starts with the block of the deposit, read from the chain the coins were sent from. A transfer is slow when it has not been paid three hours after that. Three hours is this project's own limit. A transfer counts as paid only when the payout check found a confirmed payout that carries its id.
+
+For a slow transfer the page says whether the bridge's hot wallet on the receiving chain holds enough to pay it: the token, and the chain's own coin for the fee and for what goes out with the payout. The fee is taken as the highest chain fee the bridge paid on that chain in the last 30 days.
+
+If a deposit could not be read from its chain, the time in Rosen's list is used, and the page says so. A slow transfer is not an alarm, and it does not change how a run ends.
+
+The hourly run on GitHub also writes into its log the messages that would be posted: one when a transfer is first seen slow, and one when it is paid. Nothing is sent anywhere. `state/transfer-messages.json` on `live` remembers which messages were due, so that none comes twice unless that file is lost.
 
 ### Setting an alarm aside
 

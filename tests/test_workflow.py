@@ -112,6 +112,13 @@ class Text(unittest.TestCase):
         self.assertEqual(run.splitlines()[-1], 'python3 -B -m tools.publish_live sweep "$out" "$tree" .cache state dashboard && echo "swept=$swept" >> "$GITHUB_OUTPUT"')
         self.assertEqual(run.count("swept=$swept"), 1)
 
+    def test_the_messages_are_looked_through_and_then_shown_and_go_nowhere_else(self):
+        run, show = steps()[6]["run"], steps()[7]["run"]
+        self.assertIn('stage --tree "$tree" --summary "$out/summary.txt" --code "$code" --since "$since" > "$out/stage.txt" 2>&1; then\n', run)
+        self.assertIn(' --stage "$RUNNER_TEMP/said/stage.txt" ', show)
+        self.assertEqual((TEXT.count("tools.publish_live stage "), TEXT.count("stage.txt")), (1, 2))
+        self.assertNotRegex(TEXT, r"(?i)telegram|chat_id|tools\.messages|bot")
+
     def test_the_cache(self):
         by = {s["name"]: s["text"] for s in steps()}
         self.assertIn("          restore-keys: monitor-\n", by["Restore the cache"])
@@ -139,7 +146,14 @@ do, key = os.environ["DO"].split(), os.environ.get("NODEREAL_API_KEY", "")
 assert sys.argv[1:] == ["--keep-all-days", "1", "--step-minutes", "15", "--step-minutes", "payouts=8", "--step-minutes", "triggers=20", "--minutes", "32"], sys.argv
 at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 if "nothing" not in do:
-    pathlib.Path("dashboard/status.json").write_text(json.dumps({"generated": at, "read_to": None if "unread" in do else at}))
+    doc = {"generated": at, "read_to": None if "unread" in do else at}
+    if "slow" in do or "paid" in do:
+        ago = lambda h: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - h * 3600))
+        doc["recent_transfers"] = {"read_error": None, "window_hours": 72, "payouts_read": at, "left_out": [], "counts": [{"chain": "ethereum", "payouts_checked": True}], "transfers": [{
+            "event": 7, "event_id": "ab", "from": "firo", "to": "ethereum", "state": "slow" if "slow" in do else "processed", "hours": "5.0", "amount": {"short": "50.0"},
+            "token": {"from": key if "message" in do else "FIRO"}, "deposit": {"time": ago(5), "from_chain": True}, "maybe_paid": False,
+            "hot_wallet": {"finding": "enough", "token": None, "fee": None}}]}
+    pathlib.Path("dashboard/status.json").write_text(json.dumps(doc))
     pathlib.Path("state/alarms-seen.json").write_text(json.dumps({"last_run": at, "alarms": {}}))
     pathlib.Path("dashboard/history.json").write_text(str(time.time_ns()))
     kept = pathlib.Path("dashboard/readings", at.replace("-", "").replace(":", "") + ".json")
@@ -187,7 +201,7 @@ class Commands(unittest.TestCase):
         self.origin, main = self.dir / "origin.git", self.dir / "main"
         self.git(self.dir, "clone", "-q", self.origin.as_uri(), "main")
         table = '{"prices": {"ergo:erg": {"2020-01-01": "1"}}, "assets": {"ergo:erg": {"name": "ERG"}}, "no_price": {}}'
-        real = [p.relative_to(ROOT).as_posix() for p in [*(ROOT / "readers").glob("*.py"), *(ROOT / "checks" / x for x in ("__init__.py", "events.py", "flows.py"))]]
+        real = [p.relative_to(ROOT).as_posix() for p in [*(ROOT / "readers").glob("*.py"), *(p for p in (ROOT / "checks").glob("*.py") if p.name != "run.py"), ROOT / "tools/messages.py", *(ROOT / "reference").glob("tokensMap-*.json")]]
         files = {name: (ROOT / name).read_text() for name in real} | {"tools/price_history.py": TOOL, "reference/prices-daily.json": table, "index.html": "x", "LICENSE": "x", "dashboard/index.html": "page", "dashboard/status.json": "{}", "dashboard/history.json": "{}", "checks/run.py": MONITOR,
                  "state/reserve-baseline.json": "{}", "state/trigger-reviewed.json": "{}", "state/alarms-seen.json": "{}", "state/ergo-scan/meta.json": "{}", ".gitignore": (ROOT / ".gitignore").read_text(),
                  "tools/publish_live.py": (ROOT / "tools/publish_live.py").read_text()}
@@ -292,8 +306,33 @@ class Commands(unittest.TestCase):
         for text in (log, page):
             self.assertRegex(text, r"\nThe cache folder holds \d+ MB after this run\.\n")
 
+    def test_the_messages_are_in_the_log_and_their_memory_goes_with_live(self):
+        memory = lambda: json.loads(self.git(self.origin, "show", "live:state/transfer-messages.json"))["transfers"]["ab"]
+        for do, said in (("0 slow", "Transfer 7, 50.0 FIRO, Firo to Ethereum. Deposited "), ("0 slow", None), ("0 paid", "Transfer 7 was paid after 5.0 hours."), ("0 paid", None)):
+            green, saved, log, page = self.job(do)
+            self.assertEqual((green, saved), (True, True), log)
+            self.assertIn("\nThe tree for the branch is built\n", log)
+            self.assertIn(f"\nMessages that would be posted: {int(bool(said))}\n{said or 'The cache folder'}", log)
+            self.assertNotIn("Transfer 7", page)
+            self.assertNotIn("github.io", log)       # the name of the repository is not known here
+        self.assertEqual((memory()["closed"]["why"], len(self.commits())), ("paid", 4))
+
+    def test_a_fault_in_the_messages_costs_only_the_messages(self):
+        main = self.dir / "main"
+        for text in ("raise RuntimeError('words')", "def run(", "def run(tree, page): return None", "", "def run(tree, page): raise MemoryError"):
+            with self.subTest(text):
+                (main / "tools/messages.py").write_text(text)
+                self.git(main, "commit", "-q", "-a", "-m", "x")
+                self.git(main, "push", "-q", "origin", "HEAD:main")
+                n = len(self.commits())
+                green, saved, log, page = self.job("2 slow")
+                self.assertEqual((green, saved, len(self.commits())), (True, True, n + 1), log)
+                self.assertRegex(log, r"\nThe tree for the branch is built\nThe messages about slow transfers were not made in this run: \w+\n")
+                self.assertIn("Alarms: 0 new, 1 standing", page)
+                self.assertNotIn("Traceback", log)
+
     def test_a_key_anywhere_stops_it_and_is_not_shown(self):
-        for do in ("2 said", "2 err", "2 state", "2 cache", "2 kept", "2 unlisted", "2 link", "1 said", "1 err", "3 nothing cache"):
+        for do in ("2 said", "2 err", "2 state", "2 cache", "2 kept", "2 unlisted", "2 link", "2 slow message", "1 said", "1 err", "3 nothing cache"):
             green, saved, log, page = self.job(do)
             self.assertEqual((green, saved, self.commits(), page), (False, False, [], ""), log)
             self.assertIn("THE KEY IS IN", log)

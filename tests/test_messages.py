@@ -1,0 +1,514 @@
+"""Offline tests of tools/messages.py: the texts, what is due, the memory, and its place in the hourly run. No network.   python3 -m unittest tests.test_messages"""
+import ast
+import contextlib
+import copy
+import io
+import json
+import os
+import pathlib
+import re
+import sys
+import unittest
+from unittest import mock
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from checks import late, reserves as R, status  # noqa: E402
+from tools import messages as M, publish_live as P  # noqa: E402
+from tests import test_late as L, test_publish_live, test_run  # noqa: E402
+
+AT = "2031-01-05T14:40:00Z"
+PAGE = "https://some-one.github.io/copy/"
+LINK = f" {PAGE}dashboard/#transfer-90607"
+BEGIN = "Transfer 90607, 64.0 FIRO, Firo to Ethereum. Deposited 10:52 UTC, not paid after 3.8 hours. "
+ago = lambda hours: R.stamp(R.seconds(AT) - int(hours * 3600))
+
+
+def wallet(finding="enough", holds="100", needs="41.7", coin="1", fee="0.0012", token="rsFIRO", fee_coin="ETH", on_top=False, out="0", older=(), older_coin=(), was_read=True):
+    """The finding, with figures as text. The two `enough` follow from them."""
+    if finding == "not read":
+        return {"finding": finding, "token": None, "fee": None, "older_unpaid": [], "wallet_was_read": was_read}
+    raw = lambda x: int(R.Decimal(x) * 10 ** 8)
+    figure = lambda x: late.figure(raw(x), 8)
+    return {"finding": finding, "older_unpaid": list(older), "wallet_was_read": True, "token": {"name": token, "holds": figure(holds), "needs": figure(needs), "enough": raw(holds) >= raw(needs)},
+            "fee": {"name": fee_coin, "holds": figure(coin), "needs": fee and figure(fee), "with_payouts": None if on_top else figure(out), "on_top": on_top, "older_unpaid": list(older_coin),
+                    "enough": None if fee is None else raw(coin) - raw(needs if on_top else out) >= raw(fee)}}
+
+
+def row(n=90607, state="slow", deposit="2031-01-05T10:52:00Z", hours="3.8", w=None, maybe=False, **more):
+    return {"event": n, "event_id": f"id{n}", "from": "firo", "to": "ethereum", "token": {"from": "FIRO", "to": "rsFIRO"}, "amount": late.figure(64 * 10 ** 8, 8),
+            "deposit": {"time": deposit, "from_chain": True}, "state": state, "maybe_paid": maybe, "hours": None if state in ("stopped", "not_read") else hours,
+            "hot_wallet": (w or wallet()) if state == "slow" else None} | more
+
+
+def block(*rows, left_out=(), error=None, unread=()):
+    if error:
+        return late.not_read(error)
+    return {"read_error": None, "window_hours": 72, "payouts_read": AT, "transfers": list(rows), "counts": [{"chain": c, "payouts_checked": c not in unread} for c in status.CHAINS], "left_out": [{"event": n, "why": "x"} for n in left_out]}
+
+
+class Texts(unittest.TestCase):
+    def says(self, end, w=None, start=BEGIN, link=LINK, page=PAGE, **more):
+        self.assertEqual(M.slow_text(row(w=w, **more), AT, page), start + end + link)
+
+    def test_enough(self):
+        self.says("The Ethereum hot wallet holds enough to pay it.")
+
+    def test_not_enough_of_the_token(self):
+        self.says("The Ethereum hot wallet holds 12.5 rsFIRO and needs 41.7. It needs a top-up.", wallet("not enough", "12.5"))
+        self.says("The Ethereum hot wallet holds 0.0 rsFIRO and needs 41.7. It needs a top-up.", wallet("not enough", "0", fee=None))
+
+    def test_not_enough_coin_for_the_fee(self):
+        self.says("The Ethereum hot wallet holds 0.0 ETH and needs 0.0012 for the chain fee. It needs a top-up.", wallet("not enough", coin="0"))
+        self.says("The Ethereum hot wallet holds 50.000 ETH and needs 50.001 with the chain fee. It needs a top-up.",
+                  wallet("not enough", "50", "50", "50", token="ETH", on_top=True))
+        self.says("The Ethereum hot wallet holds 12.36 ETH and needs 12.37 with the chain fee. It needs a top-up.", wallet("not enough", "12.36", "12.31", "12.36", "0.06", "ETH", on_top=True))
+        self.says("The Ethereum hot wallet holds 12.36 ETH and needs 12.37 with the chain fee for this and 2 older unpaid transfers. It needs a top-up.",
+                  wallet("not enough", "12.36", "12.31", "12.36", "0.06", "ETH", on_top=True, older=[1], older_coin=[1, 2]))
+
+    def test_the_older_unpaid_ones_are_named(self):
+        self.says("The Ethereum hot wallet holds 12.5 rsFIRO and needs 41.7 for this and 1 older unpaid transfer. It needs a top-up.", wallet("not enough", "12.5", older=[5]))
+        self.says("The Ethereum hot wallet holds 12.5 rsFIRO and needs 41.7 for this and 2 older unpaid transfers. It needs a top-up.", wallet("not enough", "12.5", older=[5, 6]))
+        self.says("The Ethereum hot wallet holds 0.0020 ETH and needs 0.0022 for the chain fee, this payout and older unpaid ones. It needs a top-up.", wallet("not enough", coin="0.002", out="0.001", older_coin=[5]))
+        self.says("The Ethereum hot wallet holds enough to pay it.", wallet(older=[5], older_coin=[5]))
+
+    def test_a_real_block_with_older_ones(self):
+        """5,000 ADA were asked for before. And an RSN transfer behind an older one in ADA, which takes most of the coin."""
+        b = L.Blocks().make([L.event(1, 5), L.event(2, 6, amount=5_000_000_000)], [L.fee_row("ergo", 5)], wallets=L.with_hot("ergo", 10 ** 12, cardano_ADA=1_500_000_000))
+        w = {r["event"]: r["hot_wallet"] for r in b["transfers"]}
+        self.assertEqual(M.wallet_text("Ergo", w[1]), "The Ergo hot wallet holds 1,500.0 rsADA and needs 5,940.0 for this and 1 older unpaid transfer. It needs a top-up.")
+        self.assertEqual(M.wallet_text("Ergo", w[2]), "The Ergo hot wallet holds 1,500.0 rsADA and needs 4,970.0. It needs a top-up.")
+        b = L.Blocks().make([L.event(1, 5, "cardano", "ergo", "RSN", 100_000_000), L.event(2, 6, "cardano", "ergo", "rsADA", 500_000_000)], [L.fee_row("cardano", 400_000)],
+                            wallets=L.with_hot("cardano", 50_000_000, ergo_RSN=10 ** 12))
+        w = {r["event"]: r["hot_wallet"] for r in b["transfers"]}
+        self.assertEqual((w[1]["older_unpaid"], w[1]["fee"]["older_unpaid"]), ([], [2]))
+        self.assertEqual(M.wallet_text("Cardano", w[1]), "The Cardano hot wallet holds 50.0 ADA and needs 476.4 for the chain fee, this payout and older unpaid ones. It needs a top-up.")
+
+    def test_a_payment_that_only_the_list_names_holds_the_message(self):
+        """The list was read after the payouts and names a payment: the wallet is emptied by it. No message says that it is not paid or that a top-up is needed."""
+        AT = R.stamp(L.AT + 300)
+        paid = L.event(1, 3.4, state="COMPLETED", paymentTxId=L.h(7))
+        b = L.Blocks().make([paid], [L.fee_row("ergo", 5)], wallets=L.with_hot("ergo", 10 ** 12, cardano_ADA=5))
+        self.assertEqual(M.decide(b, {}, AT, None), ({}, []))
+        b = L.Blocks().make([paid | {"status": "processing", "paymentTxId": None}], [L.fee_row("ergo", 5)], wallets=L.with_hot("ergo", 10 ** 12, cardano_ADA=5))
+        memory, due = M.decide(b, {}, AT, None)
+        self.assertEqual((len(memory), len(due), "It needs a top-up." in due[0]), (1, 1, True))       # nobody names a payment: the message comes
+
+    def test_the_coin_that_goes_out_with_the_payouts_counts(self):
+        """The wallet can hold the fee and still lack coin. Then the sum is what it needs."""
+        self.says("The Ethereum hot wallet holds 0.0020 ETH and needs 0.0022 for the chain fee and for what goes out with the payout. It needs a top-up.", wallet("not enough", coin="0.002", out="0.001"))
+        self.says("The Ethereum hot wallet holds 0.0 ETH and needs 0.0012 for the chain fee. It needs a top-up.", wallet("not enough", coin="0", out="0"))
+
+    def test_neither_is_enough(self):
+        self.says("The Ethereum hot wallet holds 12.5 rsFIRO and needs 41.7. It holds 0.0 ETH and needs 0.0012 for the chain fee. It needs a top-up.", wallet("not enough", "12.5", coin="0"))
+        self.says("The Ethereum hot wallet holds 12.5 ETH and needs 41.7. It needs a top-up.", wallet("not enough", "12.5", coin="12.5", token="ETH", on_top=True))
+
+    def test_two_amounts_that_differ_never_read_alike(self):
+        self.says("The Ethereum hot wallet holds 41.69 rsFIRO and needs 41.70. It needs a top-up.", wallet("not enough", "41.69"))
+        self.says("The Ethereum hot wallet holds 0.00001 ETH and needs 0.00002 for the chain fee. It needs a top-up.", wallet("not enough", coin="0.00001", fee="0.00002"))
+
+    def test_the_fee_is_not_known(self):
+        self.says("The Ethereum hot wallet holds enough rsFIRO. Whether it has enough ETH for the chain fee could not be judged.", wallet("fee not known", fee=None))
+
+    def test_the_wallet_was_not_read(self):
+        self.says("The Ethereum hot wallet was not read.", wallet("not read", was_read=False))
+        self.says("It is not known whether the Ethereum hot wallet holds enough to pay it.", wallet("not read"))
+
+    def test_a_real_wallet_that_was_read_is_not_said_to_be_not_read(self):
+        unknown = "It is not known whether the Ergo hot wallet holds enough to pay it."
+        for events, wallets, want in (([L.event(1, 5, amount="x")], L.CUSTODY, unknown), ([L.event(1, 5), L.event(2, 6, amount="x")], L.CUSTODY, unknown),
+                                      ([L.event(1, 5)], L.with_hot("ergo", cardano_ADA=None), unknown), ([L.event(1, 5)], None, "The Ergo hot wallet was not read.")):
+            b = L.Blocks().make(events, [L.fee_row("ergo", 5)], wallets=wallets)
+            self.assertEqual(M.wallet_text("Ergo", b["transfers"][0]["hot_wallet"]), want)
+
+    def test_a_finding_that_is_new_is_not_guessed(self):
+        with self.assertRaises(ValueError):
+            M.slow_text(row(w=wallet("perhaps")), AT, PAGE)
+
+    def test_the_time_from_the_list_is_labelled(self):
+        for on_chain, end in ((True, ""), (False, " Deposit time from Rosen's list.")):
+            d = {"time": "2031-01-05T10:52:00Z", "from_chain": on_chain}
+            self.assertEqual(M.slow_text(row() | {"deposit": d}, AT, PAGE), f"{BEGIN}The Ethereum hot wallet holds enough to pay it.{end}{LINK}")
+            self.assertEqual(M.paid_text(row(state="processed", hours="9.4") | {"deposit": d}, PAGE), f"Transfer 90607 was paid after 9.4 hours.{end}{LINK}")
+
+    def test_the_date_of_an_earlier_day(self):
+        self.says("The Ethereum hot wallet holds enough to pay it.", deposit="2031-01-04T23:59:00Z", hours="14.6",
+                  start="Transfer 90607, 64.0 FIRO, Firo to Ethereum. Deposited 2031-01-04 23:59 UTC, not paid after 14.6 hours. ")
+
+    def test_without_an_address_there_is_no_link(self):
+        self.says("The Ethereum hot wallet holds enough to pay it.", link="", page=None)
+        self.assertEqual(M.paid_text(row(state="processed", hours="9.4"), None), "Transfer 90607 was paid after 9.4 hours.")
+
+    def test_an_amount_that_was_not_read(self):
+        self.says("It is not known whether the Ethereum hot wallet holds enough to pay it.", wallet("not read"), amount=None, token={"from": None, "to": None}, start=BEGIN.replace("64.0 FIRO", "amount not known"))
+
+    def test_it_is_one_line(self):
+        self.assertEqual(M.slow_text(row(token={"from": "A\nB", "to": "x"}), AT, None).count("\n"), 0)
+        text = M.slow_text(row(token={"from": "A\x1b[31m\u202eB\x07", "to": "x"}), AT, None)
+        self.assertTrue(text.isprintable(), ascii(text))
+        self.assertIn("64.0 A?[31m?B?, Firo", text)
+
+    def test_the_names_are_those_of_the_page(self):
+        self.assertIn(", Bitcoin Runes to Ethereum. ", M.slow_text(row(**{"from": "bitcoin-runes"}), AT, None))
+
+    def test_on_real_blocks(self):
+        """What checks/late.py makes, for each finding."""
+        rows, ada = [L.fee_row("ergo", 1_500_000)], 970_000_000
+        cases = ((L.with_hot("ergo", 10 ** 9, cardano_ADA=ada), rows, "holds enough to pay it."), (L.with_hot("ergo", 10 ** 9, cardano_ADA=0), rows, "holds 0.0 rsADA and needs 970.0. It needs a top-up."),
+                 (L.with_hot("ergo", 0, cardano_ADA=ada), rows, (r"holds 0\.0 ERG and needs [0-9.]+ for the chain fee( and for what goes out with the payout)?\. It needs a top-up\.")),
+                 (L.with_hot("ergo", 10 ** 9, cardano_ADA=ada), [], "holds enough rsADA. Whether it has enough ERG for the chain fee could not be judged."), (None, rows, "was not read."))
+        for wallets, payouts, end in cases:
+            for lost in ((), (1,)):
+                b = L.Blocks().make([L.event(1, 5)], payouts, wallets=wallets, lost=lost)
+                new, due = M.decide(b, {}, R.stamp(L.AT), None)
+                begin = f"Transfer 1, 1,000.0 ADA, Cardano to Ergo. Deposited {b['transfers'][0]['deposit']['time'][11:16]} UTC, not paid after {'4.9' if lost else '5.0'} hours. The Ergo hot wallet "
+                label = " Deposit time from Rosen's list." if lost else ""
+                self.assertEqual(len(due), 1)
+                self.assertRegex(due[0], f"^{re.escape(begin)}{end}{re.escape(label)}$")
+                self.assertTrue(M.usable({"transfers": json.loads(json.dumps(new))}))
+
+
+    def test_a_real_wallet_that_lacks_only_the_coin_that_goes_out(self):
+        e = L.event(1, 5, "cardano", "ergo", "RSN", 100_000_000)
+        minimum = L.P.MINIMUM["cardano"]
+        for coin, finding in ((minimum + 400_000, "enough"), (minimum + 399_999, "not enough"), (400_000, "not enough")):
+            b = L.Blocks().make([e], [L.fee_row("cardano", 400_000)], wallets=L.with_hot("cardano", coin, ergo_RSN=10 ** 12))
+            w = b["transfers"][0]["hot_wallet"]
+            text = M.wallet_text("Cardano", w)
+            self.assertEqual((w["finding"], w["token"]["enough"]), (finding, True))
+            if finding == "not enough":
+                self.assertRegex(text, r"^The Cardano hot wallet holds [\d.]+ ADA and needs [\d.]+ for the chain fee and for what goes out with the payout\. It needs a top-up\.$")
+                holds, needs = (R.Decimal(x) for x in re.findall(r"(?:holds|needs) ([\d.]+)", text))
+                self.assertLess(holds, needs)
+        self.assertEqual((holds, needs), (R.Decimal("0.4"), R.Decimal(minimum + 400_000) / 10 ** 6))
+
+    def test_a_real_transfer_that_is_paid_after_the_window_of_its_deposit(self):
+        e = L.event(1, 80)
+        slow = L.Blocks().make([L.event(1, 5)], [])["transfers"][0]
+        memory, _ = M.decide(block(slow) | {"payouts_read": R.stamp(L.AT)}, {}, R.stamp(L.AT), None)
+        for lost in ((), (1,)):
+            b = L.Blocks().make([e], [L.match(e, 79)], lost=lost)
+            new, due = M.decide(b, memory, R.stamp(L.AT), None)
+            label = " Deposit time from Rosen's list." if lost else ""
+            self.assertEqual(due, [f"Transfer 1 was paid after {b['transfers'][0]['hours']} hours.{label}"])
+            self.assertEqual(new[e["eventId"]]["closed"]["why"], "paid")
+
+
+class Due(unittest.TestCase):
+    def go(self, memory, *rows, at=AT, **more):
+        before = copy.deepcopy(memory)
+        new, due = M.decide(block(*rows, **more), memory, at, PAGE)
+        self.assertEqual(memory, before)
+        self.assertTrue(M.usable({"transfers": new}))
+        return new, due
+
+    def test_slow_once_then_paid_once(self):
+        memory, due = self.go({}, row())
+        self.assertEqual((len(due), memory["id90607"]), (1, {"event": 90607, "event_id": "id90607", "to": "ethereum", "first_slow": AT, "slow": {"due": AT, "text": due[0]}, "paid": None, "closed": None}))
+        for again in (row(hours="4.1"), row(state="not_read"), row(state="active", hours="2.9"), row(hours="5.1", w=wallet("not enough", "0"))):
+            new, due = self.go(memory, again)
+            self.assertEqual((new, due), (memory, []))
+        memory, due = self.go(memory, row(state="processed", hours="9.4"), at="2031-01-05T21:00:00Z")
+        self.assertEqual(due, [f"Transfer 90607 was paid after 9.4 hours.{LINK}"])
+        self.assertEqual((memory["id90607"]["paid"], memory["id90607"]["closed"]), ({"due": "2031-01-05T21:00:00Z", "text": due[0]}, {"at": "2031-01-05T21:00:00Z", "why": "paid"}))
+        for again in (row(state="processed", hours="9.4"), row(hours="9.9"), row(state="stopped")):
+            self.assertEqual(self.go(memory, again), (memory, []))
+        self.assertEqual(self.go(memory), (memory, []))
+
+    def test_no_message_for_the_others(self):
+        for state in ("active", "processed", "stopped", "not_read"):
+            self.assertEqual(self.go({}, row(state=state)), ({}, []))
+
+    def test_the_window(self):
+        for deposit, n in ((ago(72), 1), (R.stamp(R.seconds(ago(72)) - 1), 0)):
+            memory, due = self.go({}, row(deposit=deposit))
+            self.assertEqual((len(due), memory["id90607"]["slow"] is not None, memory["id90607"]["closed"] is None), (n, bool(n), bool(n)))
+        self.assertIn("older than 72 hours", memory["id90607"]["closed"]["why"])
+        for later in (row(deposit=ago(80)), row(state="processed", deposit=ago(80))):
+            self.assertEqual(self.go(memory, later), (memory, []))
+        memory, _ = self.go({}, row())
+        self.assertEqual(self.go(memory, row(deposit=ago(80)))[0], memory)      # it had its message inside the window
+        self.assertEqual(len(self.go(memory, row(state="processed", deposit=ago(80)))[1]), 1)
+
+    def test_stopped_and_gone_close_without_a_message(self):
+        first, _ = self.go({}, row())
+        for rows, why in (((row(state="stopped"),), "stopped"), ((), "no longer in the list")):
+            memory, due = self.go(first, *rows)
+            self.assertEqual((due, memory["id90607"]["closed"], memory["id90607"]["slow"]), ([], {"at": AT, "why": why}, first["id90607"]["slow"]))
+            for later in (row(state="processed"), row()):
+                self.assertEqual(self.go(memory, later), (memory, []))
+
+    def test_a_row_that_could_not_be_used_once_is_not_gone(self):
+        first, _ = self.go({}, row())
+        self.assertEqual(self.go(first, left_out=[90607]), (first, []))
+        self.assertEqual(self.go(first, left_out=[1])[0]["id90607"]["closed"]["why"], "no longer in the list")
+
+    def test_a_possible_payout_holds_the_message(self):
+        """No message and no entry while a payout was seen that may be its own. Then the message, or none when it was that payout."""
+        self.assertEqual(self.go({}, row(maybe=True)), ({}, []))
+        self.assertEqual(self.go({}, row(state="processed")), ({}, []))
+        memory, due = self.go({}, row(hours="4.1"))
+        self.assertEqual((len(due), memory["id90607"]["first_slow"]), (1, AT))
+        self.assertEqual(self.go(memory, row(maybe=True)), (memory, []))
+        self.assertEqual(len(self.go(memory, row(state="processed"))[1]), 1)
+        e = L.event(1, 5)
+        for rows, n in (([L.weak_match(e, 1)], 0), ([L.match(e, 1, time="unconfirmed")], 0), ([], 1)):
+            new, due = M.decide(L.Blocks().make([e], rows), {}, R.stamp(L.AT), None)
+            self.assertEqual((len(new), len(due)), (n, n))
+
+    def test_the_paid_message_comes_after_a_history_that_was_not_read(self):
+        """The list leaves out a finished transfer of which nobody knows whether it was paid. It is not gone, so its entry stays open. Through the choice of the rows and the block."""
+        at = R.stamp(L.AT)
+        memory, _ = M.decide(L.Blocks().make([L.event(1, 5)]), {}, at, None)
+
+        def later(memory, e, rows=(), unread=()):
+            doc = L.payout_file(rows, unread)
+            b = late.block(L.step_file(late.candidates([e], doc, L.AT)), doc, None, L.CUSTODY)
+            return b, *M.decide(b, memory, at, None)
+        for hours in (74, 90):
+            e = L.event(1, hours, state="COMPLETED")
+            b, new, due = later(memory, e, unread=["ergo"])
+            self.assertEqual((b["transfers"], new, due), ([], memory, []))
+            self.assertEqual(later(new, e, [L.match(e, hours - 1)])[2], [f"Transfer 1 was paid after {hours - 1}.0 hours."])
+            self.assertEqual(later(memory, e, unread=["binance"])[1][e["eventId"]]["closed"], None)      # looked for and not found: it is in the list
+        gone = L.event(1, 300, state="REJECTED")
+        self.assertEqual(later(memory, gone, unread=["binance"])[1][gone["eventId"]]["closed"]["why"], "no longer in the list")
+        old = {k: {a: x for a, x in entry.items() if a != "to"} for k, entry in memory.items()}      # an entry of an earlier version is closed as before
+        self.assertTrue(M.usable({"transfers": old}))
+        self.assertEqual(later(old, e, unread=["ergo"])[1][e["eventId"]]["closed"]["why"], "no longer in the list")
+
+    def test_two_numbers_with_one_id(self):
+        first, second = row(1), row(2, state="processed", hours="4.0") | {"event_id": "id1"}
+        memory, due = self.go({}, second, first)
+        self.assertEqual((len(due), memory["id1"]["event"], memory["id1"]["closed"]), (1, 1, None))
+        for state in ("processed", "stopped"):
+            self.assertEqual(self.go(memory, second | {"state": state}, first), (memory, []))
+        self.assertEqual(len(self.go(memory, second, row(1, state="processed"))[1]), 1)
+
+    def test_several_at_once_the_oldest_deposit_first(self):
+        memory, _ = self.go({}, row(1))
+        _, due = self.go(memory, row(3, deposit=ago(4)), row(2, deposit=ago(5)), row(1, state="processed", deposit=ago(6)))
+        self.assertEqual([x.split()[1].strip(",") for x in due], ["1", "2", "3"])
+
+
+class Memory(test_publish_live.Case):
+    """In a folder as `stage` builds it."""
+
+    def setUp(self):
+        super().setUp()
+        self.tree = self.dir / "tree"
+        self.path = self.tree / M.MEMORY
+
+    def put(self, b, at=AT):
+        self.write(self.tree, M.STATUS, json.dumps({"generated": at, "recent_transfers": b}))
+
+    def go(self, repository="Some-One/copy"):
+        text = P.slow_transfers(self.tree, repository)
+        self.assertNotIn(str(self.dir), text)
+        self.assertNotIn(str(ROOT), text)
+        self.assertEqual([p.name for p in (self.tree / "state").glob("*.tmp")], [])
+        return text
+
+    def test_the_first_run_and_the_next(self):
+        self.put(block(row()))
+        text = self.go()
+        why, heading, message = text.splitlines()
+        self.assertIn("There is no memory of earlier messages.", why)
+        self.assertEqual((heading, message), ("Messages that would be posted: 1", f"{BEGIN}The Ethereum hot wallet holds enough to pay it.{LINK}"))
+        before = self.path.read_bytes()
+        self.assertEqual(json.loads(before)["transfers"]["id90607"]["slow"]["text"], message)
+        self.assertEqual(self.go(), "Messages that would be posted: 0")
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_an_empty_memory_is_kept_too(self):
+        self.put(block())
+        self.assertIn("There is no memory", self.go())
+        self.assertEqual(self.go(), "Messages that would be posted: 0")
+
+    def test_a_list_that_was_not_read_changes_nothing(self):
+        self.put(block(row()))
+        self.go()
+        for raw in (self.path.read_bytes(), b"{ broken"):
+            self.path.write_bytes(raw)
+            self.put(block(error="down"))
+            with mock.patch.object(M, "write", side_effect=AssertionError):
+                self.assertEqual(self.go(), "Messages that would be posted: 0\nThe list of recent transfers was not read in this run, so nothing was decided")
+            self.assertEqual(self.path.read_bytes(), raw)
+        self.path.unlink()
+        self.go()
+        self.assertFalse(self.path.exists())
+
+    def test_a_memory_that_cannot_be_used_counts_as_empty(self):
+        self.put(block(row(), row(1, deposit=ago(90))))
+        self.go()
+        good = json.loads(self.path.read_text())
+        entry = lambda **x: json.dumps({"transfers": {"id90607": good["transfers"]["id90607"] | x}}).encode()
+        for raw in (b"", b"{", b"\xff\xfe", b"[]", b"null", b"{}", b'{"transfers": []}', b'{"transfers": {"id90607": null}}', b'{"transfers": {"other": {}}}', b"[" * 200_000,
+                    entry(event="90607"), entry(slow="x"), entry(closed=True), entry(first_slow="then"), entry(event_id="x"), entry(to=[]), entry(paid={"due": AT})):
+            with self.subTest(raw[:80]):
+                self.path.write_bytes(raw)
+                why, heading, message = self.go().splitlines()
+                self.assertRegex(why, r"^The memory of earlier messages cannot be used, .*\. It counts as empty")
+                self.assertEqual((heading, message[:15]), ("Messages that would be posted: 1", "Transfer 90607,"))       # and none for the old one
+                self.assertEqual(json.loads(self.path.read_text()), good)
+        self.path.unlink()
+        self.path.mkdir()       # it cannot be written either, so nothing is said to be due
+        self.assertEqual(self.go(), "The messages about slow transfers were not made in this run: IsADirectoryError")
+
+    def test_more_fields_do_no_harm(self):
+        self.put(block(row()))
+        self.go()
+        doc = json.loads(self.path.read_text())
+        doc["transfers"]["id90607"]["more"] = doc["more"] = 1
+        self.path.write_text(json.dumps(doc))
+        self.assertEqual(self.go(), "Messages that would be posted: 0")
+
+    def test_old_closed_entries_are_dropped(self):
+        self.put(block(row()))
+        self.go()
+        doc = json.loads(self.path.read_text())
+        entry, day = doc["transfers"]["id90607"], lambda n, s=0: R.stamp(R.seconds(AT) - n * 86400 - s)
+        for n, closed in ((1, day(30)), (2, day(30, 1)), (3, day(400))):
+            doc["transfers"][f"id{n}"] = entry | {"event": n, "event_id": f"id{n}", "closed": {"at": closed, "why": "paid"}}
+        doc["transfers"]["id4"] = entry | {"event": 4, "event_id": "id4", "first_slow": day(400)}       # open, however old
+        self.path.write_text(json.dumps(doc))
+        self.put(block(row(), row(4)))
+        self.assertEqual(self.go(), "Messages that would be posted: 0")
+        self.assertEqual(sorted(json.loads(self.path.read_text())["transfers"]), ["id1", "id4", "id90607"])
+
+    def test_a_refused_publish_makes_the_same_messages_again(self):
+        """The memory of the refused tree is lost with it."""
+        self.put(block(row()))
+        first = self.go()
+        self.path.unlink()
+        self.assertEqual(self.go(), first)
+        self.assertIn("If the publish is refused, the next run makes the same\nmessages again", M.__doc__)
+
+    def test_whole_or_not_at_all(self):
+        self.put(block(row()))
+        self.go()
+        before = self.path.read_bytes()
+        self.put(block(row(), row(2)))
+        for name in ("fsync", "replace"):
+            with mock.patch.object(M.os, name, side_effect=OSError(28, "no space", str(self.path))):
+                self.assertEqual(self.go(), "The messages about slow transfers were not made in this run: OSError")
+            self.assertEqual(self.path.read_bytes(), before)
+        self.assertIn("Messages that would be posted: 1\nTransfer 2,", self.go())       # nothing was said, so it is still due
+
+    def test_the_address(self):
+        for repository, link in (("Me/me.github.io", " https://me.github.io/dashboard/#transfer-90607"), ("Some-One/copy", " https://some-one.github.io/copy/dashboard/#transfer-90607"), (P.PROJECT, f" {P.page_address(P.PROJECT)}dashboard/#transfer-90607"),
+                                 (None, ""), ("", ""), ("no-owner", ""), ("a/b/c", ""), ("a b/c", "")):
+            self.put(block(row()))
+            self.path.unlink(missing_ok=True)
+            self.assertTrue(self.go(repository).endswith(f"holds enough to pay it.{link}"), repository)
+
+    def test_a_status_file_without_the_list(self):
+        self.write(self.tree, M.STATUS, json.dumps({"generated": AT}))
+        (self.tree / "state").mkdir()
+        self.assertEqual(self.go(), "The messages about slow transfers were not made in this run: KeyError")
+
+    def command(self, root, at, env):
+        """`stage` as the workflow calls it. -> (exit code, what it printed, the tree)"""
+        tree, out = self.dir / f"new-{len(list(self.dir.iterdir()))}", io.StringIO()
+        self.write(self.dir, "said.txt", test_publish_live.SAID)
+        with mock.patch.object(P, "ROOT", root), mock.patch.dict(os.environ, env), contextlib.redirect_stdout(out):
+            code = P.main(["stage", "--tree", str(tree), "--summary", str(self.dir / "said.txt"), "--code", "2", "--since", str(P.seconds(at))])
+        return code, out.getvalue(), tree
+
+    def reading_with(self, root, at, *rows):
+        self.reading(root, at, {})
+        self.write(root, P.STATUS, json.dumps({"generated": at, "read_to": at, "recent_transfers": block(*rows)}))
+
+    def test_from_run_to_run_on_live(self):
+        times, ways = ("2031-01-05T14:40:00Z", "2031-01-05T15:40:00Z", "2031-01-05T16:40:00Z"), (row(), row(hours="4.1"), row(state="processed", hours="4.9"))
+        for at, r, n in zip(times, ways, (1, 0, 1)):
+            root = self.runner()
+            self.assertEqual((root / M.MEMORY).exists(), at != times[0])
+            self.reading_with(root, at, r)
+            here = (root / M.MEMORY).read_bytes() if at != times[0] else None
+            code, text, tree = self.command(root, at, {"GITHUB_REPOSITORY": "Some-One/copy"})
+            self.assertEqual((code, text.count("Messages that would be posted"), f"Messages that would be posted: {n}\n" in text, text.count(LINK)), (0, 1, True, n), text)
+            self.assertEqual((root / M.MEMORY).read_bytes() if here else None, here)       # only the tree has the new one
+            P.publish(root, tree, test_publish_live.SAID)
+        self.assertEqual(json.loads(self.show(M.MEMORY))["transfers"]["id90607"]["closed"], {"at": times[2], "why": "paid"})
+
+    def test_without_a_repository_name_no_address_is_made_up(self):
+        root = self.runner()
+        self.reading_with(root, AT, row())
+        _, text, _ = self.command(root, AT, {"GITHUB_REPOSITORY": ""})
+        self.assertIn("Messages that would be posted: 1\n", text)
+        self.assertNotIn("http", text)
+
+    def test_no_reading_no_message(self):
+        root = self.runner()
+        self.reading_with(root, AT, row())
+        with mock.patch.object(P, "slow_transfers", side_effect=AssertionError):
+            code, text, _ = self.command(root, "2031-01-05T15:00:00Z", {})
+        self.assertEqual((code, text.startswith("STOPPED: ")), (1, True), text)
+
+    def test_a_fault_anywhere_leaves_the_rest_as_it_was(self):
+        root = self.runner()
+        self.reading_with(root, AT, row())
+        _, _, good = self.command(root, AT, {})
+        good = {name: p.read_bytes() for name, p in P.files_in(good).items() if name != M.MEMORY}
+        for name in ("run", "decide", "load", "write", "slow_text", "wallet_text"):
+            with self.subTest(name), mock.patch.object(M, name, side_effect=RuntimeError(f"{ROOT} secret words")):
+                code, text, tree = self.command(root, AT, {})
+                self.assertEqual((code, text), (0, "The tree for the branch is built\nThe messages about slow transfers were not made in this run: RuntimeError\n"))
+                self.assertEqual({n: p.read_bytes() for n, p in P.files_in(tree).items()}, good)
+                with mock.patch.dict(os.environ, {P.KEY: test_publish_live.KEY}), contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(P.main(["sweep", str(tree)]), 0)
+        said = []
+        P.report("said", "", 2, True, "The price table ends x", out=said.append, stage=text)
+        self.assertIn(text, "\n".join(said))
+        self.assertIsNotNone(P.publish(root, tree, test_publish_live.SAID))
+
+    def test_the_key_in_a_message_is_found(self):
+        root = self.runner()
+        self.reading_with(root, AT, row(token={"from": test_publish_live.KEY, "to": "x"}))
+        _, text, tree = self.command(root, AT, {})
+        self.assertIn(test_publish_live.KEY, text)
+        self.assertEqual(dict(P.sweep([tree], test_publish_live.KEY)).keys(), {f"{tree.name}/{M.MEMORY}", f"{tree.name}/{P.STATUS}"})
+
+
+class Alone(unittest.TestCase):
+    def test_it_sends_nothing(self):
+        names = {a.name for x in ast.walk(ast.parse((ROOT / "tools/messages.py").read_text())) if isinstance(x, ast.Import) for a in x.names}
+        self.assertEqual(names, {"json", "os", "pathlib"})
+        self.assertNotRegex((ROOT / "tools/messages.py").read_text(), r"(?i)telegram|https?:|environ|token\b.*secret")
+
+    def test_the_monitor_does_not_know_of_it(self):
+        for p in [*(ROOT / "checks").glob("*.py"), *(ROOT / "readers").glob("*.py")]:
+            self.assertNotRegex(p.read_text(), r"transfer-messages|tools[./]messages|import messages", p.name)
+
+
+class ByHand(test_run.Live):
+    """A run by hand, a plan and a review neither need the memory nor write it."""
+
+    def test_the_memory_stays_as_it_is(self):
+        path = self.dir / M.MEMORY
+        with mock.patch.object(M, "run", side_effect=AssertionError), mock.patch.object(M, "write", side_effect=AssertionError):
+            for raw in (None, b"{ as it was"):
+                if raw:
+                    path.write_bytes(raw)
+                for args in ((), ("--plan",), ("--review", "x", "--reason", "y")):
+                    self.go(*args)
+                    self.assertEqual(path.read_bytes() if path.exists() else None, raw, args)
+
+
+class InAReplay(test_run.Replay):
+    def test_a_replay_writes_no_memory(self):
+        folder, out = self.saved(), self.dir / "out"
+        self.go("--out", out, "--triggers", folder, "--payouts", folder / "p", "--traffic", folder / "t")
+        self.assertTrue((out / "status.json").exists())
+        self.assertEqual([p for p in self.dir.rglob("transfer-messages*")], [])
+
+
+for case, base in ((ByHand, test_run.Live), (InAReplay, test_run.Replay)):      # the tests of the class below run in test_run.py
+    for name in [n for n in dir(base) if n.startswith("test_")]:
+        if name not in vars(case):
+            setattr(case, name, None)
+del case, base      # else they are found here once more
+
+if __name__ == "__main__":
+    unittest.main()

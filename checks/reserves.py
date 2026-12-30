@@ -1262,7 +1262,8 @@ def compute(snap, assets, by_token, wallets, base):
             out = supply - sum(held.values())
             if out < 0:
                 r["problems"].append(f"{c}: bridge wallets hold more than the token supply")
-            r["circulating_by_chain"][c] = {"raw": out, "decimals": v["decimals"], "supply": supply, "held": held}
+            r["circulating_by_chain"][c] = {"raw": out, "decimals": v["decimals"], "supply": supply, "held": held,
+                                              "hot": next((w["address"] for w in on(c) if w["role"] == "lock"), None)}
             for w in on(c):
                 if w["role"] == "retired" and held.get(w["address"]):  # the bridge's own pre-minted stock, not owed
                     r["retired_wrapped"][c] = r["retired_wrapped"].get(c, 0) + scale(held[w["address"]], v["decimals"], D)
@@ -2131,7 +2132,8 @@ def asset_doc(r, base, snap):
                                                            for x in r["custody_by_wallet"]]},
         "circulating": three("circulating", "chain reads: token supply less bridge-held balances") | {"by_chain": {
             c: amount(x["raw"], x["decimals"], f"chain read, {CHAIN_SOURCE[c]}: supply less bridge-held balances") | {
-                "supply": amount(x["supply"], x["decimals"]), "bridge_held": amount(sum(x["held"].values()), x["decimals"])} for c, x in r["circulating_by_chain"].items()}},
+                "supply": amount(x["supply"], x["decimals"]), "bridge_held": amount(sum(x["held"].values()), x["decimals"]),
+                "hot_wallet": amount(x["held"][x["hot"]], x["decimals"], f"chain read, {CHAIN_SOURCE[c]}") | {"address": x["hot"]} if x["hot"] in x["held"] else None} for c, x in r["circulating_by_chain"].items()}},
         "pending": {"count": len(r["pending"]), "amount": amount(r["pending_total"], D, EVENTS_SOURCE),
                     "oldest_since": min((x["since"] for x in r["pending"]), default=None),
                     "events": [event_doc(x, D) for x in r["pending"]]},

@@ -145,12 +145,13 @@ class Case(unittest.TestCase):
 class Order(unittest.TestCase):
     def test_the_plan(self):
         plan = run.in_order(run.steps(pathlib.Path("x")))
-        self.assertEqual([s.name for s in plan], ["events", "payouts", "triggers", "reserves", "watchers", "traffic"])
+        self.assertEqual([s.name for s in plan], ["events", "payouts", "triggers", "reserves", "watchers", "traffic", "late"])
         self.assertIn("x/triggers", plan[2].argv)
+        self.assertEqual((plan[6].argv, plan[6].codes, plan[6].minutes), (("-m", "checks.late", "--save", "x/late.json"), (0,), 4))
         self.assertEqual((plan[4].argv, plan[4].codes, plan[4].minutes), (("-m", "checks.watchers"), (0, 3), 6))
         self.assertEqual(plan[5].argv, ("-m", "checks.flows", "--fetch", "200", "--backfill"))      # else a fresh copy never has all it needs
         self.assertNotIn("--node", plan[2].argv)
-        self.assertEqual([s.name for s in run.steps(pathlib.Path("x"), "http://127.0.0.1:9053") if "--node" in s.argv], ["triggers", "traffic"])
+        self.assertEqual([s.name for s in run.steps(pathlib.Path("x"), "http://127.0.0.1:9053") if "--node" in s.argv], ["triggers", "traffic", "late"])
 
     def test_another_order_is_refused(self):
         plan = {s.name: s for s in run.steps(pathlib.Path("x"))}
@@ -1584,7 +1585,8 @@ class Live(Case):
         c = with_alarms()
         c["generated"], c["bridge"]["exit_code"], c["bridge"]["read_from"], c["bridge"]["read_to"] = now, 0, R.stamp(self.at - 9), R.stamp(self.at)
         self.docs = {"custody": c, "payouts": payouts(at=self.at), "traffic": traffic(R.stamp(self.at - 60)) | {"generated_at": now}, "reserves": {},
-                     "watchers": watchers_file(at=now)}
+                     "watchers": watchers_file(at=now),
+                     "late": {"read_from": R.stamp(self.at), "read_to": now, "events_read": {"read_from": R.stamp(self.at - 70), "read_to": R.stamp(self.at - 60)}, "events": [], "deposits": {}}}
         self.scan = scan([trigger(1, made=self.at - 90000)], at=self.at)
         self.docs["list"] = {"read_from": R.stamp(self.at - 70), "read_to": R.stamp(self.at - 60), "items": [api_event(trigger(1), 6000)]}
         self.codes = {}
@@ -1610,7 +1612,8 @@ class Live(Case):
             (self.made / k).write_text(json.dumps(v))
         (self.made / "scan").write_bytes(gzip.compress(json.dumps(self.scan).encode()))
         to = {"payouts": [("payouts", "state/payout-replay-new.json")], "reserves": [("reserves", "state/reserves-new.json"), ("custody", "state/custody-by-chain.json")],
-              "traffic": [("traffic", "state/traffic-by-chain.json")], "watchers": [("watchers", "state/watchers.json")], "triggers": [("scan", f"{folder}/triggers/inputs.json.gz")], "events": [("list", ".cache/events/all.json")]}
+              "traffic": [("traffic", "state/traffic-by-chain.json")], "watchers": [("watchers", "state/watchers.json")], "triggers": [("scan", f"{folder}/triggers/inputs.json.gz")], "events": [("list", ".cache/events/all.json")],
+              "late": [("late", f"{folder}/late.json")]}
         out = []
         for s in self.REAL(folder, node):
             lines = ["import os, shutil, sys", f"open({str(self.dir / 'order')!r}, 'a').write({s.name + ' '!r})"]
@@ -1629,7 +1632,7 @@ class Live(Case):
     def test_a_clean_run(self):
         code, text = self.go()
         self.assertEqual(code, 0, text)
-        self.assertEqual((self.dir / "order").read_text().split(), ["events", "payouts", "triggers", "reserves", "watchers", "traffic"])
+        self.assertEqual((self.dir / "order").read_text().split(), ["events", "payouts", "triggers", "reserves", "watchers", "traffic", "late"])
         self.assertIn("reserves: exit 0 after", text)
         self.assertEqual(self.page()["bridge"]["transfers_completed"], 5)
         folder, = (self.dir / ".cache/run").iterdir()
@@ -1971,7 +1974,7 @@ class Live(Case):
                     code, text = self.go()
                     self.assertEqual(code, 3, text)
                     self.assertIn(f"?? [run] {name}: ", text)
-                    self.assertEqual(len((self.dir / "order").read_text().split()), 5)      # the others ran
+                    self.assertEqual(len((self.dir / "order").read_text().split()), 6)      # the others ran
                     self.page()
 
     def test_the_memory_of_statuses(self):
@@ -2174,9 +2177,9 @@ class Live(Case):
         said = r"payouts: stopped after 0\.05 minutes without an end\. It was waiting for slow\.example for \d s\. Most time: slow\.example \d s, 2 failed tries \(HTTP 429\)"
         self.assertRegex(text, said)
         self.assertRegex(err.getvalue(), said)
-        self.assertEqual((self.dir / "order").read_text().split(), ["events", "triggers", "reserves", "watchers", "traffic"])
+        self.assertEqual((self.dir / "order").read_text().split(), ["events", "triggers", "reserves", "watchers", "traffic", "late"])
         self.assertEqual([x.partition(" after")[0] for x in re.search("^Steps: (.*)$", text, re.M)[1].split("; ")],
-                         ["events: exit 0", "payouts: stopped", "triggers: exit 0", "reserves: exit 0", "watchers: exit 0", "traffic: exit 0"])
+                         ["events: exit 0", "payouts: stopped", "triggers: exit 0", "reserves: exit 0", "watchers: exit 0", "traffic: exit 0", "late: exit 0"])
         page, memory = self.page(), json.loads(self.memory.read_text())["alarms"]
         self.assertEqual(page["read_to"], R.stamp(self.at))
         self.assertIn("covered", {c["verdict"] for c in page["chains"]})
@@ -2209,7 +2212,7 @@ class Live(Case):
             return given, self.go(*args)[1]
 
     def test_the_limits_of_the_steps(self):
-        own = {"events": 15, "payouts": 45, "triggers": 45, "reserves": 45, "watchers": 6, "traffic": 45}
+        own = {"events": 15, "payouts": 45, "triggers": 45, "reserves": 45, "late": 4, "watchers": 6, "traffic": 45}
         self.assertEqual(self.limits(takes=5)[0], own)
         self.assertEqual(self.limits("--step-minutes", "10")[0], {k: min(v, 10) for k, v in own.items()})
         self.assertEqual(self.limits("--step-minutes", "60")[0], own)
@@ -2219,21 +2222,23 @@ class Live(Case):
         for name in ("watchers", "traffic"):
             self.assertIn(f"{name}: not run, because no time was left of the 32 minutes for all steps", text)
             self.assertIn(f"{name}: not run", re.search("^Steps: (.*)$", text, re.M)[1])
+        self.assertIn("late: not run", re.search("^Steps: (.*)$", text, re.M)[1])
+        self.assertIn("Transfers and how long they wait: not read, ", text)
         self.assertEqual(self.limits("--minutes", "11", takes=10)[0], {"events": 11, "payouts": 1})        # one whole minute is enough
         self.assertIn("events: stopped after 1 minute without an end", self.limits("--minutes", "1", takes=9)[1])
 
     def test_a_limit_for_one_step(self):
-        own = {"events": 15, "payouts": 45, "triggers": 45, "reserves": 45, "watchers": 6, "traffic": 45}
+        own = {"events": 15, "payouts": 45, "triggers": 45, "reserves": 45, "late": 4, "watchers": 6, "traffic": 45}
         self.assertEqual(self.limits("--step-minutes", "payouts=8")[0], own | {"payouts": 8})
         self.assertEqual(self.limits("--step-minutes", "payouts=8", "--step-minutes", "12", "--step-minutes", "watchers=2")[0],
                          {k: min(v, 12) for k, v in own.items()} | {"payouts": 8, "watchers": 2})
         # its own number holds, not the general one, and never more than the limit of the step
         self.assertEqual(self.limits("--step-minutes", "5", "--step-minutes", "payouts=8", "--step-minutes", "events=60")[0],
-                         {k: 5 for k in own} | {"payouts": 8, "events": 15})
+                         {k: min(v, 5) for k, v in own.items()} | {"payouts": 8, "events": 15})
         self.assertEqual(self.limits("--step-minutes", "payouts=8", "--minutes", "10", takes=5)[0], {"events": 10, "payouts": 5})
 
     def test_a_limit_that_is_refused(self):
-        for args, said in ((["nobody=5"], "no step has the name 'nobody'. The steps are events, payouts, triggers, reserves, watchers, traffic"),
+        for args, said in ((["nobody=5"], "no step has the name 'nobody'. The steps are events, payouts, triggers, reserves, watchers, traffic, late"),
                            (["=5"], "no step has the name ''"),
                            (["payouts=8", "payouts=9"], "--step-minutes is given more than once for the step payouts"),
                            (["10", "15"], "--step-minutes is given more than once for every step"),

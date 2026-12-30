@@ -2,6 +2,8 @@
 
     outputs(chain, txid, ergo=None) -> {"confirmed": bool, "failed": bool | None, "inputs": [entry, ...], "outputs": [entry, ...]}
     None                            the source says it knows no such transaction
+    block_time(chain, txid, ergo=None) -> {"time": Unix seconds of the block the transaction is in, "source": the host that said so}
+    None                            the transaction is in no block, or the source knows no such transaction
 
 An entry is as in readers/__init__: address, amount in the chain's smallest unit, tokens. An input shows who paid; its tokens are
 given only for Ethereum, Binance and Cardano. Every source is one the balance readers already use, but for the receipt sources below;
@@ -24,6 +26,10 @@ transaction, in the block the transaction is in, or BadReply names the source an
 which is asked a second time when it answers null.
 
 "receipt_from" is there when the receipt came from another source than the transaction, and names it, or both: "one and other".
+
+The time of the block is asked for alone (`block_time`), without a receipt and without rune amounts: one request, and on Ethereum and Binance a second
+one, for the block that the transaction names. Its hash must be the one in the transaction. The sources are asked in their order until one answers.
+A reply without a time is a bad reply, never a time.
 
 failed None: the first receipt source refuses the receipt (HTTP 403) and no further source gives one. Then a plain
 transfer(address,uint256) is taken from the call data, which shows what was asked for, not that it happened: the deposit is not proven.
@@ -222,14 +228,102 @@ def _handshake(txid):
     return fetch([f"{api}/tx/{txid}" for api in handshake.APIS], parse)
 
 
+# ---------------------------------------------------------------- the time of the block alone
+
+def _get(url, txid, name, height, time_of):
+    """One source that gives the transaction with the time of its block. name: the field with the id. height: from the reply, below 0 for no block."""
+    def parse(t):
+        need(t[name] == txid, "another transaction")
+        return time_of(t) if height(t) else None
+    return url.split("/")[2], lambda: fetch(url, parse)
+
+
+def _of_koios(txid):
+    def parse(d):
+        rows = as_list(d, "tx_info")
+        need(len(rows) < 2 and all(r["tx_hash"] == txid for r in rows), "another transaction")
+        return to_int(rows[0]["tx_timestamp"], "time") if rows else None
+    return cardano.API.split("/")[2], lambda: fetch(f"{cardano.API}/tx_info", parse, body={"_tx_hashes": [txid], "_inputs": True, "_assets": True})
+
+
+def _of_block(rpc, more, txid):
+    """[(host, ask)]: the block that the transaction names, from the first source that has it."""
+    def parse_tx(t):
+        if t is None:
+            return None
+        need(t["hash"].lower() == txid.lower(), "another transaction")
+        return None if t["blockNumber"] is None else (hex(quantity(t["blockNumber"])), t["blockHash"].lower())
+    block = rpc.call("eth_getTransactionByHash", [txid], parse_tx)
+
+    def ask(source):
+        def parse(b):
+            need(b["hash"].lower() == block[1], "another block than the transaction names")
+            return quantity(b["timestamp"])
+        return source.call("eth_getBlockByNumber", [block[0], False], parse)
+    return [(_host(source), lambda source=source: ask(source)) for source in (rpc, *more)] if block else [(_host(rpc), lambda: None)]
+
+
+def _time_sources(chain, txid, ergo):
+    if chain == "ergo":
+        return [(ergo_host(ergo), lambda: ergo.tx(txid)["time"])]
+    if chain in ("bitcoin", "bitcoin-runes"):
+        return [_get(url, txid, "txid", lambda t: t["status"]["confirmed"] is True, lambda t: to_int(t["status"]["block_time"], "time")) for url in bitcoin._urls(f"/tx/{txid}")]
+    if chain == "cardano":
+        return [_of_koios(txid)]
+    if chain == "doge":
+        return [_get(f"{doge.API}/txs/{txid}?limit=100", txid, "hash", lambda t: to_int(t["block_height"]) >= 0, lambda t: doge._time(t["confirmed"]))]
+    if chain == "firo":
+        return [_get(f"{firo.INSIGHT}/tx/{txid}", txid, "txid", lambda t: to_int(t.get("blockheight", -1)) >= 0, lambda t: to_int(t["time"], "time"))]
+    if chain == "handshake":
+        return [_get(f"{api}/tx/{txid}", txid, "hash", lambda t: to_int(t["height"]) >= 0, lambda t: to_int(t["time"], "time")) for api in handshake.APIS]
+    return _of_block(*{"ethereum": (ethereum._rpc, ETHEREUM_RECEIPTS[:1]), "binance": (binance._rpc, (BINANCE_RECEIPTS,))}[chain], txid)
+
+
+def ergo_host(ergo):
+    """The name of the Ergo source for a report. The address of a node of one's own is not shown."""
+    return "an indexed Ergo node" if hasattr(ergo, "base") else "api.ergoplatform.com"
+
+
+def _none_if_unknown(e):
+    """After an error: whether every source that was asked says that it knows no such transaction. "HTTP 404" from one and a time-out from the other is
+    not an answer."""
+    parts = str(e).split("; ")
+    return bool(parts) and all(re.search(r": HTTP 404\b", p) for p in parts)
+
+
+def _checked(txid):
+    """The id comes from a register a stranger can write, or from a list: only hex is asked for."""
+    need(isinstance(txid, str) and re.fullmatch(r"(0x)?[0-9a-fA-F]{64}", txid), "the source transaction id is not a transaction id")
+
+
+def block_time(chain, txid, ergo=None):
+    """`ergo`: the Ergo source of readers/ergo_scan.py. Raises when no source gave an answer."""
+    _checked(txid)
+    need(chain in CHAINS, "no reader for this chain")
+    errors = []
+    try:
+        for host, ask in _time_sources(chain, txid, ergo):
+            try:
+                t = ask()
+            except ReaderError as e:
+                errors.append(e)
+                continue
+            return None if t is None else {"time": t, "source": host}
+        raise (BadReply if all(isinstance(e, BadReply) for e in errors) else SourceError)("; ".join(map(str, errors)))
+    except SourceError as e:
+        if _none_if_unknown(e):
+            return None
+        raise
+
+
 READ = {"bitcoin": _bitcoin, "bitcoin-runes": _runes, "cardano": _cardano, "ethereum": _evm(ethereum._rpc, more=ETHEREUM_RECEIPTS),
         "binance": _evm(binance._rpc, BINANCE_RECEIPTS), "doge": _doge, "firo": _firo, "handshake": _handshake}
 CHAINS = ("ergo", *READ)
 
 
 def outputs(chain, txid, ergo=None):
-    """`ergo`: the Ergo source of readers/ergo_scan.py. The id comes from a register a stranger can write: only hex is asked for."""
-    need(isinstance(txid, str) and re.fullmatch(r"(0x)?[0-9a-fA-F]{64}", txid), "the source transaction id is not a transaction id")
+    """`ergo`: the Ergo source of readers/ergo_scan.py."""
+    _checked(txid)
     try:
         if chain == "ergo":
             t = ergo.tx(txid)
@@ -238,8 +332,6 @@ def outputs(chain, txid, ergo=None):
                                 for o in t["outputs"]]}
         return READ[chain](txid)
     except SourceError as e:
-        # every source that was asked must say so: "HTTP 404" from one and a time-out from the other is not an answer
-        parts = str(e).split("; ")
-        if parts and all(re.search(r": HTTP 404\b", p) for p in parts):
+        if _none_if_unknown(e):
             return None
         raise

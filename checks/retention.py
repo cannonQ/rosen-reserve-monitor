@@ -52,7 +52,7 @@ RUNS, REPLIES, RESERVES, PAYOUTS = ".cache/run", ".cache/ws3/runs", "state/reser
 GROUPS = {RUNS: (".cache/run", TIME, True), REPLIES: (".cache/ws3/runs", TIME, True),
           RESERVES: ("state", rf"reserves-{TIME}\.json", False), PAYOUTS: ("state", rf"payout-replay-{TIME}\.json", False)}
 # the files that the monitor writes into the folder of a run
-CONTENT = {RUNS: re.compile(r"(events|payouts|triggers|reserves|traffic|watchers)(\.errors)?\.txt|summary\.txt|removed\.txt|triggers|"
+CONTENT = {RUNS: re.compile(r"(events|payouts|triggers|reserves|late|traffic|watchers)(\.errors)?\.txt|late\.json|summary\.txt|removed\.txt|triggers|"
                             r"triggers/(inputs\.json\.gz|transfers-to-ergo-below-amount-less-fees\.txt)"),
            REPLIES: re.compile(r"([0-9a-f]{32}-\d+|spends-binance-0x[0-9a-f]{40}-\d+|start|events|costs|tries|marks|triggers|prices)\.json\.gz")}
 TEXTS = ("README.md", "reference/*.md", "checks/*.py", "readers/*.py", "tools/*.py", "tests/*.py")

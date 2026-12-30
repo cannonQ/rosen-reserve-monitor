@@ -3,6 +3,7 @@
     build(custody, traffic, alarms, now, watchers)
                                            -> the file as a dict, in the shape the page reads, schema 1 ("the contract" below)
     faults(doc)                            -> [what does not fit the contract]; empty when it fits
+    transfer_faults(block)                 -> the same for the block `recent_transfers` alone
 
 custody   the document of state/custody-by-chain.json (checks/reserves.py), also the one a failed run leaves
 traffic   the document of state/traffic-by-chain.json (checks/flows.py), or None when it was not read
@@ -39,6 +40,24 @@ The watchers, `watchers` of a chain. Null where they were not read, with the rea
   list                 WATCHER_ROW for each watcher, most permits first. Amounts exact, without separators. The dollars are null when a price is missing
 Locked by watchers is not held by the bridge and not owed by it: no figure of custody, of what is owed or of a shortfall has any of it.
 `bridge.watchers` has the sums over the chains that were read, and how many those are, and the same `release_note` as every chain.
+
+The recent transfers, `recent_transfers` beside `alarms`: how long each has waited to be paid, from checks/late.py, which has the rules. checks/run.py puts the block in.
+A file from before it does not have it. It is no alarm and no figure of the bridge or of a chain has anything of it. When it was not read, `read_error` says why and
+everything that was to be read is null.
+  counts               one row for each chain, with two sets: `from` for the transfers sent from it, `to` for those to be received on it. Each transfer is in the `from` of one chain
+                       and the `to` of another. A set has how many of those deposited in the last `window_hours` hours are active, slow, processed or not_read. `processed_late` are
+                       the processed ones that took more than `late_after_hours` hours, `slow_older` slow ones deposited before the window. A stopped transfer is in no set.
+                       payouts_checked is false where nobody could look for payouts on this chain: the transfers to it are then not_read
+                       A transfer deposited before the window and paid within it is in `transfers` and in no count
+  triggers_read        false when the run had no trigger table to look in: a `trigger` that is null then does not say that there is none
+  transfers            TRANSFER for each, newest deposit first. An amount has `text`, `short`, `raw` (the integer, as text) and `decimals`. `amount` is what was sent, in units of the
+                       chain it was sent from, `due` what is to be paid, in units of the receiving chain. `hours` is `seconds` with one decimal, cut
+                       `maybe_paid` is true when a payout was seen that does not count as paid: not confirmed yet, matched by recipient and amount only, or named by Rosen's list alone. `note` says which
+                       In `hot_wallet`, `fee.needs` is the chain fee alone and `fee.with_payouts` the coin that goes out with the payouts of a token. The wallet must hold both, and
+                       `fee.enough` is judged on their sum. with_payouts is null where the coin itself is paid out (`on_top`): the fee is then judged on what is left after `token.needs`,
+                       which has the coin that goes out with older unpaid payouts of tokens too. `older_unpaid` are the older unpaid transfers in the same token, `fee.older_unpaid`
+                       those in any token whose coin is counted. `wallet_was_read` is false only when the finding is `not read` because the wallet itself was not read
+  left_out             rows of the Rosen list that could not be used, with the reason
 """
 import json
 import re
@@ -492,7 +511,7 @@ def watchers_in_all(doc, prices):
 
 
 def lay(doc):
-    """The text of status.json: indented as every file of the monitor, with one line for each watcher."""
+    """The text of status.json: indented as every file of the monitor, with one line for each watcher and for each recent transfer."""
     rows, chains = [], []
     for c in doc["chains"]:
         kept = c["watchers"].get("list")
@@ -500,7 +519,11 @@ def lay(doc):
             c = c | {"watchers": c["watchers"] | {"list": [f"\x00{len(rows) + i}\x00" for i in range(len(kept))]}}
             rows += kept
         chains.append(c)
-    text = json.dumps(doc | {"chains": chains}, indent=1, ensure_ascii=False)
+    recent = doc.get("recent_transfers")
+    if recent and recent["transfers"]:
+        recent = recent | {"transfers": [f"\x00{len(rows) + i}\x00" for i in range(len(recent["transfers"]))]}
+        rows += doc["recent_transfers"]["transfers"]
+    text = json.dumps(doc | {"chains": chains} | ({"recent_transfers": recent} if recent else {}), indent=1, ensure_ascii=False)
     text = re.sub(r'"\\u0000(\d+)\\u0000"', lambda m: json.dumps(rows[int(m[1])], separators=(",", ":"), ensure_ascii=False) if int(m[1]) < len(rows) else m[0], text)
     # a text from outside could look like the mark of a row
     return text if json.loads(text) == json.loads(json.dumps(doc)) else json.dumps(doc, indent=1, ensure_ascii=False)
@@ -568,11 +591,19 @@ CHAIN = ("order", "key", "name", "badge", "verdict", "verdict_line", "assets_tot
          "shortfall_unexplained_value", "pending_count", "pending_oldest_since", "read_error", "watchers", "traffic", "rewards", "assets")
 ASSET = ("key", "name", "decimals", "status", "within_dust", "custody", "circulating", "pending", "balance", "balance_if_owed", "price", "cause",
          "custody_value", "owed_value", "shortfall_value")
+ADDED_TOP = {"recent_transfers"}        # a file from before it does not have it
 ADDED = {"sitting"}     # in the bridge and in every chain; a file from before it has it in none of them
 ADDED_CHAIN = ADDED | {"card_line"}     # in every chain; a file from before it has it in none of them
 ADDED_BRIDGE = ADDED | {"watchers"}     # in the bridge; a file from before it does not have it, and no chain of that file has WATCHER_NEW
 BRIDGE_WATCHERS = ("registrations", "chains_read", "chains_total", "source", "rsn", "erg", "value", "value_whole", "prices", "release_note")
 ADDED_ASSET = {"owed_events"}           # in every asset, likewise. The `short` of a price is in every price, likewise
+TRANSFER_STATES = ("active", "slow", "processed", "stopped", "not_read")
+WAYS = ("from", "to")
+TRANSFER_COUNTS = ("active", "slow", "processed", "processed_late", "not_read", "slow_older")
+TRANSFERS = ("read_error", "late_after_hours", "window_hours", "payouts_read", "wallets_read", "list_read", "triggers_read", "sources", "counts", "transfers", "left_out")
+TRANSFER = ("event", "event_id", "from", "to", "token", "amount", "due", "deposit", "trigger", "payout", "state", "seconds", "hours", "note", "maybe_paid", "hot_wallet")
+HOT_WALLET = ("finding", "address", "token", "fee", "older_unpaid", "wallet_read", "wallet_was_read", "payouts_read", "source", "note")
+FINDINGS = ("enough", "not enough", "fee not known", "not read")
 TIME = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ")
 
 
@@ -815,6 +846,92 @@ def watcher_faults(doc):
     return bad
 
 
+def transfer_faults(b):
+    """Every way in which the block of the recent transfers does not fit the contract, or contradicts itself."""
+    try:
+        return _transfer_faults(b)
+    except (KeyError, TypeError, AttributeError, ValueError) as e:
+        return [f"recent_transfers: {type(e).__name__}: {e}"]
+
+
+def _transfer_faults(b):
+    if set(b) != set(TRANSFERS):
+        return ["recent_transfers: not the fields of the contract"]
+    whole, said = lambda n: type(n) is int and n >= 0, lambda x: isinstance(x, str) and bool(x.strip())
+    is_time = lambda t: isinstance(t, str) and TIME.fullmatch(t) is not None
+    if not whole(b["late_after_hours"]) or not whole(b["window_hours"]):
+        return ["recent_transfers: limits that are no numbers"]
+    if b["read_error"] is not None:
+        fits = said(b["read_error"]) and all(b[k] is None for k in TRANSFERS if k not in ("read_error", "late_after_hours", "window_hours"))
+        return [] if fits else ["recent_transfers: not read, without a reason or with a figure"]
+    bad, start = [], seconds(b["payouts_read"]) - b["window_hours"] * 3600
+
+    def amount(x):
+        return set(x) == {"text", "short", "raw", "decimals"} and whole(x["decimals"]) and x["text"] == reserves.text(int(x["raw"]), x["decimals"]) and x["short"] == short_text(x)
+
+    def wallet(w):
+        if set(w) != set(HOT_WALLET) or w["finding"] not in FINDINGS or not said(w["source"]) or not is_time(w["payouts_read"]) or w["note"] is not None and not said(w["note"]):
+            return False
+        if type(w["wallet_was_read"]) is not bool or not w["wallet_was_read"] and w["finding"] != "not read":
+            return False
+        if w["finding"] == "not read":
+            return w["token"] is None and w["fee"] is None and said(w["note"])
+        t, f = w["token"], w["fee"]
+        if not said(w["address"]) or not all(map(is_time, w["wallet_read"])) or not amount(t["holds"]) or not amount(t["needs"]) or not amount(f["holds"]) or not said(f["source"]):
+            return False
+        if type(f["on_top"]) is not bool or (f["with_payouts"] is None) != f["on_top"] or f["with_payouts"] is not None and not amount(f["with_payouts"]):
+            return False
+        goes_out = int((t["needs"] if f["on_top"] else f["with_payouts"])["raw"])
+        if type(f["older_unpaid"]) is not list or not all(map(whole, f["older_unpaid"])) or f["older_unpaid"] and not goes_out:
+            return False
+        left = int(f["holds"]["raw"]) - goes_out
+        has_fee = None if f["needs"] is None else amount(f["needs"]) and left >= int(f["needs"]["raw"])
+        has = int(t["holds"]["raw"]) >= int(t["needs"]["raw"])
+        return t["enough"] is has and f["enough"] is has_fee and w["finding"] == (
+            "not enough" if not has or has_fee is False else "enough" if has_fee else "fee not known")
+    if not is_time(b["list_read"]) or b["wallets_read"] is not None and not all(map(is_time, b["wallets_read"])) or not all(map(said, b["sources"].values())):
+        bad.append("recent_transfers: a time or a source that is none")
+    if type(b["triggers_read"]) is not bool:
+        bad.append("recent_transfers: it does not say whether the triggers were read")
+    counts = {c: {way: dict.fromkeys(TRANSFER_COUNTS, 0) for way in WAYS} for c in CHAINS}
+    for r in b["transfers"]:
+        where = f"recent_transfers.{r['event']}"
+        if set(r) != set(TRANSFER) or type(r["event"]) is not int or r["from"] not in CHAINS or r["to"] not in CHAINS or r["state"] not in TRANSFER_STATES:
+            bad.append(f"{where}: not the fields of the contract")
+            continue
+        d, s = r["deposit"], r["seconds"]
+        if not is_time(d["time"]) or not is_time(d["listed"]) or type(d["from_chain"]) is not bool or not said(d["source"]) or not said(d["tx"]):
+            bad.append(f"{where}: a deposit without a time or a source")
+            continue
+        if any(x is not None and (not said(x["source"]) or not said(x["tx"]) or x["time"] is not None and not is_time(x["time"])) for x in (r["trigger"], r["payout"])):
+            bad.append(f"{where}: a transaction without a source, or with a time that is none")
+        if not all(x is None or amount(x) for x in (r["amount"], r["due"])) or r["note"] is not None and not said(r["note"]):
+            bad.append(f"{where}: an amount that is none, or an empty note")
+        if (r["state"] == "processed") != (r["payout"] is not None) or (s is None) != (r["state"] in ("stopped", "not_read")) or s is not None and (
+                not whole(s) or r["hours"] != f"{s // 3600}.{s % 3600 // 360}") or s is None and r["hours"] is not None:
+            bad.append(f"{where}: its state, its payout and its hours do not fit")
+        elif r["state"] in ("active", "slow") and (r["state"] == "slow") != (s >= b["late_after_hours"] * 3600):
+            bad.append(f"{where}: slow or active against the limit")
+        if type(r["maybe_paid"]) is not bool or r["maybe_paid"] and r["payout"] is not None:
+            bad.append(f"{where}: it does not say whether it may be paid, or it is paid and may be")
+        if (r["hot_wallet"] is not None) != (r["state"] == "slow") or r["hot_wallet"] is not None and not wallet(r["hot_wallet"]):
+            bad.append(f"{where}.hot_wallet: missing, not needed, or against its own figures")
+        for n in (counts[r[way]][way] for way in WAYS):
+            if seconds(d["time"]) < start:
+                n["slow_older"] += r["state"] == "slow"
+            elif r["state"] != "stopped":
+                n[r["state"]] += 1
+                n["processed_late"] += r["state"] == "processed" and s > b["late_after_hours"] * 3600
+    if len({r["event"] for r in b["transfers"]}) != len(b["transfers"]):
+        bad.append("recent_transfers: a transfer that is there twice")
+    if [c["chain"] for c in b["counts"]] != list(CHAINS) or any(
+            {k: v for k, v in c.items() if k not in ("chain", "payouts_checked")} != counts[c["chain"]] or type(c["payouts_checked"]) is not bool for c in b["counts"]):
+        bad.append("recent_transfers: the counts do not fit the list")
+    if not all(set(x) == {"event", "why"} and said(x["why"]) for x in b["left_out"]):
+        bad.append("recent_transfers.left_out: a row without a reason")
+    return bad
+
+
 def _faults(doc):
     bad = []
 
@@ -828,7 +945,9 @@ def _faults(doc):
                 if v is not None and not (isinstance(v.get("usd"), str) and re.fullmatch(r"-?\d+\.\d\d", v["usd"]) and isinstance(v.get("text"), str)
                                           and type(v.get("complete")) is bool and type(v.get("assets_unpriced")) is int):
                     bad.append(f"{where}.{k}: not a dollar amount")
-    fields(doc, TOP, "file")
+    fields(doc, TOP, "file", ADDED_TOP)
+    if "recent_transfers" in doc:
+        bad += transfer_faults(doc["recent_transfers"])
     b, chains = doc["bridge"], doc["chains"]
     fields(b, BRIDGE, "bridge", ADDED_BRIDGE)
     values(b, "bridge")

@@ -788,7 +788,8 @@ def of_reserve(kind, facts, other=None):
 # ---------------------------------------------------------------- the run itself
 
 STEPS = {"events": "Rosen's list of transfers", "payouts": "the payouts from the bridge's wallets", "triggers": "the records of transfers on Ergo",
-         "reserves": "coins held against coins owed", "traffic": "the traffic and the fees", "watchers": "the registered watchers"}
+         "reserves": "coins held against coins owed", "traffic": "the traffic and the fees", "watchers": "the registered watchers",
+         "late": "how long recent transfers have waited"}     # never an alarm: its section says why it was not read
 RUN = {"event-statuses": "What Rosen's list says about each transfer was not compared with the run before, so a change may be missing here.",
        "alarm-memory": "Something is wrong with this monitor's own memory of earlier alarms, so which alarms are new may not be right here.",
        "history-file": "The history on this page was not brought up to date by this run.",
