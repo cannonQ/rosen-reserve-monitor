@@ -1,0 +1,17 @@
+{
+ "about": "Which messages about slow transfers were due, so that none is made twice. Written by the hourly run (tools/messages.py).",
+ "transfers": {
+  "bfb521eb39ac68da02fd8e8da9ca97793435ae4ef84974b3688873ecc214e746": {
+   "event": 6214,
+   "event_id": "bfb521eb39ac68da02fd8e8da9ca97793435ae4ef84974b3688873ecc214e746",
+   "to": "cardano",
+   "first_slow": "2026-12-30T00:59:47Z",
+   "slow": {
+    "due": "2026-12-30T00:59:47Z",
+    "text": "Transfer 6214, 9,221.3 rsADA, Ergo to Cardano. Deposited 2026-12-29 19:20 UTC, not paid after 5.5 hours. The Cardano hot wallet holds enough to pay it. https://cannonq.github.io/rosen-reserve-monitor/dashboard/#transfer-6214"
+   },
+   "paid": null,
+   "closed": null
+  }
+ }
+}

@@ -16,11 +16,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 175,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2023-12-21",
 "first_day": "2023-12-18",
-"last_day": "2026-12-28",
-"days_held": 1107,
+"last_day": "2026-12-29",
+"days_held": 1108,
 "days_missing_inside": 0,
 "symbol": "ADA"
 },
@@ -31,11 +31,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 73,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2025-02-20",
 "first_day": "2025-02-17",
-"last_day": "2026-12-28",
-"days_held": 680,
+"last_day": "2026-12-29",
+"days_held": 681,
 "days_missing_inside": 0,
 "symbol": "BNB"
 },
@@ -46,11 +46,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 168,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2024-06-13",
 "first_day": "2024-06-10",
-"last_day": "2026-12-28",
-"days_held": 932,
+"last_day": "2026-12-29",
+"days_held": 933,
 "days_missing_inside": 0,
 "symbol": "BTC"
 },
@@ -61,11 +61,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 10607,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2024-11-02",
 "first_day": "2024-10-30",
-"last_day": "2026-12-28",
-"days_held": 654,
+"last_day": "2026-12-29",
+"days_held": 655,
 "days_missing_inside": 136,
 "symbol": "BTN"
 },
@@ -76,11 +76,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 14120,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2024-01-07",
 "first_day": "2024-01-04",
-"last_day": "2026-12-28",
-"days_held": 1087,
+"last_day": "2026-12-29",
+"days_held": 1088,
 "days_missing_inside": 3,
 "symbol": "COMET"
 },
@@ -91,11 +91,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 14120,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2025-01-12",
 "first_day": "2025-01-09",
-"last_day": "2026-12-28",
-"days_held": 717,
+"last_day": "2026-12-29",
+"days_held": 718,
 "days_missing_inside": 2,
 "symbol": "CYPX"
 },
@@ -106,7 +106,7 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 7040,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2024-12-01",
 "first_day": "2024-11-28",
 "last_day": "2026-01-28",
@@ -121,11 +121,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 138,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2025-07-12",
 "first_day": "2025-07-09",
-"last_day": "2026-12-28",
-"days_held": 538,
+"last_day": "2026-12-29",
+"days_held": 539,
 "days_missing_inside": 0,
 "symbol": "DOGE"
 },
@@ -136,11 +136,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 520,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2025-11-23",
 "first_day": "2025-11-20",
-"last_day": "2026-12-28",
-"days_held": 404,
+"last_day": "2026-12-29",
+"days_held": 405,
 "days_missing_inside": 0,
 "symbol": "DOG"
 },
@@ -151,7 +151,7 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 10076,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2025-02-25",
 "first_day": "2025-02-22",
 "last_day": "2025-07-01",
@@ -166,11 +166,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 14340,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2023-12-21",
 "first_day": "2023-12-18",
-"last_day": "2026-12-28",
-"days_held": 1104,
+"last_day": "2026-12-29",
+"days_held": 1105,
 "days_missing_inside": 3,
 "symbol": "ERG"
 },
@@ -181,11 +181,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 134,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2024-10-17",
 "first_day": "2024-10-14",
-"last_day": "2026-12-28",
-"days_held": 806,
+"last_day": "2026-12-29",
+"days_held": 807,
 "days_missing_inside": 0,
 "symbol": "ETH"
 },
@@ -196,11 +196,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 14120,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2024-11-29",
 "first_day": "2024-11-26",
-"last_day": "2026-12-28",
-"days_held": 761,
+"last_day": "2026-12-29",
+"days_held": 762,
 "days_missing_inside": 2,
 "symbol": "ERGONE"
 },
@@ -211,11 +211,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 520,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2026-08-04",
 "first_day": "2026-08-01",
-"last_day": "2026-12-28",
-"days_held": 150,
+"last_day": "2026-12-29",
+"days_held": 151,
 "days_missing_inside": 0,
 "symbol": "FIRO"
 },
@@ -226,7 +226,7 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 17909,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2025-11-23",
 "first_day": "2025-11-20",
 "last_day": "2026-12-21",
@@ -241,11 +241,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 15777,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2026-11-28",
 "first_day": "2026-11-25",
-"last_day": "2026-12-28",
-"days_held": 21,
+"last_day": "2026-12-29",
+"days_held": 22,
 "days_missing_inside": 13,
 "symbol": "HNS"
 },
@@ -256,11 +256,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 11100,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2024-01-07",
 "first_day": "2024-01-04",
-"last_day": "2026-12-28",
-"days_held": 1087,
+"last_day": "2026-12-29",
+"days_held": 1088,
 "days_missing_inside": 3,
 "symbol": "HOSKY"
 },
@@ -271,7 +271,7 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 7040,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2024-11-02",
 "first_day": "2024-10-30",
 "last_day": "2026-01-28",
@@ -286,11 +286,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 10746,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2024-10-24",
 "first_day": "2024-10-21",
-"last_day": "2026-12-28",
-"days_held": 796,
+"last_day": "2026-12-29",
+"days_held": 797,
 "days_missing_inside": 3,
 "symbol": "IAG"
 },
@@ -301,11 +301,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 7260,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2024-11-02",
 "first_day": "2024-10-30",
-"last_day": "2026-12-28",
-"days_held": 787,
+"last_day": "2026-12-29",
+"days_held": 788,
 "days_missing_inside": 3,
 "symbol": "INDY"
 },
@@ -316,11 +316,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 11020,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2024-10-24",
 "first_day": "2024-10-21",
-"last_day": "2026-12-28",
-"days_held": 796,
+"last_day": "2026-12-29",
+"days_held": 797,
 "days_missing_inside": 3,
 "symbol": "LQ"
 },
@@ -331,11 +331,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 520,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2025-11-23",
 "first_day": "2025-11-20",
-"last_day": "2026-12-28",
-"days_held": 404,
+"last_day": "2026-12-29",
+"days_held": 405,
 "days_missing_inside": 0,
 "symbol": "MIM"
 },
@@ -346,7 +346,7 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 14120,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2024-11-28",
 "first_day": "2024-11-25",
 "last_day": "2026-06-23",
@@ -361,11 +361,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 7143,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2024-11-02",
 "first_day": "2024-10-30",
-"last_day": "2026-12-28",
-"days_held": 787,
+"last_day": "2026-12-29",
+"days_held": 788,
 "days_missing_inside": 3,
 "symbol": "MIN"
 },
@@ -376,7 +376,7 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 21499,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2024-11-30",
 "first_day": "2024-11-28",
 "last_day": "2026-01-29",
@@ -391,7 +391,7 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 17022,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2025-04-14",
 "first_day": "2025-04-19",
 "last_day": "2026-12-27",
@@ -406,11 +406,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 520,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2026-01-05",
 "first_day": "2026-01-02",
-"last_day": "2026-12-28",
-"days_held": 361,
+"last_day": "2026-12-29",
+"days_held": 362,
 "days_missing_inside": 0,
 "symbol": "PUPS"
 },
@@ -421,11 +421,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 14120,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2023-12-21",
 "first_day": "2023-12-18",
-"last_day": "2026-12-28",
-"days_held": 1104,
+"last_day": "2026-12-29",
+"days_held": 1105,
 "days_missing_inside": 3,
 "symbol": "RSN"
 },
@@ -436,11 +436,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 14336,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2024-10-22",
 "first_day": "2024-10-19",
-"last_day": "2026-12-28",
-"days_held": 799,
+"last_day": "2026-12-29",
+"days_held": 800,
 "days_missing_inside": 2,
 "symbol": "SNEK"
 },
@@ -451,11 +451,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 14120,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2024-01-20",
 "first_day": "2024-01-17",
-"last_day": "2026-12-28",
-"days_held": 1074,
+"last_day": "2026-12-29",
+"days_held": 1075,
 "days_missing_inside": 3,
 "symbol": "SPF"
 },
@@ -466,7 +466,7 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 17917,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2024-11-29",
 "first_day": "2024-11-26",
 "last_day": "2026-12-20",
@@ -481,11 +481,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 14120,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2024-05-08",
 "first_day": "2024-05-05",
-"last_day": "2026-12-28",
-"days_held": 965,
+"last_day": "2026-12-29",
+"days_held": 966,
 "days_missing_inside": 3,
 "symbol": "SIGUSD"
 },
@@ -496,11 +496,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 14120,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2024-12-06",
 "first_day": "2024-12-03",
-"last_day": "2026-12-28",
-"days_held": 754,
+"last_day": "2026-12-29",
+"days_held": 755,
 "days_missing_inside": 2,
 "symbol": "TROLL"
 },
@@ -511,11 +511,11 @@
 "url": "https://coins.llama.fi/chart/{id}?start={start}&span={n}&period=1d&searchWidth=6h",
 "first_read": "2026-12-24T19:23:35Z",
 "max_seconds_from_midnight": 14120,
-"last_read": "2026-12-29T00:57:45Z",
+"last_read": "2026-12-30T00:50:53Z",
 "first_event_day": "2024-11-30",
 "first_day": "2024-11-27",
-"last_day": "2026-12-28",
-"days_held": 760,
+"last_day": "2026-12-29",
+"days_held": 761,
 "days_missing_inside": 2,
 "symbol": "WALRUS"
 }
@@ -524,31 +524,31 @@
 "ergo:f0d5bdf474fcbd4249608e6dc6e9cf34a327b218f66445ea545b4c711b4676e3": {
 "name": "COS",
 "asked": "defillama ergo:f0d5bdf474fcbd4249608e6dc6e9cf34a327b218f66445ea545b4c711b4676e3",
-"read_at": "2026-12-29T00:57:45Z",
+"read_at": "2026-12-30T00:50:53Z",
 "reason": "the source has no price for this identifier"
 },
 "ergo:843b5a2a0658550339c38f29827861fe459ce5206edaf17163113cccafc77af1": {
 "name": "GIF",
 "asked": "defillama ergo:843b5a2a0658550339c38f29827861fe459ce5206edaf17163113cccafc77af1",
-"read_at": "2026-12-29T00:57:45Z",
+"read_at": "2026-12-30T00:50:53Z",
 "reason": "the source has no price for this identifier"
 },
 "cardano:f6099832f9563e4cf59602b3351c3c5a8a7dda2d44575ef69b82cf8d.": {
 "name": "OADA",
 "asked": "defillama cardano:f6099832f9563e4cf59602b3351c3c5a8a7dda2d44575ef69b82cf8d",
-"read_at": "2026-12-29T00:57:45Z",
+"read_at": "2026-12-30T00:50:53Z",
 "reason": "the source has no price for this identifier"
 },
 "ergo:a55b8735ed1a99e46c2c89f8994aacdf4b1109bdcf682f1e5b34479c6e392669": {
 "name": "USE",
 "asked": "defillama ergo:a55b8735ed1a99e46c2c89f8994aacdf4b1109bdcf682f1e5b34479c6e392669",
-"read_at": "2026-12-29T00:57:45Z",
+"read_at": "2026-12-30T00:50:53Z",
 "reason": "the source has no price for this identifier"
 },
 "ergo:dede2cf5c1a2966453ffec198a9b97b53d281e548903a905519b3525d59cdc3c": {
 "name": "eRSN",
 "asked": "defillama ergo:dede2cf5c1a2966453ffec198a9b97b53d281e548903a905519b3525d59cdc3c",
-"read_at": "2026-12-29T00:57:45Z",
+"read_at": "2026-12-30T00:50:53Z",
 "reason": "the source has no price for this identifier"
 }
 },
@@ -1660,7 +1660,8 @@
 "2026-12-25": "0.13110066144918947",
 "2026-12-26": "0.13067243407649015",
 "2026-12-27": "0.1270477686376481",
-"2026-12-28": "0.12376079441378547"
+"2026-12-28": "0.12376079441378547",
+"2026-12-29": "0.1234589605064878"
 },
 "binance:bnb": {
 "2025-02-17": "674.5",
@@ -2342,7 +2343,8 @@
 "2026-12-25": "463.448292742014",
 "2026-12-26": "467.4100401641678",
 "2026-12-27": "466.59357344226527",
-"2026-12-28": "463.87367103746243"
+"2026-12-28": "463.87367103746243",
+"2026-12-29": "462.46102751857717"
 },
 "bitcoin:btc": {
 "2024-06-10": "69648.71813933719",
@@ -3276,7 +3278,8 @@
 "2026-12-25": "49201.95749464543",
 "2026-12-26": "49860.88337648089",
 "2026-12-27": "49303.161768484984",
-"2026-12-28": "49237.51602701338"
+"2026-12-28": "49237.51602701338",
+"2026-12-29": "48988.812189241035"
 },
 "cardano:016be5325fd988fea98ad422fcfd53e5352cacfced5c106a932a35a4.42544e": {
 "2024-10-30": "0.3935619000888807",
@@ -3932,7 +3935,8 @@
 "2026-12-25": "0.01566801830188074",
 "2026-12-26": "0.015628821837627056",
 "2026-12-27": "0.015458815161372784",
-"2026-12-28": "0.01507209895984549"
+"2026-12-28": "0.01507209895984549",
+"2026-12-29": "0.015034167510672384"
 },
 "ergo:0cd8c9f416e5b1ca9f986a7f10a84191dfb85941619e49e53c0dc30ebf83324b": {
 "2024-01-04": "0.0001573617577019251",
@@ -5021,7 +5025,8 @@
 "2026-12-25": "0.00000018915065632242893",
 "2026-12-26": "0.00000018652744783333364",
 "2026-12-27": "0.00000018673181357335858",
-"2026-12-28": "0.0000001954199869158875"
+"2026-12-28": "0.0000001954199869158875",
+"2026-12-29": "0.000000190805001218762"
 },
 "ergo:01dce8a5632d19799950ff90bca3b5d0ca3ebfa8aaafd06f0cc6dd1e97150e7f": {
 "2025-01-09": "0.002046666892386185",
@@ -5740,7 +5745,8 @@
 "2026-12-25": "0.00000829333480422711",
 "2026-12-26": "0.000008045663988628565",
 "2026-12-27": "0.000008054479088465762",
-"2026-12-28": "0.000008250591459571694"
+"2026-12-28": "0.000008250591459571694",
+"2026-12-29": "0.00000805575329844886"
 },
 "cardano:5612bee388219c1b76fd527ed0fa5aa1d28652838bcab4ee4ee63197.446973636f696e": {
 "2024-11-28": "0.0003573872877176961",
@@ -6708,7 +6714,8 @@
 "2026-12-25": "0.05019047591218115",
 "2026-12-26": "0.050244410146100635",
 "2026-12-27": "0.048901905189833915",
-"2026-12-28": "0.04801817179453708"
+"2026-12-28": "0.04801817179453708",
+"2026-12-29": "0.04748110277572974"
 },
 "bitcoin-runes:840000:3": {
 "2025-11-20": "0.0012737520883999989",
@@ -7114,7 +7121,8 @@
 "2026-12-25": "0.0006089947489999999",
 "2026-12-26": "0.000631944672",
 "2026-12-27": "0.0006134719599999999",
-"2026-12-28": "0.000609351797"
+"2026-12-28": "0.000609351797",
+"2026-12-29": "0.0005876382689999999"
 },
 "ergo:00bd762484086cf560d3127eb53f0769d76244d9737636b2699d55c56cd470bf": {
 "2025-02-22": "0.0011740088791206864",
@@ -8348,7 +8356,8 @@
 "2026-12-25": "0.1531525269252866",
 "2026-12-26": "0.1510285532813782",
 "2026-12-27": "0.1511940252396062",
-"2026-12-28": "0.1548753332995216"
+"2026-12-28": "0.1548753332995216",
+"2026-12-29": "0.15121783920541712"
 },
 "ethereum:eth": {
 "2024-10-14": "2467.74",
@@ -9156,7 +9165,8 @@
 "2026-12-25": "1560.6416342913453",
 "2026-12-26": "1587.8991106669293",
 "2026-12-27": "1578.0176985483338",
-"2026-12-28": "1577.5660640793083"
+"2026-12-28": "1577.5660640793083",
+"2026-12-29": "1573.4641157780381"
 },
 "ergo:fcfca7654fb0da57ecf9a3f489bcbeb1d43b56dce7e73b352f7bc6f2561d2a1b": {
 "2024-11-26": "0.1197017142051388",
@@ -9919,7 +9929,8 @@
 "2026-12-25": "0.007359045189533093",
 "2026-12-26": "0.007256987336876674",
 "2026-12-27": "0.007264938336071055",
-"2026-12-28": "0.007441826781292241"
+"2026-12-28": "0.007441826781292241",
+"2026-12-29": "0.007266082607432832"
 },
 "firo:firo": {
 "2026-08-01": "0.6642418235793744",
@@ -10071,7 +10082,8 @@
 "2026-12-25": "0.6026151788886793",
 "2026-12-26": "0.6033608346875756",
 "2026-12-27": "0.6021682575975784",
-"2026-12-28": "0.5929131974164156"
+"2026-12-28": "0.5929131974164156",
+"2026-12-29": "0.5734500925817486"
 },
 "bitcoin-runes:865193:4006": {
 "2025-11-20": "0.0013944859595109514",
@@ -10474,7 +10486,8 @@
 "2026-12-25": "0.0018387420725012457",
 "2026-12-26": "0.0018889555828526046",
 "2026-12-27": "0.0018386018685124484",
-"2026-12-28": "0.0018327343391568878"
+"2026-12-28": "0.0018327343391568878",
+"2026-12-29": "0.001604769093357698"
 },
 "cardano:a0028f350aaabe0545fdcb56b039bfb08e4bb4d8c4d7c3c7d481c235.484f534b59": {
 "2024-01-04": "0.000000028421",
@@ -11563,7 +11576,8 @@
 "2026-12-25": "0.00000000325247222836646",
 "2026-12-26": "0.00000000324414380376315",
 "2026-12-27": "0.0000000031516224510597047",
-"2026-12-28": "0.0000000031702851191864484"
+"2026-12-28": "0.0000000031702851191864484",
+"2026-12-29": "0.000000003118361346897576"
 },
 "cardano:95a427e384527065f2f8946f5e86320d0117839a5e98ea2c0b55fb00.48554e54": {
 "2024-10-30": "0.08129822385551701",
@@ -12818,7 +12832,8 @@
 "2026-12-25": "0.028539084222821476",
 "2026-12-26": "0.029831547869344013",
 "2026-12-27": "0.028477759587554878",
-"2026-12-28": "0.030528671461057484"
+"2026-12-28": "0.030528671461057484",
+"2026-12-29": "0.029128242918931516"
 },
 "cardano:533bb94a8850ee3ccbe483106489399112b74c905342cb1792a797a0.494e4459": {
 "2024-10-30": "0.821219",
@@ -13607,7 +13622,8 @@
 "2026-12-25": "0.09635196216267213",
 "2026-12-26": "0.09714393463229846",
 "2026-12-27": "0.0943734383834301",
-"2026-12-28": "0.0932545491749033"
+"2026-12-28": "0.0932545491749033",
+"2026-12-29": "0.09462392396353916"
 },
 "cardano:da8c30857834c6ae7203935b89278c532b3995245295456f993e1d24.4c51": {
 "2024-10-21": "1.23",
@@ -14405,7 +14421,8 @@
 "2026-12-25": "0.01757828167746271",
 "2026-12-26": "0.01691433450067989",
 "2026-12-27": "0.01702872365555639",
-"2026-12-28": "0.01793031604660895"
+"2026-12-28": "0.01793031604660895",
+"2026-12-29": "0.018515621324093935"
 },
 "bitcoin-runes:840000:45": {
 "2025-11-20": "0.0004594761663975722",
@@ -14811,7 +14828,8 @@
 "2026-12-25": "0.00024245509300599677",
 "2026-12-26": "0.00023790070419751666",
 "2026-12-27": "0.00022529230578325897",
-"2026-12-28": "0.00023507793447061679"
+"2026-12-28": "0.00023507793447061679",
+"2026-12-29": "0.00022061494845567825"
 },
 "ergo:6c35aa395c7c75b0f67f7804d6930f0e11ef93c3387dc1faa86498d54af7962c": {
 "2024-11-25": "0.006217071061836141",
@@ -16176,7 +16194,8 @@
 "2026-12-25": "0.0019750426304350178",
 "2026-12-26": "0.001980324493748388",
 "2026-12-27": "0.0018571369911098033",
-"2026-12-28": "0.001821175240680487"
+"2026-12-28": "0.001821175240680487",
+"2026-12-29": "0.001798118961550185"
 },
 "cardano:43b07d4037f0d75ee10f9863097463fc02ff3c0b8b705ae61d9c75bf.4d796e746820546f6b656e": {
 "2024-11-28": "0.0251623",
@@ -17537,7 +17556,8 @@
 "2026-12-25": "0.0024462110264214807",
 "2026-12-26": "0.0023460705714901673",
 "2026-12-27": "0.002355707796195085",
-"2026-12-28": "0.0023203163558240805"
+"2026-12-28": "0.0023203163558240805",
+"2026-12-29": "0.002377526233492983"
 },
 "ergo:8b08cdd5449a9592a9e79711d7d79249d7a03c535d17efaee83e216e80a44c4b": {
 "2023-12-18": "0.10919215835996629",
@@ -18643,7 +18663,8 @@
 "2026-12-25": "0.0038032409223664435",
 "2026-12-26": "0.0037775424192030976",
 "2026-12-27": "0.003779983609697682",
-"2026-12-28": "0.003870715354578105"
+"2026-12-28": "0.003870715354578105",
+"2026-12-29": "0.0037920414703184646"
 },
 "cardano:279c909f348e533da5808898f87f9a14bb2c3dfbbacccd631d927a3f.534e454b": {
 "2024-10-19": "0.00103539",
@@ -19444,7 +19465,8 @@
 "2026-12-25": "0.0003437234027897491",
 "2026-12-26": "0.0003375745977443257",
 "2026-12-27": "0.0003280279584253151",
-"2026-12-28": "0.0003207126273162676"
+"2026-12-28": "0.0003207126273162676",
+"2026-12-29": "0.000310281635"
 },
 "ergo:9a06d9e545a41fd51eeffc5e20d818073bf820c635e2a9d922269913e0de369d": {
 "2024-01-17": "0.04272817656492621",
@@ -20520,7 +20542,8 @@
 "2026-12-25": "0.00011567691438682983",
 "2026-12-26": "0.00011407266584912119",
 "2026-12-27": "0.00011419764769519087",
-"2026-12-28": "0.00011697815916194665"
+"2026-12-28": "0.00011697815916194665",
+"2026-12-29": "0.00011421563450964066"
 },
 "cardano:766fce8055f39d40fcfc19721677b3deb2e7846950ae08dce757f1e7.53554741522042555348": {
 "2024-11-26": "0.01419337",
@@ -22018,7 +22041,8 @@
 "2026-12-25": "1.0024813352123463",
 "2026-12-26": "0.9885777616908902",
 "2026-12-27": "0.9887244398580918",
-"2026-12-28": "1.0128711628906784"
+"2026-12-28": "1.0128711628906784",
+"2026-12-29": "0.9889514707264204"
 },
 "ergo:012c74dcd0920ce0c3f9f3945d509ea07b33872f3f144b816bcd7b664b22d5b3": {
 "2024-12-03": "0.00000006747755539526789",
@@ -22774,7 +22798,8 @@
 "2026-12-25": "0.000000004660207076966954",
 "2026-12-26": "0.0000000045955776698957795",
 "2026-12-27": "0.000000004600612739223431",
-"2026-12-28": "0.0000000047126295515982105"
+"2026-12-28": "0.0000000047126295515982105",
+"2026-12-29": "0.0000000046013373633235405"
 },
 "ergo:59ee24951ce668f0ed32bdb2e2e5731b6c36128748a3b23c28407c5f8ccbf0f6": {
 "2024-11-27": "0.011301146782228603",
@@ -23536,7 +23561,8 @@
 "2026-12-25": "0.00128578092192303",
 "2026-12-26": "0.0012679492553822813",
 "2026-12-27": "0.0012693384631953955",
-"2026-12-28": "0.0013002446177733725"
+"2026-12-28": "0.0013002446177733725",
+"2026-12-29": "0.001269538391616622"
 }
 },
 "suspect": {
@@ -23548,8 +23574,13 @@
 },
 "2026-12-28": {
 "price": "0.000006993388166059176",
-"median": "0.00005302159365795209",
-"read_at": "2026-12-29T00:57:45Z"
+"median": "0.0000517483583581069",
+"read_at": "2026-12-30T00:50:53Z"
+},
+"2026-12-29": {
+"price": "0.000010979532741088068",
+"median": "0.0000517483583581069",
+"read_at": "2026-12-30T00:50:53Z"
 }
 }
 }
