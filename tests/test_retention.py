@@ -2,6 +2,7 @@
 import json
 import os
 import pathlib
+import re
 import shutil
 import sys
 import tempfile
@@ -11,7 +12,7 @@ from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from checks import reserves as R, retention as K, run, triggers as T  # noqa: E402
+from checks import reserves as R, retention as K, run, transfer_history, triggers as T  # noqa: E402
 
 AT = R.seconds("2031-06-30T12:00:00Z")
 ACCEPTED = "2031-01-01T00:00:00Z"
@@ -330,6 +331,20 @@ class Removal(Case):
         self.assertTrue(said.startswith("Old run files: 3 removed (1 report folder, 1 folder of saved replies, 1 payout file), 0.0 MB. The page keeps its history of those runs, "
                                         "but they can no longer be replayed. List: removed.txt"), said)
         self.assertIn(f"  state/payout-replay-{name}.json  0.0 MB  older than 97 days", (self.root / "removed.txt").read_text())
+
+    def test_the_record_of_transfers_is_never_removed(self):
+        """However old and large it is, and whatever times are in it, while other files go."""
+        path, t = self.root / transfer_history.SHOWN, AT - 900 * DAY
+        path.write_text(f'{{"event": 90001, "first_seen": "{R.stamp(t)}"}}\n' * 1000)
+        os.utime(path, (t, t))
+        raw = path.read_bytes()
+        gone = [self.payout(t), self.reserve(t, costs=False)]
+        self.payout(AT), self.reserve(AT)
+        self.assertNotIn(path, self.plan())
+        said = self.clean_up()
+        self.assertEqual(([p.exists() for p in gone], path.read_bytes()), ([False] * 2, raw), said)
+        for _, pattern, is_folder in K.GROUPS.values():
+            self.assertTrue(is_folder or not re.fullmatch(pattern, path.name))
 
     def test_no_link_is_followed(self):
         t = AT - 200 * DAY

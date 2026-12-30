@@ -1634,6 +1634,7 @@ class Live(Case):
         self.assertEqual(code, 0, text)
         self.assertEqual((self.dir / "order").read_text().split(), ["events", "payouts", "triggers", "reserves", "watchers", "traffic", "late"])
         self.assertIn("reserves: exit 0 after", text)
+        self.assertIn("\nTransfer history: 0 kept in state/transfers.jsonl, 0 new, 0 updated\n", text)       # tests/test_transfer_history.py has the rest
         self.assertEqual(self.page()["bridge"]["transfers_completed"], 5)
         folder, = (self.dir / ".cache/run").iterdir()
         self.assertEqual((folder / "summary.txt").read_text(), text)

@@ -111,6 +111,8 @@ If a deposit could not be read from its chain, the time in Rosen's list is used,
 
 The hourly run on GitHub also writes into its log the messages that would be posted: one when a transfer is first seen slow, and one when it is paid. Nothing is sent anywhere. `state/transfer-messages.json` on `live` remembers which messages were due, so that none comes twice unless that file is lost.
 
+Since this record was begun on 2026-12-30, every transfer the list shows is kept in `state/transfers.jsonl` on `live`, one line each. That file is never trimmed.
+
 ### Setting an alarm aside
 
 The summary shows a key under each open alarm that can be set aside. When you have looked at an alarm and want to set it aside, give the key and your reason:

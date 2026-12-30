@@ -1,8 +1,8 @@
 """One command for every check: what is new, what still stands, what is not paid yet, and what was not read.
 
     python3 -B -m checks.run                          a live run, some minutes; writes the state files of the checks,
-                                                      state/alarms-seen.json, state/event-status.json, dashboard/status.json and
-                                                      dashboard/history.json, and a dated copy of status.json in dashboard/readings/
+                                                      state/alarms-seen.json, state/event-status.json, state/transfers.jsonl,
+                                                      dashboard/status.json and dashboard/history.json, and a dated copy of status.json in dashboard/readings/
     python3 -B -m checks.run --node URL               the same, with this machine's indexed Ergo node for what comes from Ergo's history
     python3 -B -m checks.run --replay --out DIR [--reserves DIR] [--triggers DIR] [--payouts FILE] [--traffic FILE] [--watchers FILE]
                               [--late FILE] [--reviewed FILE]
@@ -104,6 +104,10 @@ late.json beside the folder of --triggers. Without one the list is not read.
 The file counts only if it was read after the payouts of the run and within 2 hours of them. Else it is of another run, and the list is not read.
 In a replay its time does not move the time of the run.
 
+Record of transfers, state/transfers.jsonl: at its end a live run puts every transfer of that list into it, one line each. The file is kept for good and never trimmed
+(checks/transfer_history.py has the rules). What goes wrong with it is one line in the summary and nothing else. A replay neither reads nor writes it, and writes none in
+--out: its list is of an old moment, and the record has the time of each reading.
+
 History, dashboard/history.json: brought up to date from this run and its alarm memory (checks/history.py). A file there that is not a
 history stays as it is, and the run says so.
 
@@ -141,7 +145,7 @@ import sys
 import time
 
 from checks import events as event_list
-from checks import flows, history, late, payouts, plain, readings, reserves, retention, status, triggers, watchers
+from checks import flows, history, late, payouts, plain, readings, reserves, retention, status, transfer_history, triggers, watchers
 from checks.reserves import stamp, write_json
 from checks.triggers import age, seconds, when
 from readers import _http
@@ -1357,7 +1361,7 @@ def for_status(groups, entries=None, listed=None, said=None, known=plain.Known()
 
 
 def finish(found, reviewed_text, at, memory_path, status_path, how="", keep=print, live=False, been_here=False, tidy=None):
-    """Judges, writes the three files, prints the summary. -> the exit code.
+    """Judges, writes the files, prints the summary. -> the exit code.
     live: not a replay. been_here: there are signs of an earlier run, other than status.json.
     tidy: removes old run files, once the alarm memory is written: (found, entries of the memory, keys on the list) -> lines for the summary."""
     alarms, reviewed, listed, old_files, kept = [], None, {}, (), []
@@ -1465,6 +1469,8 @@ def finish(found, reviewed_text, at, memory_path, status_path, how="", keep=prin
         if tidy:
             why = "the alarm memory was not written" if not written else "the list of reviewed alarms cannot be used" if any(a.kind == BAD_LIST for a in alarms) else None
             old_files = [f"Old run files: none removed, because {why}"] if why else tidy(found, entries, set(listed))
+    if live:        # after everything else is written and judged
+        recent_lines = recent_lines + transfer_history.keep(memory_path.with_name(transfer_history.NAME), recent, stamp(at))
     lines, code = summary(found, groups, at, how, entries, listed, [*kept, *old_files], recent_lines)
     keep("\n".join(lines + ["", f"exit {code}"]))
     return code

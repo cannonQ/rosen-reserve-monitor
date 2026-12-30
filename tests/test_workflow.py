@@ -6,12 +6,16 @@ import pathlib
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import textwrap
 import time
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from tests import test_late  # noqa: E402
+
 FILE = ROOT / ".github/workflows/monitor.yml"
 KEY = "Fake0Key1Fake2Key3Fake4Key5Fake6"
 SECRET = "NODEREAL_API_KEY: ${{ secrets.NODEREAL_API_KEY }}"
@@ -167,6 +171,18 @@ pathlib.Path(".cache/events/all.json").write_text("{}")
 pathlib.Path(".cache/kept").write_text(key if "cache" in do else "x")
 if "state" in do:
     pathlib.Path("state/event-status.json").write_text(key)
+record = pathlib.Path("state/transfers.jsonl")
+if "transfers" in do:
+    record.write_text(key)
+for x in do:
+    if x.startswith("adds-"):
+        record.write_text((record.read_text() if record.exists() and "forgets" not in do else "") + x + "\\n")
+for x in do:
+    if x.startswith("list="):       # the end of a real run, with the list in this file
+        from checks import transfer_history
+        if "forgets" in do:
+            record.unlink()
+        print("\\n".join(transfer_history.keep(record, **json.loads(pathlib.Path(x[5:]).read_text()))))
 replies = pathlib.Path(".cache/ws3/runs", time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()))
 replies.mkdir(parents=True)
 (replies / "events.json.gz").write_bytes(b"not looked at: it is gone before the sweep")
@@ -317,6 +333,33 @@ class Commands(unittest.TestCase):
             self.assertNotIn("github.io", log)       # the name of the repository is not known here
         self.assertEqual((memory()["closed"]["why"], len(self.commits())), ("paid", 4))
 
+    def test_the_record_of_transfers_never_gets_shorter_on_live(self):
+        back = "The record of transfers lacked 2 lines that live has. They were put back"
+        for do, there in (("0 adds-a", ["a"]), ("0 adds-b", ["a", "b"]), ("0 adds-c forgets", ["a", "b", "c"])):
+            green, saved, log, _ = self.job(do)
+            self.assertEqual((green, saved, back in log), (True, True, "forgets" in do), log)
+            self.assertEqual(sorted(self.git(self.origin, "show", "live:state/transfers.jsonl").split()), [f"adds-{x}" for x in there])
+
+    def test_the_lines_of_the_record_go_from_run_to_run(self):
+        """Lines that the monitor makes from a list, and not only words as above. In the second run the file is lost, and the slow transfer is paid."""
+        a, b, c = (test_late.event(n, 5) for n in (90001, 90002, 90003))
+        paid = lambda *events: [test_late.match(e, 4) for e in events]
+        times, seen = [f"2031-01-05T1{n}:00:00Z" for n in range(3)], []
+        for at, events, rows, more in ((times[0], [a, b], paid(b), ""), (times[1], [a, c], paid(a), " forgets"), (times[2], [a, c], paid(a, c), "")):
+            file = self.dir / "list.json"
+            file.write_text(json.dumps({"at": at, "block": test_late.Blocks().make(events, rows)}))
+            green, saved, log, _ = self.job(f"0 list={file}{more}")
+            self.assertEqual((green, saved), (True, True), log)
+            self.assertEqual("\nThe record of transfers lacked 1 line that live has. They were put back. In 1 line of the record of transfers something was taken over from live\n" in log, bool(more), log)
+            seen.append([json.loads(x) for x in self.git(self.origin, "show", "live:state/transfers.jsonl").splitlines()])
+        first, second, third = seen
+        self.assertEqual([[(x["event"], x["state"], x["first_seen"], x["last_seen"]) for x in lines] for lines in seen], [
+            [(90001, "slow", times[0], times[0]), (90002, "processed", times[0], times[0])],
+            [(90001, "processed", times[0], times[1]), (90002, "processed", times[0], times[0]), (90003, "slow", times[1], times[1])],
+            [(90001, "processed", times[0], times[1]), (90002, "processed", times[0], times[0]), (90003, "processed", times[1], times[2])]])
+        self.assertIsNotNone(first[0]["slow"])
+        self.assertEqual((second[0]["slow"], second[1], third[:2]), (first[0]["slow"], first[1], second[:2]))
+
     def test_a_fault_in_the_messages_costs_only_the_messages(self):
         main = self.dir / "main"
         for text in ("raise RuntimeError('words')", "def run(", "def run(tree, page): return None", "", "def run(tree, page): raise MemoryError"):
@@ -332,7 +375,7 @@ class Commands(unittest.TestCase):
                 self.assertNotIn("Traceback", log)
 
     def test_a_key_anywhere_stops_it_and_is_not_shown(self):
-        for do in ("2 said", "2 err", "2 state", "2 cache", "2 kept", "2 unlisted", "2 link", "2 slow message", "1 said", "1 err", "3 nothing cache"):
+        for do in ("2 said", "2 err", "2 state", "2 cache", "2 kept", "2 unlisted", "2 link", "2 slow message", "2 transfers", "1 said", "1 err", "3 nothing cache"):
             green, saved, log, page = self.job(do)
             self.assertEqual((green, saved, self.commits(), page), (False, False, [], ""), log)
             self.assertIn("THE KEY IS IN", log)

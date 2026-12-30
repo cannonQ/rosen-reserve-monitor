@@ -17,9 +17,10 @@ from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from checks import run  # noqa: E402
+from checks import run, transfer_history  # noqa: E402
 from readers import ergo_scan  # noqa: E402
 from tools import publish_live as P  # noqa: E402
+from tests import test_late  # noqa: E402
 
 KEY = "Fake0Key1Fake2Key3Fake4Key5Fake6"
 SAID = "Rosen Bridge monitor\n\nAlarms: 1 new, 2 standing, 3 cleared, 4 reviewed\nNOT READ OR NOT CHECKED, this is not a clean result for them: 5\n"
@@ -123,7 +124,7 @@ class CarryIn(Case):
         self.assertEqual(self.git(self.origin, "rev-list", "--count", "live").strip(), "2")
 
     def test_all_that_a_run_writes_comes_from_live(self):
-        names = [P.STATUS, "dashboard/history.json", P.MEMORY, "state/event-status.json", "state/custody-by-chain.json", "state/traffic-by-chain.json", "state/watchers.json", "state/transfer-messages.json", file_of("reserves", B),
+        names = [P.STATUS, "dashboard/history.json", P.MEMORY, "state/event-status.json", "state/custody-by-chain.json", "state/traffic-by-chain.json", "state/watchers.json", "state/transfer-messages.json", "state/transfers.jsonl", file_of("reserves", B),
                  file_of("payout-replay", B), P.META, "state/ergo-scan/triggers.jsonl", "state/ergo-scan/commitments.jsonl", "state/ergo-scan/rejected.jsonl",
                  "state/ergo-scan/triggers.jsonl.new", "state/ergo-scan/meta.json.new", "state/ergo-scan/deposit-alarms.json", file_of("alarms-seen.damaged", B), file_of("event-status.damaged", B)]
         for name in names:
@@ -456,6 +457,161 @@ class Publish(Case):
         self.assertEqual(P.page_address("Some-One/other.github.io"), "https://some-one.github.io/other.github.io/")
 
 
+class History(Case):
+    """The record of transfers: from run to run on `live`, and never shorter there than it was."""
+
+    def setUp(self):
+        super().setUp()
+        self.said = []
+        p = mock.patch.object(P, "print", self.said.append, create=True)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def text(self, at, *numbers, old=""):
+        """The record after a reading, made by the module of the monitor from a block of the monitor."""
+        b = test_late.Blocks().make([test_late.event(90000 + n, 5) for n in numbers])
+        return transfer_history.joined(transfer_history.update(transfer_history.split(old.encode()), b, at)[0]).decode()
+
+    def put(self, at, *numbers):
+        """A run that keeps what is there and adds these."""
+        return lambda root: self.write(root, P.HISTORY, self.text(at, *numbers, old=(root / P.HISTORY).read_text() if (root / P.HISTORY).exists() else ""))
+
+    def numbers(self):
+        return [json.loads(x)["event"] - 90000 for x in self.show(P.HISTORY).splitlines()]
+
+    def test_it_is_the_file_of_the_monitor(self):
+        self.assertEqual((P.HISTORY, transfer_history.SHOWN), ("state/transfers.jsonl",) * 2)
+        self.assertIn(P.HISTORY, P.README)
+
+    def test_it_grows_from_run_to_run(self):
+        self.job(B, self.put(B, 1, 2))
+        first = self.show(P.HISTORY)
+        self.job(C, self.put(C, 3))
+        self.assertEqual((self.numbers(), self.show(P.HISTORY).startswith(first), self.said), ([1, 2, 3], True, []))
+        self.job("2031-01-01T03:17:00Z", self.put(C, 3))
+        self.assertEqual((self.numbers(), self.said), ([1, 2, 3], []))
+
+    def test_a_line_that_the_run_lost_comes_back(self):
+        self.job(B, self.put(B, 1, 2, 4))
+        first = self.show(P.HISTORY).splitlines()
+        self.job(C, lambda root: self.write(root, P.HISTORY, first[1] + "\n" + self.text(C, 3)))
+        self.assertEqual((self.numbers(), [self.show(P.HISTORY).splitlines()[n] for n in (0, 1, 3)]), ([1, 2, 3, 4], first))
+        self.assertEqual(self.said, ["The record of transfers lacked 2 lines that live has. They were put back"])
+
+    def test_a_record_that_was_begun_anew_does_not_replace_the_old_one(self):
+        self.job(B, self.put(B, 1, 2))
+        first = self.show(P.HISTORY)
+        self.job(C, lambda root: self.write(root, P.HISTORY, self.text(C, 2, 3)))
+        self.assertEqual((self.numbers(), self.show(P.HISTORY).startswith(first)), ([1, 2, 3], True))
+        self.assertEqual(self.said, ["The record of transfers lacked 1 line that live has. They were put back. In 1 line of the record of transfers something was taken over from live"])
+
+    def test_one_that_was_paid_since_stays_paid_after_the_record_was_begun_anew(self):
+        e = test_late.event(90001, 5)
+        text = lambda at, *rows: transfer_history.joined(transfer_history.update([], test_late.Blocks().make([e], rows), at)[0]).decode()
+        self.job(B, lambda root: self.write(root, P.HISTORY, text(B)))
+        slow = json.loads(self.show(P.HISTORY))
+        self.job(C, lambda root: self.write(root, P.HISTORY, text(C, test_late.match(e, 4))))
+        doc = json.loads(self.show(P.HISTORY))
+        self.assertEqual((slow["state"], doc["state"], doc["first_seen"], doc["last_seen"], doc["slow"]), ("slow", "processed", B, C, slow["slow"]))
+        self.assertEqual(self.said, ["In 1 line of the record of transfers something was taken over from live"])        # it lacked none
+
+    def test_a_line_that_cannot_be_used_comes_back_too(self):
+        self.job(B, lambda root: self.write(root, P.HISTORY, "{ damaged\n" + self.text(B, 1)))
+        self.job(C, lambda root: self.write(root, P.HISTORY, self.text(C, 2, old=self.text(B, 1))))
+        self.assertEqual(self.show(P.HISTORY).splitlines()[0], "{ damaged")
+        self.assertEqual(len(self.show(P.HISTORY).splitlines()), 3)
+
+    def test_nothing_about_it_stops_a_publish(self):
+        self.job(B, self.put(B, 1, 2))
+        first, n = self.show(P.HISTORY), 1
+        path = lambda root: root / P.HISTORY
+
+        def link(root):
+            path(root).unlink()
+            path(root).symlink_to("/etc/hostname")
+
+        def folder(root):
+            path(root).unlink()
+            self.write(root, f"{P.HISTORY}/x", "x")
+        ways = {"gone": lambda root: path(root).unlink(), "a link": link, "a folder": folder, "empty": lambda root: path(root).write_bytes(b"")}
+        if os.geteuid():
+            ways["closed"] = lambda root: path(root).chmod(0)
+        for hour, (name, way) in enumerate(ways.items(), 2):
+            with self.subTest(name):
+                self.said.clear()
+                self.job(f"2031-01-01T0{hour}:17:00Z", way)
+                self.assertEqual((self.show(P.HISTORY), len(self.said)), (first, 1))
+                self.assertRegex(self.said[0], r"^The record of transfers [\w ,.]+$")
+                self.assertNotRegex(self.said[0], r"Error|Stop")
+                self.assertEqual("is missing or cannot be read" in self.said[0], name in ("gone", "a link", "a folder", "closed"))
+        self.said.clear()
+        with mock.patch.object(transfer_history, "union", side_effect=RuntimeError("words")):
+            self.job("2031-01-01T08:17:00Z", self.put(C, 3))
+        self.assertEqual((self.show(P.HISTORY), self.said), (first, ["The record of transfers of this run could not be compared. The one on live stays"]))
+
+    NOT_COMPARED, STAYS = "The record of transfers could not be compared with the one on live", "The new tree has no record of transfers. The record of the last run stays"
+
+    def faulty(self, times):
+        """git, which fails the first so many times that it is asked for the record."""
+        real, left = P.git, [None] * times
+
+        def git(root, *args, **more):
+            if P.HISTORY in args[-1] and left:
+                left.pop()
+                raise P.Stop("git secret words")
+            return real(root, *args, **more)
+        return mock.patch.object(P, "git", git)
+
+    def goes_on(self, first):
+        """The record on live is still this one, and the next run starts from it."""
+        self.assertEqual(self.show(P.HISTORY), first)
+        self.said.clear()
+        self.job("2031-01-01T05:17:00Z", self.put(C, 4))
+        self.assertEqual((self.show(P.HISTORY).startswith(first), self.numbers()[-1], self.said), (True, 4, []))
+
+    def test_a_record_of_live_that_cannot_be_asked_for(self):
+        self.job(B, self.put(B, 1))
+        with self.faulty(1):
+            self.job(C, self.put(C, 2))
+        self.assertEqual((self.numbers(), self.said), ([1, 2], [self.NOT_COMPARED]))
+        first = self.show(P.HISTORY)
+        with self.faulty(1):        # and the file of the run is gone
+            self.job("2031-01-01T03:17:00Z", lambda root: (root / P.HISTORY).unlink())
+        self.assertEqual(self.said[1:], [self.NOT_COMPARED, self.STAYS])
+        self.goes_on(first)
+
+    def test_a_record_that_cannot_be_written_into_the_new_tree(self):
+        self.job(B, self.put(B, 1, 2))
+        first, real = self.show(P.HISTORY), pathlib.Path.write_bytes
+
+        def half(path, raw):
+            real(path, raw[:len(raw) // 2])
+            raise OSError(28, "secret")
+        for hour, write in ((3, mock.Mock(side_effect=OSError(28, "secret"))), (4, half)):
+            self.said.clear()
+            with mock.patch.object(pathlib.Path, "write_bytes", write):
+                self.assertIsNotNone(self.job(f"2031-01-01T0{hour}:17:00Z"))
+            self.assertEqual(self.said, ["The record of transfers could not be written into the new tree", self.STAYS])
+            self.assertEqual(self.show(P.HISTORY), first)
+        self.goes_on(first)
+
+    def test_a_publish_goes_on_when_the_record_cannot_be_kept(self):
+        with mock.patch.object(pathlib.Path, "write_bytes", side_effect=OSError(28, "secret")):
+            self.job(B)
+        self.assertEqual(self.said, [])       # there was none yet
+        self.job(C, self.put(C, 1))
+        with self.faulty(9):
+            self.assertIsNotNone(self.job("2031-01-01T03:17:00Z", lambda root: (root / P.HISTORY).unlink()))
+        self.assertEqual(self.said, [self.NOT_COMPARED, "It is not known whether the record of transfers is still on live"])
+        self.assertIn(file_of("reserves", "2031-01-01T03:17:00Z"), self.live())
+
+    def test_a_line_with_bytes_that_are_not_utf_8_stays_and_the_others_go_on(self):
+        self.job(B, lambda root: (root / P.HISTORY).write_bytes(b"\xff\n"))
+        self.job(C, lambda root: self.write(root, P.HISTORY, self.text(C, 1)))
+        self.assertEqual(subprocess.run(["git", "show", f"live:{P.HISTORY}"], cwd=self.origin, capture_output=True, check=True).stdout, b"\xff\n" + self.text(C, 1).encode())
+        self.assertEqual(self.said, ["The record of transfers lacked 1 line that live has. They were put back"])
+
+
 class Sweep(unittest.TestCase):
     def setUp(self):
         t = tempfile.TemporaryDirectory()
@@ -492,6 +648,11 @@ class Sweep(unittest.TestCase):
                 code, text = self.command(KEY)
                 self.assertEqual((code, f"THE KEY IS IN tree/{name}, 1 times" in text), (1, True), text)
                 p.unlink()
+
+    def test_in_the_record_of_transfers(self):
+        (self.dir / "tree" / P.HISTORY).write_text(f"secret line {KEY}\n")
+        code, text = self.command(KEY)
+        self.assertEqual((code, f"THE KEY IS IN tree/{P.HISTORY}, 1 times" in text), (1, True), text)
 
     def test_in_a_packed_file(self):
         (self.dir / "tree/state/a.json.gz").write_bytes(gzip.compress(f"secret line {KEY}".encode()))

@@ -35,6 +35,8 @@ What a run takes over from `live` (INHERITED). It is all that a run writes in th
   state/traffic-by-chain.json     the traffic check compares the events it measured with those in it, and leaves it as it is until it has read all
   state/watchers.json             the watcher step remembers in it on which day it last looked for a new contract release, and which one was the newest
   state/transfer-messages.json    which messages about slow transfers were due, so that none is made twice. `stage` writes it into the new tree and not here
+  state/transfers.jsonl           the record of all transfers that the list of recent transfers has shown, kept for good. Each run adds to it, and `stage` puts back
+                                  what the run lost of it (keep_history)
   state/ergo-scan/*.jsonl, meta.json (and the same with .new)
                                   the monitor's table of the bridge's records on Ergo. A run reads only the blocks after it. The four files belong
                                   together. A .new file is a save that was cut off, and the next load finishes it
@@ -90,7 +92,8 @@ TIME = r"\d{8}T\d{6}Z"
 TABLE = re.compile(r"state/ergo-scan/((triggers|commitments|rejected)\.jsonl|meta\.json)(\.new)?")
 READING = re.compile(rf"dashboard/readings/({TIME}|index)\.json")
 INHERITED = re.compile(rf"state/((alarms-seen|event-status)(\.damaged-{TIME})?|reserves-{TIME}|payout-replay-{TIME}|custody-by-chain|traffic-by-chain|watchers|transfer-messages|"
-                       rf"ergo-scan/deposit-alarms)\.json|{TABLE.pattern}|dashboard/(status|history)\.json|{READING.pattern}")
+                       rf"ergo-scan/deposit-alarms)\.json|state/transfers\.jsonl|{TABLE.pattern}|dashboard/(status|history)\.json|{READING.pattern}")
+HISTORY = "state/transfers.jsonl"
 MEMORY, STATUS, META = "state/alarms-seen.json", "dashboard/status.json", "state/ergo-scan/meta.json"
 PRICES = "reference/prices-daily.json"
 OWNERS = ("state/reserve-baseline.json", "state/trigger-reviewed.json")
@@ -114,6 +117,7 @@ The page: {page}
 - `dashboard/` is the page and its two data files.
 - `dashboard/readings/` has the earlier readings that the page can show: all of the last 7 days, then the last one of each day.
 - `state/` is what the last runs found. `reserve-baseline.json` and `trigger-reviewed.json` in it are copies of the files on `main` that the reading was judged against.
+- `state/transfers.jsonl` has one line for every transfer that the list of recent transfers has shown since this file was begun. It is never trimmed.
 - `reference/prices-daily.json` is the table of daily prices that the dollar values rest on.
 """
 
@@ -135,10 +139,12 @@ def commit_before(root):
     return done.stdout.decode().strip() or None
 
 
-def files_in(folder):
-    """{path below folder: file}, sorted. Stop at anything that is neither a file nor a folder."""
+def files_in(folder, but=None):
+    """{path below folder: file}, sorted. Stop at anything that is neither a file nor a folder. but: a name in the folder that is not looked at."""
     out = {}
     for p in sorted(pathlib.Path(folder).rglob("*")):
+        if p.relative_to(folder).parts[0] == but:
+            continue
         if p.is_symlink() or not (p.is_dir() or p.is_file()):
             raise Stop(f"{p.relative_to(folder).as_posix()} is not a file")
         if p.is_file():
@@ -406,6 +412,56 @@ def page_address(repository):
     return f"https://{owner.lower()}.github.io/{name}/"
 
 
+def keep_history(root, tree):
+    """Puts the record of transfers into the tree, with every line of the one on `live` that this run lost. Never raises, so that no publish waits for it.
+    -> what there is to say about it, or None"""
+    said, before, now = None, None, None
+    try:
+        if (root / HISTORY).is_file() and not (root / HISTORY).is_symlink():
+            now = (root / HISTORY).read_bytes()
+    except OSError:
+        pass            # then the one on live is published again
+    try:
+        if commit_before(root) and git(root, "ls-tree", "--name-only", BEFORE, "--", HISTORY).stdout:
+            before = git(root, "cat-file", "blob", f"{BEFORE}:{HISTORY}").stdout
+    except Exception:
+        said = f"The record of transfers could not be compared with the one on {BRANCH}"
+    if before is not None and now is None:
+        now, said = before, f"The record of transfers of this run is missing or cannot be read. The one on {BRANCH} stays"
+    elif before is not None and now != before:
+        try:
+            from checks import transfer_history     # here, so that a fault in it stops nothing else
+            now, n, taken = transfer_history.union(before, now)
+            said = ". ".join([f"The record of transfers lacked {n} line{'s' * (n != 1)} that {BRANCH} has. They were put back"] * bool(n)
+                             + [f"In {taken} line{'s' * (taken != 1)} of the record of transfers something was taken over from {BRANCH}"] * bool(taken)) or None
+        except Exception:       # the transfers of this run are in the list of the next one too
+            now, said = before, f"The record of transfers of this run could not be compared. The one on {BRANCH} stays"
+    if now is not None:
+        try:
+            (tree / HISTORY).parent.mkdir(parents=True, exist_ok=True)
+            (tree / HISTORY).write_bytes(now)
+        except Exception:
+            said = "The record of transfers could not be written into the new tree"
+            with contextlib.suppress(Exception):        # no half of it is published. Then publish() keeps the one on live
+                (tree / HISTORY).unlink(missing_ok=True)
+    return said
+
+
+def history_stays(tree, parent, place):
+    """If the new index has no record of transfers and the last commit of `live` has one, that one goes into the index. Never raises, so that no publish waits for it.
+    place: the environment with the index. -> what there is to say about it, or None"""
+    try:
+        if not parent or git(tree, "ls-files", "--", HISTORY, env=place).stdout:
+            return None
+        there = git(tree, "ls-tree", parent, "--", HISTORY, env=place).stdout.decode().split()      # mode, kind, id, path
+        if not there:
+            return None
+        git(tree, "update-index", "--add", "--cacheinfo", f"100644,{there[2]},{HISTORY}", env=place)
+        return "The new tree has no record of transfers. The record of the last run stays"
+    except Exception:
+        return f"It is not known whether the record of transfers is still on {BRANCH}"
+
+
 def stage(root, tree, code, since, summary, repository=PROJECT):
     """Builds in the folder `tree` what goes on `live`. Stop when this run left no reading. since: when the run began."""
     root, tree = pathlib.Path(root), pathlib.Path(tree)
@@ -421,9 +477,11 @@ def stage(root, tree, code, since, summary, repository=PROJECT):
     tree.mkdir(parents=True, exist_ok=True)
     of_main = git(root, "ls-tree", "-r", "-z", "--name-only", "HEAD", "--", "index.html", "LICENSE", "dashboard", *OWNERS).stdout.decode().split("\0")
     of_main = [name for name in of_main if name and name not in FRESH_DATA + NOT_THE_PAGE and not name.startswith("dashboard/readings/")]
-    for name, p in files_in(root / "state").items():
+    for name, p in files_in(root / "state", but=pathlib.Path(HISTORY).name).items():
         if f"state/{name}" not in OWNERS and not name.endswith(".tmp"):     # what a step that was stopped left half written
             put(p, tree / "state" / name)
+    if said := keep_history(root, tree):
+        print(said)
     for name, p in files_in(root / "dashboard").items():        # git ignores them on `main`, so they are taken from the folder
         if READING.fullmatch(f"dashboard/{name}"):
             put(p, tree / "dashboard" / name)
@@ -457,6 +515,8 @@ def publish(root, tree, summary, remote=REMOTE):
     with tempfile.TemporaryDirectory() as t:
         place = {"GIT_DIR": git(root, "rev-parse", "--absolute-git-dir").stdout.decode().strip(), "GIT_WORK_TREE": str(tree.resolve()), "GIT_INDEX_FILE": f"{t}/index"}
         git(tree, "-c", "core.autocrlf=false", "add", "--all", "--force", ".", env=place)
+        if said := history_stays(tree, parent, place):
+            print(said)
         new = git(tree, "write-tree", env=place).stdout.decode().strip()
     if parent and git(root, "rev-parse", f"{parent}^{{tree}}").stdout.decode().strip() == new:
         return None
