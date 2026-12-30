@@ -10,8 +10,14 @@
     "due": "2026-12-30T00:59:47Z",
     "text": "Transfer 6214, 9,221.3 rsADA, Ergo to Cardano. Deposited 2026-12-29 19:20 UTC, not paid after 5.5 hours. The Cardano hot wallet holds enough to pay it. https://cannonq.github.io/rosen-reserve-monitor/dashboard/#transfer-6214"
    },
-   "paid": null,
-   "closed": null
+   "paid": {
+    "due": "2026-12-30T10:26:59Z",
+    "text": "Transfer 6214 was paid after 11.3 hours. https://cannonq.github.io/rosen-reserve-monitor/dashboard/#transfer-6214"
+   },
+   "closed": {
+    "at": "2026-12-30T10:26:59Z",
+    "why": "paid"
+   }
   }
  }
 }
