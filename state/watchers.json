@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "generated": "2026-12-31T18:54:17Z",
- "read_from": "2026-12-31T18:53:56Z",
- "read_to": "2026-12-31T18:54:17Z",
+ "generated": "2026-12-31T19:54:24Z",
+ "read_from": "2026-12-31T19:54:01Z",
+ "read_to": "2026-12-31T19:54:24Z",
  "contracts": "7.2.0",
  "exit": 0,
  "release": {
@@ -21,8 +21,8 @@
  ],
  "source": "api.ergoplatform.com",
  "blocks": [
-  1950397,
-  1950397
+  1950441,
+  1950442
  ],
  "chains": {
   "ergo": {
