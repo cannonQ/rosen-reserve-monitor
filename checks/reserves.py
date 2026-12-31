@@ -108,7 +108,10 @@ baseline was accepted is measured, transaction by transaction, and a fall is rep
     trusted    the trigger is taken as proof that the watchers saw a deposit. Whether the deposit is there is checked by checks/triggers.py
                for the newest ones, not here
     tried      a request that gets no answer (network error, HTTP 429 or 5xx) is asked again. readers/_http.py does that for every request,
-               _http.TRIES times in all, and it is not done a second time here. The calls to NodeReal, for the Binance history, are the
+               _http.TRIES times in all, or fewer where another source can answer, and it is not done a second time here. A source that
+               fails again and again is set aside, by the rules written there, and left out where another one can answer. The report names the
+               source that answered where a chain has two (chain_sources()). The run folder keeps what was remembered of the sources, for
+               the replay. The calls to NodeReal, for the Binance history, are the
                exception: that reader sends each once. So the read of a Binance wallet that ends there without an answer is made again here,
                HISTORY_TRIES times in all, HISTORY_PAUSE seconds apart; what was read before the failure is kept by the reader. A reply that
                was read and refused is no failed request and is never tried again here. If the last try fails too, the reason of RUNNING
@@ -198,6 +201,8 @@ CHAIN_SOURCE = {
     "bitcoin-runes": "open-api.unisat.io", "ethereum": "ethereum-rpc.publicnode.com",
     "binance": "bsc-rpc.publicnode.com", "doge": "api.blockcypher.com",
     "firo": "explorer.firo.org or chainz.cryptoid.info", "handshake": "hsd.ergexplorer.com or hsd.hns.au"}
+EITHER = " or "  # between the two sources of a chain in CHAIN_SOURCE
+NO_SOURCE = "not read"  # in their place, for a chain that was not read
 PRICE_TABLE = "reference/prices-daily.json"
 PRICE_URL = "https://coins.llama.fi/prices/current/{ids}?searchWidth=6h"
 PRICE_SOURCE = "DefiLlama current prices (coins.llama.fi)"
@@ -490,6 +495,28 @@ def unanswered(e):
     HTTP 200 reply with an error in it."""
     m = re.fullmatch(re.escape(binance.HOST) + r": \w+: (?:HTTP (\d+)\b.*|\w+)", str(e))
     return isinstance(e, SourceError) and m is not None and (m[1] is None or int(m[1]) == 429 or int(m[1]) >= 500)
+
+
+def chain_sources(chains=None):
+    """CHAIN_SOURCE as it was in this step: of a chain with two sources those that gave a good reply, then why one was set aside or not asked again.
+    chains: those of the snapshot. One whose read ended in an error is NO_SOURCE, whatever a source answered before."""
+    out = dict(CHAIN_SOURCE)
+    for chain, text in CHAIN_SOURCE.items():
+        hosts = text.split(EITHER)
+        if len(hosts) > 1:
+            states = {h: _http.source_state(h) for h in hosts}
+            answered = " and ".join(h for h, (good, _) in states.items() if good) or f"{text}, none answered"
+            if chains and chains[chain]["error"]:
+                answered = NO_SOURCE
+            left = "; ".join(f"{h} {why}" for h, (_, why) in states.items() if why)
+            out[chain] = answered + (f" ({left})" if left else "")
+    return out
+
+
+def sources_line(snap):
+    """The chains with two sources, for the report."""
+    return "chain sources: " + "; ".join(
+        f"{c} {'' if snap['sources'][c].startswith(NO_SOURCE) else 'from '}{snap['sources'][c]}" for c, text in CHAIN_SOURCE.items() if EITHER in text)
 
 
 def times(n):
@@ -2117,7 +2144,8 @@ def asset_doc(r, base, snap):
     doc |= asset_values(r, prices_of(snap))
     if r["status"] == NOT_READ:
         return doc | {"problems": r["problems"]}
-    src = f"chain read, {CHAIN_SOURCE[home]}"
+    source = snap.get("sources") or CHAIN_SOURCE
+    src = f"chain read, {source[home]}"
     api, t = r["rosen"], ties(r)
     api_src = "Rosen API /assets"
 
@@ -2131,13 +2159,13 @@ def asset_doc(r, base, snap):
         "custody": three("custody", src) | {"by_wallet": [amount(x["raw"], x["decimals"], src) | {"address": x["address"], "role": x["role"]}
                                                            for x in r["custody_by_wallet"]]},
         "circulating": three("circulating", "chain reads: token supply less bridge-held balances") | {"by_chain": {
-            c: amount(x["raw"], x["decimals"], f"chain read, {CHAIN_SOURCE[c]}: supply less bridge-held balances") | {
+            c: amount(x["raw"], x["decimals"], f"chain read, {source[c]}: supply less bridge-held balances") | {
                 "supply": amount(x["supply"], x["decimals"]), "bridge_held": amount(sum(x["held"].values()), x["decimals"]),
-                "hot_wallet": amount(x["held"][x["hot"]], x["decimals"], f"chain read, {CHAIN_SOURCE[c]}") | {"address": x["hot"]} if x["hot"] in x["held"] else None} for c, x in r["circulating_by_chain"].items()}},
+                "hot_wallet": amount(x["held"][x["hot"]], x["decimals"], f"chain read, {source[c]}") | {"address": x["hot"]} if x["hot"] in x["held"] else None} for c, x in r["circulating_by_chain"].items()}},
         "pending": {"count": len(r["pending"]), "amount": amount(r["pending_total"], D, EVENTS_SOURCE),
                     "oldest_since": min((x["since"] for x in r["pending"]), default=None),
                     "events": [event_doc(x, D) for x in r["pending"]]},
-        "of_which_fee_wallets": {"total": amount(r["fee_total"], D, f"chain read, {CHAIN_SOURCE['ergo']}"), "by_wallet": fees,
+        "of_which_fee_wallets": {"total": amount(r["fee_total"], D, f"chain read, {source['ergo']}"), "by_wallet": fees,
                                  "note": "wrapped tokens at three Ergo addresses inferred to be Rosen's fee wallets; ownership not proven. "
                                          "Included in circulating."},
         "balance": amount(r["balance"], D, "custody less circulating less pending, " + computed),
@@ -2264,7 +2292,7 @@ def last_good_read(path):
 
 
 def by_chain_doc(result, unknown, wallets, assets, base, snap, alarms, notes, meta):
-    chains, prices = {}, prices_of(snap)
+    chains, prices, source = {}, prices_of(snap), snap.get("sources") or CHAIN_SOURCE
     for c in CHAINS:
         ch = snap["chains"][c]
         native = [asset_doc(r, base, snap) for r in result.values() if r["home"] == c]
@@ -2274,9 +2302,9 @@ def by_chain_doc(result, unknown, wallets, assets, base, snap, alarms, notes, me
             if w["chain"] == c:
                 roles.setdefault(w["role"], []).append({
                     "address": w["address"], "bridge_held": w["bridge_held"], "counted_as_custody": w["role"] in ("lock", "cold"),
-                    "native_coin": None if ch["error"] else amount(ch["native"][w["address"]], coin_dec, f"chain read, {CHAIN_SOURCE[c]}")})
+                    "native_coin": None if ch["error"] else amount(ch["native"][w["address"]], coin_dec, f"chain read, {source[c]}")})
         wrapped = [{"asset": r["asset"]} | amount(r["circulating_by_chain"][c]["raw"], r["circulating_by_chain"][c]["decimals"],
-                                                  f"chain read, {CHAIN_SOURCE[c]}")
+                                                  f"chain read, {source[c]}")
                    for r in result.values() if r["status"] != NOT_READ and c in r["circulating_by_chain"]]
         here = [r for r in result.values() if r["home"] == c]
         pend = [x for r in here for x in r["pending"]]
@@ -2300,7 +2328,7 @@ def by_chain_doc(result, unknown, wallets, assets, base, snap, alarms, notes, me
     return meta | {
         "valid_until": valid_until(snap["read_to"]), "about": about(result.values(), prices), "prices": prices_doc(result.values(), prices),
         "sources": {"custody and circulating": "our own chain reads (readers/), wallets.json, " + TOKEN_MAP,
-                    "pending": EVENTS_SOURCE, "comparison": ROSEN_ASSETS, "prices": PRICE_SOURCE, "chains": CHAIN_SOURCE},
+                    "pending": EVENTS_SOURCE, "comparison": ROSEN_ASSETS, "prices": PRICE_SOURCE, "chains": source},
         "alarms": alarms, "notes": notes, "bridge": bridge, "chains": chains}
 
 
@@ -2371,6 +2399,7 @@ def report_lines(result, base, snap, alarms, notes, meta):
     L = [f"Reserve tie-out, chains read {snap['read_from']} to {snap['read_to']}" + (f" (replay of {meta['replayed_from']})" if meta.get("replayed_from") else ""),
          f"event list rechecked {snap['events_window']['read_from']} to {snap['events_window']['read_to']}",
          "custody and circulating: our own chain reads. pending: Rosen API events. difference: ours less Rosen API.",
+         *([sources_line(snap)] if snap.get("sources") else []),
          trigger_line(snap.get("triggers"), result),
          *mark_lines(snap.get("marks")),
          f"dollar values: {value_basis(result.values(), prices)}", ""]
@@ -2448,18 +2477,28 @@ class Tape:
         self.once = not replay  # the tries at NodeReal are used up once in a run, not once for each wallet and read
         self.gave_up = None  # why NodeReal is not asked again in this run
         self.previous = None  # previous_balances() of this run: only what fell since then may be a payout in flight
+        self.set_aside_after = _http.SET_ASIDE_AFTER  # the rule of the run for a source that fails again and again
+        self.sources = {}  # what was remembered of the sources when the run began
         self.tried = []  # (host, request, None or why it failed) of every request, in order
         if replay and not (self.folder / "events.json.gz").exists():
             raise SystemExit(f"{folder} holds no saved run")
         if replay and (self.folder / "tries.json.gz").exists():  # the rule of the run, never that of today
             rule = json.loads(self.load("tries.json.gz"))
             self.tries, self.pause, self.once = rule["tries"], rule["pause"], rule.get("once_per_run", False)
+            self.set_aside_after, self.sources = rule.get("set_aside_after"), rule.get("sources", {})
+        elif replay:  # a run from before there was such a rule
+            self.set_aside_after = None
         self.folder.mkdir(parents=True, exist_ok=True)
 
     def __enter__(self):
         _http._transport = self.exchange
+        self.played = 0  # the seconds of the replay: only a try that took long takes any
         if self.replay:
             _http._sleep = lambda s: None
+            self.rule_before, _http.SET_ASIDE_AFTER = _http.SET_ASIDE_AFTER, self.set_aside_after
+            self.clock_of_requests, _http._clock = _http._clock, lambda: self.played
+            self.sources_before = _http.memory()
+            _http.set_memory(self.sources)
         self.clock_before, events_mod.now = events_mod.now, self.now
         self.binance_spends, binance.spends = binance.spends, self.spends
         return self
@@ -2490,6 +2529,9 @@ class Tape:
         return _evm.History([s for s in d["spends"] if s["time"] is None or s["time"] >= since], d["notes"], d["unproven"])
 
     def __exit__(self, *exc):
+        if self.replay:
+            _http.SET_ASIDE_AFTER, _http._clock = self.rule_before, self.clock_of_requests
+            _http.set_memory(self.sources_before)
         binance.spends = self.binance_spends
         _http._transport, _http._sleep, events_mod.now = self.live, self.sleep, self.clock_before
 
@@ -2505,7 +2547,8 @@ class Tape:
         (self.folder / name).write_bytes(gzip.compress(json.dumps(doc).encode()))
 
     def save_rule(self):
-        self.save("tries.json.gz", {"tries": self.tries, "pause": self.pause, "once_per_run": self.once})
+        self.save("tries.json.gz", {"tries": self.tries, "pause": self.pause, "once_per_run": self.once,
+                                    "set_aside_after": self.set_aside_after, "sources": _http.memory()})
 
     def note(self, url, body, why):
         request = hashlib.sha256(url.encode() + b"\n" + (body or b"")).hexdigest()[:16]
@@ -2534,21 +2577,28 @@ class Tape:
                 raise ReplayMissing(f"not in the saved run: {url}")
             d = json.loads(self.load(name))
             self.last = d["t"]
+            if d.get("long"):
+                self.played += _http.TIMEOUT
             if "failed" in d:
                 self.note(url, body, d["failed"][0])
-                raise type(d["failed"][0], (Exception,), {})(d["failed"][1])
+                e = type(d["failed"][0], (Exception,), {})(d["failed"][1])
+                if "went_wrong" in d:
+                    e.went_wrong = tuple(d["went_wrong"])
+                raise e
             self.note(url, body, None if d["status"] == 200 else f"HTTP {d['status']}")
             return d["status"], base64.b64decode(d["body"])
+        start = _http._clock()
+        long = lambda: _http._clock() - start >= _http.TIMEOUT  # it counts as too slow then, also in the replay
         try:
             status, raw = self.live(url, body, headers, timeout)
         except Exception as e:  # no answer at all: saved too, for the replay
             self.last = time.time()
-            self.save(name, {"t": self.last, "url": url, "failed": [type(e).__name__, str(e)]})
+            self.save(name, {"t": self.last, "url": url, "failed": [type(e).__name__, str(e)], "went_wrong": _http.went_wrong(e), "long": long()})
             self.note(url, body, type(e).__name__)
             raise
         self.note(url, body, None if status == 200 else f"HTTP {status}")
         self.last = time.time()
-        self.save(name, {"t": self.last, "url": url, "status": status, "body": base64.b64encode(raw).decode()})
+        self.save(name, {"t": self.last, "url": url, "status": status, "long": long(), "body": base64.b64encode(raw).decode()})
         return status, raw
 
 
@@ -2600,7 +2650,7 @@ def run(wallets, assets, by_token, base, tape, pause=90, retries=2):
             if not again or attempt == retries:
                 break
             _http._sleep(pause)
-        snap["prices"] = read_prices(assets, tape)
+        snap["prices"], snap["sources"] = read_prices(assets, tape), chain_sources(snap["chains"])
     return snap, result, unknown, rows, reads
 
 

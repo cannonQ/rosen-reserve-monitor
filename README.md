@@ -177,6 +177,8 @@ python3 -B -m checks.run --node http://127.0.0.1:9053
 
 Requests to public services carry the client name `rosen-reserve-monitor/0` and no personal details. The NodeReal request also carries your key, as part of its address.
 
+Each try of a request has 60 seconds in all, and 20 in the last step, which reads when recent deposits were made. Bitcoin, Firo and Handshake have two sources each. A source that fails twice in a row is set aside and the other one is asked first; a source that was too slow stays set aside for the rest of that step. If both sources of a chain are dropped, that chain is reported as not read and the other chains are still read. A chain with one source is always asked, with all the usual tries.
+
 ### Transfers the bridge has stopped
 
 The bridge's public list gives some transfers a status with a reason, such as Invalid or Seized. The monitor counts these on their own, never as completed and never as in flight. The traffic report shows each one with the reason in full, in quotation marks, as the words of the Rosen API. They are not the monitor's words, and the monitor does not check them. A status it does not know gets its own line and is named as unknown. If the payout of a stopped transfer is confirmed on chain, the reserve check counts it as paid.

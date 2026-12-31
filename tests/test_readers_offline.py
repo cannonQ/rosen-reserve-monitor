@@ -314,10 +314,11 @@ class LocalAddress(unittest.TestCase):
     def test_other_hosts_use_the_default_opener(self):
         reply = mock.MagicMock()
         reply.__enter__.return_value = mock.Mock(status=200, read=lambda: b"x")
-        with mock.patch.object(urllib.request, "urlopen", return_value=reply) as opened:
+        with mock.patch.object(urllib.request, "build_opener", return_value=mock.Mock(open=mock.Mock(return_value=reply))) as built:
             for url in ("https://example.org/a", "http://127.0.0.1.example.org/a", "http://localhost@example.org/a"):
                 self.assertEqual(_http._transport(url, None, {}, 5), (200, b"x"))
-        self.assertEqual(opened.call_count, 3)
+        # the usual opener of urllib: only its two connections are replaced, for the total limit. No rule about a proxy or a redirect is added
+        self.assertEqual([[type(x) for x in call.args] for call in built.call_args_list], [[_http._Http, _http._Https]] * 3)
 
 
 class Interface(unittest.TestCase):

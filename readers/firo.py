@@ -3,29 +3,30 @@
 Unit 1e-8 FIRO. No tokens. Private (Spark) outputs have no address and show as address None.
 """
 from . import BadReply, TokensNotSupported
-from ._http import fetch, to_int, to_units, need, as_list, entry, spend, newest_first
+from ._http import ALONE, by_turn, fetch, to_int, to_units, need, as_list, entry, spend, newest_first
 
 INSIGHT = "https://explorer.firo.org/insight-api-zcoin"
 CHAINZ = "https://chainz.cryptoid.info/firo/api.dws"
 
 
-def _insight_balance(addr):
-    return fetch(f"{INSIGHT}/addr/{addr}/balance", lambda d: to_int(d, "balance"))
+def _insight_balance(addr, others=ALONE):
+    return fetch(f"{INSIGHT}/addr/{addr}/balance", lambda d: to_int(d, "balance"), others=others)
 
 
-def _chainz_balance(addr):
+def _chainz_balance(addr, others=ALONE):
     # chainz answers in FIRO with decimals, and plain 0 for an unknown address
-    return fetch(f"{CHAINZ}?q=getbalance&a={addr}", lambda d: to_units(d, 8, "balance"))
+    return fetch(f"{CHAINZ}?q=getbalance&a={addr}", lambda d: to_units(d, 8, "balance"), others=others)
 
 
 def native_balance(addr):
-    try:
-        return _insight_balance(addr)
-    except Exception as first:
+    read, errors = {INSIGHT: _insight_balance, CHAINZ: _chainz_balance}, {}
+    for source, others in by_turn(read, errors):
         try:
-            return _chainz_balance(addr)
-        except Exception as second:
-            raise type(second)(f"{first}; {second}") from second
+            return read[source](addr, others)
+        except Exception as e:
+            errors[source] = e
+    errors = list(errors.values())
+    raise type(errors[-1])("; ".join(str(e) for e in errors)) from errors[-1]
 
 
 def native_balance_by_source(addr):

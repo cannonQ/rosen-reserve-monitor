@@ -1090,6 +1090,9 @@ def read_lines(found):
               + (f", a block of {when(m['scanned_to_time'])} UTC" if m.get("scanned_to_time") else "")]
     if found.custody and found.custody["bridge"]["read_to"]:
         L.append(f"chains          {found.custody['bridge']['read_from']} to {found.custody['bridge']['read_to']}")
+        named = (found.custody.get("sources") or {}).get("chains")      # what the reserve check wrote: who answered it, and who was set aside
+        if isinstance(named, dict) and all(isinstance(named.get(c), str) for c, text in reserves.CHAIN_SOURCE.items() if reserves.EITHER in text):
+            L.append(f"                {clean(reserves.sources_line({'sources': named}))}")
     if found.payouts:
         L.append(f"payouts         {found.payouts['run']} UTC, spends since {found.payouts['since']} UTC")
     if found.traffic:

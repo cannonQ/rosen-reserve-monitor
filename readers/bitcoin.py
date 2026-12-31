@@ -3,12 +3,14 @@
 No tokens. native_balance is the confirmed balance.
 
 spends walks the history on one source from start to end, and starts again on the other source if
-that fails (a source that does not know the page anchor answers an empty page, which would end the
-walk early). A walk that ends because there are no more pages must have seen at least as many
+that one fails or is set aside (a source that does not know the page anchor answers an empty page,
+which would end the walk early). It begins on a source that is not set aside (readers/_http.py). If
+both fail, it starts once more on one that was left early and was never too slow. A
+walk that ends because there are no more pages must have seen at least as many
 confirmed transactions as that source's address statistics count.
 """
 from . import BadReply, ReaderError, SourceError, TokensNotSupported
-from ._http import fetch, to_int, need, as_list, entry, spend, newest_first
+from ._http import ALONE, by_turn, fetch, to_int, need, as_list, entry, spend, newest_first
 
 APIS = ("https://mempool.space/api", "https://blockstream.info/api")
 CHAIN_PAGE = 25
@@ -65,17 +67,17 @@ def _parse_tx(t, addr):
     return s
 
 
-def _page(api, addr, path):
-    return fetch(f"{api}/address/{addr}/txs{path}", lambda d: as_list(d, "txs"))
+def _page(api, addr, path, others=ALONE):
+    return fetch(f"{api}/address/{addr}/txs{path}", lambda d: as_list(d, "txs"), others=others)
 
 
-def _walk(api, addr, since):
-    """The whole walk on one source."""
+def _walk(api, addr, since, others=ALONE):
+    """The whole walk on one source. others: whether the other source can take over, as by_turn gives it."""
     def parse(d):
         need(d["address"] == addr, "address mismatch")
         return to_int(d["chain_stats"]["tx_count"]), to_int(d["mempool_stats"]["tx_count"])
     # read before the walk, so that a block arriving during it cannot make the walk look short
-    on_chain, in_mempool = fetch(f"{api}/address/{addr}", parse)
+    on_chain, in_mempool = fetch(f"{api}/address/{addr}", parse, others=others)
     found, seen = {}, set()
 
     def take(page):
@@ -89,29 +91,29 @@ def _walk(api, addr, since):
                     found[s["txid"]] = s
         return confirmed
 
-    page = _page(api, addr, "")
+    page = _page(api, addr, "", others)
     need(page or on_chain + in_mempool == 0,
          f"empty transaction list for an address with {on_chain + in_mempool} transactions")
     confirmed = take(page)
     if not confirmed:  # a first page of mempool transactions only says nothing about the chain
-        confirmed = take(_page(api, addr, "/chain"))
+        confirmed = take(_page(api, addr, "/chain", others))
     last = None
     while confirmed and not all(to_int(t["status"]["block_time"]) < since for t in confirmed):
         nxt = confirmed[-1]["txid"]
         need(nxt != last, "paging did not advance")
         last = nxt
-        confirmed = take(_page(api, addr, f"/chain/{last}"))
+        confirmed = take(_page(api, addr, f"/chain/{last}", others))
     if not confirmed:  # ran out of pages, not of time
         need(len(seen) >= on_chain, f"history ended with {len(seen)} of {on_chain} confirmed transactions")
     return newest_first(found.values())
 
 
 def spends(addr, since):
-    errors = []
-    for api in APIS:
+    errors = {}
+    for api, others in by_turn(APIS, errors):
         try:
-            return _walk(api, addr, since)
+            return _walk(api, addr, since, others)
         except ReaderError as e:
-            errors.append(e)
-    cls = BadReply if all(isinstance(e, BadReply) for e in errors) else SourceError
-    raise cls("; ".join(str(e) for e in errors))
+            errors[api] = e
+    cls = BadReply if all(isinstance(e, BadReply) for e in errors.values()) else SourceError
+    raise cls("; ".join(str(e) for e in errors.values()))

@@ -172,6 +172,25 @@ class Exit(Case):
         doc = self.page()
         self.assertEqual((doc["alarms"], doc["bridge"]["transfers_completed"]), ([], 5))
 
+    def test_the_summary_names_the_source_that_answered(self):
+        """Taken from what the reserve check wrote. An older file without it, and a reserve check that gave nothing, have no such line."""
+        docs = self.clean()
+        named = docs["custody_doc"]["sources"]["chains"] = R.CHAIN_SOURCE | {"bitcoin": "blockstream.info (mempool.space set aside: 2 tries too slow)", "firo": "explorer.firo.org",
+                                                                             "handshake": "hsd.hns.au (hsd.ergexplorer.com not asked again: 3 tries too slow)"}
+        code, text, _ = self.end(**docs)
+        line = ("chain sources: bitcoin from blockstream.info (mempool.space set aside: 2 tries too slow); firo from explorer.firo.org; "
+                "handshake from hsd.hns.au (hsd.ergexplorer.com not asked again: 3 tries too slow)")
+        lines = text.splitlines()
+        at = lines.index(f"                  {line}")
+        self.assertEqual((code, lines[at - 1].split()[0], text.count("chain sources")), (0, "chains", 1))
+        self.assertNotIn("mempool.space", self.status.read_text())
+        named.pop("cardano")        # only the chains with two sources are looked at
+        self.assertIn(line, self.end(**docs)[1])
+        for sources in ({}, None, {"chains": {c: x for c, x in named.items() if c != "bitcoin"}}, {"chains": named | {"bitcoin": None}}, {"chains": "a text"}, {"chains": ["bitcoin", "firo", "handshake"]}):
+            docs["custody_doc"]["sources"] = sources
+            self.assertNotIn("chain sources", self.end(**docs)[1])
+        self.assertNotIn("chain sources", self.end(**self.clean(custody_doc=None))[1])
+
     def test_a_missing_source_is_never_clean(self):
         for name in ("custody_doc", "scan_doc", "payouts_doc", "traffic_doc"):
             with self.subTest(name):

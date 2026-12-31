@@ -11,20 +11,20 @@ ignored). The history is replayed and compared with the coin list; a mismatch, o
 whose creating transaction is missing, raises. This detects a cut history; it does not prove
 completeness (a missing set of transactions that is self-contained would still pass).
 """
-from . import BadReply, ReaderError, SourceError, TokensNotSupported
-from ._http import fetch, mask, to_int, need, as_list, entry, spend, newest_first
+from . import BadReply, TokensNotSupported
+from ._http import ALONE, fetch, first_answer, mask, to_int, need, as_list, entry, spend, newest_first
 
 APIS = ("https://hsd.ergexplorer.com", "https://hsd.hns.au/api/v1")
 
 
-def _coins(addr, apis=APIS):
+def _coins(addr, apis=APIS, others=ALONE):
     def parse(d):
         coins = as_list(d, "coins")
         need(all(c["address"] == addr for c in coins), "coin for another address")
         return [(c["hash"], to_int(c["index"]), to_int(c["value"]), to_int(c["height"])) for c in coins]
-    coins = fetch([f"{a}/coin/address/{addr}" for a in apis], parse)
+    coins = fetch([f"{a}/coin/address/{addr}" for a in apis], parse, others=others)
     if not coins and len(apis) > 1:
-        # an empty list is only believed when every source says so
+        # an empty list is only believed when every source says so: none can take over, so each is asked as an only source
         for api in apis:
             coins = coins or fetch(f"{api}/coin/address/{addr}", parse)
     return coins
@@ -47,26 +47,22 @@ def _confirmed_balance(addr, coins, txs):
     return sum(held.values())
 
 
+def _balance_at(addr, api, others):
+    """The balance by one source, or None if it lists no coin and no history."""
+    coins = _coins(addr, (api,), others)
+    txs = _history(addr, (api,), allow_empty=True, others=others)
+    need(txs or not coins, "coins listed for an address with no history")
+    return _confirmed_balance(addr, coins, txs) if txs else None
+
+
 def _balance(addr, apis):
-    errors, empty = [], 0
-    for api in apis:
+    """The first balance that a source gives. No coin and no history is only believed when every source says so."""
+    def ask(api, others):
         try:
-            coins = _coins(addr, (api,))
-            txs = _history(addr, (api,), allow_empty=True)
-            need(txs or not coins, "coins listed for an address with no history")
-            if txs:
-                return _confirmed_balance(addr, coins, txs)
-            empty += 1
-        except ReaderError as e:
-            errors.append(e)
+            return _balance_at(addr, api, others)
         except (KeyError, IndexError, TypeError, AttributeError) as e:
-            errors.append(BadReply(f"{api}: unexpected shape ({type(e).__name__}: {mask(e)})"))
-    if empty == len(apis):  # no coin and no history is only believed when every source says so
-        return 0
-    if len(errors) == 1:
-        raise errors[0]
-    cls = BadReply if all(isinstance(e, BadReply) for e in errors) else SourceError
-    raise cls("; ".join(str(e) for e in errors))
+            raise BadReply(f"{api}: unexpected shape ({type(e).__name__}: {mask(e)})") from e
+    return first_answer(apis, ask, lambda x: x is None) or 0
 
 
 def native_balance(addr):
@@ -91,12 +87,12 @@ def token_supply(token):
     raise TokensNotSupported("handshake has no tokens here")
 
 
-def _history(addr, apis=APIS, allow_empty=False):
+def _history(addr, apis=APIS, allow_empty=False, others=ALONE):
     def parse(d):
         txs = as_list(d, "txs")
         need(txs or allow_empty, "no transactions for this address")
         return txs
-    return fetch([f"{a}/tx/address/{addr}" for a in apis], parse)
+    return fetch([f"{a}/tx/address/{addr}" for a in apis], parse, others=others)
 
 
 def spends(addr, since):

@@ -1,4 +1,5 @@
 """Offline tests of checks/late.py, of the times that readers/deposits.py gives it, and of its place in a run. No network.   python3 -m unittest tests.test_late"""
+import collections
 import contextlib
 import copy
 import io
@@ -468,19 +469,40 @@ class Step(unittest.TestCase):
             got = self.read([event(1), event(2, 2), event(3, 3)])
         self.assertEqual((len(self.asked), sum("used up" in x.get("error", "") for x in got.values())), (1, 2))
 
+    def test_a_slow_source_does_not_use_up_the_step(self):
+        """One Bitcoin source sends its reply too slowly, the other one does not know the deposit."""
+        at = [0.0]
+
+        def transport(url, *_):
+            at[0] += _http.TOTAL_LIMIT if "mempool.space" in url else 0.3
+            if "mempool.space" in url:
+                raise _http.TooSlow("no whole reply")
+            return 404, b"no"
+
+        def sleep(seconds):
+            at[0] += seconds
+        clock = lambda: at[0]
+        with mock.patch.multiple(_http, TRIES=late.TRIES, TIMEOUT=late.TIMEOUT, TOTAL_LIMIT=late.TOTAL_LIMIT, _transport=transport, _sleep=sleep, _clock=clock, _timer=clock), \
+                mock.patch.object(late, "clock", clock):
+            x, = late.read_times([event(1, chain="bitcoin", name="BTC")], {}, None).values()
+        self.assertEqual(x, {"error": "mempool.space: no usable answer; blockstream.info: HTTP 404: b'no'"})
+        self.assertLess(at[0], 100)
+        self.assertLess(at[0], next(s.minutes for s in run.steps(pathlib.Path("x")) if s.name == run.LATE) * 60 / 2)
+
     def test_the_file_it_leaves(self):
         with tempfile.TemporaryDirectory() as d:
-            d = pathlib.Path(d)
+            d, limits = pathlib.Path(d), []
             (d / "all.json").write_text("{}")
             patches = (mock.patch.object(late, "ROOT", d), mock.patch.object(late, "CACHE", d / "late/times.json"), mock.patch.object(late.event_list, "CACHE", d / "all.json"),
                        mock.patch.object(late.event_list, "read_window", lambda: step_file([])["events_read"]), mock.patch.object(late.event_list, "load_events", lambda **_: [event(1, 5), event(2, 300, state="COMPLETED")]),
-                       mock.patch.object(_http, "TRIES", _http.TRIES), mock.patch.object(_http, "TIMEOUT", _http.TIMEOUT),
-                       mock.patch.object(deposits, "block_time", lambda *a: {"time": AT - 5 * H, "source": "x.test"}))
+                       mock.patch.object(_http, "TRIES", _http.TRIES), mock.patch.object(_http, "TIMEOUT", _http.TIMEOUT), mock.patch.object(_http, "TOTAL_LIMIT", _http.TOTAL_LIMIT),
+                       mock.patch.object(deposits, "block_time", lambda *a: limits.append((_http.TRIES, _http.TIMEOUT, _http.TOTAL_LIMIT)) or {"time": AT - 5 * H, "source": "x.test"}))
             with contextlib.ExitStack() as stack, contextlib.redirect_stdout(io.StringIO()) as out:
                 for p in patches:
                     stack.enter_context(p)
                 self.assertEqual(late.main(["--save", str(d / "late.json")]), 0)
                 self.assertEqual(late.main(["--save", str(d / "late.json")]), 0)
+            self.assertEqual(limits, [(2, 15, 20)])        # of one request, while the times are read
             doc = json.loads((d / "late.json").read_text())
             self.assertEqual([e["id"] for e in doc["events"]], [1])
             self.assertEqual(json.loads((d / "late/times.json").read_text()), doc["deposits"])
@@ -864,6 +886,20 @@ class Words(Blocks):
     def test_the_reason_shows_no_path_and_no_address(self):
         self.assertNotIn("/home/", late.not_read("FileNotFoundError: /home/someone/x.json")["read_error"])
         self.assertIn("<ip>", late.said(SourceError("x.test: HTTP 403: 192.0.2.7 is blocked")))
+
+    def test_the_reason_why_a_source_is_out_of_its_turn_is_cut_whole(self):
+        for why in ("3 failed tries (2 ConnectionRefusedError, 1 too slow)", "3 failed tries (URLError)", "3 failed tries (1 HTTP 503, 1 TimeoutError)", "3 tries too slow", "4 tries HTTP 429"):
+            for words in ("x.test: not asked again in this step", "x.test not asked again", "x.test set aside"):
+                for before, after, rest in (("", "", ""), ("y.test: HTTP 503; ", "", "y.test: HTTP 503; "), ("", "; y.test: TooSlow: no whole reply within 20 s", "; y.test: no usable answer")):
+                    with self.subTest(why, words=words, after=after):
+                        self.assertEqual(late.said(SourceError(f"{before}{words}: {why}{after}")), f"{before}{words}{rest if after else ''}")
+        # the texts as the shared request code makes them
+        for failed in ({"ConnectionRefusedError": 2, "too slow": 1}, {"too slow": 3}, {"URLError": 3}):
+            why = _http._failed_tries(collections.Counter(failed))
+            _http.set_memory({h: {"failed": failed, "set_aside": why, "not_asked": why, "slow": True} for h in ("a.test", "b.test")})
+            with self.assertRaises(SourceError) as e:
+                _http.fetch(["https://a.test/x", "https://b.test/x"], lambda d: d)
+            self.assertEqual(late.said(e.exception), "a.test: not asked again in this step; b.test: not asked again in this step")
 
 
 if __name__ == "__main__":

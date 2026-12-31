@@ -3519,6 +3519,7 @@ class Tries(CostCase):
 
     def history(self, chain, live, reader=None, wallets=None):
         """read_histories() of one chain in a run whose requests `live` answers, and in its replay -> (history, seconds slept, run folder)."""
+        R._http.forget()
         t = tempfile.TemporaryDirectory()
         self.addCleanup(t.cleanup)
         folder, slept, got = pathlib.Path(t.name), [], []
@@ -3577,7 +3578,7 @@ class Tries(CostCase):
 
     def test_two_sources_are_counted_each(self):
         h, _, _ = self.history("bitcoin", self.doge(OSError("down")))
-        self.assertTrue(h["not_covered"][0][2].startswith("SourceError: tried 4 times at mempool.space, 4 times at blockstream.info, last failure: mempool.space: OSError: down"))
+        self.assertTrue(h["not_covered"][0][2].startswith("SourceError: tried 6 times at mempool.space, 4 times at blockstream.info, last failure: mempool.space: OSError: down"))
         # the second source answers: the history is read, and the tries at the first are named
         page = {"address": wallet_of("bitcoin"), "chain_stats": {"tx_count": 0}, "mempool_stats": {"tx_count": 0}}
 
@@ -3587,7 +3588,7 @@ class Tries(CostCase):
             return 200, json.dumps([] if "/txs" in url else page).encode()
         h, _, _ = self.history("bitcoin", live)
         self.assertEqual((h["read"], h["not_covered"]), (1, []))
-        self.assertTrue(h["tried"][0].endswith("was read after 4 failed tries: mempool.space: OSError (4 times)"))
+        self.assertTrue(h["tried"][0].endswith("was read after 2 failed tries: mempool.space: OSError (2 times)"))
 
     def test_a_reply_that_is_refused_is_not_tried_into_acceptance(self):
         for bad in ({"address": "another", "txs": [], "n_tx": 0}, {"address": wallet_of("doge"), "txs": [], "n_tx": 5}, {"error": "limit"}, []):
@@ -4075,6 +4076,78 @@ class Replay(unittest.TestCase):
                 self.assertEqual((again_code, same(again)), (code, same(out)))
                 self.assertEqual({p.name: p.read_bytes() for p in self.run_dir.iterdir()}, before)
 
+    def test_the_report_and_the_files_name_the_source_that_answered(self):
+        """Bitcoin's first source gets no reply in time; the second one has the same replies. The saved run has no history of the wallet, so the first one
+        is asked for it once more."""
+        real_exchange, source = R.Tape.exchange, self.run_dir
+        same = lambda t: [x for x in t.split("\nwritten: ")[0].splitlines() if not x.startswith(("Reserve tie-out, ", "event list rechecked ")) and x]
+
+        def exchange(tape, url, body, headers, timeout):
+            if tape.replay and tape.folder == source:
+                if "mempool.space" in url:
+                    raise TimeoutError("timed out")
+                url = url.replace("blockstream.info", "mempool.space")
+            return real_exchange(tape, url, body, headers, timeout)
+        with mock.patch.object(R.Tape, "exchange", exchange):
+            code, out, files = self.live()
+            (self.run_dir,) = (self.dir / ".cache/ws3/runs").iterdir()
+            shutil.rmtree(self.dir / "state")
+            again_code, again, _ = self.play()
+        self.assertEqual((again_code, same(again)), (code, same(out)))
+        (line,) = (x for x in out.splitlines() if x.startswith("chain sources: "))
+        self.assertIn("chain sources: bitcoin from blockstream.info (mempool.space not asked again: 3 tries too slow)", line)
+        self.assertIn("; firo from explorer.firo.org; handshake from hsd.ergexplorer.com", line)
+        doc = json.loads(files[0])
+        named = doc["sources"]["chains"]
+        self.assertTrue(named["bitcoin"].startswith("blockstream.info (mempool.space not asked again: 3 tries too slow)"), named)
+        self.assertEqual((set(named), named["cardano"]), (set(R.CHAIN_SOURCE), R.CHAIN_SOURCE["cardano"]))
+        chain = doc["chains"]["bitcoin"]
+        said = {chain["wallets"]["lock"][0]["native_coin"]["source"], chain["native_assets"][0]["custody"]["ours"]["source"]}
+        self.assertEqual(said, {f"chain read, {named['bitcoin']}"})
+
+    def test_a_chain_that_was_not_read_has_no_source(self):
+        """Bitcoin's first source gives one good reply and then no other, the second one none."""
+        real_exchange, source, good = R.Tape.exchange, self.run_dir, []
+
+        def exchange(tape, url, body, headers, timeout):
+            if tape.replay and tape.folder == source and ("mempool.space" in url or "blockstream.info" in url):
+                if good or "mempool.space" not in url:
+                    return 503, b""
+                good.append(url)
+            return real_exchange(tape, url, body, headers, timeout)
+        with mock.patch.object(R.Tape, "exchange", exchange):
+            _, out, files = self.live()
+        self.assertEqual(len(good), 1)
+        (line,) = (x for x in out.splitlines() if x.startswith("chain sources: "))
+        self.assertTrue(line.startswith("chain sources: bitcoin not read (mempool.space set aside: "), line)
+        self.assertNotIn("bitcoin from", line)
+        doc = json.loads(files[0])
+        self.assertIn("HTTP 503", doc["chains"]["bitcoin"]["read_error"])
+        self.assertTrue(doc["sources"]["chains"]["bitcoin"].startswith("not read (mempool.space set aside: "), doc["sources"]["chains"])
+
+    def test_a_source_that_is_too_slow_for_one_question_is_still_asked_the_others(self):
+        """The Cardano history gets no reply in time. Cardano has one source, so it is asked for the balances all the same: only the running costs are
+        not measured, and the replay says the same."""
+        real_exchange, source, asked = R.Tape.exchange, self.run_dir, []
+        same = lambda t: [x for x in t.split("\nwritten: ")[0].splitlines() if not x.startswith(("Reserve tie-out, ", "event list rechecked ")) and x]
+
+        def exchange(tape, url, body, headers, timeout):
+            if tape.replay and tape.folder == source and "/address_txs" in url:
+                asked.append(body)
+                raise TimeoutError("timed out")
+            return real_exchange(tape, url, body, headers, timeout)
+        with mock.patch.object(R.Tape, "exchange", exchange):
+            code, out, _ = self.live()
+            (self.run_dir,) = (self.dir / ".cache/ws3/runs").iterdir()
+            shutil.rmtree(self.dir / "state")
+            again_code, again, _ = self.play()
+        self.assertEqual([asked.count(x) for x in dict.fromkeys(asked)], [4, 4, 4])     # the usual tries for each wallet
+        self.assertNotIn("not asked again", out)
+        self.assertNotIn("NOT READ cardano", out)
+        self.assertIn(", 0 not read\n", out)
+        self.assertIn("tried 4 times at api.koios.rest, last failure: api.koios.rest: TimeoutError: timed out", out)
+        self.assertEqual((again_code, same(again)), (code, same(out)))
+
     def test_a_source_that_is_down_does_not_take_the_time_of_the_run(self):
         """run() with the real Binance reader on a clock of its own: every reply takes half a second, NodeReal never answers. BNB is short of its
         baseline, so the chains are read three times."""
@@ -4118,6 +4191,7 @@ class Replay(unittest.TestCase):
         self.assertEqual(alarms, ["RUNNING COSTS NOT MEASURED binance:BNB: SourceError: tried 3 times, last failure: bsc-mainnet.nodereal.io: eth_blockNumber: TimeoutError"])
         self.assertFalse(any(b"SECRETKEY" in gzip.decompress(p.read_bytes()) for p in out.iterdir()))
 
+    @mock.patch.object(R._http, "SET_ASIDE_AFTER", None)       # the rule of the saved run: it has just as many replies as were asked for then
     def test_the_trigger_table_of_a_run_is_in_its_folder(self):
         """A live run with a payout; what it says of each table, and a replay that gives the same with no table on this machine."""
         real_exchange = R.Tape.exchange
@@ -4160,6 +4234,7 @@ class Replay(unittest.TestCase):
         self.assertIn("\nrunning costs: not measured, nothing is allowed for: this run was saved before the allowance used our own trigger table", out)
         self.assertEqual([r["costs"]["allowed"] for r in result.values() if r["costs"] and r["costs"]["error"]], [0] * len(R.COST_LIMIT))
 
+    @mock.patch.object(R._http, "SET_ASIDE_AFTER", None)       # the rule of the saved run: it has just as many replies as were asked for then
     def test_a_replay_takes_the_mark_from_the_run_folder(self):
         def lower(a):  # as if that earlier run had 5 ADA of its allowance unused
             a["running_costs"]["allowed"]["raw"] += 5_000_000

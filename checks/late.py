@@ -74,6 +74,7 @@ WINDOW_H = 72
 MARGIN_H = 6            # the Rosen list has times of its own: so much further back the deposits are read
 READ_FOR = 90           # seconds after which no further deposit is asked for
 TRIES, TIMEOUT = 2, 15  # of one request. Less than usual: a time that was not read has another in its place
+TOTAL_LIMIT = 20        # seconds for one whole exchange, less than usual for the same reason: the whole step has a few minutes
 AHEAD = 7200            # seconds a block may be ahead of the clock. Bitcoin allows two hours
 BY_ID = ("txid", "call-data")
 OPEN = ("active", "slow")
@@ -86,6 +87,8 @@ WALLET_NOT_READ = "the hot wallet was not read in this run"
 MAY_HAVE_LEFT = "a payment of this transfer may already have left the wallet, so it is not judged"
 # from the name of a Python class to the end of what one source said. The readers put it after the name of the source, or in brackets
 CLASS_NAME = re.compile(r"(?:unexpected shape )?\(?\b(?:\w+(?:Error|Exception)\b|gaierror\b|herror\b|Traceback\b|(?<=: )[A-Z][a-z]+(?:[A-Z][a-z]*)+(?=:|;|$)).*?(?=; |$)")
+# why a source is out of its turn, up to the end of what is said of it (readers/_http.py). It can name classes, in brackets
+OUT_OF_TURN = re.compile(r"\b(not asked again(?: in this step)?|set aside): .*?(?=; |$)")
 SHOW = 12               # transfers in the summary that are not slow
 now = time.time
 clock = time.monotonic
@@ -176,7 +179,8 @@ def said(e):
     """The same for the block: what a reader said, without the name of a class. Of any other error only that there was one."""
     if not isinstance(e, ReaderError):
         return "an unexpected error"
-    return CLASS_NAME.sub("no usable answer", event_list.one_line(_http.mask(no_path(e))))[:200] or "no reason given"
+    text = OUT_OF_TURN.sub(r"\1", event_list.one_line(_http.mask(no_path(e))))
+    return CLASS_NAME.sub("no usable answer", text)[:200] or "no reason given"
 
 
 def newest_payouts():
@@ -206,7 +210,7 @@ def main(argv=None):
     ap.add_argument("--save", metavar="FILE", required=True, help="where to write what the list is made of")
     ap.add_argument("--node", metavar="URL", help="read Ergo from this machine's indexed node instead of the public explorer")
     args = ap.parse_args(argv)
-    _http.TRIES, _http.TIMEOUT = TRIES, TIMEOUT         # this program only
+    _http.TRIES, _http.TIMEOUT, _http.TOTAL_LIMIT = TRIES, TIMEOUT, TOTAL_LIMIT         # this program only
     need(event_list.CACHE.exists(), "no event list in .cache/events")
     window, start = event_list.read_window(), now()
     events = candidates(event_list.load_events(max_age_s=10 ** 10), newest_payouts(), start)
