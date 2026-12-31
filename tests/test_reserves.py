@@ -533,6 +533,268 @@ class Baseline(unittest.TestCase):
         self.assertIsNone(b["assets"]["ergo:RSN"]["caveat"])
 
 
+class UnconfirmedPayout(unittest.TestCase):
+    """The API can take a payout off custody when it is sent, our readers do when it is in a block. In between ours is the higher figure."""
+    PAID, FEE = 2_500_000, 700
+    LEFT = PAID + FEE
+    ALARM = "DIFFERS FROM ROSEN API doge:COIN: ours less theirs, custody "
+    IS_ONE = "0.02500700 above the Rosen API's figure; that is what 1 spend of the bridge wallets took out that was not yet in a block when the history was read (txid 00000001..), so no alarm"
+
+    def spend(self, n=1, paid=PAID, wallet="D", **kw):
+        """A spend of 6,000,000 units from a custody wallet that is not in a block: a payment, the fee, and the rest back to the wallet."""
+        return {"txid": f"{n:08x}" + "c" * 56, "time": None, "height": None, "confirmed": False, "fee": self.FEE, "failed": False,
+                "inputs": [{"address": wallet, "amount": 6_000_000, "tokens": []}],
+                "outputs": [{"address": f"user {n}", "amount": paid, "tokens": []},
+                            {"address": wallet, "amount": 6_000_000 - paid - self.FEE, "tokens": []}]} | kw
+
+    def transfer(self, n=1, paid=PAID, **kw):
+        """The transfer that spend(n, paid) pays: the payout is the amount less the fees, plus the 0.01 COIN sent on top of each payout."""
+        e = event(n, "ergo", "doge", -(-(paid - 1_000_000) // 100) + 120, toAddress=f"user {n}")
+        return e | {"lockToken": e["lockToken"] | {"chain": "ergo"}} | kw
+
+    def shot(self, spends, over=LEFT, sd=8, owed=0, events=None, **history):
+        """A snapshot in which our custody is `over` units above the API's, and our circulating `owed` units. Each spend pays a transfer of its
+        own, unless the transfers are given."""
+        unit = 10 ** (8 - sd)
+        if events is None:
+            events = list({t["txid"]: self.transfer(int(t["txid"][:8], 16), t["outputs"][0]["amount"]) for t in spends}.values())
+        out = 100_000 - sum(int(e["amount"]) for e in events if e["status"] != "COMPLETED")     # the user has given these wrapped coins back
+        s = snap(ergo_out=out - 40_000, events=events, rosen={("doge", "doge"): {
+            "locked": (10_000_000 - over) // unit, "bridged": (out * 100 - owed) // unit, "sd": sd, "wallets": 1}})
+        s["histories"]["doge"] |= {"spends": list(spends)} | history
+        return s
+
+    def look(self, s, record=None, wallets=SMALL):
+        """(alarms, notes); with `record`, that difference is on record in the baseline."""
+        base = baseline(0, **({"rosen_differs": record} if record else {}))
+        _, unknown, result = small(s, wallets, base)
+        return R.judge(result, unknown, base, s, [])
+
+    def stands(self, s, over="0.02500700", **kw):
+        alarms, notes = self.look(s, **kw)
+        self.assertEqual(([a.split(", circulating ")[0] for a in alarms if a.startswith("DIFFERS")], notes), ([self.ALARM + over], []))
+
+    def test_a_payout_that_is_the_whole_difference_is_a_note(self):
+        self.assertEqual(self.look(self.shot([self.spend()])), ([], [
+            f"doge:COIN: custody is {self.IS_ONE}"]))
+
+    def test_one_unit_beyond_the_precision_of_the_comparison_alarms(self):
+        for over, text in ((self.LEFT + 1, "0.02500701"), (self.LEFT - 1, "0.02500699")):
+            self.stands(self.shot([self.spend()], over), text)
+        # the API rounds to 100 of our units: 99 more is the same figure, 100 more is another one
+        rounded = lambda left: self.shot([self.spend(paid=left - self.FEE)], 2_500_000, sd=6)
+        self.assertEqual(self.look(rounded(2_500_000 - 99))[0], [])
+        self.assertEqual(self.look(rounded(2_500_000 + 99))[0], [])
+        self.stands(rounded(2_500_000 - 100), "0.02500000")
+        self.stands(rounded(2_500_000 + 100), "0.02500000")
+
+    def test_all_spends_together_are_the_difference(self):
+        spends = [self.spend(n, 1_000_000 + 100_000 * n) for n in range(1, 6)]
+        total = lambda n: sum(1_000_000 + 100_000 * i + self.FEE for i in range(1, n + 1))
+        self.assertEqual(self.look(self.shot(spends[:2], total(2))), ([], [
+            "doge:COIN: custody is 0.02301400 above the Rosen API's figure; that is what 2 spends of the bridge wallets took out that were not yet in a block when the history was read (txids 00000001.., 00000002..), so no alarm"]))
+        alarms, (note,) = self.look(self.shot(spends, total(5)))
+        self.assertEqual(alarms, [])
+        self.assertIn("that is what 5 spends of the bridge wallets took out that were not yet in a block when the history was read (txids 00000001.., 00000002.., 00000003.. and 2 more)", note)
+
+    def test_one_of_two_payouts_that_is_the_difference_is_not_enough(self):
+        self.stands(self.shot([self.spend(1), self.spend(2, 1_100_000)]))
+        self.stands(self.shot([self.spend(1, 1_100_000), self.spend(2)]))
+
+    def test_a_spend_that_pays_no_transfer_alarms(self):
+        """Money that leaves for nobody on the list is no payout, also when the API counts it already."""
+        self.stands(self.shot([self.spend()], events=[]))
+        whole = self.spend(inputs=[{"address": "D", "amount": 10_000_000, "tokens": []}], outputs=[{"address": "user 1", "amount": 9_999_300, "tokens": []}])
+        self.stands(self.shot([whole], 10_000_000, events=[]), "0.10000000")
+        change = self.spend(outputs=[{"address": "user 1", "amount": self.PAID, "tokens": []}, {"address": "thief", "amount": 3_499_300, "tokens": []}])
+        self.stands(self.shot([change], 6_000_000, events=[self.transfer()]), "0.06000000")
+
+    def test_a_second_payment_of_a_paid_transfer_alarms(self):
+        first = self.spend(1, confirmed=True, time=1798100000, height=9)
+        second = self.spend(2, outputs=self.spend(1)["outputs"])
+        paid = self.transfer(status="COMPLETED", paymentTxId=first["txid"], spendTxId="q")
+        self.stands(self.shot([first, second], events=[paid]))
+        self.stands(self.shot([second], events=[paid]))     # the first one is older than the history
+        # both on their way: the first is in order, the second is not
+        self.stands(self.shot([self.spend(1), second], 2 * self.LEFT, events=[self.transfer()]), "0.05001400")
+
+    def test_a_known_payout_beside_an_unknown_spend_alarms(self):
+        for over, text in ((2 * self.LEFT, "0.05001400"), (self.LEFT, "0.02500700")):
+            self.stands(self.shot([self.spend(1), self.spend(2)], over, events=[self.transfer(1)]), text)
+
+    def test_a_payout_of_another_amount_than_is_due_alarms(self):
+        for name, due in (("more than is due", self.PAID - 100), ("less than any fee explains", self.PAID + 2_000_000)):
+            with self.subTest(name):
+                self.stands(self.shot([self.spend()], events=[self.transfer(paid=due)]))
+        named = self.transfer(paid=self.PAID - 100, paymentTxId=self.spend()["txid"])   # also when the API names the transaction
+        self.stands(self.shot([self.spend()], events=[named]) | {"payout_seen": {1: False}})
+
+    def test_a_miner_fee_above_the_limit_alarms(self):
+        fee = R.payouts.FEE_LIMIT["doge"] + 1
+        big = self.spend(fee=fee, inputs=[{"address": "D", "amount": self.PAID + fee, "tokens": []}], outputs=self.spend()["outputs"][:1])
+        self.assertEqual(R.known_unconfirmed("doge", self.shot([big]), SMALL, R.load_assets(TOKENS)[0]), set())
+
+    def test_without_the_event_list_no_spend_is_known(self):
+        assets, s = R.load_assets(TOKENS)[0], self.shot([self.spend()])
+        known = lambda s: R.known_unconfirmed("doge", s, SMALL, assets)
+        self.assertEqual(known(s), {self.spend()["txid"]})
+        r = small(s, base=baseline(0))[0]
+        self.assertIn(self.IS_ONE, R.unconfirmed_line(r, None, s))
+        missing = {k: v for k, v in s.items() if k != "events"}
+        history = s["histories"]["doge"]
+        for name, other in (("no list", missing), ("list not read", s | {"events": None}), ("empty list", s | {"events": []}), ("a broken event", s | {"events": [{}]}),
+                            ("no histories", s | {"histories": {}}), ("no start", s | {"histories": {"doge": {k: v for k, v in history.items() if k != "from"}}}),
+                            ("no spends", s | {"histories": {"doge": {k: v for k, v in history.items() if k != "spends"}}})):
+            with self.subTest(name):
+                self.assertEqual(known(other), set())
+                self.assertIsNone(R.unconfirmed_line(r | {"unconfirmed_known": known(other)}, None, s))
+        self.assertIsNone(R.unconfirmed_line({k: v for k, v in r.items() if k != "unconfirmed_known"}, None, s))
+        for error in (OSError("no contracts file"), ValueError("not JSON"), AttributeError("a row of another shape")):
+            with mock.patch.object(R, "book_of", side_effect=error):
+                self.assertEqual(known(s), set())
+
+    def test_an_output_address_that_is_no_text_alarms(self):
+        """The run goes on: the figures are there, and so is the alarm."""
+        good = self.spend()
+        odd = good | {"outputs": [{"address": {"version": 0, "hash": "ab" * 20}, "amount": self.PAID, "tokens": []}, good["outputs"][1]]}
+        self.stands(self.shot([odd], events=[self.transfer()]))
+
+    def test_an_output_amount_that_is_no_number_alarms(self):
+        good = self.spend()
+        odd = good | {"outputs": [good["outputs"][0], good["outputs"][1] | {"amount": [1, 2]}]}
+        self.stands(self.shot([odd], events=[self.transfer()]))
+
+    def test_a_spend_without_its_inputs_alarms(self):
+        odd = {k: v for k, v in self.spend().items() if k != "inputs"}
+        self.stands(self.shot([odd]))
+
+    def test_a_spend_whose_miner_fee_is_not_known_alarms(self):
+        """No change comes back and no fee is given: 3,500,000 units went to the miner, and the payout check cannot say so."""
+        s = self.shot([self.spend(fee=None, outputs=self.spend()["outputs"][:1])], 6_000_000)
+        self.assertEqual(R.known_unconfirmed("doge", s, SMALL, R.load_assets(TOKENS)[0]), {self.spend()["txid"]})
+        self.stands(s, "0.06000000")
+
+    def test_only_spends_that_are_not_in_a_block_are_listed_as_known(self):
+        s = self.shot([self.spend(1, confirmed=True, time=1798100000, height=9), self.spend(2)])
+        self.assertEqual(R.known_unconfirmed("doge", s, SMALL, R.load_assets(TOKENS)[0]), {self.spend(2)["txid"]})
+
+    def test_only_payouts_and_moves_inside_the_bridge_are_known(self):
+        """A spend of any other class is no explanation, also when the payout check raises no alarm for it."""
+        s, assets = self.shot([self.spend()]), R.load_assets(TOKENS)[0]
+        for name, known in (("matched", True), ("internal", True), ("reward", False), ("trigger", False), ("no-value", False), ("forged", False), ("failed", False)):
+            row = {"txid": "a", "time": "unconfirmed", "class": name, "alarms": []}
+            with self.subTest(name), mock.patch.object(R.payouts, "run", return_value={"doge": {"rows": [row]}}):
+                self.assertEqual(R.known_unconfirmed("doge", s, SMALL, assets), {"a"} if known else set())
+
+    def test_a_payout_is_known_with_and_without_its_transaction_in_the_list(self):
+        for name, txid in (("named by the API", self.spend()["txid"]), ("not named yet", None)):
+            with self.subTest(name):
+                s = self.shot([self.spend()], events=[self.transfer(paymentTxId=txid)]) | {"payout_seen": {1: False} if txid else {}}
+                self.assertEqual(self.look(s), ([], [f"doge:COIN: custody is {self.IS_ONE}"]))
+
+    def test_a_move_between_lock_and_cold_takes_out_the_fee(self):
+        wallets = SMALL + [wallet("doge", "D2", "cold")]
+        move = self.spend(outputs=[{"address": "D2", "amount": self.PAID, "tokens": []}, {"address": "D", "amount": 3_499_300, "tokens": []}])
+        s = self.shot([move], self.FEE, events=[])
+        s["chains"]["doge"]["native"]["D2"], s["chains"]["doge"]["tokens"]["D2"] = 0, {}
+        self.assertEqual(self.look(s, wallets=wallets), ([], [
+            "doge:COIN: custody is 0.00000700 above the Rosen API's figure; that is what 1 spend of the bridge wallets took out that was not yet in a block when the history was read "
+            "(txid 00000001..), so no alarm"]))
+
+    def test_a_run_without_an_unconfirmed_spend_does_not_ask_the_payout_check(self):
+        s = self.shot([self.spend(confirmed=True, time=1798100000, height=9)])
+        with mock.patch.object(R.payouts, "run", side_effect=AssertionError):
+            self.assertEqual(R.known_unconfirmed("doge", s, SMALL, R.load_assets(TOKENS)[0]), set())
+
+    def test_ours_lower_than_the_api_alarms(self):
+        self.stands(self.shot([self.spend()], -self.LEFT), "-0.02500700")
+        # also when the difference on record would leave exactly the payout
+        self.stands(self.shot([self.spend()], -1_000), "-0.00001000", record={"custody": -1_000 - self.LEFT, "circulating": 0})
+
+    def test_what_is_no_unconfirmed_spend_of_a_custody_wallet_alarms(self):
+        mined = {"confirmed": True, "time": 1798100000, "height": 9}
+        for name, spends in (("none", []), ("failed", [self.spend(failed=True)]), ("in a block", [self.spend(**mined)]),
+                             ("in a block by the other row", [self.spend(), self.spend(**mined)]), ("another wallet", [self.spend(wallet="X")])):
+            with self.subTest(name):
+                self.stands(self.shot(spends))
+
+    def test_a_history_that_was_not_read_alarms(self):
+        s = self.shot([self.spend()], not_covered=[("lock", "D", "SourceError: HTTP 503")])
+        for name, histories in (("failed", s["histories"]), ("another chain", {"firo": s["histories"]["doge"] | {"not_covered": []}}), ("none", {})):
+            with self.subTest(name):
+                alarms, notes = self.look(s | {"histories": histories})
+                self.assertEqual(([a for a in alarms if a.startswith("DIFFERS")], notes), ([self.ALARM + "0.02500700, circulating 0.00000000; not the difference on record"], []))
+        s.pop("histories")  # a saved run from before the histories were read
+        self.assertEqual(len([a for a in self.look(s)[0] if a.startswith("DIFFERS")]), 1)
+
+    def test_a_cold_wallet_counts_as_custody_and_must_be_read(self):
+        """A payout from both wallets is in both histories, each with its own inputs."""
+        wallets = SMALL + [wallet("doge", "D2", "cold")]
+        one, two = self.spend(), self.spend(inputs=[{"address": "D2", "amount": 40_000, "tokens": []}])
+        s = self.shot([one, two], self.LEFT + 40_000)
+        s["chains"]["doge"]["native"]["D2"], s["chains"]["doge"]["tokens"]["D2"] = 0, {}
+        alarms, (note,) = self.look(s, wallets=wallets)
+        self.assertEqual((alarms, "that is what 1 spend of" in note), ([], True))
+        s = self.shot([one], not_covered=[("cold", "D2", "SourceError: HTTP 503")])
+        s["chains"]["doge"]["native"]["D2"], s["chains"]["doge"]["tokens"]["D2"] = 0, {}
+        self.assertTrue(any(a.startswith(self.ALARM) for a in self.look(s, wallets=wallets)[0]))
+
+    def test_a_difference_in_circulating_alarms_beside_a_payout(self):
+        s = self.shot([self.spend()], owed=1)
+        self.stands(s)
+        self.assertIn("circulating 0.00000001; not", self.look(s)[0][0])
+
+    def test_a_difference_on_record_and_a_payout(self):
+        """Without the payout the difference must be the one on record, in custody and in circulating."""
+        record = {"custody": 3_000, "circulating": -200}
+        s = self.shot([self.spend()], self.LEFT + 3_000, owed=-200)
+        self.assertEqual(self.look(s, record), ([], [
+            "doge:COIN: custody is 0.02503700 above the Rosen API's figure; 0.00003000 is the difference on record, and the rest is what 1 spend of the bridge "
+            "wallets took out that was not yet in a block when the history was read (txid 00000001..), so no alarm"]))
+        self.stands(s, "0.02503700")
+        self.stands(self.shot([self.spend()], self.LEFT + 3_001, owed=-200), "0.02503701", record=record)
+        self.stands(self.shot([self.spend()], self.LEFT + 3_000), "0.02503700", record=record)
+        self.assertEqual(self.look(self.shot([self.spend()], 3_000, owed=-200), record), ([], []))  # the one on record alone: as before, without a note
+
+    def test_a_token_counts_by_its_token_amounts_only(self):
+        """Asset with its home on Bitcoin Runes: its reader gives no token amounts for a spend that is not in a block."""
+        held = lambda n, other: [{"token": "1:1", "amount": n}, {"token": "2:2", "amount": other}]
+        for name, back, note in (("known", held(60, 4), True), ("not known", None, False)):
+            t = self.spend(inputs=[{"address": "B", "amount": 546, "tokens": held(100, 9) if back else None}],
+                           outputs=[{"address": "someone", "amount": 546, "tokens": held(40, 5) if back else None}, {"address": "B", "amount": 0, "tokens": back}])
+            r = {"asset": "bitcoin-runes:T", "home": "bitcoin-runes", "coin": False, "token": "1:1", "D": 0, "status": R.COVERED, "custody": 100, "circulating": 0,
+                 "unconfirmed_known": {t["txid"], "2" * 64}, "custody_by_wallet": [{"address": "B", "role": "lock", "raw": 100, "decimals": 0}],
+                 "rosen": {"custody": 60, "circulating": 0, "custody_slack": 1, "unit": 1}}
+            with self.subTest(name):
+                s = {"histories": {"bitcoin-runes": {"spends": [t], "not_covered": []}}}
+                self.assertEqual(bool(R.unconfirmed_line(r, None, s)), note)
+                self.assertIsNone(R.unconfirmed_line(r | {"rosen": r["rosen"] | {"custody": 100 - 546}}, None, s))  # never the coin beside it
+            if note:    # with a second spend that says nothing of its tokens, nobody knows the whole of what left
+                unknown = t | {"txid": "2" * 64, "outputs": [{"address": "someone", "amount": 546, "tokens": None}], "inputs": [t["inputs"][0] | {"tokens": None}]}
+                self.assertIsNone(R.unconfirmed_line(r, None, {"histories": {"bitcoin-runes": {"spends": [t, unknown], "not_covered": []}}}))
+
+    def test_the_stamp_and_the_figures_are_those_without_a_difference(self):
+        """Only the alarm is gone. The comparison itself still shows the API's figure as it was read."""
+        docs = {name: document(s, baseline(0)) for name, s in (("same", self.shot([self.spend()], 0)), ("note", self.shot([self.spend()])), ("alarm", self.shot([self.spend()], self.LEFT + 1)))}
+        self.assertEqual({k: (len(d["alarms"]), len(d["notes"]), d["bridge"]["exit_code"]) for k, d in docs.items()}, {"same": (0, 0, 0), "note": (0, 1, 0), "alarm": (1, 0, 2)})
+
+        def coin(d):
+            a, = d["chains"]["doge"]["native_assets"]
+            return a | {"custody": a["custody"]["ours"]}
+        self.assertEqual(coin(docs["same"])["status"], R.IN_FLIGHT)
+        self.assertEqual(coin(docs["note"]), coin(docs["same"]))
+        self.assertEqual(coin(docs["alarm"]), coin(docs["same"]))
+        for part in (lambda d: d["bridge"], lambda d: {k: v for k, v in d["chains"]["doge"].items() if k != "native_assets"}):
+            self.assertEqual(part(docs["note"]), part(docs["same"]))
+        seen = docs["note"]["chains"]["doge"]["native_assets"][0]["custody"]
+        self.assertEqual((seen["difference"]["raw"], seen["agree_at_api_precision"]), (self.LEFT, False))
+
+    def test_the_asset_is_still_read_again(self):
+        """The rule judges the last read only, so the reads of a run, and the replay of an older one, are those of before."""
+        s = self.shot([self.spend()])
+        self.assertEqual(R.suspects(small(s, base=baseline(0))[2], baseline(0)), ["doge:COIN"])
+
+
 class Dust(unittest.TestCase):
     def test_short_by_dust_is_said(self):
         s = snap(custody=10_000_000 - 201)
@@ -3876,6 +4138,41 @@ class Replay(unittest.TestCase):
                           "handshake:HNS": -103287, "firo:FIRO": 1197641690350})
         self.assertIn("UNRESOLVED firo:FIRO: short 16,023.58309650 if event 6162 is owed", out)
         self.assertEqual(sum(r["within_dust"] for r in result.values()), 20)  # 12, and 8 with nothing in custody
+
+    def test_a_payout_that_is_not_in_a_block_in_the_replies_of_a_saved_run(self):
+        """From the raw replies of the Handshake reader: the payout of a transfer in flight, sent and not in a block,
+        which the API already counts. The event list names no transaction for it."""
+        _, before, _ = self.play()
+        self.assertNotIn("not yet in a block", before)
+        e, = (e for e in json.loads(gzip.decompress((self.run_dir / "events.json.gz").read_bytes())) if e["toChain"] == "handshake")
+        self.assertEqual((e["status"], e["paymentTxId"]), ("processing", None))
+        paid = int(e["amount"]) - int(e["bridgeFee"]) - int(e["networkFee"]) + R.payouts.MINIMUM["handshake"]
+        lock, txid, left = lock_wallet("handshake"), "12345678" + "d" * 56, paid + 4_300
+
+        def less(d):
+            for x in (x for a in d["items"] if a["chain"] == "handshake" for x in a["lockedPerAddress"] if x["address"] == lock):
+                x["amount"] = int(x["amount"]) - left
+        self.alter("/assets?", less)
+        _, out, _ = self.play()
+        line = "DIFFERS FROM ROSEN API handshake:HNS: ours less theirs, custody 30,950.650104, circulating 0.000000; not the difference on record"
+        self.assertIn(line, out)
+        spent = {}
+
+        def coins(d):
+            c = max((c for c in d if c["height"] >= 0), key=lambda c: c["value"])
+            spent.update(c)
+            return [x for x in d if x is not c] + [c | {"hash": txid, "index": 1, "height": -1, "value": c["value"] - left}]
+        self.alter("/coin/address/", coins)
+        self.alter("/tx/address/", lambda d: d + [{
+            "hash": txid, "fee": 4_300, "height": -1, "time": 0, "inputs": [{"prevout": {"hash": spent["hash"], "index": spent["index"]}, "coin": spent}],
+            "outputs": [{"address": e["toAddress"], "value": paid}, {"address": lock, "value": spent["value"] - left}]}])
+        _, out, result = self.play()
+        self.assertNotIn("DIFFERS FROM ROSEN API", out)
+        self.assertIn("\nnote: handshake:HNS: custody is 30,950.650104 above the Rosen API's figure; that is what 1 spend of the bridge wallets "
+                      "took out that was not yet in a block when the history was read (txid 12345678..), so no alarm\n", out)
+        self.assertEqual((result["handshake:HNS"]["status"], result["handshake:HNS"]["balance"]), (R.SHORT_EXPLAINED, -103287))
+        alarms = lambda t: t.split("\nALARMS: ")[1]
+        self.assertEqual(alarms(out), alarms(before))
 
     def test_the_run_before_reaches_the_figures_live_and_in_a_replay(self):
         """Only what fell since that run may be a payout in flight, so the figures need its balances, not only the alarms."""

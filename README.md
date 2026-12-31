@@ -30,9 +30,9 @@ This project checks both promises from public data and raises an alarm when one 
 ## Principles
 
 - **Read-only.** No wallet keys, no signing, no transactions. It is safe to run anywhere.
-- **Public data only.** Balances, supplies, spends and the bridge's records are read from the chains. The Rosen API supplies a list of transfers and serves as a second figure to compare against.
+- **Public data only.** Balances, supplies, spends and the bridge's records are read from the chains. The Rosen API supplies a list of transfers and serves as a second figure to compare against. A difference from it raises an alarm unless it is on record. It is a note and not an alarm when the bridge wallets hold more than the API says by what their own spends took out that are not yet in a block, if the payout check finds each of them in order, as the payout of a known transfer or a move between bridge wallets, if the miner fee of each is known, and if the figures for coins in circulation agree.
 - **Every number states its source.** A figure that could not be read is shown as "not read". It is never shown as zero.
-- **Nothing is accepted silently.** A difference is accepted only with a written reason, kept in a baseline file. An alarm is set aside only with a written reason, kept in a list. Both files are in this repository. A later change against either raises the alarm again.
+- **Nothing is accepted silently.** A difference is accepted only with a written reason, kept in a baseline file. A difference that comes only from spends that are not yet in a block needs no written reason, under the conditions above. Each run that finds one writes it down as a note. An alarm is set aside only with a written reason, kept in a list. Both files are in this repository. A later change against either raises the alarm again.
 - **No dependencies.** Python standard library only.
 
 ## What it covers

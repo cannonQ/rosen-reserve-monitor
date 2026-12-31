@@ -149,6 +149,15 @@ below the median of its last 7 days in that table, is "not priced": named, left 
 unknown because amounts were not read says "not read". Prices decide nothing: verdicts, alarms and the exit code come from token amounts only, and
 a failed price read leaves them as they are.
 
+Comparison with the Rosen API: a difference in custody or circulating that is not the one on record in the baseline alarms (DIFFERS FROM ROSEN
+API). Our readers take a spend off custody when it is in a block. On Handshake the API was seen to take a payout off when it was sent; where it
+does not, this rule does not apply. It is a note and no alarm if our custody is the higher one by what all spends of the lock and cold
+wallets that are not yet in a block took out, to the precision of the comparison, the circulating figure agrees or differs by what is on
+record, and checks/payouts.py finds each of these spends in order:
+the payout of a transfer on the list, or a move between bridge wallets. If one of them is not in order, or its miner fee is not known, the alarm stands. The spends come
+from the histories read in this run. If one was not read, the alarm stands. The figures stay as they were read, and such an asset is still
+read again. The note is in the text report and in the custody file, not on the page.
+
 Exit code: 0 clean; 3 the only alarms are UNEXPLAINED RISE; 2 any other alarm, or nothing could be read.
 custody-by-chain.json is good until its valid_until (24 hours after the read); a failed run replaces it with not_read.
 """
@@ -275,6 +284,7 @@ RUN_SCAN = "run the trigger scan first (python3 -m checks.triggers)"
 REFUSED_SHOWN = 20
 FILES_SHOWN = 10
 TRANSFERS_SHOWN = 5
+SPENDS_NAMED = 3
 
 
 def seconds(when):
@@ -1309,6 +1319,7 @@ def compute(snap, assets, by_token, wallets, base):
         r["balance"] = r["custody"] - r["circulating"] - r["pending_total"]
         r["costs"] = running_costs(a, paid, wallets, assets, base["assets"].get(key))
         r["previous"] = (snap.get("previous") or {}).get(key)
+        r["unconfirmed_known"] = known_unconfirmed(home, paid, wallets, assets)
         mark = ((snap.get("marks") or {}).get("assets") or {}).get(key)
         # after --accept-baseline the marks of this run belong to the old baseline
         mark = mark if mark and r["costs"] and (mark["since"], mark["decimals"]) == (r["costs"]["since"], r["D"]) else None
@@ -1333,6 +1344,72 @@ def on_record(r, b):
     """Is the difference from the API the one written in the baseline, to the API's precision?"""
     known = (b or {}).get("rosen_differs")
     return bool(known) and all(abs(r[k] - r["rosen"][k] - known[k]) < r["rosen"]["unit"] for k in ("custody", "circulating"))
+
+
+def known_unconfirmed(chain, snap, wallets, assets):
+    """Ids of the spends on a chain that are not yet in a block and that the payout check, on the histories of this run, finds in order: the payout
+    of a transfer on the list, or a move between bridge wallets. Empty if that cannot be said, and then the alarm stands."""
+    h = (snap.get("histories") or {}).get(chain)
+    if not h:
+        return set()
+    try:
+        if all(t["confirmed"] for t in h["spends"]):
+            return set()
+        rows = payouts.run([chain], snap["histories"], snap["events"], book_of(wallets, assets), h["from"], h["from"])[chain]["rows"]
+    except Exception:  # a part of the history or the event list is missing or odd, or a reference file cannot be read
+        return set()
+    return {x["txid"] for x in rows if x["time"] == "unconfirmed" and x["class"] in ("matched", "internal") and not x["alarms"]}
+
+
+def leaving_unconfirmed(r, snap):
+    """{txid: units of the asset that left its lock and cold wallets} of all their spends that are not yet in a block, from the histories read in
+    this run. None if the history of one of these wallets was not read, if a spend does not say what tokens it moves, or if the payout check
+    does not find a spend of the asset in order, or its miner fee is not known."""
+    h, held = (snap.get("histories") or {}).get(r["home"]), {norm(w["address"]) for w in r["custody_by_wallet"]}
+    if not h or any(norm(address) in held for _, address, _ in h["not_covered"]):
+        return None
+    mined, out = {t["txid"] for t in h["spends"] if t["confirmed"]}, {}
+    for t in payouts.merge([t for t in h["spends"] if not t["confirmed"] and not t["failed"] and t["txid"] not in mined]):
+        left = 0
+        for sign, entries in ((1, t["inputs"]), (-1, t["outputs"])):
+            for x in entries:
+                if not r["coin"] and x["tokens"] is None:
+                    return None
+                if norm(x["address"] or "") in held:
+                    left += sign * (x["amount"] if r["coin"] else sum(k["amount"] for k in x["tokens"] if norm(k["token"]) == norm(r["token"])))
+        if left:
+            if t["txid"] not in r.get("unconfirmed_known", ()) or t["fee"] is None:  # without the fee nobody knows what went to the miner
+                return None
+            out[t["txid"]] = scale(left, r["custody_by_wallet"][0]["decimals"], r["D"])
+    return out
+
+
+def unconfirmed_line(r, b, snap):
+    """The note in place of DIFFERS FROM ROSEN API, or None if the alarm stands. The API can take a spend off custody when it is sent, our readers do
+    when it is in a block. So there is no alarm if our custody is the higher one, each spend that is not yet in a block is in order by the payout
+    check, and without all of them the two figures would tie, or differ by what is on record. One that fits among others that do not is no
+    explanation."""
+    over = r["custody"] - r["rosen"]["custody"]
+    sent = leaving_unconfirmed(r, snap) if over > 0 else None
+    total = sum(sent.values()) if sent else 0
+    later = r | {"custody": r["custody"] - total}
+    tied = all(ties(later).values())
+    if total <= 0 or not (tied or on_record(later, b)):
+        return None
+    ids = ", ".join(f"{bare(x)[:8]}.." for x in list(sent)[:SPENDS_NAMED]) + (f" and {len(sent) - SPENDS_NAMED} more" if len(sent) > SPENDS_NAMED else "")
+    recorded = 0 if tied else b["rosen_differs"]["custody"]
+    return (f"{r['asset']}: custody is {text(over, r['D'])} above the Rosen API's figure; "
+            + (f"{text(recorded, r['D'])} is the difference on record, and the rest" if recorded else "that")
+            + f" is what {plural(len(sent), 'spend')} of the bridge wallets took out that {'was' if len(sent) == 1 else 'were'} not yet in a block when the history was read "
+            f"(txid{'' if len(sent) == 1 else 's'} {ids}), so no alarm")
+
+
+def waiting_line(r, b, snap):
+    """unconfirmed_line, and None if the rows of the histories are not as expected: the alarm stands and the run goes on."""
+    try:
+        return unconfirmed_line(r, b, snap)
+    except Exception:
+        return None
 
 
 # ---------------------------------------------------------------- dollars, at the price of now
@@ -1983,7 +2060,11 @@ def judge(result, unknown, base, snap, rows, previous=None):
                 add(f"UNPAID EVENT, NOT REVIEWED: {x['id']} {key} {text(x['amount'], D)}: {x.get('short_note', x['note'])}", r["home"])
         t = ties(r)
         if t and not all(t.values()):
-            if not on_record(r, b):
+            if on_record(r, b):
+                pass
+            elif waiting := waiting_line(r, b, snap):
+                notes.append(waiting)
+            else:
                 add(f"DIFFERS FROM ROSEN API {key}: ours less theirs, custody {text(r['custody'] - r['rosen']['custody'], D)}, "
                     f"circulating {text(r['circulating'] - r['rosen']['circulating'], D)}; not the difference on record", r["home"])
     for why, rs in unmeasured.items():  # one cause, one line
