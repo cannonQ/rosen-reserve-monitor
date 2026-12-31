@@ -189,6 +189,12 @@ If a transfer that the traffic file counted is missing now and the public list d
 
 The file `.github/workflows/monitor.yml` runs the monitor on a machine of GitHub. It starts every hour, at 17 minutes past, and can also be started by hand from the Actions tab. GitHub can start a run some minutes late.
 
+GitHub's clock can also skip hours. A timer on any machine where the GitHub command line tool is logged in, with an account that may start workflows in the repository, can run `tools/start_run.py` once an hour. It starts the run on GitHub, and does nothing when a run is going or one began in the last 50 minutes. A run that is still unfinished after 8 hours is taken as stuck and does not count as going. Such a timer is separate from `schedule` in the workflow file: to stop the hourly runs, turn off the timer as well.
+
+```
+python3 -B tools/start_run.py --repo OWNER/NAME
+```
+
 There are two branches. `main` is the code, the page, the baseline and the list of reviewed alarms. `live` is written by the hourly run and is what GitHub Pages serves. Nobody else writes to it.
 
 Each run does this:
