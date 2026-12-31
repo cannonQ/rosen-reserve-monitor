@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "generated": "2026-12-30T19:36:07Z",
- "read_from": "2026-12-30T19:35:46Z",
- "read_to": "2026-12-30T19:36:07Z",
+ "generated": "2026-12-31T01:12:04Z",
+ "read_from": "2026-12-31T01:11:42Z",
+ "read_to": "2026-12-31T01:12:03Z",
  "contracts": "7.2.0",
  "exit": 0,
  "release": {
-  "looked_on": "2026-12-30",
+  "looked_on": "2026-12-31",
   "latest": "7.2.0",
-  "latest_on": "2026-12-30",
+  "latest_on": "2026-12-31",
   "failed": null
  },
  "units": "raw: RWT and RSN have 3 decimals, ERG has 9",
@@ -21,8 +21,8 @@
  ],
  "source": "api.ergoplatform.com",
  "blocks": [
-  1949678,
-  1949678
+  1949844,
+  1949844
  ],
  "chains": {
   "ergo": {
@@ -948,13 +948,13 @@
   },
   "ethereum": {
    "read_error": null,
-   "watchers": 26,
-   "must_agree": 17,
-   "permits": 441202303,
-   "reports_allowed": 147,
-   "rsn_collateral": 780000000,
-   "erg_collateral": 20800000000000,
-   "rsn_for_permits": 441202303,
+   "watchers": 27,
+   "must_agree": 18,
+   "permits": 447202304,
+   "reports_allowed": 149,
+   "rsn_collateral": 810000000,
+   "erg_collateral": 21600000000000,
+   "rsn_for_permits": 447202304,
    "settings": {
     "batch": 3000000,
     "percent": 60,
@@ -962,8 +962,8 @@
     "most": 100
    },
    "repo_box": {
-    "id": "ec7b23424fb38de5c56d256b72ee3e08224df0cbacd17f522daeb725c5545d58",
-    "written_at": 1948323
+    "id": "9fb8c14538349ee14361f64eee705eed25b15e522e558d1b414369247b03b6fd",
+    "written_at": 1949698
    },
    "list": [
     [
@@ -1144,6 +1144,13 @@
     [
      "fdf5f9d0",
      6000002,
+     2,
+     30000000,
+     800000000000
+    ],
+    [
+     "ec7b2342",
+     6000001,
      2,
      30000000,
      800000000000
