@@ -150,12 +150,24 @@ def wallet_text(chain, w):
     return f"{it} {'. It '.join(lacks)}. It needs a top-up."
 
 
-def ergo_text(trigger, at, triggers_read):
+def reports_text(reports, at):
+    """How many watchers had a report on Ergo that stands, by the time the count is of, and how many are needed. reports: as the row has it, or None for a row from before it
+    was there. Without a count or a usable time of it the text gives no number."""
+    n, m, t = ((reports or {}).get(k) for k in ("count", "needed", "at"))
+    if n is None or not isinstance(t, str) or not status.TIME.fullmatch(t):
+        return "The watchers have not handed it to the guards on Ergo yet."
+    need = "" if m is None else f", {m} are needed now"
+    if n == 0:
+        return f"By {moment(t, at)} no watcher had reported it on Ergo{need}."
+    return f"By {moment(t, at)} {n} watcher{'s' * (n > 1)} had reported it on Ergo{need}. The watchers have not handed it to the guards yet."
+
+
+def ergo_text(trigger, at, triggers_read, reports=None):
     """What is known of the trigger on Ergo, by which the watchers hand a transfer to the guards. Without one, `triggers_read` of the block tells "there is none"
-    from "nobody looked". Single watchers can have reported a transfer that has no trigger yet, so the text does not say that none did."""
+    from "nobody looked". Single watchers can have reported a transfer that has no trigger yet: the text says how many, and when that is not known it does not say that none did."""
     if trigger:
         return f"Watchers reported it on Ergo at {moment(trigger['time'], at)}." if trigger["time"] else "A watcher report on Ergo is known, its time was not read."
-    return "The watchers have not handed it to the guards on Ergo yet." if triggers_read else "Whether the watchers reported it on Ergo was not read."
+    return reports_text(reports, at) if triggers_read else "Whether the watchers reported it on Ergo was not read."
 
 
 def ending(r):
@@ -168,7 +180,7 @@ def slow_text(r, at, page, triggers_read):
     trigger = r.get("trigger")
     source, target = (status.CHAINS[r[way]][0] for way in status.WAYS)
     text = (f"Transfer {r['event']}, {what}, {source} to {target}. Deposited {moment(r['deposit']['time'], at)}, not paid after {r['hours']} hours. "
-            f"{ergo_text(trigger, at, triggers_read)} {wallet_text(target, r['hot_wallet'])}{ending(r)}")
+            f"{ergo_text(trigger, at, triggers_read, r.get('reports'))} {wallet_text(target, r['hot_wallet'])}{ending(r)}")
     links = tx_link("Deposit", r["from"], r["deposit"].get("tx")) + (tx_link("Ergo", "ergo", trigger.get("tx")) if trigger else []) + details(r, page)
     return Message(events.one_line(text), links)        # whatever a token is called
 

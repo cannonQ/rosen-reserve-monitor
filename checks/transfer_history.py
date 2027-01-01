@@ -10,7 +10,7 @@ checks/run.py calls keep() at the end of a live run, when all other files are wr
 line in the summary and nothing else: no alarm, no other exit code, nothing on the page.
 
 A line is one JSON object. The lines are in the order of the event number, so a change is a small diff. It has
-  the row of the list as it is (ROW), without its `hot_wallet`
+  the row of the list as it is (ROW), without its `hot_wallet` and its `reports`: both are of the moment of a reading
   first_seen, last_seen   the time of the reading that the line was first made from, and of the one its row is from. This is `generated` of status.json
   was_slow                true once a reading had it slow, or it is paid and took more than the limit of the list (`late_after_hours`)
   slow                    null, or {"first": {"at", "hot_wallet"}, "last": {"at", "hot_wallet"}, "findings": [[at, finding], ...]}: the whole finding about the hot wallet

@@ -238,6 +238,50 @@ class Links(unittest.TestCase):
             self.assertIn(f" hours. {want} The Ergo hot wallet", due[0])
             self.assertEqual(f" Ergo: https://ergexplorer.com/transactions/{L.h(4)}" in due[0], "not handed" not in want and "Whether" not in want)
 
+    def test_how_many_watchers_reported_it(self):
+        yet = "The watchers have not handed it to the guards yet."
+        plain, unread = "The watchers have not handed it to the guards on Ergo yet.", "Whether the watchers reported it on Ergo was not read."
+        same, before = "2031-01-05T14:12:00Z", "2031-01-04T23:58:00Z"
+        for n, m, t, want in ((21, 23, same, f"By 14:12 UTC 21 watchers had reported it on Ergo, 23 are needed now. {yet}"), (2, 23, before, f"By 2031-01-04 23:58 UTC 2 watchers had reported it on Ergo, 23 are needed now. {yet}"),
+                              (21, None, same, f"By 14:12 UTC 21 watchers had reported it on Ergo. {yet}"), (1234, 2345, same, f"By 14:12 UTC 1234 watchers had reported it on Ergo, 2345 are needed now. {yet}"),
+                              (1, 23, same, f"By 14:12 UTC 1 watcher had reported it on Ergo, 23 are needed now. {yet}"), (1, None, before, f"By 2031-01-04 23:58 UTC 1 watcher had reported it on Ergo. {yet}"),
+                              (0, 23, same, "By 14:12 UTC no watcher had reported it on Ergo, 23 are needed now."), (0, None, same, "By 14:12 UTC no watcher had reported it on Ergo."),
+                              (0, 23, before, "By 2031-01-04 23:58 UTC no watcher had reported it on Ergo, 23 are needed now."), (None, 23, None, plain), (None, None, None, plain), (None, 23, same, plain),
+                              *((n, 23, bad, plain) for n in (0, 1, 21) for bad in (None, "", "x", "14:12", "2031-01-05 14:12:00", 5, True, [], {}))):
+            r = row(trigger=None, reports={"count": n, "needed": m, "at": t})
+            with self.subTest(n=n, m=m, t=t):
+                self.assertEqual(slow_text(r), f"{WHAT}{want} The Ethereum hot wallet holds enough to pay it. Deposit: https://chainz.cryptoid.info/firo/tx.dws?{TX}.htm")
+                self.assertIn(f" hours. {unread} The Ethereum", slow_text(r, triggers_read=False))
+                self.assertIn("Watchers reported it on Ergo at 11:20 UTC.", slow_text(r | {"trigger": row()["trigger"]}))
+        for more in ({}, {"reports": None}, {"reports": {"count": 21, "needed": 23}}, {"reports": {"count": 0, "needed": None}}):        # a row of an earlier version
+            self.assertIn(f" hours. {plain} The Ethereum", slow_text(row(trigger=None, **more)))
+            for read in (False, None):
+                self.assertIn(f" hours. {unread} The Ethereum", slow_text(row(trigger=None, **more), triggers_read=read))
+
+    def test_the_numbers_of_a_real_block(self):
+        """What checks/late.py makes of the table and of the watchers, in the message that is due and in the one that is posted in a later run."""
+        e, at = L.event(1, 5), R.stamp(L.AT)
+        by, yet = f"By {R.stamp(L.AT - 1200)[11:16]} UTC", "The watchers have not handed it to the guards yet."
+        for rows, want in (({e["eventId"]: L.commitments((4, None), (9, None))}, f"{by} 2 watchers had reported it on Ergo, 23 are needed now. {yet}"),
+                           ({e["eventId"]: L.commitments((4, None))}, f"{by} 1 watcher had reported it on Ergo, 23 are needed now. {yet}"), ({}, f"{by} no watcher had reported it on Ergo, 23 are needed now."),
+                           ({e["eventId"]: L.commitments(boxes=[[4, L.h(600), 2000, None], [9, L.h(601), 2001, None]])}, f"{by} 1 watcher had reported it on Ergo, 23 are needed now. {yet}"),     # the table ends at 2000
+                           ({e["eventId"]: L.commitments((4, L.h(700)), (9, L.h(701)))}, "The watchers have not handed it to the guards on Ergo yet."),       # all taken back
+                           ({e["eventId"]: L.commitments(returned=[4, 9])}, "The watchers have not handed it to the guards on Ergo yet.")):
+            b = L.Blocks().make([e], [], L.table(rows), watch=L.agree(cardano=23))
+            memory, due = M.decide(b, {}, at, None)
+            self.assertIn(f" hours. {want} The Ergo hot wallet", due[0])
+            posts = []
+            M.deliver(memory, b, at, None, lambda text: posts.append(text) or T.Reply(True, None, None, False, None), lambda *a: None)
+            self.assertEqual(len(posts), 1)
+            self.assertIn(f" hours. {want} The Ergo hot wallet", posts[0])
+
+    def test_nobody_is_said_as_of_the_end_of_the_table(self):
+        """The table ends 28 minutes before the payouts were read. What was reported since is not in it."""
+        b = L.Blocks().make([L.event(1, 3.2)], [], L.table({}, age=28 * 60))
+        _, due = M.decide(b, {}, R.stamp(L.AT + 600), None)
+        self.assertIn(f" hours. By {R.stamp(L.AT - 28 * 60)[11:16]} UTC no watcher had reported it on Ergo. The Ergo hot wallet", due[0])
+        self.assertNotIn("on Ergo yet", due[0])
+
     def test_a_payout_link_only_with_an_id(self):
         r = row(state="processed", hours="9.4")
         self.assertEqual(paid_text(r, PAGE), f"Transfer 90607 was paid after 9.4 hours.{PAYOUT}{LINK}")

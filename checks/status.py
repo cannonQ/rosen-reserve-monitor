@@ -58,6 +58,10 @@ everything that was to be read is null.
                        `fee.enough` is judged on their sum. with_payouts is null where the coin itself is paid out (`on_top`): the fee is then judged on what is left after `token.needs`,
                        which has the coin that goes out with older unpaid payouts of tokens too. `older_unpaid` are the older unpaid transfers in the same token, `fee.older_unpaid`
                        those in any token whose coin is counted. `wallet_was_read` is false only when the finding is `not read` because the wallet itself was not read
+                       `reports` is null beside a trigger. Without one `count` is how many watchers have a report on Ergo that stands, null when that was not read, when
+                       one took its report back and no other one of it is seen to stand by the last block of the table, or when a report that was taken back is no longer in the
+                       table, `at` the time of the last block it was counted to, null when `count` is, and `needed` how many the sending chain asks for, null when
+                       that is not known. A file from before it has it in no transfer
   left_out             rows of the Rosen list that could not be used, with the reason
 """
 import json
@@ -603,6 +607,7 @@ WAYS = ("from", "to")
 TRANSFER_COUNTS = ("active", "slow", "processed", "processed_late", "not_read", "slow_older")
 TRANSFERS = ("read_error", "late_after_hours", "window_hours", "payouts_read", "wallets_read", "list_read", "triggers_read", "sources", "counts", "transfers", "left_out")
 TRANSFER = ("event", "event_id", "from", "to", "token", "amount", "due", "deposit", "trigger", "payout", "state", "seconds", "hours", "note", "maybe_paid", "hot_wallet")
+ADDED_TRANSFER = {"reports"}            # in every transfer; a file from before it has it in none of them
 HOT_WALLET = ("finding", "address", "token", "fee", "older_unpaid", "wallet_read", "wallet_was_read", "payouts_read", "source", "note")
 FINDINGS = ("enough", "not enough", "fee not known", "not read")
 TIME = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ")
@@ -890,6 +895,13 @@ def _transfer_faults(b):
         has = int(t["holds"]["raw"]) >= int(t["needs"]["raw"])
         return t["enough"] is has and f["enough"] is has_fee and w["finding"] == (
             "not enough" if not has or has_fee is False else "enough" if has_fee else "fee not known")
+
+    def reports(x, trigger):
+        if trigger is not None or x is None:
+            return trigger is not None and x is None
+        if set(x) != {"count", "needed", "at"} or (x["at"] is not None if x["count"] is None else not is_time(x["at"])):
+            return False
+        return (x["count"] is None or whole(x["count"]) and b["triggers_read"] is True) and (x["needed"] is None or whole(x["needed"]) and x["needed"] > 0)
     if not is_time(b["list_read"]) or b["wallets_read"] is not None and not all(map(is_time, b["wallets_read"])) or not all(map(said, b["sources"].values())):
         bad.append("recent_transfers: a time or a source that is none")
     if type(b["triggers_read"]) is not bool:
@@ -897,7 +909,7 @@ def _transfer_faults(b):
     counts = {c: {way: dict.fromkeys(TRANSFER_COUNTS, 0) for way in WAYS} for c in CHAINS}
     for r in b["transfers"]:
         where = f"recent_transfers.{r['event']}"
-        if set(r) != set(TRANSFER) or type(r["event"]) is not int or r["from"] not in CHAINS or r["to"] not in CHAINS or r["state"] not in TRANSFER_STATES:
+        if set(r) - ADDED_TRANSFER != set(TRANSFER) or type(r["event"]) is not int or r["from"] not in CHAINS or r["to"] not in CHAINS or r["state"] not in TRANSFER_STATES:
             bad.append(f"{where}: not the fields of the contract")
             continue
         d, s = r["deposit"], r["seconds"]
@@ -906,6 +918,8 @@ def _transfer_faults(b):
             continue
         if any(x is not None and (not said(x["source"]) or not said(x["tx"]) or x["time"] is not None and not is_time(x["time"])) for x in (r["trigger"], r["payout"])):
             bad.append(f"{where}: a transaction without a source, or with a time that is none")
+        if "reports" in r and not reports(r["reports"], r["trigger"]):
+            bad.append(f"{where}.reports: missing, beside a trigger, or a number that is none")
         if not all(x is None or amount(x) for x in (r["amount"], r["due"])) or r["note"] is not None and not said(r["note"]):
             bad.append(f"{where}: an amount that is none, or an empty note")
         if (r["state"] == "processed") != (r["payout"] is not None) or (s is None) != (r["state"] in ("stopped", "not_read")) or s is not None and (
@@ -923,6 +937,8 @@ def _transfer_faults(b):
             elif r["state"] != "stopped":
                 n[r["state"]] += 1
                 n["processed_late"] += r["state"] == "processed" and s > b["late_after_hours"] * 3600
+    if len({"reports" in r for r in b["transfers"]}) > 1:
+        bad.append("recent_transfers: some transfers have `reports` and some do not")
     if len({r["event"] for r in b["transfers"]}) != len(b["transfers"]):
         bad.append("recent_transfers: a transfer that is there twice")
     if [c["chain"] for c in b["counts"]] != list(CHAINS) or any(

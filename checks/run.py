@@ -728,7 +728,7 @@ def recent_transfers(found):
     if found.payouts is None:
         return lost("the payout check gave no result")
     try:
-        b = late.block(found.late, found.payouts, found.scan, found.custody)
+        b = late.block(found.late, found.payouts, found.scan, found.custody, found.watchers)
         if wrong := status.transfer_faults(b):
             return lost("it would not fit the contract of status.json", "; ".join(wrong[:3]))
         return b, [clean_line(x) for x in late.lines(b)]

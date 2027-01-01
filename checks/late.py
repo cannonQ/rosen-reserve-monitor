@@ -1,7 +1,7 @@
 """How long recent transfers have waited to be paid, counted from the deposit on the chain the user sent from. It is a list, not an alarm.
 
     python3 -B -m checks.late --save FILE [--node URL]     read when each deposit was put in a block, and write what the list is made of
-    block(late, payouts, scan, custody)                    -> the list for status.json, from that file and the documents of the other checks. No request
+    block(late, payouts, scan, custody, watch)             -> the list for status.json, from that file and the documents of the other checks. No request
     lines(block)                                           -> the same for the summary of a run
     not_read(why)                                          -> the block of a run that has no list
 
@@ -32,6 +32,17 @@ A stopped one is in no set. `processed_late` are those of the processed ones tha
 
 The trigger: `triggers_read` is false when the run has no trigger table to look in, or when the last block of the table is more than OLD_BLOCK seconds older than the read
 of the payouts, or not known: the table can be one that this run could not bring up to date. A transfer without a trigger then says nothing.
+
+The reports, `reports` of a transfer without a trigger, null for one with a trigger: each watcher that sees a deposit puts a commitment box on Ergo, and when enough did, one
+of them spends these boxes into the trigger.
+  count     how many different watchers have a commitment for this event in the same trigger table that nothing has spent. 0 when the table has no row for the event or none of its reports was made by the last block of the table, but only
+            when `triggers_read` is true. Null when it was not read: no table, one that ended too long ago, or a row that cannot be used. Null also when a watcher took its
+            report back and the row does not show another one of it that stands, made by the last block of the table, and always when a report that was taken back is no longer
+            in the row (`returned`): how many reported it is then not told by those that stand.
+            Commitments in blocks above the last block of the table are in the table too, from the explorer's lists. They are not counted.
+  needed    `must_agree` of the chain the transfer was sent from, out of the watcher figures of this run (checks/watchers.py). It changes as watchers come and go. Null when that
+            chain was not read, or when the figures were read more than OLD_BLOCK seconds before or after the payouts
+  at        the time of the last block of the trigger table: `count` is as of then. Null when `count` is null
 
 The hot wallet of a slow transfer: the lock wallet on the receiving chain, as the reserve check read it in the same run. It needs what is due to this transfer and
 to every older one that is active or slow, in the same token on the same chain (`older_unpaid`). It also needs coin of the chain, for the chain fee and for what goes
@@ -321,14 +332,58 @@ def why_unknown(e, book):
     return "its amount, its fees or its token cannot be used as Rosen's list has them"
 
 
-def block(late, doc, scan, custody):
-    """late: the file of the step. doc: the payout file. scan: the inputs of the trigger check, or None. custody: the document of the reserve check, or None."""
+def reported(scan, event):
+    """How many watchers have a commitment for an event that nothing has spent, by the trigger table, in blocks up to its last block. None when it cannot be told: the caller knows if the table is too old.
+    Only for an event without a trigger: a commitment that was merged into one, or spent with the reward, does not fit that, so the row is then not used. None also when a watcher
+    took its report back. One that took a box back and has another that stands counts once, as long as the row still has both boxes: with the old one in `returned` it is None."""
+    try:
+        events = scan["table"]["events"]
+        need(type(events) is dict, "no table of events")
+        if event not in events:
+            return 0
+        e = events[event]
+        need(not e["merged"] and not e["rewarded"] and type(e["boxes"]) is list, "not the row of an event without a trigger")
+        need(all(type(who) is int and who >= 0 and type(height) is int and (spent is None or isinstance(spent, str)) for who, _, height, spent in e["boxes"]), "a box that cannot be read")
+        top = scan["table"]["meta"]["scanned_to"]
+        need(type(top) is int and e["boxes"] and not e["returned"], "no height of the last block, or a report that was taken back")
+        boxes = [b for b in e["boxes"] if b[2] <= top]      # the lists of the explorer go further than the last block read, and the count is as of that block
+        stand = {who for who, _, _, spent in boxes if spent is None}
+        need(stand == {who for who, _, _, _ in boxes}, "a report that was taken back")
+        return len(stand)
+    except Exception:       # whatever is in the table, it must not cost the transfer
+        return None
+
+
+def reports(scan, event, end, watch, chain, read):
+    """`reports` of a transfer without a trigger. end: the time of the last block of the trigger table, or None when the table is too old or there is none."""
+    try:
+        at = stamp(end) if end is not None and status.TIME.fullmatch(stamp(end)) else None      # stamp(None) is the time of now
+    except Exception:       # as above
+        at = None
+    count = None if at is None else reported(scan, event)
+    return {"count": count, "needed": needed(watch, chain, read), "at": None if count is None else at}
+
+
+def needed(watch, chain, read):
+    """How many watchers of a chain must report a transfer, or None when this run does not know. watch: state/watchers.json of the run, or None. read: when the payouts were read."""
+    try:
+        c = watch["chains"][chain]
+        n = c["must_agree"] if c["read_error"] is None and abs(read - seconds(watch["read_to"])) <= OLD_BLOCK else None
+        return n if type(n) is int and n > 0 else None
+    except Exception:       # as above
+        return None
+
+
+def block(late, doc, scan, custody, watch=None):
+    """late: the file of the step. doc: the payout file. scan: the inputs of the trigger check, or None. custody: the document of the reserve check, or None.
+    watch: the document of the watchers, or None."""
     if doc is None:
         raise ValueError("the payout check gave no result")
     book, read, since = payouts.Book(), seconds(doc["run"]), seconds(doc["since"])
     (sure, seen), rows, dues, triggers, left_out, taken = paid_by_id(doc), [], {}, {}, [], set()
     text = lambda x: isinstance(x, str) and bool(x.strip())
     end = scan["table"].get("meta", {}).get("scanned_to_time") if scan else None      # unix seconds, as `read`
+    triggers_read = end is not None and read - end <= OLD_BLOCK
     for t in sorted(scan["table"]["triggers"].values(), key=lambda t: (t["height"], t["box"]), reverse=True) if scan else ():
         triggers[t["event"]] = t        # the earliest one stays
 
@@ -380,10 +435,11 @@ def block(late, doc, scan, custody):
             dues[e["id"]] = f"the amount due is not known: {why_unknown(e, book)}"
             token, amount, to_pay = {"from": None, "to": None}, None, None
             notes.append(dues[e["id"]])
+        trigger = ({"tx": t["tx"], "time": None if t["time"] is None else stamp(t["time"]), "source": "our own table of Ergo"} if t else
+                   {"tx": e["triggerTxId"], "time": None, "source": "Rosen's list, not in our own table"} if e.get("triggerTxId") else None)
         rows.append({"event": e["id"], "event_id": e["eventId"], "from": e["fromChain"], "to": e["toChain"], "token": token, "amount": amount, "due": to_pay,
                      "deposit": {"tx": e["sourceTxId"], "time": at, "from_chain": on_chain, "source": f"chain read, {got['source']}" if on_chain else LISTED_NO_BLOCK if no_block else LISTED, "listed": stamp(e["timestamp"])},
-                     "trigger": {"tx": t["tx"], "time": None if t["time"] is None else stamp(t["time"]), "source": "our own table of Ergo"} if t else
-                     {"tx": e["triggerTxId"], "time": None, "source": "Rosen's list, not in our own table"} if e.get("triggerTxId") else None,
+                     "trigger": trigger, "reports": None if trigger else reports(scan, e["eventId"], end if triggers_read else None, watch, e["fromChain"], read),
                      "payout": {"tx": r["txid"], "time": stamp(seconds(r["time"])), "rule": r["rule"], "source": "our own payout check"} if r else None,
                      "state": state, "seconds": spent, "hours": None if spent is None else one_hour_part(spent), "note": "; ".join(notes) or None, "hot_wallet": None, "recent": recent, "maybe_paid": not r and (n in seen or named)})
     for e in late["events"]:
@@ -409,7 +465,7 @@ def block(late, doc, scan, custody):
         del row["recent"]
     b = (custody or {}).get("bridge") or {}
     return json.loads(json.dumps(not_read("") | {
-        "read_error": None, "payouts_read": stamp(read), "wallets_read": [b["read_from"], b["read_to"]] if b.get("read_to") else None, "list_read": late["events_read"]["read_to"], "triggers_read": end is not None and read - end <= OLD_BLOCK,
+        "read_error": None, "payouts_read": stamp(read), "wallets_read": [b["read_from"], b["read_to"]] if b.get("read_to") else None, "list_read": late["events_read"]["read_to"], "triggers_read": triggers_read,
         "sources": {"transfers and amounts": "Rosen's event list", "due": "the amount less both fees of the list, in units of the receiving chain",
                     "payouts": f"our own payout check, spends since {doc['since']} UTC", "hot wallets": "chain reads of the reserve check"},
         "counts": [{"chain": c, "payouts_checked": looked_for(doc, c)} | {way: {k: n[way][k] for k in status.TRANSFER_COUNTS} for way in status.WAYS} for c, n in counts.items()], "transfers": rows,

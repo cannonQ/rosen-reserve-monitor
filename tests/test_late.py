@@ -17,6 +17,7 @@ from checks import late, payouts as P, reserves as R, run, status  # noqa: E402
 from readers import BadReply, SourceError, _http, deposits  # noqa: E402
 from tests import test_run  # noqa: E402
 from tests.test_status import custody, on_page  # noqa: E402
+from tests.test_watchers import World, document as watchers_file  # noqa: E402
 from tests.test_ergo_scan import Stubbed  # noqa: E402
 
 AT = R.seconds("2026-12-24T18:40:00Z")      # when the payouts were read
@@ -85,8 +86,8 @@ def with_hot(chain, coin=None, **tokens):
 
 
 class Blocks(unittest.TestCase):
-    def make(self, events, rows=(), scan=None, wallets=CUSTODY, lost=(), **more):
-        b = late.block(step_file(events, lost), payout_file(rows, **more), scan, wallets)
+    def make(self, events, rows=(), scan=None, wallets=CUSTODY, lost=(), watch=None, **more):
+        b = late.block(step_file(events, lost), payout_file(rows, **more), scan, wallets, watch)
         self.assertEqual(status.transfer_faults(b), [])
         late.lines(b)
         return b
@@ -601,7 +602,146 @@ class BlockTime(Stubbed):
         self.assertIsNone(deposits.block_time("firo", self.TX))
 
 
+def commitments(*boxes, **folded):
+    """A row of the commitments table. boxes: (watcher, what spent it or None)."""
+    return {"contract": "3:cardano", "first": 41, "last": 47, "merged": [], "rewarded": [], "returned": [], "boxes": [[who, h(600 + i), 41 + i, spent] for i, (who, spent) in enumerate(boxes)]} | folded
+
+
+def table(events, age=1200, triggers=()):
+    return {"table": {"triggers": {t["box"]: t for t in triggers}, "events": events, "meta": {"scanned_to": 2000, "scanned_to_time": AT - age}}}
+
+
+def agree(at=AT, **chains):
+    """state/watchers.json with other numbers of watchers that must agree. None: the chain was not read."""
+    doc = watchers_file(at=R.stamp(at))
+    for c, n in chains.items():
+        doc["chains"][c] |= {"must_agree": n, "read_error": "x.test: down" if n is None else None}
+    return doc
+
+
+class Reports(Blocks):
+    """How many watchers reported a transfer that has no trigger, and how many the sending chain needs."""
+    ME = event(1, 5)["eventId"]
+
+    def count(self, row, **more):
+        b = self.make([event(1, 5)], scan=table({self.ME: row, h(999): commitments((1, None), (2, None))}, **more))
+        return b["transfers"][0]["reports"]["count"]
+
+    def needs(self, watch, **more):
+        return self.one(event(1, 5, **more), watch=watch)["reports"]["needed"]
+
+    def test_reports_that_stand(self):
+        self.assertEqual(self.count(commitments((8, None), (3, None), (21, None), (0, None))), 4)
+        self.assertEqual(self.count(commitments((8, None))), 1)
+
+    def test_when_one_was_taken_back_there_is_no_count(self):
+        self.assertIsNone(self.count(commitments((8, None), (3, h(700)), (21, None))))
+        self.assertIsNone(self.count(commitments((8, None), returned=[3, 4])))
+        self.assertIsNone(self.count(commitments((8, h(700)))))
+        self.assertIsNone(self.count(commitments(returned=[3])))
+        self.assertIsNone(self.count(commitments()))
+
+    def test_two_boxes_of_one_watcher_are_one_report(self):
+        self.assertEqual(self.count(commitments((8, None), (3, None), (8, None))), 2)
+        self.assertEqual(self.count(commitments((8, h(700)), (3, None), (8, None))), 2)     # took one back and reported again
+        self.assertIsNone(self.count(commitments((3, None), (8, None), returned=[8])))      # the same, and the old box is no longer in the row
+
+    def test_reports_after_the_last_block_are_not_counted(self):
+        row = commitments((8, None), (3, None), (21, None))     # at heights 41, 42 and 43
+        for top, want in ((43, 3), (42, 2), (41, 1), (40, 0), (None, None), ("43", None), (True, None)):
+            scan = table({self.ME: row})
+            scan["table"]["meta"]["scanned_to"] = top
+            self.assertEqual(self.one(event(1, 5), scan=scan)["reports"]["count"], want, top)
+        for top, want in ((42, None), (41, 1)):     # the one at height 42 was taken back
+            scan = table({self.ME: commitments((8, None), (3, h(700)))})
+            scan["table"]["meta"]["scanned_to"] = top
+            self.assertEqual(self.one(event(1, 5), scan=scan)["reports"]["count"], want, top)
+
+    def test_the_time_of_the_count_is_the_end_of_the_table(self):
+        for age in (1200, 7200, -60):
+            got = self.one(event(1, 5), scan=table({self.ME: commitments((8, None))}, age=age))["reports"]
+            self.assertEqual(got, {"count": 1, "needed": None, "at": R.stamp(AT - age)})
+
+    def test_an_end_that_is_no_time_costs_the_count_and_not_the_transfer(self):
+        for age in (-10 ** 12, -10 ** 30, float("-inf")):
+            got = self.one(event(1, 5), scan=table({self.ME: commitments((8, None))}, age=age))["reports"]
+            self.assertEqual(got, {"count": None, "needed": None, "at": None})
+
+    def test_merged_into_a_trigger_that_the_table_does_not_have(self):
+        """The row contradicts the table. What stands is then not known, and it is not 0."""
+        for row in (commitments(merged=[1, 2, 3]), commitments((8, None), merged=[1]), commitments(rewarded=[5])):
+            self.assertIsNone(self.count(row))
+
+    def test_no_row_is_nobody_only_in_a_table_that_was_read(self):
+        e = event(1, 5)
+        rows = {h(999): commitments((1, None))}
+        none, old = table(rows), table({self.ME: commitments((1, None), (2, None))}, age=7201)
+        no_events = {"table": {"triggers": {}, "meta": {"scanned_to_time": AT - 1200}}}
+        for scan, want in ((none, 0), (table({}), 0), (table(rows, age=7200), 0), (table(rows, age=7201), None), (old, None), (None, None), (no_events, None), (table(None), None), (table([]), None), (table(rows) | {"table": table(rows)["table"] | {"meta": {}}}, None)):
+            got = self.one(e, scan=scan)["reports"]
+            self.assertEqual(got, {"count": want, "needed": None, "at": None if want is None else R.stamp(scan["table"]["meta"]["scanned_to_time"])})
+
+    def test_a_row_that_cannot_be_used_is_not_read(self):
+        good = commitments((8, None), (3, None))
+        for bad in (None, [], {}, "x", 5, good | {"boxes": None}, good | {"boxes": {}}, good | {"boxes": [5]}, good | {"boxes": [[1, h(600), 41]]}, good | {"boxes": [["1", h(600), 41, None]]}, good | {"boxes": [[True, h(600), 41, None]]},
+                    good | {"boxes": [*good["boxes"], [-1, h(600), 41, None]]}, good | {"boxes": [[1, h(600), 41, 5]]}, {k: v for k, v in good.items() if k != "merged"}):
+            with self.subTest(bad):
+                self.assertIsNone(self.count(bad))
+
+    def test_beside_a_trigger_there_is_none(self):
+        t = {"event": self.ME, "tx": h(70), "box": h(71), "height": 5, "time": AT - 1800}
+        for scan, more in ((table({self.ME: commitments(merged=[1, 2])}, triggers=[t]), {}), (table({self.ME: commitments((1, None))}), {"triggerTxId": h(72)})):
+            r = self.one(event(1, 5, **more), scan=scan, watch=agree())
+            self.assertIsNotNone(r["trigger"])
+            self.assertIsNone(r["reports"])
+
+    def test_the_sending_chain_says_how_many_are_needed(self):
+        watch = agree(cardano=23, ergo=17, firo=6)
+        self.assertEqual(self.needs(watch), 23)
+        self.assertEqual(self.one(event(1, 5, "cardano", "ergo", "RSN"), watch=watch)["reports"]["needed"], 17)
+        self.assertEqual(self.one(event(1, 5, "ethereum", "firo", "FIRO"), watch=watch)["reports"]["needed"], 6)
+
+    def test_needed_is_not_known(self):
+        self.assertIsNone(self.needs(None))
+        self.assertEqual((self.needs(agree(cardano=None)), self.needs(agree(ergo=None, cardano=23))), (None, 23))
+        unknown = agree()
+        del unknown["chains"]["cardano"]
+        error = agree(cardano=23)
+        error["chains"]["cardano"]["read_error"] = "x.test: down"
+        for watch in (unknown, error, {}, [], "x", {"chains": None}, agree(cardano=23) | {"read_to": None}, agree(cardano=23) | {"read_to": "x"}, *(agree(cardano=n) for n in (0, -1, True, "23", 2.5))):
+            self.assertIsNone(self.needs(watch))
+
+    def test_figures_of_another_time_are_not_taken(self):
+        for seconds, want in ((0, 23), (1500, 23), (7200, 23), (7201, None), (-7200, 23), (-7201, None), (-9 * H, None)):
+            self.assertEqual(self.needs(agree(at=AT + seconds, cardano=23)), want, seconds)
+
+
 class Contract(Blocks):
+    def test_the_reports_of_a_transfer(self):
+        t = {"event": event(2, 1)["eventId"], "tx": h(70), "box": h(71), "height": 5, "time": AT - 1800}
+        good = self.make([event(1, 5), event(2, 1)], scan=table({event(1, 5)["eventId"]: commitments((8, None), (3, None))}, triggers=[t]), watch=agree(cardano=23))
+        self.assertEqual({r["event"]: r["reports"] for r in good["transfers"]}, {1: {"count": 2, "needed": 23, "at": R.stamp(AT - 1200)}, 2: None})
+        at = {"at": "2026-12-24T18:20:00Z"}
+
+        def with_reports(n, x, **more):
+            b = copy.deepcopy(good) | more
+            next(r for r in b["transfers"] if r["event"] == n)["reports"] = x
+            return status.transfer_faults(b)
+        for x in ({"count": 0, "needed": 23}, {"count": 2, "needed": None}, {"count": None, "needed": None}, {"count": 1234, "needed": 1}):
+            self.assertEqual(with_reports(1, x | {"at": None if x["count"] is None else at["at"]}), [])
+        for x in (None, {}, [], 5, "x", {"count": 2} | at, {"count": 2, "needed": 23, "more": 1} | at, {"count": -1, "needed": 23} | at, {"count": True, "needed": 23} | at, {"count": "2", "needed": 23} | at, {"count": 2, "needed": 0} | at, {"count": 2, "needed": 2.5} | at):
+            self.assertNotEqual(with_reports(1, x), [], x)
+        for x in ({"count": 2, "needed": 23}, {"count": None, "needed": 23}, {"count": None, "needed": 23} | at, *({"count": n, "needed": 23, "at": t} for n in (0, 2) for t in (None, "", "18:20", "2026-12-24 18:20:00", AT, True, []))):
+            self.assertNotEqual(with_reports(1, x), [], x)      # a count without its time, a time without a count, and a time that is none
+        self.assertNotEqual(with_reports(2, {"count": 2, "needed": 23} | at), [])        # beside a trigger
+        self.assertNotEqual(with_reports(1, {"count": 0, "needed": 23} | at, triggers_read=False), [])       # a number out of a table that was not read
+        self.assertEqual(with_reports(1, {"count": None, "needed": 23, "at": None}, triggers_read=False), [])
+        old = copy.deepcopy(good)
+        del old["transfers"][0]["reports"]
+        self.assertNotEqual(status.transfer_faults(old), [])        # in one and not in the other
+        del old["transfers"][1]["reports"]
+        self.assertEqual(status.transfer_faults(old), [])       # a file from before it
+
     def sample(self):
         a, b = event(1, 5), event(2, 6)
         return self.make([a, b, event(3, 1)], [match(b, 1), fee_row("ergo", 5)])
@@ -705,6 +845,17 @@ class InARun(test_run.Live):
         self.assertIn("    slow: event 1, cardano to ergo, 1,000.0 ADA, deposit ", text)
         self.assertEqual([(r["event"], r["state"]) for r in recent["transfers"]], [(1, "slow")])
         self.assertEqual(page["alarms"], [])
+
+    def test_the_reports_come_from_the_table_and_the_watchers_of_the_run(self):
+        """And without the step of the watchers the number that is needed is not known: the file of an earlier run is still there."""
+        self.docs["watchers"]["chains"]["ergo"] = watchers_file(World(5).read())["chains"]["ergo"]      # 5 must agree there, and 3 on the sending chain
+        self.scan["table"]["events"][event(1)["eventId"]] = commitments((4, None), (5, None))
+        code, text, _, _, recent = self.results()
+        self.assertEqual((code, recent["transfers"][0]["reports"]), (0, {"count": 2, "needed": 3, "at": R.stamp(self.at - 300)}), text)
+        self.instead = {"watchers": "raise SystemExit(1)"}
+        (self.dir / "state/watchers.json").write_text(json.dumps(self.docs["watchers"]))
+        code, text, _, _, recent = self.results()
+        self.assertEqual((code, recent["transfers"][0]["reports"]), (3, {"count": 2, "needed": None, "at": R.stamp(self.at - 300)}), text)
 
     def test_a_step_that_hangs_takes_no_time_from_the_others(self):
         """With 32 minutes for all steps and slow checks. The run is the same as one that does not have the step."""

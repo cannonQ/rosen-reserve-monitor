@@ -19,7 +19,7 @@ NOT_PUBLIC = r"\w+(Error|Exception)\b|Traceback|Errno|/home|/tmp|\.cache|secret"
 block = lambda *args, **more: L.Blocks().make(*args, **more)        # by late.block, and checked against the contract
 event = lambda n, hours=5.0, **more: L.event(90000 + n, hours, **more)
 docs = lambda lines: [json.loads(x) for x in lines]
-bare = lambda row: {k: v for k, v in row.items() if k != "hot_wallet"}
+bare = lambda row: {k: v for k, v in row.items() if k not in ("hot_wallet", "reports")}
 
 
 class Rules(unittest.TestCase):
@@ -47,6 +47,7 @@ class Rules(unittest.TestCase):
     def test_the_row_is_that_of_the_contract(self):
         """A new field of the list needs a decision here: a line from before it does not have it, and must stay usable."""
         self.assertEqual(set(T.ROW), set(status.TRANSFER) - {"hot_wallet"})
+        self.assertFalse(set(T.ROW) & status.ADDED_TRANSFER)        # how many watchers had reported it is of the moment of a reading
         self.assertFalse(set(T.ROW) & set(T.OWN))
 
     def test_a_list_that_was_not_read_changes_nothing(self):
