@@ -1,16 +1,8 @@
 {
- "scanned_to": 1951158,
- "scanned_to_id": "5ca005232428127ba7b4d76965c52ce561cd6f180cc6c6450269b833ea340f8d",
- "scanned_to_time": 1798835099,
+ "scanned_to": 1951160,
+ "scanned_to_id": "11f53b430c6017bbc8723b1625039030cce2dc9ca6f709dc7bc0a211e0196cf2",
+ "scanned_to_time": 1798835378,
  "block_ids": [
-  [
-   1951128,
-   "927cd1e03fbe1ffa4d5245139569fc20207aec8e45a7a2295b219f2421d9a31e"
-  ],
-  [
-   1951129,
-   "0fa0aeaed03da5cea2186725d6269669f6c0c9401809ef810609e010e688f461"
-  ],
   [
    1951130,
    "2e3c1a99f5b70d4bfd003d60301bf48d3b4a29c9fabe157bacb5c6033a972c97"
@@ -126,16 +118,24 @@
   [
    1951158,
    "5ca005232428127ba7b4d76965c52ce561cd6f180cc6c6450269b833ea340f8d"
+  ],
+  [
+   1951159,
+   "f035fb74259da7eb22d14479af8240db0254eeaf6c9815e390768b4806cbb013"
+  ],
+  [
+   1951160,
+   "11f53b430c6017bbc8723b1625039030cce2dc9ca6f709dc7bc0a211e0196cf2"
   ]
  ],
- "chain_height": 1951158,
+ "chain_height": 1951160,
  "newest": {
   "2e8d798010c4e8878c96ccbd28a6dd895d2e00142b768a5b13ad135434dd303d": 1950950,
   "fadbdd565aebdaf4a7e0abf7c8e38c25c15a4f16283e20f2e047f8e901b2c45e": 1221307
  },
  "reread": 30,
- "read_from": "2027-01-01T20:51:47Z",
- "read_to": "2027-01-01T20:53:28Z",
+ "read_from": "2027-01-01T20:59:26Z",
+ "read_to": "2027-01-01T21:00:28Z",
  "source": "explorer",
  "full_read": {
   "source": "node",
