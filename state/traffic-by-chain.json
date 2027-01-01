@@ -1,5 +1,5 @@
 {
- "generated_at": "2027-01-01T01:54:32Z",
+ "generated_at": "2027-01-01T02:54:05Z",
  "read_me": [
   "deposits = events with fromChain equal to this chain (the user locks or returns there); withdrawals = events with toChain equal to it (the bridge pays there).",
   "Every event is one deposit and one withdrawal. Adding figures over chains counts each event twice; use `total.traffic` and `total.earned`, which hold each event once.",
@@ -35,9 +35,9 @@
  "sources": {
   "events": {
    "source": "https://app.rosen.tech/api/v1/events?offset=N&limit=100",
-   "read_from": "2027-01-01T01:47:21Z",
-   "read_to": "2027-01-01T01:48:23Z",
-   "events": 6123
+   "read_from": "2027-01-01T02:47:16Z",
+   "read_to": "2027-01-01T02:48:19Z",
+   "events": 6124
   },
   "rewards": {
    "source": "https://api.ergoplatform.com/api/v1/transactions/{spendTxId}",
@@ -55,7 +55,8 @@
  "event_counts": {
   "completed": 6114,
   "invalid": 7,
-  "seized": 2
+  "seized": 2,
+  "in_flight": 1
  },
  "events_with_own_status": [
   {
@@ -3309,7 +3310,7 @@
    "withdrawals": {
     "count": {
      "completed": 1865,
-     "in_flight": 0,
+     "in_flight": 1,
      "invalid": 0,
      "seized": 1
     },
@@ -5257,10 +5258,10 @@
        "network_fee": 190421000029
       },
       "in_flight": {
-       "count": 0,
-       "amount": 0,
-       "bridge_fee": 0,
-       "network_fee": 0
+       "count": 1,
+       "amount": 2376217565658,
+       "bridge_fee": 65314226745,
+       "network_fee": 207000000
       },
       "invalid": {
        "count": 0,
@@ -5297,7 +5298,7 @@
        }
       },
       "first": "2023-12-24",
-      "last": "2026-12-30",
+      "last": "2027-01-01",
       "value_completed": {
        "usd_cents": 787083021,
        "basis": "at the price on the day of each transfer",
@@ -7791,7 +7792,7 @@
    "earned_on_withdrawals": {
     "events_measured": 1865,
     "events_not_read": 0,
-    "events_without_reward_tx": 0,
+    "events_without_reward_tx": 1,
     "events_invalid": 0,
     "invalid_not_read": 0,
     "events_seized": 1,
@@ -9864,7 +9865,7 @@
    "deposits": {
     "count": {
      "completed": 1987,
-     "in_flight": 0,
+     "in_flight": 1,
      "invalid": 3,
      "seized": 0
     },
@@ -12295,10 +12296,10 @@
        "network_fee": 231250815552
       },
       "in_flight": {
-       "count": 0,
-       "amount": 0,
-       "bridge_fee": 0,
-       "network_fee": 0
+       "count": 1,
+       "amount": 2376217565658,
+       "bridge_fee": 65314226745,
+       "network_fee": 207000000
       },
       "invalid": {
        "count": 0,
@@ -12335,7 +12336,7 @@
        }
       },
       "first": "2023-12-24",
-      "last": "2026-12-29",
+      "last": "2027-01-01",
       "value_completed": {
        "usd_cents": 784673844,
        "basis": "at the price on the day of each transfer",
@@ -15259,7 +15260,7 @@
    "earned_on_deposits": {
     "events_measured": 1987,
     "events_not_read": 0,
-    "events_without_reward_tx": 0,
+    "events_without_reward_tx": 1,
     "events_invalid": 3,
     "invalid_not_read": 0,
     "events_seized": 0,
@@ -33579,10 +33580,10 @@
     "network_fee": 183383000027
    },
    "in_flight": {
-    "count": 0,
-    "amount": 0,
-    "bridge_fee": 0,
-    "network_fee": 0
+    "count": 1,
+    "amount": 2376217565658,
+    "bridge_fee": 65314226745,
+    "network_fee": 207000000
    },
    "invalid": {
     "count": 0,
@@ -33619,7 +33620,7 @@
     }
    },
    "first": "2023-12-24",
-   "last": "2026-12-29",
+   "last": "2027-01-01",
    "value_completed": {
     "usd_cents": 782923770,
     "basis": "at the price on the day of each transfer",
@@ -46366,7 +46367,7 @@
   "traffic": {
    "count": {
     "completed": 6114,
-    "in_flight": 0,
+    "in_flight": 1,
     "invalid": 7,
     "seized": 2
    },
@@ -48954,10 +48955,10 @@
       "network_fee": 5885879926458
      },
      "in_flight": {
-      "count": 0,
-      "amount": 0,
-      "bridge_fee": 0,
-      "network_fee": 0
+      "count": 1,
+      "amount": 2376217565658,
+      "bridge_fee": 65314226745,
+      "network_fee": 207000000
      },
      "invalid": {
       "count": 2,
@@ -48994,7 +48995,7 @@
       }
      },
      "first": "2023-12-21",
-     "last": "2026-12-31",
+     "last": "2027-01-01",
      "value_completed": {
       "usd_cents": 2019674776,
       "basis": "at the price on the day of each transfer",
@@ -49546,7 +49547,7 @@
   "earned": {
    "events_measured": 6114,
    "events_not_read": 0,
-   "events_without_reward_tx": 0,
+   "events_without_reward_tx": 1,
    "events_invalid": 7,
    "invalid_not_read": 0,
    "events_seized": 2,
@@ -52265,9 +52266,9 @@
   "timestamp_used": "the event's `timestamp` in the Rosen event list: the time of the source-chain block that holds the user's deposit (equal to the block time on all 16 events, on ergo, bitcoin and firo, whose block time was in the caches on 2026-12-24; not checked for the other chains). The payout can be on a later day.",
   "carry_days": 3,
   "table_last_day": "2026-12-31",
-  "newest_event_day": "2026-12-31",
-  "table_behind": false,
-  "days_behind": 0,
+  "newest_event_day": "2027-01-01",
+  "table_behind": true,
+  "days_behind": 1,
   "feeds_ended": [
    {
     "asset": "bitcoin-runes:865193:4006",
@@ -55772,6 +55773,19 @@
    "user_due": 5229924431,
    "user_paid": 1201113687,
    "shortfall": 4028810744
+  },
+  {
+   "kind": "NO REWARD TRANSACTION",
+   "id": 6225,
+   "event": "3feeacd948dcb472fd1026b9614b4e7d6e902a8459958c85d66274489fd8299d",
+   "from": "cardano",
+   "to": "ergo",
+   "asset": "ERG",
+   "decimals": 9,
+   "date": "2027-01-01",
+   "reward_tx": null,
+   "detail": "status in_flight, event of 2027-01-01T02:33:10Z",
+   "amount": 2376217565658
   }
  ]
 }
