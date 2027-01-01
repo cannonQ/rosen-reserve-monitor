@@ -1,5 +1,5 @@
 {
- "generated_at": "2027-01-01T17:54:52Z",
+ "generated_at": "2027-01-01T18:55:49Z",
  "read_me": [
   "deposits = events with fromChain equal to this chain (the user locks or returns there); withdrawals = events with toChain equal to it (the bridge pays there).",
   "Every event is one deposit and one withdrawal. Adding figures over chains counts each event twice; use `total.traffic` and `total.earned`, which hold each event once.",
@@ -35,8 +35,8 @@
  "sources": {
   "events": {
    "source": "https://app.rosen.tech/api/v1/events?offset=N&limit=100",
-   "read_from": "2027-01-01T17:47:17Z",
-   "read_to": "2027-01-01T17:48:18Z",
+   "read_from": "2027-01-01T18:47:23Z",
+   "read_to": "2027-01-01T18:48:58Z",
    "events": 6128
   },
   "rewards": {
