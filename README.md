@@ -53,7 +53,7 @@ Nine chains: Ergo, Cardano, Bitcoin, Bitcoin Runes, Ethereum, Binance, Dogecoin,
 | One command that runs every check and remembers its alarms | Built |
 | Page with one card per chain, and history | Built. Open `dashboard/index.html` from a local web server |
 | Hourly runs on GitHub and a hosted page | Built. See "Running it every hour on GitHub". The page is at the address at the top |
-| Alerts | Not built. The hourly run writes into its log which messages about slow transfers would be posted. Nothing is sent |
+| Messages about slow transfers | Built. The hourly run writes them into its log, and posts them to a Telegram chat when a bot is set up. There are none about alarms |
 
 ## How to run it
 
@@ -109,7 +109,7 @@ For a slow transfer the page says whether the bridge's hot wallet on the receivi
 
 If a deposit could not be read from its chain, the time in Rosen's list is used, and the page says so. A slow transfer is not an alarm, and it does not change how a run ends.
 
-The hourly run on GitHub also writes into its log the messages that would be posted: one when a transfer is first seen slow, and one when it is paid. Nothing is sent anywhere. `state/transfer-messages.json` on `live` remembers which messages were due, so that none comes twice unless that file is lost.
+The hourly run on GitHub also makes two messages for a slow transfer: one when it is first seen slow, and one when it is paid. They are written into its log, and posted to a Telegram chat when a bot is set up. `state/transfer-messages.json` on `live` remembers which messages were due and which were posted. A message can still come twice when that file is lost together with the run's cache, or when the answer of Telegram is lost.
 
 Since this record was begun on 2026-12-30, every transfer the list shows is kept in `state/transfers.jsonl` on `live`, one line each. That file is never trimmed.
 
@@ -175,7 +175,7 @@ Everything works from public sources. With an indexed Ergo node on the same mach
 python3 -B -m checks.run --node http://127.0.0.1:9053
 ```
 
-Requests to public services carry the client name `rosen-reserve-monitor/0` and no personal details. The NodeReal request also carries your key, as part of its address.
+Requests to public services carry the client name `rosen-reserve-monitor/0` and no personal details. The NodeReal request also carries your key, as part of its address. When a bot is set up, a request to Telegram carries the bot's token, as part of its address, and the id of the chat.
 
 Each try of a request has 60 seconds in all, and 20 in the last step, which reads when recent deposits were made. Bitcoin, Firo and Handshake have two sources each. A source that fails twice in a row is set aside and the other one is asked first; a source that was too slow stays set aside for the rest of that step. If both sources of a chain are dropped, that chain is reported as not read and the other chains are still read. A chain with one source is always asked, with all the usual tries.
 
@@ -202,7 +202,7 @@ Each run does this:
 1. It takes the code from `main` and the results of the last run from `live`. So an alarm keeps the date on which it was first seen. The first run finds no `live` and starts from the state on `main`.
 2. It adds the missing days to the price table, about once a day, and keeps the table on `live`. If the price source does not answer, the run goes on with the table as it is and says so.
 3. It runs `checks.run` against public sources. It keeps the files of all runs for 1 day, not 7, then the last run of each UTC day for 90 days, and any older file that a check still compares with.
-4. It looks for the NodeReal key in everything it is about to publish or to keep. If the key is there, the run stops and nothing is published.
+4. It makes the messages about slow transfers, and posts them when a bot is set up. Then it looks for the NodeReal key and the bot token in everything it is about to publish or to keep. If one is there, the run stops and nothing is published.
 5. It adds one commit to `live`, with the page, the new results, the kept readings, the price table and the time of the reading.
 
 What the checks have read is kept between runs in GitHub's cache. If GitHub drops the cache, the next run takes longer, and the traffic figures are missing until the history is read again. A run on GitHub does not keep the replies that the reserve check saved, so that check cannot be repeated from the cache with `--replay`.
@@ -216,6 +216,8 @@ To run your own:
 5. Then turn on the clock: in a fork GitHub keeps scheduled runs off until you enable the workflow "Monitor" in the Actions tab. To stop the clock later, put `# ` in front of the two lines of `schedule` in the workflow file on `main`.
 
 When a run finds alarms, or could not read something, it still publishes, and the page says so. When a run crashes, is stopped or gives no reading, it is marked as failed and nothing is published. The page then keeps the last reading and marks it as old after two hours. If somebody else has written to `live` during a run, that run fails too and changes nothing. The next run starts again from what is on `live`.
+
+The run can post its messages about slow transfers to a Telegram chat. It needs two repository secrets, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`, and for a chat with topics also `TELEGRAM_THREAD_ID`. Without them the messages are only printed into the log of the run. The hourly run only sends and never reads the chat. A message can be posted twice when the answer of Telegram is lost. When a run posts it and then neither its results nor its cache are kept, for example because the key was found, the next run posts it again, and so on each hour until a run is kept. After two runs in which Telegram gave no usable answer, the message counts as posted, so in a long fault of Telegram a message can also be missing.
 
 ## Trusting the data in this repository
 

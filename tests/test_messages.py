@@ -14,13 +14,20 @@ from unittest import mock
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from checks import late, reserves as R, status  # noqa: E402
-from tools import messages as M, publish_live as P  # noqa: E402
+import tools  # noqa: E402
+from tools import messages as M, publish_live as P, telegram as T  # noqa: E402
 from tests import test_late as L, test_publish_live, test_run  # noqa: E402
 
 AT = "2031-01-05T14:40:00Z"
 PAGE = "https://some-one.github.io/copy/"
-LINK = f" {PAGE}dashboard/#transfer-90607"
-BEGIN = "Transfer 90607, 64.0 FIRO, Firo to Ethereum. Deposited 10:52 UTC, not paid after 3.8 hours. "
+LINK = f" Details: {PAGE}dashboard/#transfer-90607"
+TX, TX_ERGO, TX_PAID = "ab" * 32, "cd" * 32, "0x" + "ef" * 32      # invented
+LINKS = f" Deposit: https://chainz.cryptoid.info/firo/tx.dws?{TX}.htm Ergo: https://ergexplorer.com/transactions/{TX_ERGO}"
+PAYOUT = f" Payout: https://etherscan.io/tx/{TX_PAID}"
+WHAT = "Transfer 90607, 64.0 FIRO, Firo to Ethereum. Deposited 10:52 UTC, not paid after 3.8 hours. "
+BEGIN = f"{WHAT}Watchers reported it on Ergo at 11:20 UTC. "
+TOKEN, CHAT = "1234567890:AAinvented_token-for-tests000000000", "-1009990001112"       # invented
+NO_BOT = "No bot is set up: the messages are only printed."
 ago = lambda hours: R.stamp(R.seconds(AT) - int(hours * 3600))
 
 
@@ -37,19 +44,28 @@ def wallet(finding="enough", holds="100", needs="41.7", coin="1", fee="0.0012", 
 
 def row(n=90607, state="slow", deposit="2031-01-05T10:52:00Z", hours="3.8", w=None, maybe=False, **more):
     return {"event": n, "event_id": f"id{n}", "from": "firo", "to": "ethereum", "token": {"from": "FIRO", "to": "rsFIRO"}, "amount": late.figure(64 * 10 ** 8, 8),
-            "deposit": {"time": deposit, "from_chain": True}, "state": state, "maybe_paid": maybe, "hours": None if state in ("stopped", "not_read") else hours,
+            "deposit": {"tx": TX, "time": deposit, "from_chain": True}, "trigger": {"tx": TX_ERGO, "time": "2031-01-05T11:20:00Z", "source": "our own table of Ergo"},
+            "payout": {"tx": TX_PAID, "time": AT} if state == "processed" else None, "state": state, "maybe_paid": maybe, "hours": None if state in ("stopped", "not_read") else hours,
             "hot_wallet": (w or wallet()) if state == "slow" else None} | more
 
 
-def block(*rows, left_out=(), error=None, unread=()):
+def block(*rows, left_out=(), error=None, unread=(), triggers_read=True):
     if error:
         return late.not_read(error)
-    return {"read_error": None, "window_hours": 72, "payouts_read": AT, "transfers": list(rows), "counts": [{"chain": c, "payouts_checked": c not in unread} for c in status.CHAINS], "left_out": [{"event": n, "why": "x"} for n in left_out]}
+    return {"read_error": None, "window_hours": 72, "payouts_read": AT, "triggers_read": triggers_read, "transfers": list(rows), "counts": [{"chain": c, "payouts_checked": c not in unread} for c in status.CHAINS], "left_out": [{"event": n, "why": "x"} for n in left_out]}
+
+
+def slow_text(r, at=AT, page=None, triggers_read=True):
+    return M.plain(M.slow_text(r, at, page, triggers_read))
+
+
+def paid_text(r, page=None):
+    return M.plain(M.paid_text(r, page))
 
 
 class Texts(unittest.TestCase):
-    def says(self, end, w=None, start=BEGIN, link=LINK, page=PAGE, **more):
-        self.assertEqual(M.slow_text(row(w=w, **more), AT, page), start + end + link)
+    def says(self, end, w=None, start=BEGIN, link=LINKS + LINK, page=PAGE, **more):
+        self.assertEqual(slow_text(row(w=w, **more), AT, page), start + end + link)
 
     def test_enough(self):
         self.says("The Ethereum hot wallet holds enough to pay it.")
@@ -123,33 +139,33 @@ class Texts(unittest.TestCase):
 
     def test_a_finding_that_is_new_is_not_guessed(self):
         with self.assertRaises(ValueError):
-            M.slow_text(row(w=wallet("perhaps")), AT, PAGE)
+            slow_text(row(w=wallet("perhaps")), AT, PAGE)
 
     def test_the_time_from_the_list_is_labelled(self):
         for on_chain, end in ((True, ""), (False, " Deposit time from Rosen's list.")):
-            d = {"time": "2031-01-05T10:52:00Z", "from_chain": on_chain}
-            self.assertEqual(M.slow_text(row() | {"deposit": d}, AT, PAGE), f"{BEGIN}The Ethereum hot wallet holds enough to pay it.{end}{LINK}")
-            self.assertEqual(M.paid_text(row(state="processed", hours="9.4") | {"deposit": d}, PAGE), f"Transfer 90607 was paid after 9.4 hours.{end}{LINK}")
+            d = {"tx": TX, "time": "2031-01-05T10:52:00Z", "from_chain": on_chain}
+            self.assertEqual(slow_text(row() | {"deposit": d}, AT, PAGE), f"{BEGIN}The Ethereum hot wallet holds enough to pay it.{end}{LINKS}{LINK}")
+            self.assertEqual(paid_text(row(state="processed", hours="9.4") | {"deposit": d}, PAGE), f"Transfer 90607 was paid after 9.4 hours.{end}{PAYOUT}{LINK}")
 
     def test_the_date_of_an_earlier_day(self):
         self.says("The Ethereum hot wallet holds enough to pay it.", deposit="2031-01-04T23:59:00Z", hours="14.6",
-                  start="Transfer 90607, 64.0 FIRO, Firo to Ethereum. Deposited 2031-01-04 23:59 UTC, not paid after 14.6 hours. ")
+                  start="Transfer 90607, 64.0 FIRO, Firo to Ethereum. Deposited 2031-01-04 23:59 UTC, not paid after 14.6 hours. Watchers reported it on Ergo at 11:20 UTC. ")
 
     def test_without_an_address_there_is_no_link(self):
-        self.says("The Ethereum hot wallet holds enough to pay it.", link="", page=None)
-        self.assertEqual(M.paid_text(row(state="processed", hours="9.4"), None), "Transfer 90607 was paid after 9.4 hours.")
+        self.says("The Ethereum hot wallet holds enough to pay it.", link=LINKS, page=None)
+        self.assertEqual(paid_text(row(state="processed", hours="9.4"), None), f"Transfer 90607 was paid after 9.4 hours.{PAYOUT}")
 
     def test_an_amount_that_was_not_read(self):
         self.says("It is not known whether the Ethereum hot wallet holds enough to pay it.", wallet("not read"), amount=None, token={"from": None, "to": None}, start=BEGIN.replace("64.0 FIRO", "amount not known"))
 
     def test_it_is_one_line(self):
-        self.assertEqual(M.slow_text(row(token={"from": "A\nB", "to": "x"}), AT, None).count("\n"), 0)
-        text = M.slow_text(row(token={"from": "A\x1b[31m\u202eB\x07", "to": "x"}), AT, None)
+        self.assertEqual(slow_text(row(token={"from": "A\nB", "to": "x"}), AT, None).count("\n"), 0)
+        text = slow_text(row(token={"from": "A\x1b[31m\u202eB\x07", "to": "x"}), AT, None)
         self.assertTrue(text.isprintable(), ascii(text))
         self.assertIn("64.0 A?[31m?B?, Firo", text)
 
     def test_the_names_are_those_of_the_page(self):
-        self.assertIn(", Bitcoin Runes to Ethereum. ", M.slow_text(row(**{"from": "bitcoin-runes"}), AT, None))
+        self.assertIn(", Bitcoin Runes to Ethereum. ", slow_text(row(**{"from": "bitcoin-runes"}), AT, None))
 
     def test_on_real_blocks(self):
         """What checks/late.py makes, for each finding."""
@@ -161,10 +177,10 @@ class Texts(unittest.TestCase):
             for lost in ((), (1,)):
                 b = L.Blocks().make([L.event(1, 5)], payouts, wallets=wallets, lost=lost)
                 new, due = M.decide(b, {}, R.stamp(L.AT), None)
-                begin = f"Transfer 1, 1,000.0 ADA, Cardano to Ergo. Deposited {b['transfers'][0]['deposit']['time'][11:16]} UTC, not paid after {'4.9' if lost else '5.0'} hours. The Ergo hot wallet "
+                begin = f"Transfer 1, 1,000.0 ADA, Cardano to Ergo. Deposited {b['transfers'][0]['deposit']['time'][11:16]} UTC, not paid after {'4.9' if lost else '5.0'} hours. Whether the watchers reported it on Ergo was not read. The Ergo hot wallet "
                 label = " Deposit time from Rosen's list." if lost else ""
                 self.assertEqual(len(due), 1)
-                self.assertRegex(due[0], f"^{re.escape(begin)}{end}{re.escape(label)}$")
+                self.assertRegex(due[0], f"^{re.escape(begin)}{end}{re.escape(label)} Deposit: https://cardanoscan.io/transaction/{L.h(1)}$")
                 self.assertTrue(M.usable({"transfers": json.loads(json.dumps(new))}))
 
 
@@ -190,8 +206,81 @@ class Texts(unittest.TestCase):
             b = L.Blocks().make([e], [L.match(e, 79)], lost=lost)
             new, due = M.decide(b, memory, R.stamp(L.AT), None)
             label = " Deposit time from Rosen's list." if lost else ""
-            self.assertEqual(due, [f"Transfer 1 was paid after {b['transfers'][0]['hours']} hours.{label}"])
+            self.assertEqual(due, [f"Transfer 1 was paid after {b['transfers'][0]['hours']} hours.{label} Payout: https://ergexplorer.com/transactions/{L.h(5001)}"])
             self.assertEqual(new[e["eventId"]]["closed"]["why"], "paid")
+
+
+class Links(unittest.TestCase):
+    NASTY = 'A<b>&"C'
+
+    def test_the_three_cases_of_the_report_on_ergo(self):
+        link = f" Ergo: https://ergexplorer.com/transactions/{TX_ERGO}"
+        for trigger, read, want, linked in (({"tx": TX_ERGO, "time": "2031-01-05T11:20:00Z"}, True, "Watchers reported it on Ergo at 11:20 UTC.", True),
+                                            ({"tx": TX_ERGO, "time": "2031-01-04T23:58:00Z"}, True, "Watchers reported it on Ergo at 2031-01-04 23:58 UTC.", True),
+                                            (None, True, "The watchers have not handed it to the guards on Ergo yet.", False), (None, False, "Whether the watchers reported it on Ergo was not read.", False),
+                                            ({"tx": TX_ERGO, "time": None}, True, "A watcher report on Ergo is known, its time was not read.", True),
+                                            ({"tx": TX_ERGO, "time": None}, False, "A watcher report on Ergo is known, its time was not read.", True)):
+            text = slow_text(row(trigger=trigger), triggers_read=read)
+            self.assertTrue(text.startswith(f"{WHAT}{want} The Ethereum hot wallet"), text)
+            self.assertEqual((link in text, "Ergo: " in text), (linked, linked))
+
+    def test_the_cases_on_real_blocks(self):
+        """What checks/late.py makes: the run has no table, a table without the transfer, one that ended 9 hours ago, a table with it, and only Rosen's list names a report."""
+        e, t = L.event(1, 5), {"event": L.h(1 + 10 ** 6), "height": 1, "box": L.h(3), "tx": L.h(4), "time": L.AT - 3600}
+        table = lambda *rows, age=1200: {"table": {"triggers": {x["box"]: x for x in rows}, "meta": {"scanned_to_time": L.AT - age}}}
+        at = R.stamp(L.AT)
+        for scan, more, want in ((None, {}, "Whether the watchers reported it on Ergo was not read."), (table(), {}, "The watchers have not handed it to the guards on Ergo yet."),
+                                 (table(age=9 * 3600), {}, "Whether the watchers reported it on Ergo was not read."),
+                                 (table(t | {"event": "other"}), {}, "The watchers have not handed it to the guards on Ergo yet."), (table(t), {}, f"Watchers reported it on Ergo at {R.stamp(L.AT - 3600)[11:16]} UTC."),
+                                 (table(), {"triggerTxId": L.h(4)}, "A watcher report on Ergo is known, its time was not read."), (None, {"triggerTxId": L.h(4)}, "A watcher report on Ergo is known, its time was not read.")):
+            b = L.Blocks().make([e | more], [], scan)
+            _, due = M.decide(b, {}, at, None)
+            self.assertIn(f" hours. {want} The Ergo hot wallet", due[0])
+            self.assertEqual(f" Ergo: https://ergexplorer.com/transactions/{L.h(4)}" in due[0], "not handed" not in want and "Whether" not in want)
+
+    def test_a_payout_link_only_with_an_id(self):
+        r = row(state="processed", hours="9.4")
+        self.assertEqual(paid_text(r, PAGE), f"Transfer 90607 was paid after 9.4 hours.{PAYOUT}{LINK}")
+        for payout in (None, {"tx": None}, {}):
+            self.assertEqual(paid_text(r | {"payout": payout}, PAGE), f"Transfer 90607 was paid after 9.4 hours.{LINK}")
+
+    def test_both_renderings(self):
+        r = row(token={"from": self.NASTY, "to": "x"}, w=wallet("not enough", "12.5", token=self.NASTY))
+        message = M.slow_text(r, AT, PAGE, True)
+        wallet_says = "The Ethereum hot wallet holds 12.5 {} and needs 41.7. It needs a top-up."
+        self.assertEqual(M.plain(message), BEGIN.replace("FIRO", self.NASTY) + wallet_says.format(self.NASTY) + LINKS + LINK)
+        safe = 'A&lt;b&gt;&amp;"C'
+        self.assertEqual(M.markup(message), BEGIN.replace("FIRO", safe) + wallet_says.format(safe) + f'\n<a href="https://chainz.cryptoid.info/firo/tx.dws?{TX}.htm">Deposit</a> · '
+                         f'<a href="https://ergexplorer.com/transactions/{TX_ERGO}">Ergo</a> · <a href="{PAGE}dashboard/#transfer-90607">Details</a>')
+        paid = M.paid_text(row(state="processed", hours="9.4"), PAGE)
+        self.assertEqual(M.markup(paid), f'Transfer 90607 was paid after 9.4 hours.\n<a href="https://etherscan.io/tx/{TX_PAID}">Payout</a> · <a href="{PAGE}dashboard/#transfer-90607">Details</a>')
+        self.assertEqual(M.markup(M.Message("x", [])), "x")
+        self.assertEqual(M.markup(M.Message("x", [("A", 'https://x.test/?a=1&b="2"<')])), 'x\n<a href="https://x.test/?a=1&amp;b=&quot;2&quot;&lt;">A</a>')
+
+    def test_the_table_is_that_of_the_page(self):
+        page = (ROOT / "dashboard/index.html").read_text()
+        table = json.loads(re.search(r"const TX_PAGES = (\{.*?\n\});", page, re.S)[1])
+        self.assertEqual({k: tuple(x) for k, x in table.items()}, M.TX_PAGES)
+        self.assertEqual(set(M.TX_PAGES), set(status.CHAINS))
+        self.assertIn("const TX_ID = /^[0-9a-f]{64}$/i, TX_ID_0X = /^0x[0-9a-f]{64}$/i;", page)
+        self.assertIn('t.chain === "ethereum" || t.chain === "binance" ? TX_ID_0X : TX_ID', page)
+
+    def test_every_chain_has_its_address(self):
+        for chain, (before, after) in M.TX_PAGES.items():
+            tx = TX_PAID if chain in ("ethereum", "binance") else TX
+            self.assertEqual(M.tx_link("Deposit", chain, tx), [("Deposit", f"{before}{tx}{after}")])
+
+    def test_what_is_no_id_gives_no_link(self):
+        bad = ("", "ab" * 31, "ab" * 33, "ab" * 5000, "xy" * 32, f"{TX}\n", f" {TX}", f'{TX[:-2]}">', f"{TX[:-3]}/..", "0x", None, 7, [TX], {"a": 1}, TX_PAID + "0", "０" * 64)
+        for tx in bad:
+            for chain in M.TX_PAGES:
+                self.assertEqual(M.tx_link("Deposit", chain, tx), [], (chain, tx))
+        self.assertEqual((M.tx_link("x", "ethereum", TX), M.tx_link("x", "bitcoin", TX_PAID)), ([], []))      # not in the form of that chain
+        r = row(deposit="2031-01-05T10:52:00Z", trigger={"tx": "no id", "time": "2031-01-05T11:20:00Z"})
+        r["deposit"]["tx"] = "javascript:x"
+        self.assertEqual(slow_text(r, AT, PAGE), f"{BEGIN}The Ethereum hot wallet holds enough to pay it.{LINK}")
+        with mock.patch.dict(M.TX_PAGES, clear=True):       # a chain without an entry: the sentence stays
+            self.assertEqual(slow_text(row()), f"{BEGIN}The Ethereum hot wallet holds enough to pay it.")
 
 
 class Due(unittest.TestCase):
@@ -204,13 +293,13 @@ class Due(unittest.TestCase):
 
     def test_slow_once_then_paid_once(self):
         memory, due = self.go({}, row())
-        self.assertEqual((len(due), memory["id90607"]), (1, {"event": 90607, "event_id": "id90607", "to": "ethereum", "first_slow": AT, "slow": {"due": AT, "text": due[0]}, "paid": None, "closed": None}))
+        self.assertEqual((len(due), memory["id90607"]), (1, {"event": 90607, "event_id": "id90607", "to": "ethereum", "first_slow": AT, "slow": {"due": AT, "text": due[0], "sent": None}, "paid": None, "closed": None}))
         for again in (row(hours="4.1"), row(state="not_read"), row(state="active", hours="2.9"), row(hours="5.1", w=wallet("not enough", "0"))):
             new, due = self.go(memory, again)
             self.assertEqual((new, due), (memory, []))
         memory, due = self.go(memory, row(state="processed", hours="9.4"), at="2031-01-05T21:00:00Z")
-        self.assertEqual(due, [f"Transfer 90607 was paid after 9.4 hours.{LINK}"])
-        self.assertEqual((memory["id90607"]["paid"], memory["id90607"]["closed"]), ({"due": "2031-01-05T21:00:00Z", "text": due[0]}, {"at": "2031-01-05T21:00:00Z", "why": "paid"}))
+        self.assertEqual(due, [f"Transfer 90607 was paid after 9.4 hours.{PAYOUT}{LINK}"])
+        self.assertEqual((memory["id90607"]["paid"], memory["id90607"]["closed"]), ({"due": "2031-01-05T21:00:00Z", "text": due[0], "sent": None}, {"at": "2031-01-05T21:00:00Z", "why": "paid"}))
         for again in (row(state="processed", hours="9.4"), row(hours="9.9"), row(state="stopped")):
             self.assertEqual(self.go(memory, again), (memory, []))
         self.assertEqual(self.go(memory), (memory, []))
@@ -269,7 +358,7 @@ class Due(unittest.TestCase):
             e = L.event(1, hours, state="COMPLETED")
             b, new, due = later(memory, e, unread=["ergo"])
             self.assertEqual((b["transfers"], new, due), ([], memory, []))
-            self.assertEqual(later(new, e, [L.match(e, hours - 1)])[2], [f"Transfer 1 was paid after {hours - 1}.0 hours."])
+            self.assertEqual(later(new, e, [L.match(e, hours - 1)])[2], [f"Transfer 1 was paid after {hours - 1}.0 hours. Payout: https://ergexplorer.com/transactions/{L.h(5001)}"])
             self.assertEqual(later(memory, e, unread=["binance"])[1][e["eventId"]]["closed"], None)      # looked for and not found: it is in the list
         gone = L.event(1, 300, state="REJECTED")
         self.assertEqual(later(memory, gone, unread=["binance"])[1][gone["eventId"]]["closed"]["why"], "no longer in the list")
@@ -307,14 +396,17 @@ class Memory(test_publish_live.Case):
         self.assertNotIn(str(self.dir), text)
         self.assertNotIn(str(ROOT), text)
         self.assertEqual([p.name for p in (self.tree / "state").glob("*.tmp")], [])
-        return text
+        if text.startswith("The messages about slow transfers were not made"):
+            return text
+        self.assertEqual(text.splitlines().count(NO_BOT), 1, text)
+        return text.replace(f"{NO_BOT}\n", "")      # the rest of what a run without a bot says
 
     def test_the_first_run_and_the_next(self):
         self.put(block(row()))
         text = self.go()
         why, heading, message = text.splitlines()
         self.assertIn("There is no memory of earlier messages.", why)
-        self.assertEqual((heading, message), ("Messages that would be posted: 1", f"{BEGIN}The Ethereum hot wallet holds enough to pay it.{LINK}"))
+        self.assertEqual((heading, message), ("Messages that would be posted: 1", f"{BEGIN}The Ethereum hot wallet holds enough to pay it.{LINKS}{LINK}"))
         before = self.path.read_bytes()
         self.assertEqual(json.loads(before)["transfers"]["id90607"]["slow"]["text"], message)
         self.assertEqual(self.go(), "Messages that would be posted: 0")
@@ -396,11 +488,11 @@ class Memory(test_publish_live.Case):
         self.assertIn("Messages that would be posted: 1\nTransfer 2,", self.go())       # nothing was said, so it is still due
 
     def test_the_address(self):
-        for repository, link in (("Me/me.github.io", " https://me.github.io/dashboard/#transfer-90607"), ("Some-One/copy", " https://some-one.github.io/copy/dashboard/#transfer-90607"), (P.PROJECT, f" {P.page_address(P.PROJECT)}dashboard/#transfer-90607"),
+        for repository, link in (("Me/me.github.io", " Details: https://me.github.io/dashboard/#transfer-90607"), ("Some-One/copy", " Details: https://some-one.github.io/copy/dashboard/#transfer-90607"), (P.PROJECT, f" Details: {P.page_address(P.PROJECT)}dashboard/#transfer-90607"),
                                  (None, ""), ("", ""), ("no-owner", ""), ("a/b/c", ""), ("a b/c", "")):
             self.put(block(row()))
             self.path.unlink(missing_ok=True)
-            self.assertTrue(self.go(repository).endswith(f"holds enough to pay it.{link}"), repository)
+            self.assertTrue(self.go(repository).endswith(f"holds enough to pay it.{LINKS}{link}"), repository)
 
     def test_a_status_file_without_the_list(self):
         self.write(self.tree, M.STATUS, json.dumps({"generated": AT}))
@@ -437,7 +529,7 @@ class Memory(test_publish_live.Case):
         self.reading_with(root, AT, row())
         _, text, _ = self.command(root, AT, {"GITHUB_REPOSITORY": ""})
         self.assertIn("Messages that would be posted: 1\n", text)
-        self.assertNotIn("http", text)
+        self.assertNotRegex(text, "Details|github")
 
     def test_no_reading_no_message(self):
         root = self.runner()
@@ -471,15 +563,340 @@ class Memory(test_publish_live.Case):
         self.assertEqual(dict(P.sweep([tree], test_publish_live.KEY)).keys(), {f"{tree.name}/{M.MEMORY}", f"{tree.name}/{P.STATUS}"})
 
 
+class Posting(test_publish_live.Case):
+    """A run with a bot. What sends one message is a stand-in, so nothing leaves this machine."""
+    hour = staticmethod(lambda n: R.stamp(R.seconds(AT) + n * 3600))
+
+    def setUp(self):
+        super().setUp()
+        self.tree = self.dir / "tree"
+        self.path, self.noted = self.tree / M.MEMORY, self.dir / "here" / M.SENT
+        self.sent, self.answers = [], []
+        os.environ.update(TELEGRAM_BOT_TOKEN=TOKEN, TELEGRAM_CHAT_ID=CHAT)      # put back by Case
+        for p in (mock.patch.object(T, "send", side_effect=self.send), mock.patch.object(P, "ROOT", self.dir / "here")):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def send(self, token, chat, text, thread=None):
+        self.assertEqual((token, chat, thread), (TOKEN, CHAT, None))
+        self.sent.append(text)
+        answer = self.answers.pop(0) if self.answers else None
+        if isinstance(answer, BaseException):
+            raise answer
+        if isinstance(answer, T.Reply):
+            return answer
+        return T.Reply(not answer, answer and f"api.telegram.org: {answer}", None, answer == "HTTP 429", None)
+
+    def go(self, n, *rows, **more):
+        """A run, so many hours after the first. -> (what it printed, the messages it tried to post)"""
+        self.write(self.tree, M.STATUS, json.dumps({"generated": self.hour(n), "recent_transfers": block(*rows, **more)}))
+        self.sent = []
+        text = P.slow_transfers(self.tree, "Some-One/copy")
+        self.assertNotIn(TOKEN[11:19], text + (self.path.read_text() if self.path.exists() else ""))
+        return text, self.sent
+
+    def memory(self, n=90607):
+        return json.loads(self.path.read_text())["transfers"][f"id{n}"]
+
+    def no_bot(self):
+        return mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": ""})
+
+    def test_posted_once_and_then_the_payment_once(self):
+        text, sent = self.go(0, row())
+        self.assertEqual(sent, [M.markup(M.slow_text(row(), AT, PAGE, True))])
+        said = f"{BEGIN}The Ethereum hot wallet holds enough to pay it.{LINKS}{LINK}"
+        self.assertEqual(text.splitlines()[1:], ["Messages to post: 1", f"Posted: {said}"])
+        self.assertEqual(self.memory()["slow"], {"due": AT, "text": said, "sent": AT})
+        self.assertEqual(self.go(1, row(hours="4.8")), ("Messages to post: 0", []))
+        text, sent = self.go(2, row(state="processed", hours="5.1"))
+        self.assertEqual((len(sent), text.splitlines()[0], text.count("Posted: Transfer 90607 was paid after 5.1 hours.")), (1, "Messages to post: 1", 1))
+        self.assertEqual((self.memory()["paid"]["sent"], self.memory()["closed"]["why"]), (self.hour(2), "paid"))
+        self.assertEqual(self.go(3, row(state="processed", hours="5.1")), ("Messages to post: 0", []))
+
+    def test_an_entry_of_an_earlier_version_counts_as_posted(self):
+        """The shape that the version without a bot wrote."""
+        old = {"event": 90607, "event_id": "id90607", "to": "ethereum", "first_slow": ago(1), "slow": {"due": ago(1), "text": "before"}, "paid": None, "closed": None}
+        paid = old | {"event": 2, "event_id": "id2", "paid": {"due": ago(1), "text": "before"}, "closed": {"at": ago(1), "why": "paid"}}
+        doc = {"about": "x", "transfers": {"id90607": old, "id2": paid}}
+        self.write(self.tree, M.MEMORY, json.dumps(doc))
+        text, sent = self.go(0, row(), row(2, state="processed"))
+        self.assertEqual((text, sent, json.loads(self.path.read_text())), ("Messages to post: 0", [], doc))
+        text, sent = self.go(1, row(state="processed", hours="4.8"), row(2, state="processed"))        # what becomes due from now on is posted
+        self.assertEqual((len(sent), "was paid after 4.8 hours" in sent[0]), (1, True))
+
+    def test_tried_again_with_the_text_of_the_new_run(self):
+        self.answers = ["HTTP 400"]
+        text, _ = self.go(0, row())
+        self.assertIn("\nNot posted, api.telegram.org: HTTP 400: Transfer 90607, ", text)
+        self.assertTrue(text.endswith("\n1 message not posted in this run. The next run tries again"), text)
+        self.assertEqual((self.memory()["slow"]["sent"], self.memory()["slow"]["due"]), (None, AT))
+        text, sent = self.go(1, row(hours="4.8", w=wallet("not enough", "12.5")))
+        self.assertEqual((len(sent), "not paid after 4.8 hours." in sent[0], "needs a top-up" in sent[0]), (1, True, True))
+        self.assertEqual((self.memory()["slow"]["sent"], self.memory()["slow"]["due"], "4.8 hours" in self.memory()["slow"]["text"]), (self.hour(1), AT, True))
+        self.assertEqual(self.go(2, row(hours="5.8"))[1], [])
+
+    def test_not_tried_again_while_it_is_not_slow_and_unpaid(self):
+        self.answers = ["HTTP 400"]
+        self.go(0, row())
+        for n, r in ((1, row(maybe=True)), (2, row(state="not_read")), (3, row(state="active", hours="2.9"))):
+            text, sent = self.go(n, r)
+            self.assertEqual((sent, self.memory()["slow"]["sent"]), ([], None))
+            self.assertIn("\nWaiting, the list does not show it as slow and unpaid in this run: Transfer 90607, ", text)
+        self.assertEqual(len(self.go(4, row(hours="7.8"))[1]), 1)
+
+    def test_stopped_or_gone_ends_it(self):
+        for rows in ((row(state="stopped"),), ()):
+            self.path.unlink(missing_ok=True)
+            self.answers = ["HTTP 400"]
+            self.go(0, row())
+            self.assertEqual(self.go(1, *rows), ("Messages to post: 0", []))
+            self.assertEqual(self.go(2, row()), ("Messages to post: 0", []))
+
+    def test_only_the_payment_when_the_first_message_was_never_posted(self):
+        self.answers = ["HTTP 400"]
+        self.go(0, row())
+        _, sent = self.go(1, row(state="processed", hours="4.5"))
+        self.assertEqual((len(sent), "was paid after 4.5 hours" in sent[0]), (1, True))
+        self.assertEqual(self.go(2, row(state="processed", hours="4.5"))[1], [])
+        self.assertIsNone(self.memory()["slow"]["sent"])
+
+    def test_the_payment_is_given_up_after_24_hours(self):
+        self.go(0, row())
+        paid = row(state="processed", hours="4.5")
+        self.answers = ["HTTP 403"] * 100
+        for n in range(1, 25):      # due in hour 1, so hour 24 is the last with less than 24 hours
+            self.assertEqual(len(self.go(n, paid)[1]), 1, n)
+        text, sent = self.go(25, paid)
+        self.assertEqual((sent, text.splitlines()), ([], ["Messages to post: 0", f"Given up, not posted within 24 hours: Transfer 90607 was paid after 4.5 hours.{PAYOUT}{LINK}"]))
+        e = self.memory()
+        self.assertEqual((e["closed"], e["paid"]["sent"]), ({"at": self.hour(1), "why": "paid, and the message about it could not be posted within 24 hours"}, None))
+        self.assertEqual(self.go(26, paid), ("Messages to post: 0", []))
+
+    def test_a_payment_that_the_list_does_not_show_waits_and_is_then_given_up(self):
+        self.go(0, row())
+        self.answers = ["HTTP 400"]
+        self.go(1, row(state="processed"))
+        text, sent = self.go(2)
+        self.assertEqual(sent, [])
+        self.assertIn("\nWaiting, the list does not show it as paid in this run: Transfer 90607 was paid", text)
+        self.assertIn("Given up", self.go(25)[0])
+
+    def test_dropped_like_every_closed_entry(self):
+        self.go(0, row())
+        self.answers = ["HTTP 400"]
+        self.go(1, row(state="processed"))
+        self.go(1 + 24 * 30 + 1)
+        self.assertEqual(json.loads(self.path.read_text())["transfers"], {})
+
+    def test_five_in_one_run_the_oldest_due_first(self):
+        rows = [row(n, deposit=ago(3.9 - n / 10)) for n in range(1, 8)]      # 1 is the oldest deposit
+        self.answers = ["HTTP 400"] * 2
+        self.go(0, *reversed(rows[:2]))
+        text, sent = self.go(1, *reversed(rows))
+        number = lambda x: int(x.split()[1].strip(","))
+        self.assertEqual([number(x) for x in sent], [3, 4, 5, 6, 7])       # the two that failed come after those that were not tried
+        self.assertEqual((text.count("Posted: "), text.count("\nWaiting: Transfer "), "\n2 messages not posted in this run. " in text), (5, 2, True), text)
+        self.assertEqual([self.memory(n)["slow"]["sent"] for n in (7, 1, 2)], [self.hour(1), None, None])
+        rows.append(row(8, deposit=ago(3.95)))
+        self.assertEqual([number(x) for x in self.go(2, *rows)[1]], [8, 1, 2])
+        self.answers = ["HTTP 400"] * 9
+        self.assertEqual(len(self.go(3, *(row(n) for n in range(11, 19)))[1]), 5)       # failed ones count too
+
+    def test_when_telegram_asks_to_wait_the_rest_waits(self):
+        self.answers = [None, "HTTP 429"]
+        text, sent = self.go(0, *(row(n) for n in (1, 2, 3, 4)))
+        self.assertEqual((len(sent), text.count("Posted: "), text.count("Not posted, api.telegram.org: HTTP 429: "), text.count("\nWaiting: ")), (2, 1, 1, 2), text)
+
+    def test_one_that_fails_does_not_hold_the_others(self):
+        for fault in ("HTTP 400", RuntimeError(f"words {TOKEN}"), ValueError("words")):
+            self.path.unlink(missing_ok=True)
+            self.noted.unlink(missing_ok=True)
+            self.answers = [fault]
+            text, sent = self.go(0, row(1), row(2))
+            self.assertEqual((len(sent), text.count("Posted: "), text.count("Not posted, ")), (2, 1, 1), text)
+            self.assertNotIn("words", text)
+
+    def test_a_fault_in_posting_costs_the_post_only(self):
+        with self.no_bot():
+            self.go(0, row())
+            want = self.path.read_bytes()
+        for what, tried in ((mock.patch.object(M, "deliver", side_effect=RuntimeError("words")), None), (mock.patch.object(M, "markup", side_effect=RuntimeError("words")), AT),
+                            (mock.patch.object(T, "from_environment", side_effect=RuntimeError("words")), None), (mock.patch.object(tools, "telegram", None), None)):
+            self.path.unlink()
+            with what:
+                text, sent = self.go(0, row())
+            self.assertEqual(sent, [])
+            self.assertIn("Transfer 90607, 64.0 FIRO", text)
+            self.assertRegex(text, r"RuntimeError|AttributeError")
+            self.assertNotIn("words", text)
+            doc = json.loads(self.path.read_text())
+            self.assertEqual(doc["transfers"]["id90607"]["slow"].pop("tried", None), tried)     # a text that cannot be made is a try that failed
+            self.assertEqual(doc, json.loads(want))
+
+    def test_nothing_is_posted_when_the_memory_cannot_be_written(self):
+        with mock.patch.object(M, "write", side_effect=OSError(28, "no space")):
+            self.assertEqual(self.go(0, row()), ("The messages about slow transfers were not made in this run: OSError", []))
+        real, n = M.write, []
+
+        def second_fails(*args):
+            n.append(1)
+            if len(n) == 2:
+                raise OSError(28, "no space")
+            real(*args)
+        with mock.patch.object(M, "write", side_effect=second_fails):
+            text, sent = self.go(0, row())
+        self.assertEqual((len(sent), text.count("Posted: ")), (1, 1))
+        self.assertIn("\nWhat was posted could not be noted, OSError. It can be posted again", text)
+
+    def test_nothing_that_waits_is_posted_when_the_memory_cannot_be_written(self):
+        """Nothing new is due, so the memory would be as it was."""
+        self.answers = ["HTTP 400"]
+        self.go(0, row())
+        with mock.patch.object(M, "write", side_effect=OSError(28, "no space")):
+            self.assertEqual(self.go(1, row(hours="4.8")), ("The messages about slow transfers were not made in this run: OSError", []))
+        self.assertEqual(len(self.go(2, row(hours="5.8"))[1]), 1)
+
+    def test_five_that_are_always_refused_do_not_hold_the_sixth(self):
+        rows = [row(n, deposit=ago(3.9 - n / 10)) for n in range(1, 7)]
+        number = lambda x: int(x.split()[1].strip(","))
+        self.answers = ["HTTP 400"] * 5
+        self.assertEqual([number(x) for x in self.go(0, *rows)[1]], [1, 2, 3, 4, 5])
+        self.assertEqual([self.memory(n)["slow"].get("tried") for n in (1, 5, 6)], [AT, AT, None])
+        self.answers = [None] + ["HTTP 400"] * 4
+        self.assertEqual([number(x) for x in self.go(1, *rows)[1]], [6, 1, 2, 3, 4])
+        self.assertEqual(self.memory(6)["slow"]["sent"], self.hour(1))
+        self.assertEqual(number(self.go(2, *rows)[1][0]), 5)       # its last try is the oldest
+
+    def test_what_became_due_first_goes_first(self):
+        """The payment of an older transfer became due after the message about a newer one that is slow."""
+        self.go(0, row(1, deposit=ago(5)))
+        with mock.patch.object(M, "POSTS", 0):
+            self.go(1, row(1, deposit=ago(5)), row(2, deposit=ago(3)))
+        _, sent = self.go(2, row(1, state="processed", deposit=ago(5)), row(2, deposit=ago(3)))
+        self.assertEqual([x.split(",")[0].split(" was")[0] for x in sent], ["Transfer 2", "Transfer 1"])
+
+    def test_what_was_posted_is_kept_beside_the_memory_too(self):
+        """The publish was refused, so the next run has the memory of before, or none. Nothing is posted again, and the time of the post is the first one."""
+        self.go(0, row())
+        self.assertEqual(json.loads(self.noted.read_text()), {"id90607": {"slow": AT}})
+        before = self.path.read_bytes()
+        self.path.unlink()
+        text, sent = self.go(1, row(hours="4.8"))
+        self.assertEqual((text.splitlines()[1:], sent, self.memory()["slow"]["sent"], self.memory()["slow"]["due"]), (["Messages to post: 0"], [], AT, self.hour(1)))
+        self.path.write_bytes(before)
+        self.assertEqual(len(self.go(2, row(state="processed"))[1]), 1)
+        self.assertEqual(json.loads(self.noted.read_text()), {"id90607": {"slow": AT, "paid": self.hour(2)}})
+        self.path.write_bytes(before)
+        self.assertEqual(self.go(3, row(state="processed")), ("Messages to post: 0", []))
+        self.assertEqual((self.memory()["paid"]["sent"], self.memory()["paid"]["due"], self.memory()["closed"]["why"]), (self.hour(2), self.hour(3), "paid"))
+
+    def test_a_note_that_cannot_be_used_counts_as_empty(self):
+        self.noted.parent.mkdir(parents=True)
+        for raw in (b"", b"{", b"\xff", b"[]", b"null", b"5", b"[" * 200_000, b'{"id90607": "x"}', b'{"id90607": {"slow": "then"}}', b'{"id90607": {"slow": 5}}', json.dumps({"id90607": {"slow": AT}, "x": {"other": AT}}).encode()):
+            with self.subTest(raw[:60]):
+                self.path.unlink(missing_ok=True)
+                self.noted.write_bytes(raw)
+                text, sent = self.go(0, row())
+                self.assertEqual((len(sent), text.count("\nPosted: ")), (1, 1), text)
+                self.assertEqual(json.loads(self.noted.read_text()), {"id90607": {"slow": AT}})
+
+    def test_an_old_note_is_dropped(self):
+        day = lambda n, s=0: R.stamp(R.seconds(AT) - n * 86400 - s)
+        self.write(self.noted.parent, self.noted.name, json.dumps({"id1": {"slow": day(30, 1)}, "id2": {"slow": day(31), "paid": day(30)}, "id90607": {"slow": day(31)}}))
+        self.assertEqual(len(self.go(0, row())[1]), 1)
+        self.assertEqual(json.loads(self.noted.read_text()), {"id2": {"paid": day(30)}, "id90607": {"slow": AT}})
+
+    def test_it_is_kept_after_each_post(self):
+        """The run is cut off in the third of three posts."""
+        self.answers = [None, None, KeyboardInterrupt()]
+        with self.assertRaises(KeyboardInterrupt):
+            self.go(0, row(1, deposit=ago(3.9)), row(2, deposit=ago(3.8)), row(3, deposit=ago(3.7)))
+        self.assertEqual(json.loads(self.noted.read_text()), {"id1": {"slow": AT}, "id2": {"slow": AT}})
+        self.assertEqual([p.name for p in self.noted.parent.iterdir()], ["sent.json"])
+
+    def test_a_note_that_cannot_be_written_stops_nothing(self):
+        self.write(self.dir, "here/.cache/telegram", "a file where the folder should be")
+        text, sent = self.go(0, row(1), row(2))
+        self.assertEqual((len(sent), text.count("\nPosted: "), self.memory(1)["slow"]["sent"], self.memory(2)["slow"]["sent"]), (2, 2, AT, AT))
+        self.assertEqual(text.count("What was posted could not be noted in the cache, "), 1, text)
+        self.assertNotIn(str(self.dir), text)
+
+    def test_without_a_bot_nothing_is_kept_beside_the_memory(self):
+        with self.no_bot():
+            self.go(0, row())
+            self.go(1, row(state="processed"))
+        self.assertFalse(self.noted.exists() or self.noted.parent.exists())
+
+    def test_two_tries_without_an_answer_count_as_posted(self):
+        why = "api.telegram.org: no reply in 20 s, it may be in the chat"
+        lost = T.Reply(False, why, None, False, None, True)
+        self.answers = [lost]
+        text, sent = self.go(0, row())
+        self.assertEqual((len(sent), text.count(f"\nPerhaps posted, no answer came: {why}: Transfer 90607, "), "Counted" in text), (1, 1, False), text)
+        self.assertEqual([self.memory()["slow"].get(k) for k in ("sent", "tried", "maybe")], [None, AT, 1])
+        self.assertFalse(self.noted.exists())
+        self.answers = ["HTTP 400", lost]       # a refusal does not count
+        self.go(1, row(hours="4.8"))
+        self.assertEqual([self.memory()["slow"].get(k) for k in ("sent", "tried", "maybe")], [None, self.hour(1), 1])
+        text, sent = self.go(2, row(hours="5.8"))
+        self.assertEqual((len(sent), text.splitlines()[-1]), (1, "Counted as posted after 2 tries without an answer."), text)
+        self.assertEqual([self.memory()["slow"].get(k) for k in ("sent", "maybe")], [self.hour(2), 2])
+        self.assertEqual(self.go(3, row(hours="6.8")), ("Messages to post: 0", []))
+        self.answers = [lost, None]
+        self.go(4, row(state="processed"))      # the message about the payment has a count of its own
+        self.assertEqual((self.memory()["paid"]["maybe"], self.memory()["paid"]["sent"]), (1, None))
+        self.assertIn("\nPosted: ", self.go(5, row(state="processed"))[0])
+
+    def test_without_a_bot_all_is_as_before(self):
+        """Printed in the run in which it became due and not again. When the bot comes later, what still holds is posted."""
+        with self.no_bot():
+            text, sent = self.go(0, row())
+            self.assertEqual((sent, text.splitlines()[1:]), ([], [NO_BOT, "Messages that would be posted: 1", f"{BEGIN}The Ethereum hot wallet holds enough to pay it.{LINKS}{LINK}"]))
+            before = self.path.read_bytes()
+            self.assertEqual(self.go(1, row(hours="4.8")), (f"{NO_BOT}\nMessages that would be posted: 0", []))
+            self.assertEqual((self.path.read_bytes(), self.memory()["slow"]["sent"]), (before, None))
+        self.assertEqual(len(self.go(2, row(hours="5.8"))[1]), 1)
+        self.path.unlink()
+        with self.no_bot():
+            self.go(0, row())
+            self.go(1, row(state="processed"))
+            self.assertEqual(self.go(30, row(state="processed"))[0], f"{NO_BOT}\nMessages that would be posted: 0")
+            self.assertEqual(self.memory()["closed"]["why"], "paid")
+        self.assertEqual(self.go(31, row(state="processed"))[1], [])
+
+    def test_a_token_that_is_none_is_said_and_not_shown(self):
+        with mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "no-token-of-a-bot"}):
+            text, sent = self.go(0, row())
+        self.assertEqual(sent, [])
+        self.assertIn(f"\nTELEGRAM_BOT_TOKEN does not look like the token of a bot, so it counts as not set. {NO_BOT}\nMessages that would be posted: 1\n", text)
+        self.assertNotIn("no-token", text)
+
+    def test_a_list_that_was_not_read_posts_nothing(self):
+        self.answers = ["HTTP 400"]
+        self.go(0, row())
+        before = self.path.read_bytes()
+        self.assertEqual(self.go(1, error="down"), ("Messages to post: 0\nThe list of recent transfers was not read in this run, so nothing was decided", []))
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_a_time_of_posting_that_is_none_makes_the_memory_unusable(self):
+        self.go(0, row())
+        doc = json.loads(self.path.read_text())
+        for sent, good in ((None, True), (AT, True), ("then", False), (True, False), (5, False)):
+            doc["transfers"]["id90607"]["slow"]["sent"] = sent
+            self.assertEqual(M.usable(doc), good)
+
+
 class Alone(unittest.TestCase):
-    def test_it_sends_nothing(self):
-        names = {a.name for x in ast.walk(ast.parse((ROOT / "tools/messages.py").read_text())) if isinstance(x, ast.Import) for a in x.names}
-        self.assertEqual(names, {"json", "os", "pathlib"})
-        self.assertNotRegex((ROOT / "tools/messages.py").read_text(), r"(?i)telegram|https?:|environ|token\b.*secret")
+    def test_only_the_other_module_sends(self):
+        text = (ROOT / "tools/messages.py").read_text()
+        names = {a.name for x in ast.walk(ast.parse(text)) if isinstance(x, ast.Import) for a in x.names} | {x.module for x in ast.walk(ast.parse(text)) if isinstance(x, ast.ImportFrom)}
+        self.assertEqual(names, {"collections", "html", "json", "os", "pathlib", "re", "checks", "checks.reserves", "tools"})
+        self.assertEqual(set(re.findall(r"https?://[^/]+/", text)), {before[:before.index("/", 8) + 1] for before, _ in M.TX_PAGES.values()})
+        self.assertNotRegex(text, r"(?i)api\.telegram|getUpdates|token\b.*secret|TELEGRAM_")
 
     def test_the_monitor_does_not_know_of_it(self):
         for p in [*(ROOT / "checks").glob("*.py"), *(ROOT / "readers").glob("*.py")]:
-            self.assertNotRegex(p.read_text(), r"transfer-messages|tools[./]messages|import messages", p.name)
+            self.assertNotRegex(p.read_text(), r"(?i)transfer-messages|tools[./]messages|import messages|telegram", p.name)
 
 
 class ByHand(test_run.Live):

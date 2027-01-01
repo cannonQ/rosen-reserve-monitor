@@ -30,7 +30,8 @@ transfer COMPLETED and the payout file has no confirmed payout with its id: the 
 The counts: for each chain one set for the transfers sent from it (`from`) and one for those to be received on it (`to`). So a transfer counts once in each of two chains.
 A stopped one is in no set. `processed_late` are those of the processed ones that took more than LATE_AFTER_H hours from the deposit to the payout.
 
-The trigger: `triggers_read` is false when the run has no trigger table to look in. A transfer without a trigger then says nothing.
+The trigger: `triggers_read` is false when the run has no trigger table to look in, or when the last block of the table is more than OLD_BLOCK seconds older than the read
+of the payouts, or not known: the table can be one that this run could not bring up to date. A transfer without a trigger then says nothing.
 
 The hot wallet of a slow transfer: the lock wallet on the receiving chain, as the reserve check read it in the same run. It needs what is due to this transfer and
 to every older one that is active or slow, in the same token on the same chain (`older_unpaid`). It also needs coin of the chain, for the chain fee and for what goes
@@ -63,7 +64,7 @@ import time
 from checks import events as event_list
 from checks import flows, payouts, reserves, status
 from checks.reserves import stamp
-from checks.triggers import no_path, seconds, when
+from checks.triggers import OLD_BLOCK, no_path, seconds, when
 from readers import ReaderError, SourceError, _http, deposits, ergo_scan
 from readers._http import need
 
@@ -327,6 +328,7 @@ def block(late, doc, scan, custody):
     book, read, since = payouts.Book(), seconds(doc["run"]), seconds(doc["since"])
     (sure, seen), rows, dues, triggers, left_out, taken = paid_by_id(doc), [], {}, {}, [], set()
     text = lambda x: isinstance(x, str) and bool(x.strip())
+    end = scan["table"].get("meta", {}).get("scanned_to_time") if scan else None      # unix seconds, as `read`
     for t in sorted(scan["table"]["triggers"].values(), key=lambda t: (t["height"], t["box"]), reverse=True) if scan else ():
         triggers[t["event"]] = t        # the earliest one stays
 
@@ -407,7 +409,7 @@ def block(late, doc, scan, custody):
         del row["recent"]
     b = (custody or {}).get("bridge") or {}
     return json.loads(json.dumps(not_read("") | {
-        "read_error": None, "payouts_read": stamp(read), "wallets_read": [b["read_from"], b["read_to"]] if b.get("read_to") else None, "list_read": late["events_read"]["read_to"], "triggers_read": scan is not None,
+        "read_error": None, "payouts_read": stamp(read), "wallets_read": [b["read_from"], b["read_to"]] if b.get("read_to") else None, "list_read": late["events_read"]["read_to"], "triggers_read": end is not None and read - end <= OLD_BLOCK,
         "sources": {"transfers and amounts": "Rosen's event list", "due": "the amount less both fees of the list, in units of the receiving chain",
                     "payouts": f"our own payout check, spends since {doc['since']} UTC", "hot wallets": "chain reads of the reserve check"},
         "counts": [{"chain": c, "payouts_checked": looked_for(doc, c)} | {way: {k: n[way][k] for k in status.TRANSFER_COUNTS} for way in status.WAYS} for c, n in counts.items()], "transfers": rows,

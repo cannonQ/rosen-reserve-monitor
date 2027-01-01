@@ -186,8 +186,10 @@ class States(Blocks):
         self.assertEqual(r["trigger"], {"tx": h(72), "time": None, "source": "Rosen's list, not in our own table"})
 
     def test_whether_the_triggers_were_read(self):
-        """No trigger in the block is one thing when the table was read and another when there was none."""
-        for scan, want in ((None, False), ({"table": {"triggers": {}}}, True)):
+        """No trigger in the block is one thing when the table was read and another when there was none, or one that ends too long before the payouts were read."""
+        table = lambda **meta: {"table": {"triggers": {}, "meta": meta}}
+        for scan, want in ((None, False), (table(scanned_to_time=AT - 1200), True), (table(scanned_to_time=AT + 60), True), (table(scanned_to_time=AT - 7200), True), (table(scanned_to_time=AT - 7201), False),
+                           (table(scanned_to_time=AT - 9 * H), False), (table(), False), ({"table": {"triggers": {}}}, False)):
             b = self.make([event(1, 1)], scan=scan)
             self.assertIs(b["triggers_read"], want)
             self.assertIsNone(b["transfers"][0]["trigger"])

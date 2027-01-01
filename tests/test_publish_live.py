@@ -41,6 +41,8 @@ class Case(unittest.TestCase):
         p = mock.patch.dict(os.environ, QUIET)
         p.start()
         self.addCleanup(p.stop)
+        for name in [k for k in os.environ if k.startswith("TELEGRAM_")]:       # no test posts with the settings of the person who runs it
+            del os.environ[name]
         self.origin, self.n = self.dir / "origin.git", 0
         self.git(self.dir, "init", "-q", "--bare", "-b", "main", "origin.git")
         self.main = self.dir / "main"
@@ -614,6 +616,11 @@ class History(Case):
 
 class Sweep(unittest.TestCase):
     def setUp(self):
+        p = mock.patch.dict(os.environ)
+        p.start()
+        self.addCleanup(p.stop)
+        for name in [k for k in os.environ if k.startswith("TELEGRAM_")]:       # the person who runs it can have a bot
+            del os.environ[name]
         t = tempfile.TemporaryDirectory()
         self.addCleanup(t.cleanup)
         self.dir = pathlib.Path(t.name)
@@ -728,6 +735,63 @@ class Sweep(unittest.TestCase):
     def test_the_pattern_is_that_of_the_reader(self):
         there = re.findall(r're\.fullmatch\(r"([^"]+)", key\)', (ROOT / "readers/binance.py").read_text())
         self.assertEqual(there, [P.USABLE.pattern])
+
+
+class SweepForTheBot(unittest.TestCase):
+    TOKEN = "1234567890:AAinvented_token-for-tests000000000"        # invented
+
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.tree = pathlib.Path(t.name) / "tree"
+        self.tree.mkdir()
+        (self.tree / "clean").write_text(self.TOKEN[:25])
+
+    def command(self, token, key=""):
+        out, env = io.StringIO(), {P.KEY: key} | ({} if token is None else {P.BOT: token})
+        with mock.patch.dict(os.environ, env), contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            if token is None:
+                os.environ.pop(P.BOT, None)
+            code = P.main(["sweep", str(self.tree)])
+        for secret in (self.TOKEN[:10], self.TOKEN[11:], KEY):
+            self.assertNotIn(secret.lower(), out.getvalue().lower())
+        return code, out.getvalue()
+
+    def test_clean(self):
+        self.assertEqual(self.command(f" {self.TOKEN}\n"), (0, "No key is set, so there is none to look for\nThe bot token is in none of the files\n"))
+        self.assertEqual(self.command(self.TOKEN, KEY), (0, "The key is in none of the files\nThe bot token is in none of the files\n"))
+
+    def test_without_a_token_it_is_as_before(self):
+        (self.tree / "a").write_text(self.TOKEN)
+        for token in (None, "", " \n"):
+            self.assertEqual(self.command(token, KEY), (0, "The key is in none of the files\n"))
+
+    def test_found_however_it_is_written(self):
+        secret = self.TOKEN.encode()
+        for name, raw in (("a", secret), ("a", f"https://api.telegram.org/bot{self.TOKEN}/sendMessage".encode()), ("a", secret.replace(b":", b"%3A")), ("a", secret.upper()), ("a.gz", gzip.compress(b"x" + secret)),
+                          *(("a", base64.b64encode(b"x" * n + secret + b"y")) for n in range(3))):
+            p = self.tree / name
+            p.write_bytes(raw)
+            for key in ("", KEY):
+                code, text = self.command(self.TOKEN, key)
+                self.assertEqual((code, text), (1, f"The bot token is in tree/{name}\nSTOPPED: the bot token was found. Nothing is published and nothing is kept\n"))
+            p.unlink()
+
+    def test_neither_secret_is_shown_in_a_name(self):
+        for name, raw in ((self.TOKEN, KEY), (KEY, self.TOKEN)):
+            p = self.tree / name
+            p.write_text(raw)
+            code, text = self.command(self.TOKEN, KEY)
+            self.assertEqual((code, "THE KEY IS IN (a file with " in text, "The bot token is in (a file with " in text), (1, True, True), text)
+            self.assertIn("STOPPED: the key and the bot token were found.", text)
+            p.unlink()
+        (self.tree / f"{self.TOKEN}.gz").write_bytes(b"not packed")
+        for key in ("", KEY):
+            self.assertIn("could not be looked through", self.command(self.TOKEN, key)[1])
+
+    def test_a_value_that_is_no_token(self):
+        (self.tree / "a").write_text("none")
+        self.assertEqual(self.command("none"), (0, "No key is set, so there is none to look for\nThe bot token set does not look like one. It is not used, so it was not looked for\n"))
 
 
 class Trim(unittest.TestCase):

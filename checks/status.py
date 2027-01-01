@@ -49,7 +49,8 @@ everything that was to be read is null.
                        the processed ones that took more than `late_after_hours` hours, `slow_older` slow ones deposited before the window. A stopped transfer is in no set.
                        payouts_checked is false where nobody could look for payouts on this chain: the transfers to it are then not_read
                        A transfer deposited before the window and paid within it is in `transfers` and in no count
-  triggers_read        false when the run had no trigger table to look in: a `trigger` that is null then does not say that there is none
+  triggers_read        false when the run had no trigger table to look in, or the table ends more than two hours before the reading: a `trigger` that is null
+                       then does not say that there is none
   transfers            TRANSFER for each, newest deposit first. An amount has `text`, `short`, `raw` (the integer, as text) and `decimals`. `amount` is what was sent, in units of the
                        chain it was sent from, `due` what is to be paid, in units of the receiving chain. `hours` is `seconds` with one decimal, cut
                        `maybe_paid` is true when a payout was seen that does not count as paid: not confirmed yet, matched by recipient and amount only, or named by Rosen's list alone. `note` says which

@@ -14,9 +14,10 @@ publish the new one on the branch `live`. The monitor itself knows nothing of it
                                                                     Exit 0 in any case: what is left there is looked through all the same
     python3 -B -m tools.publish_live stage --tree DIR --summary FILE --code N --since UNIX
                                                                     build in DIR what goes on `live`. Exit 1 when the run gave no reading. Then say which
-                                                                    messages about slow transfers would be posted (tools/messages.py). Nothing is posted,
-                                                                    and a fault there costs the messages and nothing else
-    python3 -B -m tools.publish_live sweep PATH ...                 look for the key of NODEREAL_API_KEY in these files. Exit 1 when it is there
+                                                                    messages about slow transfers are due (tools/messages.py), and post them when a bot is
+                                                                    set up (tools/telegram.py). A fault there costs the messages and nothing else
+    python3 -B -m tools.publish_live sweep PATH ...                 look for the key of NODEREAL_API_KEY and the token of TELEGRAM_BOT_TOKEN in
+                                                                    these files. Exit 1 when one is there
                                                                     or when a file or folder cannot be looked through
     python3 -B -m tools.publish_live report --summary FILE --progress FILE --prices FILE --stage FILE --cache FILE --code N
                                                  [--publish yes]
@@ -102,6 +103,8 @@ NOT_THE_PAGE = ("dashboard/check.js", "dashboard/sample-status.json")   # the ch
 RESULT = (0, 2, 3)      # the exit codes of checks.run
 KEY = "NODEREAL_API_KEY"
 USABLE = re.compile(r"[0-9A-Za-z_-]{8,}")       # what readers/binance.py takes as a key. A test compares the two
+BOT = "TELEGRAM_BOT_TOKEN"
+BOT_TOKEN = re.compile(r"[0-9]+:([0-9A-Za-z_-]{8,})")       # what tools/telegram.py takes as a token. A test compares the two
 REPLIES = ".cache/ws3/runs"     # one folder for each run of the reserve check. Only a replay by hand reads one, never a later run
 CHUNK = 1 << 20
 NAME, ADDRESS = "github-actions[bot]", "41898282+github-actions[bot]@users.noreply.github.com"
@@ -343,12 +346,14 @@ def end_all():
 
 def run_monitor(argv, summary, progress):
     """Runs the program and ends all that it left running, also what has a session of its own. -> its exit code, as a shell gives it.
+    It does not get the settings of the bot: it has no use for them.
     A process whose parent has ended goes to this one and not to the first process of the machine. So all of them stay below this one."""
     if ctypes.CDLL(None, use_errno=True).prctl(SUBREAPER, 1, 0, 0, 0):
         raise Stop("what the monitor leaves running could not be followed, so it was not started")
     try:
         with open(summary, "w") as o, open(progress, "w") as e:
-            code = subprocess.Popen(argv, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=o, stderr=e, start_new_session=True).wait()
+            code = subprocess.Popen(argv, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=o, stderr=e, start_new_session=True,
+                                    env={k: v for k, v in os.environ.items() if not k.startswith("TELEGRAM_")}).wait()
     finally:
         end_all()
     return code if code >= 0 else 128 - code
@@ -494,13 +499,13 @@ def stage(root, tree, code, since, summary, repository=PROJECT):
 
 
 def slow_transfers(tree, repository):
-    """The messages about slow transfers that are due, for the log, and their memory into the tree. Never raises. repository: OWNER/NAME, or None when it is not
-    known: then the messages have no link."""
+    """Posts the messages about slow transfers that are due, if a bot is set up, and puts their memory into the tree. -> lines for the log. Never raises. repository: OWNER/NAME, or None when it is not
+    known: then the messages have no link to the page."""
     try:
         from tools import messages      # here, so that a fault in it stops nothing else
         page = page_address(repository) if re.fullmatch(r"[\w.-]+/[\w.-]+", repository or "") else None
         encoding = sys.stdout.encoding or "utf-8"
-        return messages.run(tree, page).encode(encoding, "backslashreplace").decode(encoding)
+        return messages.run(tree, page, ROOT).encode(encoding, "backslashreplace").decode(encoding)
     except Exception as e:      # whatever it was, the reading is published
         return f"The messages about slow transfers were not made in this run: {type(e).__name__}"
 
@@ -546,9 +551,10 @@ def count_in(stream, key):
     return n
 
 
-def sweep(paths, key):
+def sweep(paths, key, others=()):
     """[(file, how often the key is in it or in its name)] for the files that have it. A .gz file is looked through as it is and unpacked.
-    Stop when a file or a folder cannot be looked through: then nobody knows. A value that the reader does not take as a key is not looked for."""
+    Stop when a file or a folder cannot be looked through: then nobody knows. A value that the reader does not take as a key is not looked for.
+    others: more secrets. They are not looked for here, but no name that has one is shown."""
     if not USABLE.fullmatch(key.strip()):
         return []
     key, found = key.strip().encode(), []
@@ -562,6 +568,8 @@ def sweep(paths, key):
 
     def shown(path, p):
         name = p.name if p == path else p.relative_to(path).as_posix()
+        if any(count_in(io.BytesIO(os.fsencode(name)), x.encode()) for x in others):
+            return "(a file with a secret in its name)"
         return "(a file with the key in its name)" if has(name) else f"{path.name}/{name}" if p != path else name
     for path in map(pathlib.Path, paths):
         if not path.exists():
@@ -660,14 +668,20 @@ def main(argv=None):
             print("The tree for the branch is built", flush=True)
             print(slow_transfers(args.tree, os.environ.get("GITHUB_REPOSITORY")))
         elif args.what == "sweep":
-            key = os.environ.get(KEY, "")
-            found = sweep(args.paths, key)
+            key, token = os.environ.get(KEY, ""), os.environ.get(BOT, "").strip()
+            secret = (BOT_TOKEN.fullmatch(token) or ("", ""))[1]       # the part after the colon: it is also found where the colon is written in another way
+            found = sweep(args.paths, key, [secret] if secret else [])
             for name, n in found:
                 print(f"THE KEY IS IN {name}, {n} times")
-            if found:
-                raise Stop("the key was found. Nothing is published and nothing is kept")
+            of_bot = sweep(args.paths, secret, [key.strip()] if USABLE.fullmatch(key.strip()) else []) if secret else []
+            for name, _ in of_bot:
+                print(f"The bot token is in {name}")
+            if found or of_bot:
+                raise Stop(f"the {' and the '.join(['key'] * bool(found) + ['bot token'] * bool(of_bot))} {'were' if found and of_bot else 'was'} found. Nothing is published and nothing is kept")
             print("No key is set, so there is none to look for" if not key.strip() else "The key is in none of the files" if USABLE.fullmatch(key.strip()) else
                   "The key set is not a usable NodeReal key. The reader does not use it, so it was not looked for")
+            if token:
+                print("The bot token is in none of the files" if secret else "The bot token set does not look like one. It is not used, so it was not looked for")
         elif args.what == "report":
             report(text(args.summary), text(args.progress), args.code, args.publish == "yes", text(args.prices) if args.prices.exists() else "",
                    job=os.environ.get("GITHUB_STEP_SUMMARY"), stage=text(args.stage), cache=text(args.cache))

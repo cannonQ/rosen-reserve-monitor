@@ -19,6 +19,9 @@ from tests import test_late  # noqa: E402
 FILE = ROOT / ".github/workflows/monitor.yml"
 KEY = "Fake0Key1Fake2Key3Fake4Key5Fake6"
 SECRET = "NODEREAL_API_KEY: ${{ secrets.NODEREAL_API_KEY }}"
+BOT_NAMES = ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "TELEGRAM_THREAD_ID")
+BOT = ["%s: ${{ secrets.%s }}" % (name, name) for name in BOT_NAMES]
+TOKEN, CHAT = "1234567890:AAinvented_token-for-tests000000000", "-1009990001112"        # invented
 TEXT = FILE.read_text()
 LINES = [x for x in TEXT.splitlines() if not x.lstrip().startswith("#")]      # what is active
 ACTIVE = "\n".join(LINES)
@@ -85,23 +88,25 @@ class Text(unittest.TestCase):
         self.assertIn("          ref: main\n", ACTIVE)
 
     def test_the_key_is_in_one_env_and_in_no_command(self):
-        self.assertEqual([x.strip() for x in LINES if "secrets" in x or "NODEREAL" in x], [SECRET])
+        self.assertEqual([x.strip() for x in LINES if "secrets" in x or "NODEREAL" in x or "TELEGRAM" in x], [SECRET, *BOT])
         holder, = (s for s in steps() if "secrets" in s["text"])
-        self.assertIn(f"        env:\n          {SECRET}\n        run: |", holder["text"])
+        self.assertIn("        env:\n" + "".join(f"          {x}\n" for x in (SECRET, *BOT)) + "        run: |", holder["text"])
+        self.assertEqual([s["name"] for s in steps() if "TELEGRAM" in s["text"]], [holder["name"]])
+        self.assertRegex(holder["run"], r"publish_live stage [^\0]*publish_live sweep ")      # the two that use them are in this step
         self.assertIn("checks.run", holder["run"])
-        self.assertNotRegex(TEXT, r"secrets\.(?!NODEREAL_API_KEY)|secrets\[|toJSON|github\.token")
+        self.assertNotRegex(TEXT, r"secrets\.(?!NODEREAL_API_KEY|TELEGRAM_BOT_TOKEN|TELEGRAM_CHAT_ID|TELEGRAM_THREAD_ID)|secrets\[|toJSON|github\.token")
 
     def test_the_commands(self):
         for s in steps():
             if s["run"]:
                 with self.subTest(s["name"]):
-                    self.assertNotRegex(s["run"], r"NODEREAL|secrets|printenv|\benv\b|\bset\b|xtrace|bash -|git |--force|(^|\s)-f\b|curl|wget|pip|apt")
+                    self.assertNotRegex(s["run"], r"NODEREAL|TELEGRAM|secrets|printenv|\benv\b|\bset\b|xtrace|bash -|git |--force|(^|\s)-f\b|curl|wget|pip|apt")
                     self.assertFalse(set(re.findall(r"\$\{\{(.*?)\}\}", s["run"])) - {" steps.monitor.outputs.code ", " steps.monitor.outputs.publish "})
         self.assertNotIn("set -x", TEXT)
         self.assertEqual(block("defaults"), ["  run:", "    shell: bash"])       # GitHub then adds -eo pipefail
         self.assertEqual(ACTIVE.count("shell:"), 1)
         self.assertEqual(set(re.findall(r"\$\{\{(.*?)\}\}", ACTIVE)), {
-            " inputs.fill && 350 || 55 ", " github.run_id ", " github.run_attempt ", " inputs.fill ", " always() && inputs.fill ", " secrets.NODEREAL_API_KEY ",
+            " inputs.fill && 350 || 55 ", " github.run_id ", " github.run_attempt ", " inputs.fill ", " always() && inputs.fill ", " secrets.NODEREAL_API_KEY ", *(f" secrets.{name} " for name in BOT_NAMES),
             " steps.monitor.outputs.code ", " steps.monitor.outputs.publish ", " always() && steps.monitor.outputs.swept == 'yes' "})
         self.assertEqual([s["name"] for s in steps() if "continue-on-error" in s["text"]], ["Bring the price table up to date"])      # a reading does not wait for prices
         push, = [x for x in (ROOT / "tools/publish_live.py").read_text().splitlines() if '"push"' in x]
@@ -121,7 +126,7 @@ class Text(unittest.TestCase):
         self.assertIn('stage --tree "$tree" --summary "$out/summary.txt" --code "$code" --since "$since" > "$out/stage.txt" 2>&1; then\n', run)
         self.assertIn(' --stage "$RUNNER_TEMP/said/stage.txt" ', show)
         self.assertEqual((TEXT.count("tools.publish_live stage "), TEXT.count("stage.txt")), (1, 2))
-        self.assertNotRegex(TEXT, r"(?i)telegram|chat_id|tools\.messages|bot")
+        self.assertNotRegex("\n".join(x for x in LINES if x.strip() not in BOT), r"(?i)telegram|chat_id|tools\.messages|bot")
 
     def test_the_cache(self):
         by = {s["name"]: s["text"] for s in steps()}
@@ -136,7 +141,7 @@ class Text(unittest.TestCase):
 
 TOOL = '''"""Stands in for tools/price_history.py."""
 import json, os, sys
-assert "NODEREAL_API_KEY" not in os.environ
+assert not [k for k in os.environ if k.startswith(("NODEREAL_", "TELEGRAM_"))]
 if "dear" in os.environ["DO"].split():
     sys.exit("words of the tool")
 path = "reference/prices-daily.json"
@@ -148,6 +153,7 @@ MONITOR = '''"""Stands in for the monitor."""
 import json, os, pathlib, signal, subprocess, sys, time
 do, key = os.environ["DO"].split(), os.environ.get("NODEREAL_API_KEY", "")
 assert sys.argv[1:] == ["--keep-all-days", "1", "--step-minutes", "15", "--step-minutes", "payouts=8", "--step-minutes", "triggers=20", "--minutes", "32"], sys.argv
+assert not [k for k in os.environ if k.startswith("TELEGRAM_")]
 at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 if "nothing" not in do:
     doc = {"generated": at, "read_to": None if "unread" in do else at}
@@ -205,6 +211,34 @@ sys.exit(int(do[0]))
 '''
 
 
+WIRE = '''
+
+# In the tests there is no connection: what is sent goes to a file beside the repository
+class Wire:
+    def __init__(self, host, timeout):
+        self.sock = None
+
+    def connect(self):
+        pass
+
+    def request(self, method, path, body, headers):
+        with open("../posted", "a") as f:
+            f.write(json.dumps([path, json.loads(body)]) + "\\n")
+
+    def getresponse(self):
+        import types
+        bad = "refuses" in os.environ["DO"].split()
+        said = {"ok": not bad, "description": f"no {os.environ['TELEGRAM_BOT_TOKEN']}"}
+        return types.SimpleNamespace(status=403 if bad else 200, read=lambda n: json.dumps(said).encode())
+
+    def close(self):
+        pass
+
+
+http.client.HTTPSConnection = Wire
+'''
+
+
 class Commands(unittest.TestCase):
     """The commands of the file itself, one after the other as GitHub runs them."""
 
@@ -220,7 +254,7 @@ class Commands(unittest.TestCase):
         real = [p.relative_to(ROOT).as_posix() for p in [*(ROOT / "readers").glob("*.py"), *(p for p in (ROOT / "checks").glob("*.py") if p.name != "run.py"), ROOT / "tools/messages.py", *(ROOT / "reference").glob("tokensMap-*.json")]]
         files = {name: (ROOT / name).read_text() for name in real} | {"tools/price_history.py": TOOL, "reference/prices-daily.json": table, "index.html": "x", "LICENSE": "x", "dashboard/index.html": "page", "dashboard/status.json": "{}", "dashboard/history.json": "{}", "checks/run.py": MONITOR,
                  "state/reserve-baseline.json": "{}", "state/trigger-reviewed.json": "{}", "state/alarms-seen.json": "{}", "state/ergo-scan/meta.json": "{}", ".gitignore": (ROOT / ".gitignore").read_text(),
-                 "tools/publish_live.py": (ROOT / "tools/publish_live.py").read_text()}
+                 "tools/publish_live.py": (ROOT / "tools/publish_live.py").read_text(), "tools/telegram.py": (ROOT / "tools/telegram.py").read_text() + WIRE}
         for name, text in files.items():
             (main / name).parent.mkdir(parents=True, exist_ok=True)
             (main / name).write_text(text)
@@ -231,8 +265,8 @@ class Commands(unittest.TestCase):
     def git(self, folder, *args):
         return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args], cwd=folder, env=self.env, capture_output=True, text=True, check=True).stdout
 
-    def job(self, do, key=KEY, warm=False):
-        """-> (green, whether the cache is saved, the log, the job summary)"""
+    def job(self, do, key=KEY, warm=False, token="", chat="", cache=None):
+        """cache: the folder that the run before kept. -> (green, whether the cache is saved, the log, the job summary)"""
         n = len(list(self.dir.iterdir()))
         root, temp = self.dir / f"runner-{n}", self.dir / f"temp-{n}"
         temp.mkdir()
@@ -243,6 +277,8 @@ class Commands(unittest.TestCase):
             for name in (".cache/ws3/runs/20200101T000000Z", ".cache/run/20200101T000000Z"):
                 (root / name).mkdir(parents=True)
                 (root / name / "summary.txt").write_text("x")
+        if cache:
+            shutil.copytree(cache, root / ".cache", ignore=shutil.ignore_patterns("run"))      # the folders in it have the second of the run in their names
         self.root, output, page = root, temp / "output", temp / "page"
         output.touch()
         page.touch()
@@ -251,6 +287,7 @@ class Commands(unittest.TestCase):
             if not s["run"] or "inputs.fill" in s["text"]:
                 continue
             env = {"RUNNER_TEMP": str(temp), "GITHUB_OUTPUT": str(output), "GITHUB_STEP_SUMMARY": str(page), "DO": do} | ({"NODEREAL_API_KEY": key} if SECRET in s["text"] else {})
+            env |= {name: value for name, line, value in zip(BOT_NAMES, BOT, (token, chat, "")) if line in s["text"]}
             text = re.sub(r"\$\{\{ steps\.monitor\.outputs\.(\w+) \}\}", lambda m: outputs.get(m[1], ""), s["run"])
             done = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", text], cwd=root, env=self.env | env, capture_output=True, text=True)
             log += done.stdout + done.stderr
@@ -333,6 +370,64 @@ class Commands(unittest.TestCase):
             self.assertNotIn("github.io", log)       # the name of the repository is not known here
         self.assertEqual((memory()["closed"]["why"], len(self.commits())), ("paid", 4))
 
+    def posted(self):
+        file = self.dir / "posted"
+        return [json.loads(x) for x in file.read_text().splitlines()] if file.exists() else []
+
+    def test_with_a_bot_each_message_is_posted_once(self):
+        for do, n in (("0 slow", 1), ("0 slow", 1), ("0 paid", 2), ("0 paid", 2)):
+            green, saved, log, page = self.job(do, token=TOKEN, chat=CHAT)
+            self.assertEqual((green, saved, len(self.posted())), (True, True, n), log)
+            self.assertNotIn(TOKEN[11:], log + page)
+        self.assertEqual({x[0] for x in self.posted()}, {f"/bot{TOKEN}/sendMessage"})
+        self.assertEqual([x[1]["chat_id"] for x in self.posted()], [CHAT, CHAT])
+
+    def test_a_publish_that_is_refused_does_not_post_again(self):
+        """Only the cache goes from run to run then."""
+        hook, cache = self.origin / "hooks/pre-receive", None
+        hook.parent.mkdir(exist_ok=True)
+        hook.write_text("#!/bin/sh\nexit 1\n")
+        hook.chmod(0o755)
+        for _ in range(3):
+            green, saved, log, _ = self.job("0 slow", token=TOKEN, chat=CHAT, cache=cache)
+            self.assertEqual((green, saved, len(self.posted()), self.commits()), (False, True, 1, []), log)
+            cache = self.root / ".cache"
+        noted = json.loads((cache / "telegram/sent.json").read_text())
+        hook.unlink()
+        for do, n in (("0 slow", 1), ("0 paid", 2)):
+            green, _, log, _ = self.job(do, token=TOKEN, chat=CHAT, cache=cache)
+            self.assertEqual((green, len(self.posted())), (True, n), log)
+            cache = self.root / ".cache"
+            self.assertEqual(json.loads(self.git(self.origin, "show", "live:state/transfer-messages.json"))["transfers"]["ab"]["slow"]["sent"], noted["ab"]["slow"])
+
+    def test_a_bot_that_is_refused_costs_the_post_only(self):
+        for n in (1, 2):
+            green, saved, log, _ = self.job("0 slow refuses", token=TOKEN, chat=CHAT)
+            self.assertEqual((green, saved, len(self.posted()), len(self.commits())), (True, True, n, n), log)
+            self.assertIn("\nNot posted, api.telegram.org: HTTP 403, no (removed): Transfer 7, 50.0 FIRO", log)
+
+    def test_settings_that_are_empty_post_nothing(self):
+        for token, chat in (("", ""), (TOKEN, ""), ("", CHAT)):
+            green, _, log, _ = self.job("0 slow", token=token, chat=chat)
+            self.assertEqual((green, self.posted(), "\nNo bot is set up: the messages are only printed.\n" in log), (True, [], True), log)
+
+    def test_without_the_part_that_posts_the_messages_are_printed(self):
+        main = self.dir / "main"
+        for text in ("def from_environment(", "raise RuntimeError('words')"):
+            (main / "tools/telegram.py").write_text(text)
+            self.git(main, "commit", "-q", "-a", "-m", "x")
+            self.git(main, "push", "-q", "origin", "HEAD:main")
+            green, saved, log, _ = self.job("0 slow", token=TOKEN, chat=CHAT)
+            self.assertEqual((green, saved), (True, True), log)
+            self.assertRegex(log, r"\nThe part that posts could not be used, \w+: the messages are only printed\.\nMessages that would be posted: ")
+
+    def test_the_bot_token_anywhere_stops_it_and_is_not_shown(self):
+        for do in ("2 said", "2 err", "2 state", "2 cache", "2 link", "1 said"):
+            green, saved, log, page = self.job(do, key=TOKEN, token=TOKEN)       # the stand-in writes what it gets as the key
+            self.assertEqual((green, saved, self.commits(), page), (False, False, [], ""), log)
+            self.assertIn("The bot token is in ", log)
+            self.assertNotIn(TOKEN[11:], log)
+
     def test_the_record_of_transfers_never_gets_shorter_on_live(self):
         back = "The record of transfers lacked 2 lines that live has. They were put back"
         for do, there in (("0 adds-a", ["a"]), ("0 adds-b", ["a", "b"]), ("0 adds-c forgets", ["a", "b", "c"])):
@@ -362,7 +457,7 @@ class Commands(unittest.TestCase):
 
     def test_a_fault_in_the_messages_costs_only_the_messages(self):
         main = self.dir / "main"
-        for text in ("raise RuntimeError('words')", "def run(", "def run(tree, page): return None", "", "def run(tree, page): raise MemoryError"):
+        for text in ("raise RuntimeError('words')", "def run(", "def run(tree, page, root): return None", "", "def run(tree, page, root): raise MemoryError"):
             with self.subTest(text):
                 (main / "tools/messages.py").write_text(text)
                 self.git(main, "commit", "-q", "-a", "-m", "x")

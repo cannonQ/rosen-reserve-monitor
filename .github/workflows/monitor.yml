@@ -62,13 +62,18 @@ jobs:
         continue-on-error: true
         run: python3 -B -m tools.publish_live prices --out "$RUNNER_TEMP/said/prices.txt" --minutes 4
 
-      # The only step that has the key. All output goes to files, and nothing of it is printed, published or kept before the last
-      # command has looked for the key in all of it. Before that, everything that the run left running is ended.
+      # The only step that has the key and the settings of the bot. The monitor itself does not get those of the bot. `stage` posts the
+      # messages about slow transfers. All output goes to files, and nothing of it is printed, published or kept before the last
+      # command has looked for the key and the bot token in all of it. The posts themselves go out before that look.
+      # Before that, everything that the run left running is ended.
       # The cache of a run that was killed or ran out of time is not kept.
       - name: Run the monitor, build the new tree, look for the key
         id: monitor
         env:
           NODEREAL_API_KEY: ${{ secrets.NODEREAL_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_THREAD_ID: ${{ secrets.TELEGRAM_THREAD_ID }}
         run: |
           out="$RUNNER_TEMP/said"
           tree="$RUNNER_TEMP/live-new"
