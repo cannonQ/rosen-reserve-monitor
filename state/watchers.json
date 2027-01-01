@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "generated": "2026-12-31T22:56:19Z",
- "read_from": "2026-12-31T22:55:57Z",
- "read_to": "2026-12-31T22:56:19Z",
+ "generated": "2027-01-01T00:06:24Z",
+ "read_from": "2027-01-01T00:06:02Z",
+ "read_to": "2027-01-01T00:06:24Z",
  "contracts": "7.2.0",
  "exit": 0,
  "release": {
-  "looked_on": "2026-12-31",
+  "looked_on": "2027-01-01",
   "latest": "7.2.0",
-  "latest_on": "2026-12-31",
+  "latest_on": "2027-01-01",
   "failed": null
  },
  "units": "raw: RWT and RSN have 3 decimals, ERG has 9",
@@ -21,19 +21,19 @@
  ],
  "source": "api.ergoplatform.com",
  "blocks": [
-  1950524,
-  1950524
+  1950557,
+  1950557
  ],
  "chains": {
   "ergo": {
    "read_error": null,
-   "watchers": 51,
-   "must_agree": 32,
-   "permits": 1189653587,
-   "reports_allowed": 393,
-   "rsn_collateral": 1530000000,
-   "erg_collateral": 40800000000000,
-   "rsn_for_permits": 1189653587,
+   "watchers": 55,
+   "must_agree": 35,
+   "permits": 1317654592,
+   "reports_allowed": 433,
+   "rsn_collateral": 1650000000,
+   "erg_collateral": 44000000000000,
+   "rsn_for_permits": 1317654592,
    "settings": {
     "batch": 3000000,
     "percent": 60,
@@ -41,8 +41,8 @@
     "most": 100
    },
    "repo_box": {
-    "id": "fd608cd5d61ada8f685fccca4ba86f15d74ff83509d9d5fe6d2cecdb4c7bb012",
-    "written_at": 1950359
+    "id": "9f227634e112320f9817260e6a26e51825fa7c135d69feff4b672efb25d4ddd2",
+    "written_at": 1950527
    },
    "list": [
     [
@@ -63,6 +63,13 @@
      "82830941",
      48000001,
      16,
+     30000000,
+     800000000000
+    ],
+    [
+     "31a49c90",
+     38000001,
+     12,
      30000000,
      800000000000
     ],
@@ -151,6 +158,20 @@
      800000000000
     ],
     [
+     "fd608cd5",
+     32001001,
+     10,
+     30000000,
+     800000000000
+    ],
+    [
+     "fea44baf",
+     32000001,
+     10,
+     30000000,
+     800000000000
+    ],
+    [
      "30e03b3b",
      30000501,
      10,
@@ -168,6 +189,13 @@
      "d845c7f2",
      27140586,
      9,
+     30000000,
+     800000000000
+    ],
+    [
+     "2f2472a9",
+     26000002,
+     8,
      30000000,
      800000000000
     ],
