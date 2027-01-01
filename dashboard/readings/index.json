@@ -2,6 +2,12 @@
  "schema": 1,
  "readings": [
   {
+   "time": "2027-01-01T11:58:01Z",
+   "file": "20270101T115801Z.json",
+   "verdict": "short",
+   "alarms": 18
+  },
+  {
    "time": "2027-01-01T11:00:08Z",
    "file": "20270101T110008Z.json",
    "verdict": "short",
