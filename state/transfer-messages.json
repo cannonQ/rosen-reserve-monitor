@@ -29,8 +29,15 @@
     "text": "Transfer 6229, 10,000.0 ERG, Ergo to Cardano. Deposited 15:59 UTC, not paid after 3.8 hours. The watchers have not handed it to the guards on Ergo yet. The Cardano hot wallet holds enough to pay it. Deposit: https://ergexplorer.com/transactions/496bcdb21cb533186ead4ce6527d888d0130829b0d15c42963c709114ed7abfa Details: https://cannonq.github.io/rosen-reserve-monitor/dashboard/#transfer-6229",
     "sent": "2027-01-01T19:54:34Z"
    },
-   "paid": null,
-   "closed": null
+   "paid": {
+    "due": "2027-01-02T00:55:53Z",
+    "text": "Transfer 6229 was paid after 7.5 hours. Payout: https://cardanoscan.io/transaction/aa22cd8b3fbac5ad19a810253ad186fcb83f234c134c274217e0942b6e754c4e Details: https://cannonq.github.io/rosen-reserve-monitor/dashboard/#transfer-6229",
+    "sent": "2027-01-02T00:55:53Z"
+   },
+   "closed": {
+    "at": "2027-01-02T00:55:53Z",
+    "why": "paid"
+   }
   }
  }
 }
