@@ -1,14 +1,14 @@
 {
  "schema": 1,
- "generated": "2027-01-01T22:54:35Z",
- "read_from": "2027-01-01T22:54:11Z",
- "read_to": "2027-01-01T22:54:35Z",
+ "generated": "2027-01-02T00:01:06Z",
+ "read_from": "2027-01-02T00:00:45Z",
+ "read_to": "2027-01-02T00:01:06Z",
  "contracts": "7.2.0",
  "exit": 0,
  "release": {
-  "looked_on": "2027-01-01",
+  "looked_on": "2027-01-02",
   "latest": "7.2.0",
-  "latest_on": "2027-01-01",
+  "latest_on": "2027-01-02",
   "failed": null
  },
  "units": "raw: RWT and RSN have 3 decimals, ERG has 9",
@@ -21,8 +21,8 @@
  ],
  "source": "api.ergoplatform.com",
  "blocks": [
-  1951222,
-  1951222
+  1951251,
+  1951251
  ],
  "chains": {
   "ergo": {
