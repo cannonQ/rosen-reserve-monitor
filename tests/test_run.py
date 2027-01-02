@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT))
 from checks import events as E, reserves as R, run, status, triggers as T  # noqa: E402
 from readers import ergo_scan  # noqa: E402
 from tools import publish_live as P  # noqa: E402
+from tests import test_payouts as held_payouts  # noqa: E402
 from tests.test_status import custody, on_page, traffic, unread  # noqa: E402
 from tests.test_watchers import World, document as watchers_file  # noqa: E402
 
@@ -75,6 +76,13 @@ def payouts(alarms=(), rows=(), chain="firo", at=AT, not_covered=(), covered=Tru
     utc = lambda t: time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(t))
     c = {"rows": [{"txid": x} for x in rows], "alarms": list(alarms), "not_covered": [list(x) for x in not_covered], "covered": covered, "payouts_checked": checked}
     return {"run": utc(at - 60), "since": utc(at - 60 - days * 86400), "exit": 2 if alarms else 3 if not_covered else 0, "chains": {chain: c}}
+
+
+def payouts_of(at, age, **kw):
+    """The payout file as the payout check makes it from the wallets and the list of test_payouts.Held, `age` seconds after the payout 0x2."""
+    result = held_payouts.Held().look(age, **kw)
+    return payouts(at=at) | {"exit": 2 if result["alarms"] else 0, "since": "1970-01-01 00:00:00", "chains": {"ethereum": {
+        "not_covered": [], "covered": True, "payouts_checked": True} | json.loads(json.dumps(run.payouts._strings(result)))}}
 
 
 def payout_alarm(kind="DUPLICATE PAYOUT", txid=h(77), event=6148, when="2026-12-19 12:57:21", line=None):
@@ -171,6 +179,94 @@ class Exit(Case):
         self.assertTrue(text.endswith("exit 0"))
         doc = self.page()
         self.assertEqual((doc["alarms"], doc["bridge"]["transfers_completed"]), ([], 5))
+
+    def test_a_payout_that_is_not_named_yet_is_a_note_in_the_summary_and_then_a_new_alarm(self):
+        """The payout file as the payout check makes it, one hour after the payout, four hours after it, and when the list names it."""
+        held, doc = held_payouts.Held(), payouts_of
+        line = ("note: Transaction 0x2 on ethereum fits transfer 2, which waits to be paid, and also transfer 1, for which a payout is already known. "
+                "Rosen's list does not name it yet. No alarm before it is 3 hours old.")
+        code, text, entries = self.end(**self.clean(payouts_doc=doc(AT, 3600)))
+        self.assertEqual((code, text.splitlines().count(line), entries, self.page()["alarms"]), (0, 1, {}, []), text)
+        self.assertNotIn("does not name it yet", self.status.read_text())
+        code, text, entries = self.end(**self.clean(payouts_doc=doc(AT, 4 * 3600)))
+        key, = entries
+        self.assertEqual((code, key, entries[key]["state"], "note: " in text), (2, "payouts/ambiguous-payment/ethereum/0x2/2", "open", False), text)
+        self.assertIn("ALARM: 1 new, 0 standing, not reviewed", text)
+        code, text, entries = self.end(**self.clean(payouts_doc=doc(AT, 4 * 3600, events=held.events(paymentTxId="0x2"))))
+        self.assertEqual((code, entries[key]["state"], "note: " in text), (0, "cleared", False), text)
+        # a payout file without rows, or none at all
+        self.assertNotIn("note: ", self.end(**self.clean())[1])
+        self.assertNotIn("note: ", self.end(**self.clean(payouts_doc=None))[1])
+
+    WAITS = "the payout fits a waiting transfer now, and Rosen's list does not name it yet"
+    SECOND, DOUBT = "payouts/duplicate-payout/ethereum/0x2/1", "payouts/ambiguous-payment/ethereum/0x2/2"
+
+    def after(self, minutes, age, **kw):
+        """One run of a sequence, with the payout so many seconds old. The runs are close together, so that the other documents stay new enough.
+        -> (exit code, summary, {key: state}, memory entries)"""
+        code, text, entries = self.end(**self.clean(payouts_doc=payouts_of(AT, age, **kw)), at=AT + 60 * minutes)
+        return code, text, {k: e["state"] for k, e in entries.items()}, entries
+
+    def test_an_alarm_that_was_given_stands_while_the_payout_has_the_note(self):
+        """0x2 is seen before the list has transfer 2, so it is a second payment of transfer 1. Then the list has transfer 2, which waits."""
+        events = held_payouts.Held().events
+        before = lambda: self.after(0, 600, events=events()[:1])
+
+        def noted():
+            code, text, states, entries = self.after(20, 1800)
+            self.assertEqual((code, states, entries[self.SECOND]["not_looked_at"], entries[self.SECOND]["new_at"]), (2, {self.SECOND: "open"}, self.WAITS, R.stamp(AT)), text)
+            self.assertIn("ALARM: 0 new, 1 standing, not reviewed\n", text)
+            self.assertIn(f"       since 2026-12-24 18:40 UTC; not looked at in this run: {self.WAITS}\n", text)
+            self.assertIn("\nnote: Transaction 0x2 on ethereum fits transfer 2, ", text)
+            a, = self.page()["alarms"]
+            self.assertEqual((a["kind"], a["since"]), ("DUPLICATE PAYOUT", R.stamp(AT)))
+            self.assertTrue(a["text"].endswith(f". Not looked at in the last run: {self.WAITS}"), a["text"])
+            self.assertTrue(a["plain"].endswith(" It was not looked at again in the last run."), a["plain"])
+        # the list does not name it in three hours: the other alarm takes its place
+        self.assertEqual(before()[::2], (2, {self.SECOND: "open"}))
+        noted()
+        code, text, states, entries = self.after(30, 10800)
+        self.assertEqual((code, states, entries[self.SECOND]["not_looked_at"]), (2, {self.SECOND: "cleared", self.DOUBT: "open"}, None), text)
+        self.assertIn("ALARM: 1 new, 0 standing, not reviewed\n", text)
+        code, text, states, _ = self.after(40, 14400)
+        self.assertEqual((code, states), (2, {self.SECOND: "cleared", self.DOUBT: "open"}), text)
+        self.assertIn("Alarms: 0 new, 1 standing, 0 cleared, 0 reviewed", text)
+        # the list names it as the payout of transfer 2: nothing stands
+        self.forget()
+        before(), noted()
+        code, text, states, _ = self.after(40, 3000, events=events(paymentTxId="0x2"))
+        self.assertEqual((code, states), (0, {self.SECOND: "cleared"}), text)
+        # the list names another payment for transfer 2: a second payment after all, now of transfer 2, and one alarm about it
+        self.forget()
+        before(), noted()
+        code, text, states, _ = self.after(40, 3000, events=events(paymentTxId="0x3"))
+        self.assertEqual((code, states), (2, {self.SECOND: "cleared", self.SECOND[:-1] + "2": "open"}), text)
+
+    def test_the_two_other_kinds_that_the_note_can_take_the_place_of(self):
+        events = held_payouts.Held().events
+        # no time of the list, so the alarm came at once. Then the time is known
+        self.assertEqual(self.after(0, None)[::2], (2, {self.DOUBT: "open"}))
+        code, text, states, entries = self.after(20, 1800)
+        self.assertEqual((code, states, entries[self.DOUBT]["not_looked_at"]), (2, {self.DOUBT: "open"}, self.WAITS), text)
+        code, text, states, entries = self.after(30, 10800)
+        self.assertEqual((code, states, entries[self.DOUBT]["new_at"], entries[self.DOUBT]["not_looked_at"]), (2, {self.DOUBT: "open"}, R.stamp(AT), None), text)
+        self.assertEqual(self.after(40, 12000, events=events(paymentTxId="0x2"))[::2], (0, {self.DOUBT: "cleared"}))
+        # the list had neither of the two transfers, and then both
+        self.forget()
+        one, two = (f"payouts/unmatched-spend/ethereum/{x}" for x in ("0x1", "0x2"))
+        self.assertEqual(self.after(0, 600, events=[held_payouts.eth_event(toAddress="0x" + "cd" * 20, status="processing", paymentTxId=None)])[::2], (2, {one: "open", two: "open"}))
+        code, text, states, entries = self.after(20, 1800)
+        self.assertEqual((code, states, entries[two]["not_looked_at"]), (2, {one: "cleared", two: "open"}, self.WAITS), text)
+        self.assertEqual(self.after(30, 10800)[::2], (2, {one: "cleared", two: "cleared", self.DOUBT: "open"}))
+
+    def test_an_alarm_of_another_kind_does_not_stand_because_of_the_note(self):
+        """Its key has the transfer the payout was matched to. The check raises it again under the new one, and the old one is gone."""
+        held = held_payouts.Held()
+        fee = "payouts/fee-too-high/ethereum/0x2/"
+        high = {"fee": run.payouts.FEE_LIMIT["ethereum"] + 1}
+        self.assertEqual(self.after(0, 600, events=held.events()[:1], pay=held.paid(**high))[::2], (2, {self.SECOND: "open", fee + "1": "open"}))
+        code, text, states, entries = self.after(20, 1800, pay=held.paid(**high))
+        self.assertEqual((code, states, entries[self.SECOND]["not_looked_at"]), (2, {self.SECOND: "open", fee + "1": "cleared", fee + "2": "open"}, self.WAITS), text)
 
     def test_the_summary_names_the_source_that_answered(self):
         """Taken from what the reserve check wrote. An older file without it, and a reserve check that gave nothing, have no such line."""

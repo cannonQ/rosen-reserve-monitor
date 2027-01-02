@@ -22,17 +22,22 @@ but the event is not completed, only the fees are: they are handed out on Ergo b
 
 Payout made, list behind: the event list can name a payout many minutes after it is on chain. Until then the transfer is pending in full,
 and the payout has already left the balances, so it would be counted twice. Two rules, for a transfer in flight that names no payout:
-    found      our own reader found it in the history read in this run: matched to that event with no doubt about it, confirmed, and not in a
-               block above that of the balances. It counts as a payout the list names. What it paid is taken off what is owed, never more than
-               the event is due; if it paid less, the difference stays owed. On Ergo the same transaction hands out the fees, so nothing is left
+    found      our own reader found it in the history read in this run: matched to that event with no doubt about it, or with a doubt that
+               checks/payouts.py holds back (see "held"), confirmed, and not in a block above that of the balances. It counts as a payout the
+               list names. What it paid is taken off what is owed, never more than the event is due; if it paid less, the difference stays owed.
+               On Ergo the same transaction hands out the fees, so nothing is left
     not read   the history of the target chain was not read, or it showed the payout before it was confirmed, or a payout there fits this
-               transfer and an earlier one, and nothing says which of the two it paid. Nobody can say whether the transfer was paid. It stays
-               pending in full. A fall that the running costs do not cover, that is no larger than what these transfers are due and that came
-               since the last run that could look is not called a fall: it has a line of its own (IN-FLIGHT PAYOUT NOT CHECKED), and the
-               status is taken without it. What is beyond that is judged as any fall, and so is what that last run had already as a fall. If
-               no such run was read since the baseline was accepted, the baseline balance takes its place. A run with such a line gives no
+               transfer and an earlier one, and the list has not named it for payouts.HOLD_H hours. Nobody can say whether the transfer was
+               paid. It stays pending in full. A fall that the running costs do not cover, that is no larger than what these transfers are due
+               and that came since the last run that could look is not called a fall: it has a line of its own (IN-FLIGHT PAYOUT NOT CHECKED),
+               and the status is taken without it. What is beyond that is judged as any fall, and so is what that last run had already as a
+               fall. If no such run was read since the baseline was accepted, the baseline balance takes its place. A run with such a line gives no
                level for the mark, no last measured run and no balance to compare with. While such a transfer is due more than dust, the
                balance of its asset cannot become a baseline
+    held       a payout that fits a waiting transfer and a paid one counts as that of the waiting one while it is less than payouts.HOLD_H hours
+               old, here and in the running costs, and the payout check has a note and no alarm. Its age is counted to the end of the run's last
+               read, `read_to`, in all places alike and in a replay too. This check reads later than the payout check, so a payout can pass the
+               limit between the two. Then this one alarms first, and the payout check in the next run
 Fees handed out, list behind: the list can name the fee hand-out late as well. For a transfer to another chain than Ergo the fees are no longer owed
 once its trigger in our own table (see Running costs) agrees with the event and is spent by a reward transaction that is confirmed in the Ergo
 history read in this run. One such transaction counts for one event. It says nothing about the payout: what is due to the user stays owed until the
@@ -77,7 +82,7 @@ baseline was accepted is measured, transaction by transaction, and a fall is rep
     measured   what left the lock and cold wallets in the transaction, less what the event itself hands out in that coin
     allowed    the measured cost, less anything paid above what was due, and never more than COST_LIMIT for one transaction. Where
                that ceiling is a multiple of a fee once seen, the sum is capped as well (SUM_MULTIPLE)
-    earned by  a payout that checks/payouts.py matches to one event with no doubt about recipient, status or amount, and a
+    earned by  a payout that checks/payouts.py matches to one event with no alarm about recipient, status or amount, and a
                move between lock and cold wallets (its chain fee only; no more moves than payouts, plus one). A transaction that
                hands out fees on Ergo earns once per event, if our own reader found the payout of that event, and earns nothing
                unless FEE_HANDOUTS_EARN is True. The payout and the hand-out earn only if the event's trigger is in our own
@@ -658,10 +663,19 @@ def with_handouts(events, handed):
     return [e | {"spendTxId": handed[int(e["id"])]} if int(e["id"]) in handed else e for e in events]
 
 
+def reading_time(snap):
+    """When the run had read everything, the event list and the histories before it, or None if that is not known: to this time the payout
+    check counts the age of a payout that the list does not name. The same for every use of that check on one snapshot."""
+    try:
+        return seconds(snap["read_to"])
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
 def own_payouts(snap, wallets, assets):
     """What the histories read in this run say of the payouts of the events in flight for which the list names none:
     ({event id: (units paid out, transaction)} of those that are out of the balances, {event id: why that is not known}).
-    An event is in one of them at most. In neither: its history was read, and there is no payout in it that is beyond doubt and in the balances."""
+    An event is in one of them at most. In neither: its history was read, and there is no payout in it that is without alarm and in the balances."""
     found, unread, histories = {}, {}, snap.get("histories") or {}
     events = {e["id"]: e for e in snap["events"]}
     flying = {i: e for i, e in events.items() if not events_mod.finished(e)}
@@ -670,7 +684,7 @@ def own_payouts(snap, wallets, assets):
         mine = {i: e for i, e in flying.items() if e["toChain"] == c}
         try:
             h = histories[c]
-            done = payouts.run([c], histories, snap["events"], book, h["from"], h["from"])
+            done = payouts.run([c], histories, snap["events"], book, h["from"], h["from"], as_of=reading_time(snap))
             need(done[c]["covered"] and not any(role == "lock" for role, _, _ in done[c]["not_covered"]), "the lock wallet was not read")
             txs, at = {t["txid"]: t for t in payouts.merge(h["spends"])}, (snap["chains"][c].get("at") or {}).get("block")
             sure = payouts_found(done, events, book)
@@ -798,7 +812,7 @@ def blocking(row, kept=COST_ALARMS_KEPT):
 
 def payouts_found(checked, events, book):
     """{event id: (units paid out, (transaction, its time, the rule that matched it))} of the payouts that our own readers found, on
-    any chain, with no doubt about them."""
+    any chain, with no alarm that puts them in doubt. One that the payout check holds back with a note is among them."""
     return {r["event"]["id"]: (paid_units(r, events[r["event"]["id"]], book), (r["txid"], seconds(r["time"].replace(" ", "T") + "Z"), r["rule"]))
             for c in checked.values() for r in c["rows"] if r["class"] == "matched" and r["time"] != "unconfirmed" and not blocking(r)}
 
@@ -979,7 +993,8 @@ def running_costs(a, snap, wallets, assets, b):
         # fees really taken: only from the Ergo history already read, no request is made here
         source = payouts.reward_source(histories, book)
         # the rows of the days before the count are kept: they show what was already paid. ERG needs the payouts on every chain
-        done = {c: payouts.run([c], histories, snap["events"], book, histories[c]["from"], histories[c]["from"], lambda e, ask: source(e, False))[c]
+        done = {c: payouts.run([c], histories, snap["events"], book, histories[c]["from"], histories[c]["from"], lambda e, ask: source(e, False),
+                               as_of=reading_time(snap))[c]
                 for c in (histories if chain == "ergo" else [chain])}
         checked = done[chain]
         lock = next((why for role, _, why in checked["not_covered"] if role == "lock"), None)
@@ -1355,7 +1370,7 @@ def known_unconfirmed(chain, snap, wallets, assets):
     try:
         if all(t["confirmed"] for t in h["spends"]):
             return set()
-        rows = payouts.run([chain], snap["histories"], snap["events"], book_of(wallets, assets), h["from"], h["from"])[chain]["rows"]
+        rows = payouts.run([chain], snap["histories"], snap["events"], book_of(wallets, assets), h["from"], h["from"], as_of=reading_time(snap))[chain]["rows"]
     except Exception:  # a part of the history or the event list is missing or odd, or a reference file cannot be read
         return set()
     return {x["txid"] for x in rows if x["time"] == "unconfirmed" and x["class"] in ("matched", "internal") and not x["alarms"]}

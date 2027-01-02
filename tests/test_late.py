@@ -148,6 +148,23 @@ class States(Blocks):
         self.assertIs(self.one(e)["maybe_paid"], False)
         self.assertIs(self.one(e, [match(e, 1), weak_match(e, 2)])["maybe_paid"], False)      # paid by its id: nothing is open
 
+    def test_a_payout_that_fits_a_paid_transfer_too_is_not_called_paid(self):
+        """Before and after the payout check raises its alarm: the list says the same."""
+        paid, waits = event(1, 30, state="COMPLETED", paymentTxId=h(5001)), event(2, 9)
+        old, new = weak_match(paid, 2), weak_match(waits, 8)
+        due = P.Due(waits, BOOK)
+        lock = next(a for c, role, a in BOOK.wallets if (c, role) == ("ergo", "lock"))
+        put = lambda address: {"address": address, "amount": P.MINIMUM["ergo"], "tokens": [{"token": due.token, "amount": due.main}]}
+        txs = [{"txid": r["txid"], "time": R.seconds(r["time"].replace(" ", "T") + "Z"), "height": 1, "confirmed": True, "fee": 1000, "failed": False, "inputs": [put(lock)], "outputs": [put("b")]}
+               for r in (old, new)]
+        for as_of, alarms in ((AT, []), (AT + 2 * H, ["AMBIGUOUS PAYMENT"])):
+            rows = P.classify("ergo", txs, [paid, waits], BOOK, as_of=as_of)["rows"]
+            self.assertEqual((rows[1]["event"]["id"], rows[1]["alarms"], "held" in rows[1]), (2, alarms, not alarms))
+            b = self.make([paid, waits], rows)
+            r = {r["event"]: r for r in b["transfers"]}
+            self.assertEqual((r[1]["state"], r[2]["state"], r[2]["payout"], r[2]["maybe_paid"]), ("processed", "slow", None, True))
+            self.assertIn(late.WEAK, r[2]["note"])
+
     def test_the_words_of_the_list_alone_do_not_make_it_paid(self):
         """The list can be read after the payouts. Then it knows of a payment that the payout file does not have: not paid for us, and not said to be unpaid either."""
         r = self.one(event(1, 5, state="COMPLETED", paymentTxId=h(7)))

@@ -104,6 +104,11 @@ late.json beside the folder of --triggers. Without one the list is not read.
 The file counts only if it was read after the payouts of the run and within 2 hours of them. Else it is of another run, and the list is not read.
 In a replay its time does not move the time of the run.
 
+Payouts that are not named yet: a payout that fits a waiting transfer and a paid one has a note, "note: ...", and no alarm until it is payouts.HOLD_H hours old
+(checks/payouts.py, Held). It is not in the alarm memory and does not change the exit code. After that it is an alarm, and new.
+An alarm that was already given for such a payout (DUPLICATE PAYOUT, AMBIGUOUS PAYMENT, UNMATCHED SPEND) is not cleared by the note. It stands until the list
+names the payout, or until the alarm after those hours takes its place.
+
 Record of transfers, state/transfers.jsonl: at its end a live run puts every transfer of that list into it, one line each. The file is kept for good and never trimmed
 (checks/transfer_history.py has the rules). What goes wrong with it is one line in the summary and nothing else. A replay neither reads nor writes it, and writes none in
 --out: its list is of an old moment, and the record has the time of each reading.
@@ -832,7 +837,11 @@ def not_looked_at(e, key, found):
             return "its chain was not read" if key.startswith("payouts/not-covered/") and c and not c["covered"] else None
         if c is None or not c["covered"] or not e["txid"] and not c.get("payouts_checked"):
             return "the payouts of its chain were not read"
-        if e["txid"] and any(r["txid"] == e["txid"] for r in c["rows"]):
+        row = next((r for r in c["rows"] if r["txid"] == e["txid"]), None) if e["txid"] else None
+        if row:
+            # only the kinds that the note can take the place of: every other alarm of this payout would have been raised again
+            if row.get("held") and e["kind"] in ("DUPLICATE PAYOUT", "AMBIGUOUS PAYMENT", "UNMATCHED SPEND"):
+                return "the payout fits a waiting transfer now, and Rosen's list does not name it yet"
             if e["kind"] in ("NOT CHECKED", "UNDERPAID", "OVERPAID") and rewards_unread(found.payouts):
                 return "the fees taken for it were not read, Ergo could not be read"
             return None
@@ -1174,6 +1183,7 @@ def summary(found, groups, at, how, entries=None, listed=None, old_files=(), rec
         L += group_lines("NOT READ OR NOT CHECKED, this is not a clean result for them", groups.unread, lambda e: shown("??", e, (since(e),)))
     if found.notes:
         L.append(f"Steps: {'; '.join(found.notes)}")
+    L += [f"note: {clean(x)}" for x in (payouts.held_notes(found.payouts) if found.payouts else [])]
     L += [clean(x) for x in (watchers.notes(found.watchers) if found.watchers else [])]
     return L + list(old_files), code
 

@@ -74,13 +74,13 @@ def plain(tx):
     return dict(tx, input=None)
 
 
-def command(argv, events, reader, now=None):
-    """Run main offline -> (exit code, printed text, saved JSON). `reader` is the side effect of spends(address, since)."""
+def command(argv, events, reader, now=None, listed="b"):
+    """Run main offline -> (exit code, printed text, saved JSON). `reader` is the side effect of spends(address, since). listed: when the event list was read."""
     from checks import events as event_list
     clock = types.SimpleNamespace(time=lambda: now or time.time(), gmtime=time.gmtime, strftime=time.strftime)
     with tempfile.TemporaryDirectory() as tmp, mock.patch.object(p.readers, "get_reader") as get, \
             mock.patch.object(event_list, "load_events", return_value=events), \
-            mock.patch.object(event_list, "recheck", return_value=(events, {"read_from": "a", "read_to": "b"})), \
+            mock.patch.object(event_list, "recheck", return_value=(events, {"read_from": "a", "read_to": listed})), \
             mock.patch.object(_http, "fetch", side_effect=SourceError("offline")), mock.patch.object(p, "time", clock), \
             mock.patch.object(p, "Book", return_value=BOOK), mock.patch.object(p, "ROOT", pathlib.Path(tmp)), \
             contextlib.redirect_stdout(io.StringIO()) as printed:
@@ -128,7 +128,12 @@ class Incident(unittest.TestCase):
     def test_unpaid_event_of_the_same_recipient_is_preferred_to_a_duplicate(self):
         event, txs = incident()
         second = dict(event[0], id=7000, eventId="22" * 32, paymentTxId=None, status="processing", spendTxId=None)
-        r = p.classify("bitcoin", txs, event + [second], BOOK)
+        # younger than three hours when it was read: a note; then the alarm
+        r = p.classify("bitcoin", txs, event + [second], BOOK, as_of=txs[0]["time"] + 3 * 3600 - 1)
+        self.assertEqual((rows(r)[DUPLICATE]["event"]["id"], rows(r)[DUPLICATE]["weak"], r["alarms"]), (7000, True, []))
+        self.assertIn("transfer 7000, which waits to be paid, and also transfer 6176, for which a payout is already known", rows(r)[DUPLICATE]["held"])
+        self.assertEqual(p.report({"bitcoin": dict(r, not_covered=[], covered=True)})[1], 0)
+        r = p.classify("bitcoin", txs, event + [second], BOOK, as_of=txs[0]["time"] + 3 * 3600)
         self.assertEqual((rows(r)[DUPLICATE]["event"]["id"], rows(r)[DUPLICATE]["weak"]), (7000, True))
         self.assertEqual([(a["kind"], a["event"]) for a in r["alarms"]], [("AMBIGUOUS PAYMENT", 7000)])
         self.assertIn("event 6176 (" + event[0]["eventId"], r["alarms"][0]["line"])  # the paid one is named too
@@ -169,6 +174,164 @@ class Incident(unittest.TestCase):
         event, txs = incident()
         r = p.classify("bitcoin", txs, event, BOOK, since=txs[0]["time"] + 1)
         self.assertEqual((r["rows"], r["alarms"]), ([], []))
+
+
+class Held(unittest.TestCase):
+    """Transfer 1 is paid by 0x1, which the list names. Transfer 2 has the same recipient and amount and waits. 0x2 pays it, and the list does not say so yet."""
+    DUE, AT = 880000, 50_000
+
+    def events(self, first=(), **second):
+        return [eth_event(paymentTxId="0x1", **dict(first)),
+                eth_event(**{"id": 2, "eventId": "22" * 32, "paymentTxId": None, "spendTxId": None, "status": "processing", "timestamp": 300} | second)]
+
+    def paid(self, txid="0x2", when=AT, amount=DUE, **kw):
+        return plain(eth_tx(txid, amount, when=when)) | kw
+
+    def look(self, age=3600, events=None, more=(), pay=None, **kw):
+        """The result when 0x2 was so many seconds old at the reading. None: that time is not known."""
+        txs = [self.paid("0x1", 200), pay or self.paid(), *more]
+        return p.classify("ethereum", txs, events or self.events(), BOOK, as_of=None if age is None else self.AT + age, **kw)
+
+    def test_a_payout_that_the_list_does_not_name_yet_has_a_note(self):
+        r = self.look()
+        row = rows(r)["0x2"]
+        said = ("Transaction 0x2 on ethereum fits transfer 2, which waits to be paid, and also transfer 1, for which a payout is already known. "
+                "Rosen's list does not name it yet. No alarm before it is 3 hours old.")
+        self.assertEqual((r["alarms"], row["alarms"], row["held"]), ([], [], said))
+        self.assertEqual((row["class"], row["rule"], row["weak"], row["event"]["id"], row["paid"], row["fit"]), ("matched", "amount", True, 2, self.DUE, "exact"))
+        self.assertEqual(row["notes"], [said, "WEAK match: recipient and amount only"])
+        self.assertNotIn("held", rows(r)["0x1"])
+        lines, code = p.report({"ethereum": dict(r, not_covered=[], covered=True)})
+        self.assertEqual((code, lines.count(f"  note 0x2 event 2: {said}"), lines.count("ALARMS: 0")), (0, 1, 1))
+        self.assertEqual(p.held_notes({"chains": {"doge": {"rows": [{"txid": "x"}]}, "ethereum": r}}), [said])
+
+    def test_the_alarm_comes_at_three_hours(self):
+        self.assertEqual(p.HOLD_H, 3)
+        for age, want in ((0, []), (1, []), (10799, []), (10799.5, []), (10800, ["AMBIGUOUS PAYMENT"]), (10801, ["AMBIGUOUS PAYMENT"]), (10 ** 7, ["AMBIGUOUS PAYMENT"])):
+            with self.subTest(age):
+                r = self.look(age)
+                self.assertEqual((kinds(r), "held" in rows(r)["0x2"]), (want, not want))
+        a, = r["alarms"]
+        self.assertEqual(a["line"], "AMBIGUOUS PAYMENT ethereum 1970-01-01 13:53:20 0x2 event 2 (" + "22" * 32 + "): booked as this event's payout by recipient and amount only; "
+                                    "it also fits event 1 (" + "11" * 32 + "), which is paid, and may be its second payment: the event's recorded payment is 0x1 at 1970-01-01 00:03:20")
+        self.assertEqual(rows(r)["0x2"]["notes"], ["WEAK match: recipient and amount only"])
+
+    def test_a_time_of_the_reading_that_cannot_be_used_gives_the_alarm(self):
+        for age in (None, -7201, -10 ** 9, float("nan"), float("inf"), float("-inf")):
+            with self.subTest(age):
+                self.assertEqual(kinds(self.look(age)), ["AMBIGUOUS PAYMENT"])
+        for odd in ("2027-01-01T00:00:00Z", True, [], {}):
+            self.assertEqual(kinds(p.classify("ethereum", [self.paid("0x1", 200), self.paid()], self.events(), BOOK, as_of=odd)), ["AMBIGUOUS PAYMENT"], odd)
+        self.assertEqual(kinds(p.classify("ethereum", [self.paid("0x1", 200), self.paid()], self.events(), BOOK, as_of=self.AT + 60, read_to=10 ** 9)), [])
+        # the clock of a miner can be a little ahead
+        self.assertEqual([kinds(self.look(age)) for age in (-1, -7200)], [[], []])
+
+    def test_the_clock_of_the_machine_does_not_count(self):
+        for now in (self.AT, self.AT + 10 ** 8):
+            with mock.patch.object(p.time, "time", return_value=now):
+                self.assertEqual([kinds(self.look(age)) for age in (60, 10800)], [[], ["AMBIGUOUS PAYMENT"]])
+
+    def test_the_time_of_the_reading_does_not_limit_what_was_not_paid(self):
+        late = self.events() + [eth_event(id=3, eventId="33" * 32, paymentTxId=None, toAddress="0x" + "cd" * 20, timestamp=self.AT + 7200)]
+        self.assertEqual(kinds(self.look(events=late)), ["NO PAYOUT FOUND"])
+        self.assertEqual(kinds(self.look(events=late, read_to=self.AT + 7199)), [])
+        self.assertEqual(kinds(self.look(10800, events=late, read_to=self.AT)), ["AMBIGUOUS PAYMENT"])
+
+    def test_a_completed_event_has_the_alarm_at_once(self):
+        for recorded in (None, "", "0xgone"):
+            r = self.look(events=self.events(status="COMPLETED", paymentTxId=recorded))
+            self.assertEqual((kinds(r), rows(r)["0x2"]["event"]["id"]), (["AMBIGUOUS PAYMENT"], 2))
+            self.assertIn("it also fits event 1 ", r["alarms"][0]["line"])
+            self.assertIn("event 2 is COMPLETED", r["alarms"][0]["line"])
+            self.assertNotIn("held", rows(r)["0x2"])
+
+    def test_every_status_of_a_transfer_on_its_way_waits_and_no_other(self):
+        for word in p.event_list.IN_FLIGHT:
+            self.assertEqual(kinds(self.look(events=self.events(status=word))), [], word)
+        for status in (*p.event_list.STOPPED, {"status": "Seized", "reason": "x"}, {"status": "processing", "reason": "x"}):
+            self.assertEqual(kinds(self.look(events=self.events(status=status))), ["DUPLICATE PAYOUT"], status)
+
+    def test_a_second_payment_that_no_waiting_transfer_fits_has_the_alarm_at_once(self):
+        r = self.look(events=self.events()[:1])
+        self.assertEqual([(a["kind"], a["event"], a["txid"]) for a in r["alarms"]], [("DUPLICATE PAYOUT", 1, "0x2")])
+        # the transfer that waits was made after the payment, or the list already names another payment for it
+        self.assertEqual(kinds(self.look(events=self.events(timestamp=self.AT + 1))), ["DUPLICATE PAYOUT"])
+        self.assertEqual(kinds(self.look(events=self.events(paymentTxId="0x3"))), ["DUPLICATE PAYOUT"])
+
+    def test_two_payments_and_one_transfer_that_waits(self):
+        r = self.look(more=[self.paid("0x3", self.AT + 60)])
+        self.assertEqual([(a["kind"], a["txid"]) for a in r["alarms"]], [("DUPLICATE PAYOUT", "0x3")])
+        self.assertEqual([x["txid"] for x in r["rows"] if x.get("held")], ["0x2"])
+        # two transfers that wait, each with its payment: both have the note
+        two = self.events() + [dict(self.events()[1], id=3, eventId="33" * 32)]
+        r = self.look(more=[self.paid("0x3", self.AT + 60)], events=two)
+        self.assertEqual((r["alarms"], sorted(x["event"]["id"] for x in r["rows"] if x.get("held"))), ([], [2, 3]))
+        self.assertIn("and also transfers 2 and 1, for which payouts are already known.", rows(r)["0x3"]["held"])
+
+    def test_any_other_alarm_about_the_payout_stays(self):
+        user = out(USER, 0, (RSADA, self.DUE))
+        for change, want in (({"outputs": [user, out("0x" + "cd" * 20, 0, (RSADA, 5))]}, "EXTRA OUTPUT"), ({"fee": p.FEE_LIMIT["ethereum"] + 1}, "FEE TOO HIGH"),
+                             ({"outputs": [out(USER, 0, (RSADA, self.DUE + 1))]}, "OVERPAID"), ({"outputs": [out(USER, 7, (RSADA, self.DUE))]}, "OVERPAID")):
+            with self.subTest(want, **change):
+                r = self.look(pay=self.paid(**change))
+                self.assertEqual((kinds(r), rows(r)["0x2"]["alarms"], "held" in rows(r)["0x2"]), ([want], [want], True))
+                self.assertEqual(sorted(kinds(self.look(10800, pay=self.paid(**change)))), sorted(["AMBIGUOUS PAYMENT", want]))
+        short = self.paid(amount=self.DUE - 10)
+        reward = {"time": 1, "outputs": [out(p.NETWORK_WALLET, p.ERGO_FEE_BOX[-1], (BOOK.asset(self.events()[1], "ergo")[0], 120000))]}
+        r = self.look(pay=short, rewards=lambda e, ask: reward if e["id"] == 2 else None)
+        self.assertEqual((kinds(r), "held" in rows(r)["0x2"]), (["UNDERPAID"], True))
+
+    def test_a_payment_that_names_another_event_has_the_alarm_at_once(self):
+        named = eth_tx("0x2", self.DUE, "ee" * 32, when=self.AT)
+        self.assertEqual(kinds(self.look(pay=named)), ["AMBIGUOUS PAYMENT"])
+
+    def test_a_payout_that_is_not_in_a_block_has_the_note_whatever_the_time(self):
+        for age in (None, 60, 10800, -10 ** 9):
+            r = self.look(age, pay=self.paid(when=None, confirmed=False, height=None))
+            self.assertEqual((r["alarms"], rows(r)["0x2"]["time"]), ([], "unconfirmed"))
+            self.assertTrue(rows(r)["0x2"]["held"].endswith("Rosen's list does not name it yet. It is not yet in a block, so there is no alarm."))
+        # a transfer that is COMPLETED does not wait
+        r = self.look(pay=self.paid(when=None, confirmed=False, height=None), events=self.events(status="COMPLETED"))
+        self.assertEqual(kinds(r), ["AMBIGUOUS PAYMENT"])
+
+    def test_once_the_list_names_it_nothing_is_said(self):
+        r = self.look(events=self.events(paymentTxId="0x2"))
+        self.assertEqual((r["alarms"], rows(r)["0x2"]["rule"], rows(r)["0x2"]["notes"]), ([], "txid", []))
+
+    def test_an_only_fit_has_no_note_of_this_kind(self):
+        r = self.look(events=self.events(first={"toAddress": "0x" + "cd" * 20}))
+        self.assertNotIn("held", rows(r)["0x2"])
+
+    def read(self, *argv, listed, now):
+        return command(["--days", "1", "--chain", "ethereum", *argv], self.at_now(), lambda a, since: self.spends if a == LOCK["ethereum"] else [], now=now, listed=p.event_list.stamp(listed))
+
+    def at_now(self):
+        base = 1_800_000_000
+        self.spends = [self.paid("0x1", base - 9000), self.paid("0x2", base)]
+        return self.events(first={"timestamp": base - 9900}, timestamp=base - 9000)
+
+    def test_through_the_command_line_the_age_ends_with_the_read_of_the_list(self):
+        base = 1_800_000_000
+        for listed, now, want in ((base + 10799, base + 10 ** 4, 0), (base + 10799, base + 10900, 0), (base + 10800, base + 10 ** 4, 2), (base + 10800, base + 60, 2)):
+            code, text, data = self.read(listed=listed, now=now)
+            self.assertEqual((code, data["exit"], "!! AMBIGUOUS PAYMENT" in text, len(p.held_notes(data))), (want, want, bool(want), int(not want)))
+        code, _, _ = command(["--days", "1", "--chain", "ethereum"], self.at_now(), lambda a, since: self.spends if a == LOCK["ethereum"] else [], now=base + 60)
+        self.assertEqual(code, 2)       # the time of the list cannot be read
+
+    def test_with_reused_histories_the_age_ends_with_the_read_of_the_list_too(self):
+        """However old the histories are: the list is read again in every run."""
+        base = 1_800_000_000
+        for read in (base + 60, base + 10000):
+            with tempfile.TemporaryDirectory() as tmp:
+                events, cache = self.at_now(), p.disk_cache(10 ** 9, pathlib.Path(tmp))
+                with mock.patch.object(p.readers, "get_reader") as get, mock.patch.object(p.time, "time", return_value=read):
+                    get.return_value.spends.side_effect = lambda a, since: self.spends if a == LOCK["ethereum"] else []
+                    p.read_history(["ethereum"], 0, BOOK, cache)
+                for listed, want in ((base + 10799, 0), (base + 10800, 2), (base + 50_000, 2)):
+                    with mock.patch.object(p, "disk_cache", return_value=cache):
+                        code, _, data = command(["--days", "1", "--chain", "ethereum", "--reuse", "1"], events, AssertionError("read again"), now=listed + 60,
+                                                listed=p.event_list.stamp(listed))
+                    self.assertEqual((code, len(p.held_notes(data)), data["wallets_reused_oldest_read"]), (want, int(not want), p.utc(read)), (read - base, listed - base))
 
 
 class Utxo(unittest.TestCase):

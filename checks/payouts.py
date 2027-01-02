@@ -32,7 +32,7 @@ A spend goes to the first class that fits. Every matched spend names its rule.
                           event's range, and nothing else is known to have paid that event. Only for an event with
                           no recorded payment, or a COMPLETED one whose recorded id is not in a history that reaches
                           back before the event. AMBIGUOUS PAYMENT is raised as well when a paid event fits too (it
-                          may be that one's second payment), and for every weak match to a COMPLETED event.
+                          may be that one's second payment; see Held), and for every weak match to a COMPLETED event.
   no-value   (EVM) call data is exactly one event id and nothing was moved.
   reward     (Ergo) its id is the spendTxId of an event paid on another chain. Outputs may go only to the watcher
              permit contract of the source chain, the fee wallets, the known fee receivers, the miner fee, and back.
@@ -53,6 +53,16 @@ transfer between two bridge wallets and an empty one) is not a second payment.
 Range: from due less a tenth of the fees, up to amount - bridgeFee (or due, if higher), or exactly what the first
 payment paid. A payment to a paid recipient outside the range is still an alarm (UNMATCHED SPEND).
 Among several events that fit, an unpaid one is preferred, then the closest amount, then the latest event.
+
+Held. Rosen's list can name a payout many minutes after it is on chain. So a weak match to an event that still waits (not
+COMPLETED, no payment recorded) raises no AMBIGUOUS PAYMENT while it is less than HOLD_H hours old, if the only doubt is that
+paid events fit too. Call data that names an event that is not in the list is another doubt. The row has a note that says so,
+and the payout counts as any other weak match. If the list does not name it by then, the alarm is raised.
+The age is counted to the time of the reading, never to the clock: the end of the last read of the event list. That holds with
+--reuse too, however old the wallet histories are, because the list is read again in every run. If that time is not known, or the
+payout is more than AHEAD seconds newer than it, the alarm is raised at once. A payout that is not yet in a block has no age and
+has not left the wallet: it has the note until it is in one. The price: a real second payment to a recipient who also waits for
+the same amount alarms only after HOLD_H hours. Any other alarm about the payout is raised at once, and so is DUPLICATE PAYOUT.
 
 Alarms: DUPLICATE PAYOUT, AMBIGUOUS PAYMENT, UNMATCHED SPEND, OVERPAID, UNDERPAID (reward transaction read, fees do not
 explain it), WRONG RECIPIENT, EXTRA OUTPUT, EVENT NOT PAYABLE, NON-RESERVE WALLET (goes to a fee, retired or deployer
@@ -129,6 +139,10 @@ FEE_LIMIT = {"cardano": 20 * 400_000, "firo": 20 * 23_705, "ergo": 20 * 1_100_00
              "binance": None}
 PAYABLE = (event_list.FINISHED, *event_list.IN_FLIGHT)
 CONTEXT_DAYS = 7  # history read before the cut-off, so that a first payment just before it is known
+# How many hours a payout that fits a waiting event, and paid ones too, has a note and no alarm. A chosen figure, not measured: how
+# long Rosen's list can take to name a payout has not been measured here.
+HOLD_H = 3
+AHEAD = 7200  # seconds a block may be ahead of the time of the reading. Bitcoin allows two hours
 
 
 class Unknown(Exception):
@@ -372,11 +386,12 @@ def merge(spends):
     return sorted(out.values(), key=lambda s: (s["time"] is None, s["time"] or 0, s["txid"]))
 
 
-def classify(chain, spends, events, book, since=0, history_from=0, rewards=None, complete=True, read_to=None):
+def classify(chain, spends, events, book, since=0, history_from=0, rewards=None, complete=True, read_to=None, as_of=None):
     """spends: reader rows back to `history_from`. Rows before `since` give context only and are not reported.
     rewards: callable(event, ask) -> its Ergo reward transaction or None; `ask` allows a request.
     complete: False if the lock wallet was not read; read_to: time the wallets were read, if not now. Both limit
-    NO PAYOUT FOUND. Returns {"rows": [...], "alarms": [...]}."""
+    NO PAYOUT FOUND. as_of: the time of the reading, to which the age of a payout is counted (see Held); None: not known, nothing
+    in a block is held. Returns {"rows": [...], "alarms": [...]}."""
     txs = merge(spends)
     mine = [e for e in events if e["toChain"] == chain]
     by_pay = {e["paymentTxId"]: e for e in mine if e.get("paymentTxId")}
@@ -552,6 +567,20 @@ def classify(chain, spends, events, book, since=0, history_from=0, rewards=None,
                  for d in [fits(tx, e)] if d is not None]
         return [f[3] for f in sorted(found, key=lambda f: f[:3])]
 
+    def held(tx, e, rivals):
+        """The note in place of AMBIGUOUS PAYMENT for a payout of `e` that fits paid events too, or None if the alarm is raised."""
+        if event_list.finished(e) or not rivals or label(tx):  # open_() has seen to it that no payment is recorded and that it can be paid
+            return None
+        if tx["time"] is None:
+            until = "It is not yet in a block, so there is no alarm."
+        elif type(as_of) in (int, float) and -AHEAD <= as_of - tx["time"] < HOLD_H * 3600:
+            until = f"No alarm before it is {HOLD_H} hours old."
+        else:
+            return None
+        ids, more = " and ".join(str(x["id"]) for x in rivals[:5]), len(rivals) > 1
+        return (f"Transaction {tx['txid']} on {chain} fits transfer {e['id']}, which waits to be paid, and also transfer{'s' * more} {ids}, for which "
+                f"{'payouts are' if more else 'a payout is'} already known. Rosen's list does not name it yet. {until}")
+
     for tx in rest:
         found = best(tx, open_)
         if found:
@@ -562,7 +591,10 @@ def classify(chain, spends, events, book, since=0, history_from=0, rewards=None,
             if e["status"] == "COMPLETED":
                 doubts.append(f"event {e['id']} is COMPLETED and records " + (f"payment {e['paymentTxId']}, which is not in the history read"
                                                                               if e.get("paymentTxId") else "no payment"))
-            if doubts:
+            if note := held(tx, e, rivals):
+                r["held"] = note
+                r["notes"].append(note)
+            elif doubts:
                 alarm(tx, r, "AMBIGUOUS PAYMENT", f"booked as this event's payout by recipient and amount only; {'; '.join(doubts)}", e)
             r["notes"].append("WEAK match: recipient and amount only")
             if found[0].get("paymentTxId"):
@@ -660,7 +692,7 @@ def reward_source(history, book):
     return get
 
 
-def run(chains, history, events, book, since, history_from, rewards=None, read_to=None):
+def run(chains, history, events, book, since, history_from, rewards=None, read_to=None, as_of=None):
     results = {}
     for chain in chains:
         h = history[chain]
@@ -669,7 +701,7 @@ def run(chains, history, events, book, since, history_from, rewards=None, read_t
             continue
         complete = not any(x[0] == "lock" for x in h["not_covered"])
         try:
-            r = classify(chain, h["spends"], events, book, since, history_from, rewards, complete, read_to)
+            r = classify(chain, h["spends"], events, book, since, history_from, rewards, complete, read_to, as_of)
         except Exception as x:  # one bad row must not cost the other chains their report
             unread = {address for _, address, _ in h["not_covered"]}
             failed = [(role, address, f"read, but the check failed: {type(x).__name__}: {x}")
@@ -684,6 +716,19 @@ def run(chains, history, events, book, since, history_from, rewards=None, read_t
         if r["class"] == "reward":
             r["tied"] = r["event"]["id"] in tied  # payout + fees taken checked against the event amount
     return results
+
+
+def held_notes(doc):
+    """The notes on the payouts that wait for Rosen's list to name them, from a payout file. For the summary of a run."""
+    return [r["held"] for c in doc["chains"].values() for r in c["rows"] if r.get("held")]
+
+
+def listed_at(window):
+    """When the event list was last read, or None if its window does not say."""
+    try:
+        return datetime.datetime.strptime(window["read_to"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.UTC).timestamp()
+    except (KeyError, TypeError, ValueError):
+        return None
 
 
 def unknown_targets(events):
@@ -797,7 +842,7 @@ def main(argv=None):
     oldest = min(cache.reused, default=None) if cache else None
     # after the wallets, so that a payout seen above is not newer than the list
     events, window = event_list.recheck(event_list.load_events(max_age_s=86400))
-    results = run(chains, history, events, book, since, history_from, reward_source(history, book), oldest)
+    results = run(chains, history, events, book, since, history_from, reward_source(history, book), oldest, listed_at(window))
     lines, code = report(results)
     head = [f"payout tie-out, run {utc(started)} UTC, spends since {utc(since)} UTC ({args.days} days)",
             f"events: {len(events)} from the Rosen API, last refreshed {window['read_to']}"]

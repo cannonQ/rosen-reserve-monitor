@@ -5,6 +5,7 @@ import contextlib
 import copy
 import gzip
 import hashlib
+import inspect
 import io
 import json
 import pathlib
@@ -2244,6 +2245,159 @@ class OwnTrigger(CostCase):
         self.assertIn("does not say whether event 3 has a trigger", self.allow("cardano:ADA", [self.pay(3)], events, R.saved_table(doc))[2])
 
 
+class HeldPayout(CostCase):
+    """ERG goes to Cardano twice, to one recipient, in the same amount. Transfer 1 is paid and named. Transfer 2 is paid by `new`, and the event list does not
+    name it yet. The baselines of ADA and ERG are those of the moment before that payout. The figures of ERG on the other chains are made up."""
+    ENTRY = next(t for t in json.loads((ROOT / R.TOKEN_MAP).read_text())["tokens"] if t.get("ergo", {}).get("tokenId") == "erg")
+    assets, by_token = R.load_assets(FIX["tokens"] + [ENTRY])
+    AMOUNT = {"amt": 12_000_000_000, "bridgeFee": "60000000", "networkFee": "40000000"}
+    ADA, ERG = "cardano:ADA", "ergo:ERG"
+
+    def setUp(self):
+        self.first = self.event(1, self.ERG, timestamp=self.AT - 90_000, **self.AMOUNT)
+        self.second = self.event(2, self.ERG, status="processing", paymentTxId=None, spendTxId=None, **self.AMOUNT)
+        self.due = R.payouts.Due(self.second, R.book_of(WALLETS, self.assets))
+        self.old, self.new = self.paid("pay1", self.AT - 80_000), self.paid("new", self.AT)
+        before = self.shot(3600, [self.old], gone=False)
+        self.bases = {"assets": {}, "reviewed_unpaid_events": {}, "history": []}
+        result, _ = R.compute(before, self.assets, self.by_token, WALLETS, self.bases)
+        self.bases["assets"] = {k: self.base(k, balance=result[k]["balance"])["assets"][k] for k in (self.ADA, self.ERG)}
+        self.known = self.judged(before)       # what the other transfers and coins of the day raise
+        self.level = {k: self.result[k]["balance"] for k in self.bases["assets"]}
+
+    def paid(self, txid, when, **kw):
+        tx = self.pay(1, tokens=0, txid=txid, at=when, **kw)
+        tx["outputs"][0]["tokens"] = [{"token": self.due.token, "amount": self.due.main}]
+        return tx
+
+    def shot(self, age, spends, gone=True, second=(), **more):
+        """The snapshot of a run that had read everything so many seconds after the payout. gone: the payout has left the wallet."""
+        s = self.snap(3_400_000 if gone else 0, spends, [self.first, self.second | dict(second)])
+        for c, x in self.ENTRY.items():
+            if c != "ergo":
+                s["chains"][c]["supply"][x["tokenId"]] = 10 ** 15
+                for address, held in s["chains"][c]["tokens"].items():
+                    held[x["tokenId"]] = 10 ** 15 - 10 ** 12 if address == wallet_of(c) else 0
+        s["chains"]["cardano"]["tokens"][self.LOCK][self.due.token] -= self.due.main if gone else 0
+        s["histories"]["ergo"] = s["histories"]["cardano"] | {"spends": []}
+        return s | {"read_to": R.stamp(self.AT + age)} | more
+
+    def judged(self, s, previous=None):
+        self.s = s
+        self.result, unknown = R.compute(s, self.assets, self.by_token, WALLETS, self.bases)
+        return R.judge(self.result, unknown, self.bases, s, s["events"], previous)[0]
+
+    def look(self, *a, previous=None, **kw):
+        """The first words and the coin of every alarm that was not there before the payout."""
+        new = [a for a in self.judged(self.shot(*a, **kw), previous) if a not in self.known]
+        return [a.split(":")[0] + ":" + a.split(":")[1].split()[0] for a in new]
+
+    def test_while_it_is_held_nothing_is_raised_and_both_coins_hold(self):
+        for age in (0, 60, 3600, 10799):
+            with self.subTest(age):
+                self.assertEqual(self.look(age, [self.old, self.new]), [])
+                ada, erg = self.result[self.ADA], self.result[self.ERG]
+                self.assertEqual((ada["fall"], ada["costs"]["measured"], ada["costs"]["allowed"], ada["fall_left"], ada["costs"]["refused"], ada["status"]),
+                                 (3_400_000, 3_400_000, 3_400_000, 0, [], R.SHORT_EXPLAINED))
+                x, = (x for x in erg["pending"] if x["id"] == 2)
+                self.assertEqual((x["own_payout"], x["owed"], "unread" in x, erg["balance"], erg["not_checked"]), ("new", 100_000_000, False, self.level[self.ERG], 0))
+                self.assertEqual(R.reading_time(self.s), self.AT + age)
+
+    def test_at_three_hours_all_of_it_is_raised(self):
+        for age in (10800, 10801, 90_000):
+            with self.subTest(age):
+                self.assertEqual(self.look(age, [self.old, self.new]), ["BALANCE FELL cardano:ADA", "IN-FLIGHT PAYOUT NOT CHECKED ergo:ERG"])
+                ada, erg = self.result[self.ADA], self.result[self.ERG]
+                self.assertEqual((ada["status"], ada["fall_left"], ada["costs"]["refused"][0]["why"]), (R.SHORT, 3_400_000, "AMBIGUOUS PAYMENT"))
+                x, = (x for x in erg["pending"] if x["id"] == 2)
+                self.assertEqual((x["unread"], x["owed"], erg["not_checked"], erg["balance"]),
+                                 ("a payout on cardano fits this transfer and an earlier one", 12_000_000_000, 11_900_000_000, self.level[self.ERG] - 11_900_000_000))
+
+    def test_named_by_the_list_it_is_clean_at_any_age(self):
+        for age in (60, 10800, 90_000):
+            self.assertEqual(self.look(age, [self.old, self.new], second={"paymentTxId": "new"}, payout_seen={2: True}), [])
+            self.assertEqual((self.result[self.ERG]["balance"], self.result[self.ADA]["fall_left"]), (self.level[self.ERG], 0))
+
+    def test_without_a_usable_time_it_is_as_after_three_hours(self):
+        s = self.shot(60, [self.old, self.new])
+        for odd in (None, "", "soon", 5):
+            self.assertIsNone(R.reading_time(s | {"read_to": odd}))
+        del s["read_to"]
+        self.assertIsNone(R.reading_time(s))
+        r = R.compute(s, self.assets, self.by_token, WALLETS, self.bases)[0]
+        self.assertEqual((r[self.ADA]["status"], r[self.ERG]["not_checked"]), (R.SHORT, 11_900_000_000))
+        # far ahead of the reading
+        self.assertEqual(self.look(-7201, [self.old, self.new]), ["BALANCE FELL cardano:ADA", "IN-FLIGHT PAYOUT NOT CHECKED ergo:ERG"])
+
+    def test_two_payments_and_one_transfer_that_waits(self):
+        twin = self.paid("twin", self.AT + 60)
+        s = self.shot(3600, [self.old, self.new, twin])
+        s["chains"]["cardano"]["tokens"][self.LOCK][self.due.token] -= self.due.main
+        s["chains"]["cardano"]["native"][self.LOCK] -= 3_400_000
+        new = [a.split(":")[0] for a in self.judged(s) if a not in self.known]
+        self.assertEqual(new, ["BALANCE FELL cardano", "BALANCE FELL ergo"])
+        self.assertEqual([(x["txid"], x["why"]) for x in self.result[self.ADA]["costs"]["refused"]], [("twin", "DUPLICATE PAYOUT")])
+        self.assertEqual(self.result[self.ERG]["balance"], self.level[self.ERG] - 11_900_000_000)
+
+    def test_it_earns_only_what_its_trigger_bears_out(self):
+        """As any other match by recipient and amount."""
+        other = trigger_of(self.second, spent=spent("spend2", "another payment"))
+        for rows, words in (([], "no trigger in our own table for this event"), ([other], "names another payment"), ([trigger_of(self.second, amount="1")], "its trigger has another amount")):
+            self.assertEqual(self.look(60, [self.old, self.new], triggers=self.table([], rows=rows)), ["BALANCE FELL cardano:ADA"])
+            self.assertIn(words, self.result[self.ADA]["costs"]["refused"][0]["why"])
+        self.assertEqual(self.look(60, [self.old, self.new], triggers=self.table([], rows=[trigger_of(self.second, spent=spent("spend2", "new"))])), [])
+        self.assertEqual(self.look(60, [self.old, self.new], triggers=self.table([], rows=[], reach=self.AT - 1)), [])      # ahead of the table
+        self.assertEqual(self.result[self.ADA]["costs"]["ahead"], 1)
+
+    def test_another_alarm_about_it_still_earns_nothing(self):
+        other = self.paid("new", self.AT)
+        other["outputs"].append({"address": "addr1stranger", "amount": 1_000_000, "tokens": []})
+        self.assertEqual(self.look(60, [self.old, other]), ["BALANCE FELL cardano:ADA", "BALANCE FELL ergo:ERG"])
+        self.assertEqual(self.result[self.ADA]["costs"]["refused"][0]["why"], "EXTRA OUTPUT")
+
+    def test_every_use_of_the_payout_check_has_the_time_of_the_reading(self):
+        """Also where it changes nothing today: a spend that is not in a block has no age."""
+        waits, seen, real_run = self.paid("waits", self.AT, time=None, confirmed=False, height=None), {}, R.payouts.run
+        names = {"own_payouts", "running_costs", "known_unconfirmed"}
+
+        def watched(*a, **kw):
+            seen.setdefault(next(f.function for f in inspect.stack() if f.function in names), set()).add(kw.get("as_of"))
+            return real_run(*a, **kw)
+        with mock.patch.object(R.payouts, "run", watched):
+            self.look(60, [self.old, self.new, waits])
+        self.assertEqual(seen, {n: {self.AT + 60} for n in names})
+
+    def test_one_that_is_not_in_a_block_is_in_order_and_takes_nothing_off(self):
+        waits = self.paid("waits", self.AT, time=None, confirmed=False, height=None)
+        for age in (60, 90_000):
+            self.assertEqual(self.look(age, [self.old, waits], gone=False), [])
+            self.assertEqual(self.result[self.ADA]["unconfirmed_known"], {"waits"})
+            x, = (x for x in self.result[self.ERG]["pending"] if x["id"] == 2)
+            self.assertEqual((x["owed"], x["unread"]), (12_000_000_000, "a payout on cardano was not yet confirmed when its history was read"))
+
+    def test_runs_in_which_it_was_held_do_not_hide_the_alarm(self):
+        """Runs of every hour before and while it is held, then the one at three hours: against the mark and the last run as well."""
+        with tempfile.TemporaryDirectory() as d:
+            d = pathlib.Path(d)
+
+            def run(hour, spends, **kw):
+                name = lambda h: R.stamp(self.AT + h * 3600).replace("-", "").replace(":", "")
+                s = self.shot(hour * 3600, spends, **kw)
+                s["marks"], s["previous"] = R.read_marks(d, name(hour), self.bases, self.assets), R.previous_balances(d, name(hour))
+                got = [a[:12] for a in self.judged(s, s["previous"]) if a not in self.known and "STUCK" not in a]
+                (d / f"reserves-{name(hour)}.json").write_text(json.dumps({"read_window": [T0, s["read_to"]], "assets": {
+                    k: R.asset_doc(self.result[k], self.bases, s) for k in self.bases["assets"]}}))
+                return got
+            for hour in range(-8, 0):
+                self.assertEqual(run(hour, [self.old], gone=False), [])
+            for hour in range(0, 3):
+                self.assertEqual(run(hour, [self.old, self.new]), [], hour)
+                self.assertEqual(self.result[self.ADA]["mark"]["raw"], 0)
+            for hour in range(3, 12):
+                self.assertEqual(run(hour, [self.old, self.new]), ["BALANCE FELL", "IN-FLIGHT PA"], hour)
+            self.assertEqual(run(12, [self.old, self.new], second={"paymentTxId": "new"}, payout_seen={2: True}), [])
+
+
 class TableOnDisk(unittest.TestCase):
     """read_triggers() from files, as the trigger scan writes them."""
 
@@ -4173,6 +4327,44 @@ class Replay(unittest.TestCase):
         self.assertEqual((result["handshake:HNS"]["status"], result["handshake:HNS"]["balance"]), (R.SHORT_EXPLAINED, -103287))
         alarms = lambda t: t.split("\nALARMS: ")[1]
         self.assertEqual(alarms(out), alarms(before))
+
+    def test_a_payout_the_list_does_not_name_yet_in_the_replies_of_a_saved_run(self):
+        """From the raw replies: the transfer in flight to Handshake is paid during the run, and an older one that is paid had the same recipient and amount.
+        The run is from long ago by the clock of this machine: what counts is when it was read."""
+        _, before, _ = self.play()
+        saved = json.loads(gzip.decompress((self.run_dir / "events.json.gz").read_bytes()))
+        e, = (e for e in saved if e["toChain"] == "handshake")
+        read = json.loads(gzip.decompress(next(p for p in self.replies() if "coins.llama.fi" in json.loads(gzip.decompress(p.read_bytes()))["url"]).read_bytes()))["t"]
+        when, left = int(read) - 120, int(e["amount"]) - int(e["bridgeFee"]) - int(e["networkFee"]) + R.payouts.MINIMUM["handshake"] + 4_300
+        self.assertGreater(when, R.seconds("2026-12-24T18:25:41Z"))     # the baseline: its cost counts
+        lock, txid, spent = lock_wallet("handshake"), "12345678" + "d" * 56, {}
+
+        def older(d):
+            for x in (x for x in (d["items"] if isinstance(d, dict) else d) if x["id"] == 6182):
+                x.update({k: e[k] for k in ("toChain", "toAddress", "amount", "bridgeFee", "networkFee", "lockToken", "fromChain")} | {"paymentTxId": "ab" * 32})
+            return d
+
+        def coins(d):
+            c = max((c for c in d if c["height"] >= 0), key=lambda c: c["value"])
+            spent.update(c)
+            return [x for x in d if x is not c] + [c | {"hash": txid, "index": 1, "value": c["value"] - left}]
+        (self.run_dir / "events.json.gz").write_bytes(gzip.compress(json.dumps(older(saved)).encode()))
+        self.alter("/events?", older)
+        self.alter("/coin/address/", coins)
+        self.alter("/tx/address/", lambda d: d + [{
+            "hash": txid, "fee": 4_300, "height": spent["height"], "time": when, "mtime": when, "inputs": [{"prevout": {"hash": spent["hash"], "index": spent["index"]}, "coin": spent}],
+            "outputs": [{"address": e["toAddress"], "value": left - 4_300}, {"address": lock, "value": spent["value"] - left}]}])
+        self.rows = [trigger_of(e)]
+        self.keep_table()
+        of_hns = lambda t: [a[5:50] for a in t.split("\nALARMS: ")[1].splitlines() if "handshake:HNS" in a and "ROSEN API" not in a]
+        for _ in range(2):
+            _, out, result = self.play()
+            r = result["handshake:HNS"]
+            self.assertEqual((of_hns(out), r["status"], r["costs"]["payouts"], r["costs"]["allowed"]), ([], R.SHORT_EXPLAINED, 1, 5_300), of_hns(out))
+            self.assertEqual([x["own_payout"] for x in r["pending"]], [txid])
+        with mock.patch.object(R.payouts, "HOLD_H", 100 / 3600):
+            _, out, result = self.play()
+        self.assertEqual([a.split(" handshake")[0] for a in of_hns(out)], ["BALANCE FELL", R.OPEN_PAYOUT])
 
     def test_the_run_before_reaches_the_figures_live_and_in_a_replay(self):
         """Only what fell since that run may be a payout in flight, so the figures need its balances, not only the alarms."""
