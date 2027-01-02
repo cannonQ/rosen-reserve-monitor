@@ -1,23 +1,23 @@
 {
- "generated": "2027-01-02T05:54:37Z",
+ "generated": "2027-01-02T06:54:23Z",
  "read_window": [
-  "2027-01-02T05:52:50Z",
-  "2027-01-02T05:54:37Z"
+  "2027-01-02T06:52:34Z",
+  "2027-01-02T06:54:22Z"
  ],
  "reads": [
   {
-   "read_from": "2027-01-02T05:52:50Z",
-   "read_to": "2027-01-02T05:54:37Z",
+   "read_from": "2027-01-02T06:52:34Z",
+   "read_to": "2027-01-02T06:54:22Z",
    "read_again_for": []
   }
  ],
- "saved_replies": ".cache/ws3/runs/20270102T055148Z",
+ "saved_replies": ".cache/ws3/runs/20270102T065140Z",
  "replayed_from": null,
- "valid_until": "2027-01-03T05:54:37Z",
- "about": "custody against what is owed, by home chain. raw is an integer in units of 10^-decimals; text is raw printed. Integers can exceed 2^53: a JavaScript reader must use text or a big-integer parser. Asset names and addresses come from outside: escape them before showing them on a page. After valid_until (24 hours after the read) a renderer must show every verdict and dollar value as not read. Verdicts, worst first: short, unresolved (short if deposits taken in and not paid out are owed), not_read, short_explained, in_flight, covered. Words to show for them: covered is \"balanced\", or \"balanced, tx fees\" for an asset with within_dust true; short_explained is \"balanced, tx fees\"; covered, pending in flight is \"balanced, transfers in flight\". short_explained: the balance is below zero by more than dust, a person has recorded the cause as established in the baseline (the asset's baseline.reason), that baseline is itself below zero by more than dust, and the balance is not more than dust below that baseline. After a further fall the whole amount counts as short, not only the new part. An asset with deposits taken in and not paid out above dust that its baseline does not already count is not short_explained: it stays short. The baseline counts a deposit taken in before the baseline counts from that its entry names in held_counted, or, in an entry from before that field, that was reviewed at least one full day before the day of the acceptance; a review must have found it in custody. assets_short counts the assets that are short and not short_explained; assets_short_explained counts the others. Assets with nothing bridged have the verdict covered and are counted in assets_nothing_bridged, not in assets_covered. A fall of the balance after ordinary payouts is expected on coin assets, because the reserve pays running costs that no user is charged for in that coin. running_costs measures them from the payout transactions since the baseline, with a ceiling for each: fall, measured, allowed, used and not_explained. A fall alarms for what the allowance leaves over. The allowance never turns the verdict into covered: at most the asset stays short_explained. It is null for tokens, which have none. When status there is \"not read\" nothing is allowed for, and it alarms; refused then still has the spends that are refused in any case. running_costs.text is the whole line, ready to print. running_costs.rest is what the allowance leaves of the change since the baseline, negative when more came in; mark is the lowest rest that held for some hours over the earlier run files with the same baseline, null while none has, and a rest above it by more than dust alarms as a fall. mark_text is that line, ready to print. fall_not_checked is null, or the part of a fall that may be the payout of a transfer in flight, when the payout history of its chain was not read: it is in balance, in not_explained and in above_the_mark, it is not called a fall, and the status and the shortfall are taken without it, from its status_balance. payouts_not_looked_for says whether there is a transfer in flight of which nobody can say whether it was paid. An event earns an allowance only if its trigger is in the monitor's own table, read from the Ergo chain, and agrees with the Rosen event list. Dollar values: for value in custody read bridge.custody_value, chains.<chain>.custody_value and, per asset in native_assets, custody_value; owed_value (circulating plus pending) and shortfall_value sit beside them. In each, text is ready to print and usd is a decimal string, or null when it is not priced or not read, as text says: null is not zero. shortfall_value adds up the assets that are short or short_explained, surpluses of other assets are not set against it. shortfall_explained_value is the part of it from assets that are short_explained, shortfall_unexplained_value the part from assets that are short. An unresolved asset is not in it: what it would be short by, if its unpaid deposits are owed, is in balance_if_owed_value and unresolved_balance_if_owed_value (signed, negative is short). A total leaves out the assets in its assets_unpriced_names and assets_not_read_names; assets_unpriced_nonzero_names are those with an amount to value, and a page should say that they are missing; a page must say so when assets_not_read is not 0. complete is false when an amount is missing from a total for either cause. retired_wallet_owed_value is in neither owed_value nor shortfall_value: it is the wrapped stock held by the bridge's old Cardano wallet, pre-minted and not owed to anyone. fee_wallets_owed_value is the part of owed_value that sits in three wallets inferred, not proven, to be Rosen's fee wallets. Dollar values are amounts times a quoted price, not what a sale would bring: some of these markets are thin. largest_priced names the assets that carry the total, with share_percent of custody_value and the price used. A price more than 3 times above or below the median of its last 7 days is not used; the assets in prices.priced_without_history had too few days to be checked that way. Token amounts are exact integers and prices exact decimals; each figure is rounded once, at the end, to cents, half up, so a total can differ by cents from the sum of the rounded figures. Verdicts never depend on a price. Transfer values elsewhere (state/traffic-by-chain.json) use the price on the day of each transfer, not this one. Identifiers that start with coingecko: are CoinGecko prices served by DefiLlama; CoinGecko asks for attribution when they are shown. Basis of the dollar values in this file: at the price read at 2027-01-02T05:54:37Z (oldest price from 2027-01-02T04:07:59Z).",
+ "valid_until": "2027-01-03T06:54:22Z",
+ "about": "custody against what is owed, by home chain. raw is an integer in units of 10^-decimals; text is raw printed. Integers can exceed 2^53: a JavaScript reader must use text or a big-integer parser. Asset names and addresses come from outside: escape them before showing them on a page. After valid_until (24 hours after the read) a renderer must show every verdict and dollar value as not read. Verdicts, worst first: short, unresolved (short if deposits taken in and not paid out are owed), not_read, short_explained, in_flight, covered. Words to show for them: covered is \"balanced\", or \"balanced, tx fees\" for an asset with within_dust true; short_explained is \"balanced, tx fees\"; covered, pending in flight is \"balanced, transfers in flight\". short_explained: the balance is below zero by more than dust, a person has recorded the cause as established in the baseline (the asset's baseline.reason), that baseline is itself below zero by more than dust, and the balance is not more than dust below that baseline. After a further fall the whole amount counts as short, not only the new part. An asset with deposits taken in and not paid out above dust that its baseline does not already count is not short_explained: it stays short. The baseline counts a deposit taken in before the baseline counts from that its entry names in held_counted, or, in an entry from before that field, that was reviewed at least one full day before the day of the acceptance; a review must have found it in custody. assets_short counts the assets that are short and not short_explained; assets_short_explained counts the others. Assets with nothing bridged have the verdict covered and are counted in assets_nothing_bridged, not in assets_covered. A fall of the balance after ordinary payouts is expected on coin assets, because the reserve pays running costs that no user is charged for in that coin. running_costs measures them from the payout transactions since the baseline, with a ceiling for each: fall, measured, allowed, used and not_explained. A fall alarms for what the allowance leaves over. The allowance never turns the verdict into covered: at most the asset stays short_explained. It is null for tokens, which have none. When status there is \"not read\" nothing is allowed for, and it alarms; refused then still has the spends that are refused in any case. running_costs.text is the whole line, ready to print. running_costs.rest is what the allowance leaves of the change since the baseline, negative when more came in; mark is the lowest rest that held for some hours over the earlier run files with the same baseline, null while none has, and a rest above it by more than dust alarms as a fall. mark_text is that line, ready to print. fall_not_checked is null, or the part of a fall that may be the payout of a transfer in flight, when the payout history of its chain was not read: it is in balance, in not_explained and in above_the_mark, it is not called a fall, and the status and the shortfall are taken without it, from its status_balance. payouts_not_looked_for says whether there is a transfer in flight of which nobody can say whether it was paid. An event earns an allowance only if its trigger is in the monitor's own table, read from the Ergo chain, and agrees with the Rosen event list. Dollar values: for value in custody read bridge.custody_value, chains.<chain>.custody_value and, per asset in native_assets, custody_value; owed_value (circulating plus pending) and shortfall_value sit beside them. In each, text is ready to print and usd is a decimal string, or null when it is not priced or not read, as text says: null is not zero. shortfall_value adds up the assets that are short or short_explained, surpluses of other assets are not set against it. shortfall_explained_value is the part of it from assets that are short_explained, shortfall_unexplained_value the part from assets that are short. An unresolved asset is not in it: what it would be short by, if its unpaid deposits are owed, is in balance_if_owed_value and unresolved_balance_if_owed_value (signed, negative is short). A total leaves out the assets in its assets_unpriced_names and assets_not_read_names; assets_unpriced_nonzero_names are those with an amount to value, and a page should say that they are missing; a page must say so when assets_not_read is not 0. complete is false when an amount is missing from a total for either cause. retired_wallet_owed_value is in neither owed_value nor shortfall_value: it is the wrapped stock held by the bridge's old Cardano wallet, pre-minted and not owed to anyone. fee_wallets_owed_value is the part of owed_value that sits in three wallets inferred, not proven, to be Rosen's fee wallets. Dollar values are amounts times a quoted price, not what a sale would bring: some of these markets are thin. largest_priced names the assets that carry the total, with share_percent of custody_value and the price used. A price more than 3 times above or below the median of its last 7 days is not used; the assets in prices.priced_without_history had too few days to be checked that way. Token amounts are exact integers and prices exact decimals; each figure is rounded once, at the end, to cents, half up, so a total can differ by cents from the sum of the rounded figures. Verdicts never depend on a price. Transfer values elsewhere (state/traffic-by-chain.json) use the price on the day of each transfer, not this one. Identifiers that start with coingecko: are CoinGecko prices served by DefiLlama; CoinGecko asks for attribution when they are shown. Basis of the dollar values in this file: at the price read at 2027-01-02T06:54:23Z (oldest price from 2027-01-02T04:07:59Z).",
  "prices": {
-  "basis": "at the price read at 2027-01-02T05:54:37Z (oldest price from 2027-01-02T04:07:59Z)",
-  "read_at": "2027-01-02T05:54:37Z",
+  "basis": "at the price read at 2027-01-02T06:54:23Z (oldest price from 2027-01-02T04:07:59Z)",
+  "read_at": "2027-01-02T06:54:23Z",
   "error": null,
   "source": "DefiLlama current prices (coins.llama.fi)",
   "identifiers_from": "reference/prices-daily.json",
@@ -107,12 +107,12 @@
   "assets_unresolved": 1,
   "assets_not_read": 0,
   "assets_within_dust": 20,
-  "read_from": "2027-01-02T05:52:50Z",
-  "read_to": "2027-01-02T05:54:37Z",
-  "value_basis": "at the price read at 2027-01-02T05:54:37Z (oldest price from 2027-01-02T04:07:59Z)",
+  "read_from": "2027-01-02T06:52:34Z",
+  "read_to": "2027-01-02T06:54:22Z",
+  "value_basis": "at the price read at 2027-01-02T06:54:23Z (oldest price from 2027-01-02T04:07:59Z)",
   "custody_value": {
-   "usd": "944587.14",
-   "text": "$944,587.14",
+   "usd": "942007.41",
+   "text": "$942,007.41",
    "complete": false,
    "assets_counted": 28,
    "assets_unpriced": 29,
@@ -167,8 +167,8 @@
    "assets_not_read_names": []
   },
   "owed_value": {
-   "usd": "937280.76",
-   "text": "$937,280.76",
+   "usd": "934677.36",
+   "text": "$934,677.36",
    "complete": false,
    "assets_counted": 28,
    "assets_unpriced": 29,
@@ -231,8 +231,8 @@
    "assets_not_read_names": []
   },
   "shortfall_value": {
-   "usd": "785.13",
-   "text": "$785.13",
+   "usd": "786.21",
+   "text": "$786.21",
    "complete": true,
    "assets_counted": 5,
    "assets_unpriced": 0,
@@ -242,8 +242,8 @@
    "assets_not_read_names": []
   },
   "shortfall_explained_value": {
-   "usd": "685.27",
-   "text": "$685.27",
+   "usd": "686.55",
+   "text": "$686.55",
    "complete": true,
    "assets_counted": 4,
    "assets_unpriced": 0,
@@ -253,8 +253,8 @@
    "assets_not_read_names": []
   },
   "shortfall_unexplained_value": {
-   "usd": "99.86",
-   "text": "$99.86",
+   "usd": "99.66",
+   "text": "$99.66",
    "complete": true,
    "assets_counted": 1,
    "assets_unpriced": 0,
@@ -264,8 +264,8 @@
    "assets_not_read_names": []
   },
   "unresolved_balance_if_owed_value": {
-   "usd": "-8959.41",
-   "text": "-$8,959.41",
+   "usd": "-8996.81",
+   "text": "-$8,996.81",
    "complete": true,
    "assets_counted": 1,
    "assets_unpriced": 0,
@@ -275,8 +275,8 @@
    "assets_not_read_names": []
   },
   "fee_wallets_owed_value": {
-   "usd": "3859.04",
-   "text": "$3,859.04",
+   "usd": "3870.57",
+   "text": "$3,870.57",
    "complete": false,
    "assets_counted": 28,
    "assets_unpriced": 29,
@@ -322,8 +322,8 @@
    "assets_not_read_names": []
   },
   "retired_wallet_owed_value": {
-   "usd": "4093073.52",
-   "text": "$4,093,073.52",
+   "usd": "4076652.88",
+   "text": "$4,076,652.88",
    "complete": true,
    "assets_counted": 1,
    "assets_unpriced": 0,
@@ -336,45 +336,45 @@
    {
     "asset": "ergo:ERG",
     "custody_value": {
-     "usd": "412582.46",
-     "text": "$412,582.46"
+     "usd": "410486.24",
+     "text": "$410,486.24"
     },
-    "share_percent": "43.7",
-    "price": "$0.14984423077920458",
-    "price_time": "2027-01-02T05:53:01Z",
+    "share_percent": "43.6",
+    "price": "$0.14908291320526962",
+    "price_time": "2027-01-02T06:53:02Z",
     "id": "coingecko:ergo"
    },
    {
     "asset": "ergo:RSN",
     "custody_value": {
-     "usd": "221802.47",
-     "text": "$221,802.47"
+     "usd": "220912.64",
+     "text": "$220,912.64"
     },
     "share_percent": "23.5",
-    "price": "$0.004323973018556295",
-    "price_time": "2027-01-02T05:51:39Z",
+    "price": "$0.004306626051413696",
+    "price_time": "2027-01-02T06:52:19Z",
     "id": "ergo:8b08cdd5449a9592a9e79711d7d79249d7a03c535d17efaee83e216e80a44c4b"
    },
    {
     "asset": "firo:FIRO",
     "custody_value": {
-     "usd": "139098.69",
-     "text": "$139,098.69"
+     "usd": "139679.39",
+     "text": "$139,679.39"
     },
-    "share_percent": "14.7",
-    "price": "$0.5591387244065555",
-    "price_time": "2027-01-02T05:52:53Z",
+    "share_percent": "14.8",
+    "price": "$0.561472998056016",
+    "price_time": "2027-01-02T06:52:49Z",
     "id": "coingecko:zcoin"
    },
    {
     "asset": "bitcoin:BTC",
     "custody_value": {
-     "usd": "91401.87",
-     "text": "$91,401.87"
+     "usd": "91219.43",
+     "text": "$91,219.43"
     },
     "share_percent": "9.7",
-    "price": "$46,967.48",
-    "price_time": "2027-01-02T05:54:34Z",
+    "price": "$46,873.7334912",
+    "price_time": "2027-01-02T06:54:17Z",
     "id": "coingecko:bitcoin"
    },
    {
@@ -424,10 +424,10 @@
    "assets_unresolved_names": [],
    "assets_not_read_names": [],
    "assets_within_dust_names": [],
-   "value_basis": "at the price read at 2027-01-02T05:54:37Z (oldest price from 2027-01-02T05:51:39Z)",
+   "value_basis": "at the price read at 2027-01-02T06:54:23Z (oldest price from 2027-01-02T06:52:19Z)",
    "custody_value": {
-    "usd": "637378.47",
-    "text": "$637,378.47",
+    "usd": "634380.41",
+    "text": "$634,380.41",
     "complete": false,
     "assets_counted": 9,
     "assets_unpriced": 12,
@@ -456,8 +456,8 @@
     "assets_not_read_names": []
    },
    "owed_value": {
-    "usd": "637255.31",
-    "text": "$637,255.31",
+    "usd": "634257.73",
+    "text": "$634,257.73",
     "complete": false,
     "assets_counted": 9,
     "assets_unpriced": 12,
@@ -486,8 +486,8 @@
     "assets_not_read_names": []
    },
    "shortfall_value": {
-    "usd": "14.32",
-    "text": "$14.32",
+    "usd": "14.25",
+    "text": "$14.25",
     "complete": true,
     "assets_counted": 1,
     "assets_unpriced": 0,
@@ -497,8 +497,8 @@
     "assets_not_read_names": []
    },
    "shortfall_explained_value": {
-    "usd": "14.32",
-    "text": "$14.32",
+    "usd": "14.25",
+    "text": "$14.25",
     "complete": true,
     "assets_counted": 1,
     "assets_unpriced": 0,
@@ -554,8 +554,8 @@
     "assets_not_read_names": []
    },
    "retired_wallet_owed_value": {
-    "usd": "4093073.52",
-    "text": "$4,093,073.52",
+    "usd": "4076652.88",
+    "text": "$4,076,652.88",
     "complete": true,
     "assets_counted": 1,
     "assets_unpriced": 0,
@@ -568,67 +568,67 @@
     {
      "asset": "ERG",
      "custody_value": {
-      "usd": "412582.46",
-      "text": "$412,582.46"
+      "usd": "410486.24",
+      "text": "$410,486.24"
      },
      "share_percent": "64.7",
-     "price": "$0.14984423077920458",
-     "price_time": "2027-01-02T05:53:01Z",
+     "price": "$0.14908291320526962",
+     "price_time": "2027-01-02T06:53:02Z",
      "id": "coingecko:ergo"
     },
     {
      "asset": "RSN",
      "custody_value": {
-      "usd": "221802.47",
-      "text": "$221,802.47"
+      "usd": "220912.64",
+      "text": "$220,912.64"
      },
      "share_percent": "34.8",
-     "price": "$0.004323973018556295",
-     "price_time": "2027-01-02T05:51:39Z",
+     "price": "$0.004306626051413696",
+     "price_time": "2027-01-02T06:52:19Z",
      "id": "ergo:8b08cdd5449a9592a9e79711d7d79249d7a03c535d17efaee83e216e80a44c4b"
     },
     {
      "asset": "Troll",
      "custody_value": {
-      "usd": "1389.75",
-      "text": "$1,389.75"
+      "usd": "1384.18",
+      "text": "$1,384.18"
      },
      "share_percent": "0.2",
-     "price": "$0.000000004582902653899786",
-     "price_time": "2027-01-02T05:51:39Z",
+     "price": "$0.000000004564516909721052",
+     "price_time": "2027-01-02T06:52:19Z",
      "id": "ergo:012c74dcd0920ce0c3f9f3945d509ea07b33872f3f144b816bcd7b664b22d5b3"
     },
     {
      "asset": "COMET",
      "custody_value": {
-      "usd": "1096.08",
-      "text": "$1,096.08"
+      "usd": "1091.68",
+      "text": "$1,091.68"
      },
      "share_percent": "0.2",
-     "price": "$0.00000019004052354137877",
-     "price_time": "2027-01-02T05:51:39Z",
+     "price": "$0.00000018927811667540457",
+     "price_time": "2027-01-02T06:52:19Z",
      "id": "ergo:0cd8c9f416e5b1ca9f986a7f10a84191dfb85941619e49e53c0dc30ebf83324b"
     },
     {
      "asset": "ErgOne",
      "custody_value": {
-      "usd": "312.38",
-      "text": "$312.38"
+      "usd": "311.13",
+      "text": "$311.13"
      },
      "share_percent": "0.0",
-     "price": "$0.007263443509885032",
-     "price_time": "2027-01-02T05:51:39Z",
+     "price": "$0.007234303939548359",
+     "price_time": "2027-01-02T06:52:19Z",
      "id": "ergo:fcfca7654fb0da57ecf9a3f489bcbeb1d43b56dce7e73b352f7bc6f2561d2a1b"
     }
    ],
-   "oldest_price_time": "2027-01-02T05:51:39Z",
+   "oldest_price_time": "2027-01-02T06:52:19Z",
    "oldest_price_asset": "COMET",
    "alarms_count": 0,
    "unresolved": [],
    "caveats": [],
    "read_window": [
-    "2027-01-02T05:52:50Z",
-    "2027-01-02T05:53:32Z"
+    "2027-01-02T06:52:34Z",
+    "2027-01-02T06:53:16Z"
    ],
    "read_error": null,
    "pinned_to": {},
@@ -743,22 +743,22 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "0.000000004582902653899786",
-      "text": "$0.000000004582902653899786",
-      "price_time": "2027-01-02T05:51:39Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "0.000000004564516909721052",
+      "text": "$0.000000004564516909721052",
+      "price_time": "2027-01-02T06:52:19Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "ergo:012c74dcd0920ce0c3f9f3945d509ea07b33872f3f144b816bcd7b664b22d5b3",
       "checked_against_history": true,
       "reason": null
      },
      "custody_value": {
-      "usd": "1389.75",
-      "text": "$1,389.75"
+      "usd": "1384.18",
+      "text": "$1,384.18"
      },
      "owed_value": {
-      "usd": "1389.75",
-      "text": "$1,389.75"
+      "usd": "1384.18",
+      "text": "$1,384.18"
      },
      "balance_value": {
       "usd": "0.00",
@@ -955,26 +955,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:52:50Z",
-       "2027-01-02T05:53:32Z"
+       "2027-01-02T06:52:34Z",
+       "2027-01-02T06:53:16Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -1220,26 +1220,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:52:50Z",
-       "2027-01-02T05:53:32Z"
+       "2027-01-02T06:52:34Z",
+       "2027-01-02T06:53:16Z"
       ],
       "circulating": {
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -1485,26 +1485,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:52:50Z",
-       "2027-01-02T05:53:32Z"
+       "2027-01-02T06:52:34Z",
+       "2027-01-02T06:53:16Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -1535,22 +1535,22 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "0.0012644521374466282",
-      "text": "$0.0012644521374466282",
-      "price_time": "2027-01-02T05:51:39Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "0.0012593793931007353",
+      "text": "$0.0012593793931007353",
+      "price_time": "2027-01-02T06:52:19Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "ergo:59ee24951ce668f0ed32bdb2e2e5731b6c36128748a3b23c28407c5f8ccbf0f6",
       "checked_against_history": true,
       "reason": null
      },
      "custody_value": {
-      "usd": "15.19",
-      "text": "$15.19"
+      "usd": "15.13",
+      "text": "$15.13"
      },
      "owed_value": {
-      "usd": "15.19",
-      "text": "$15.19"
+      "usd": "15.13",
+      "text": "$15.13"
      },
      "balance_value": {
       "usd": "0.00",
@@ -1747,26 +1747,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:52:50Z",
-       "2027-01-02T05:53:32Z"
+       "2027-01-02T06:52:34Z",
+       "2027-01-02T06:53:16Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -2012,26 +2012,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:52:50Z",
-       "2027-01-02T05:53:32Z"
+       "2027-01-02T06:52:34Z",
+       "2027-01-02T06:53:16Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -2062,30 +2062,30 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "0.14984423077920458",
-      "text": "$0.14984423077920458",
-      "price_time": "2027-01-02T05:53:01Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "0.14908291320526962",
+      "text": "$0.14908291320526962",
+      "price_time": "2027-01-02T06:53:02Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "coingecko:ergo",
       "checked_against_history": true,
       "reason": null
      },
      "custody_value": {
-      "usd": "412582.46",
-      "text": "$412,582.46"
+      "usd": "410486.24",
+      "text": "$410,486.24"
      },
      "owed_value": {
-      "usd": "412596.78",
-      "text": "$412,596.78"
+      "usd": "410500.49",
+      "text": "$410,500.49"
      },
      "balance_value": {
-      "usd": "-14.32",
-      "text": "-$14.32"
+      "usd": "-14.25",
+      "text": "-$14.25"
      },
      "shortfall_value": {
-      "usd": "14.32",
-      "text": "$14.32"
+      "usd": "14.25",
+      "text": "$14.25"
      },
      "retired_wallet_owed_value": null,
      "custody": {
@@ -2279,10 +2279,10 @@
       "chain_not_read": false,
       "text": "fall 2.406699881; running cost measured 2.408699881: 11 payouts 2.264899964, 0.205899996 each, ceiling 0.208900000 each; 0 moves between own wallets 0.000000000, ceiling 0.001100000 each; sum of the ceilings 2.495700000, no cap on the sum; allowed 2.408699881; not explained 0.000000000; 23 fee hand-outs on Ergo cost 0.143799917, ceiling 0.008600000 each, in the allowance; 0.002000000 of the allowance is not used, so other coin came in",
       "since": "2026-12-27T17:10:55Z",
-      "history_read_at": "2027-01-02T05:52:01Z",
+      "history_read_at": "2027-01-02T06:51:55Z",
       "rule": "trigger in our own table",
-      "trigger_table_height": 1951435,
-      "trigger_table_read_to": "2027-01-02T05:28:13Z",
+      "trigger_table_height": 1951470,
+      "trigger_table_read_to": "2027-01-02T06:19:48Z",
       "trigger_table_read_to_is_the_time_of": "the last block read",
       "payouts_allowed_ahead_of_the_trigger_table": 0,
       "fee_hand_outs_allowed_ahead_of_the_trigger_table": 0,
@@ -2469,30 +2469,30 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:52:50Z",
-       "2027-01-02T05:53:32Z"
+       "2027-01-02T06:52:34Z",
+       "2027-01-02T06:53:16Z"
       ],
       "circulating": {
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ],
        "bitcoin-runes": [
-        "2027-01-02T05:53:36Z",
-        "2027-01-02T05:54:09Z"
+        "2027-01-02T06:53:21Z",
+        "2027-01-02T06:53:54Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -2523,22 +2523,22 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "1.0601008153028786",
-      "text": "$1.0601008153028786",
-      "price_time": "2027-01-02T05:51:39Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "1.0558478900575123",
+      "text": "$1.0558478900575123",
+      "price_time": "2027-01-02T06:52:19Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "ergo:03faf2cb329f2e90d6d23b58d91bbb6c046aa143261cc21f52fbe2824bfcbf04",
       "checked_against_history": true,
       "reason": null
      },
      "custody_value": {
-      "usd": "179.86",
-      "text": "$179.86"
+      "usd": "179.14",
+      "text": "$179.14"
      },
      "owed_value": {
-      "usd": "179.86",
-      "text": "$179.86"
+      "usd": "179.14",
+      "text": "$179.14"
      },
      "balance_value": {
       "usd": "0.00",
@@ -2758,30 +2758,30 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:52:50Z",
-       "2027-01-02T05:53:32Z"
+       "2027-01-02T06:52:34Z",
+       "2027-01-02T06:53:16Z"
       ],
       "circulating": {
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ],
        "bitcoin-runes": [
-        "2027-01-02T05:53:36Z",
-        "2027-01-02T05:54:09Z"
+        "2027-01-02T06:53:21Z",
+        "2027-01-02T06:53:54Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -2812,10 +2812,10 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "0.00011388649802735579",
-      "text": "$0.00011388649802735579",
-      "price_time": "2027-01-02T05:51:39Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "0.00011342960680005443",
+      "text": "$0.00011342960680005443",
+      "price_time": "2027-01-02T06:52:19Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "ergo:9a06d9e545a41fd51eeffc5e20d818073bf820c635e2a9d922269913e0de369d",
       "checked_against_history": true,
@@ -3024,26 +3024,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:52:50Z",
-       "2027-01-02T05:53:32Z"
+       "2027-01-02T06:52:34Z",
+       "2027-01-02T06:53:16Z"
       ],
       "circulating": {
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -3312,30 +3312,30 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:52:50Z",
-       "2027-01-02T05:53:32Z"
+       "2027-01-02T06:52:34Z",
+       "2027-01-02T06:53:16Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ],
        "bitcoin-runes": [
-        "2027-01-02T05:53:36Z",
-        "2027-01-02T05:54:09Z"
+        "2027-01-02T06:53:21Z",
+        "2027-01-02T06:53:54Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -3604,30 +3604,30 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:52:50Z",
-       "2027-01-02T05:53:32Z"
+       "2027-01-02T06:52:34Z",
+       "2027-01-02T06:53:16Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "bitcoin-runes": [
-        "2027-01-02T05:53:36Z",
-        "2027-01-02T05:54:09Z"
+        "2027-01-02T06:53:21Z",
+        "2027-01-02T06:53:54Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -3873,26 +3873,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:52:50Z",
-       "2027-01-02T05:53:32Z"
+       "2027-01-02T06:52:34Z",
+       "2027-01-02T06:53:16Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -4161,30 +4161,30 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:52:50Z",
-       "2027-01-02T05:53:32Z"
+       "2027-01-02T06:52:34Z",
+       "2027-01-02T06:53:16Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ],
        "bitcoin-runes": [
-        "2027-01-02T05:53:36Z",
-        "2027-01-02T05:54:09Z"
+        "2027-01-02T06:53:21Z",
+        "2027-01-02T06:53:54Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -4215,22 +4215,22 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "0.00000019004052354137877",
-      "text": "$0.00000019004052354137877",
-      "price_time": "2027-01-02T05:51:39Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "0.00000018927811667540457",
+      "text": "$0.00000018927811667540457",
+      "price_time": "2027-01-02T06:52:19Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "ergo:0cd8c9f416e5b1ca9f986a7f10a84191dfb85941619e49e53c0dc30ebf83324b",
       "checked_against_history": true,
       "reason": null
      },
      "custody_value": {
-      "usd": "1096.08",
-      "text": "$1,096.08"
+      "usd": "1091.68",
+      "text": "$1,091.68"
      },
      "owed_value": {
-      "usd": "1096.08",
-      "text": "$1,096.08"
+      "usd": "1091.68",
+      "text": "$1,091.68"
      },
      "balance_value": {
       "usd": "0.00",
@@ -4427,26 +4427,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:52:50Z",
-       "2027-01-02T05:53:32Z"
+       "2027-01-02T06:52:34Z",
+       "2027-01-02T06:53:16Z"
       ],
       "circulating": {
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -4477,22 +4477,22 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "0.007263443509885032",
-      "text": "$0.007263443509885032",
-      "price_time": "2027-01-02T05:51:39Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "0.007234303939548359",
+      "text": "$0.007234303939548359",
+      "price_time": "2027-01-02T06:52:19Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "ergo:fcfca7654fb0da57ecf9a3f489bcbeb1d43b56dce7e73b352f7bc6f2561d2a1b",
       "checked_against_history": true,
       "reason": null
      },
      "custody_value": {
-      "usd": "312.38",
-      "text": "$312.38"
+      "usd": "311.13",
+      "text": "$311.13"
      },
      "owed_value": {
-      "usd": "312.38",
-      "text": "$312.38"
+      "usd": "311.13",
+      "text": "$311.13"
      },
      "balance_value": {
       "usd": "0.00",
@@ -4689,26 +4689,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:52:50Z",
-       "2027-01-02T05:53:32Z"
+       "2027-01-02T06:52:34Z",
+       "2027-01-02T06:53:16Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -4954,26 +4954,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:52:50Z",
-       "2027-01-02T05:53:32Z"
+       "2027-01-02T06:52:34Z",
+       "2027-01-02T06:53:16Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -5242,30 +5242,30 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:52:50Z",
-       "2027-01-02T05:53:32Z"
+       "2027-01-02T06:52:34Z",
+       "2027-01-02T06:53:16Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ],
        "bitcoin-runes": [
-        "2027-01-02T05:53:36Z",
-        "2027-01-02T05:54:09Z"
+        "2027-01-02T06:53:21Z",
+        "2027-01-02T06:53:54Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -5534,30 +5534,30 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:52:50Z",
-       "2027-01-02T05:53:32Z"
+       "2027-01-02T06:52:34Z",
+       "2027-01-02T06:53:16Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ],
        "bitcoin-runes": [
-        "2027-01-02T05:53:36Z",
-        "2027-01-02T05:54:09Z"
+        "2027-01-02T06:53:21Z",
+        "2027-01-02T06:53:54Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -5588,31 +5588,31 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "0.004323973018556295",
-      "text": "$0.004323973018556295",
-      "price_time": "2027-01-02T05:51:39Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "0.004306626051413696",
+      "text": "$0.004306626051413696",
+      "price_time": "2027-01-02T06:52:19Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "ergo:8b08cdd5449a9592a9e79711d7d79249d7a03c535d17efaee83e216e80a44c4b",
       "checked_against_history": true,
       "reason": null
      },
      "custody_value": {
-      "usd": "221802.47",
-      "text": "$221,802.47"
+      "usd": "220912.64",
+      "text": "$220,912.64"
      },
      "owed_value": {
-      "usd": "221664.98",
-      "text": "$221,664.98"
+      "usd": "220775.70",
+      "text": "$220,775.70"
      },
      "balance_value": {
-      "usd": "137.49",
-      "text": "$137.49"
+      "usd": "136.93",
+      "text": "$136.93"
      },
      "shortfall_value": null,
      "retired_wallet_owed_value": {
-      "usd": "4093073.52",
-      "text": "$4,093,073.52"
+      "usd": "4076652.88",
+      "text": "$4,076,652.88"
      },
      "custody": {
       "ours": {
@@ -5826,30 +5826,30 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:52:50Z",
-       "2027-01-02T05:53:32Z"
+       "2027-01-02T06:52:34Z",
+       "2027-01-02T06:53:16Z"
       ],
       "circulating": {
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ],
        "bitcoin-runes": [
-        "2027-01-02T05:53:36Z",
-        "2027-01-02T05:54:09Z"
+        "2027-01-02T06:53:21Z",
+        "2027-01-02T06:53:54Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -6095,26 +6095,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:52:50Z",
-       "2027-01-02T05:53:32Z"
+       "2027-01-02T06:52:34Z",
+       "2027-01-02T06:53:16Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -6360,26 +6360,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:52:50Z",
-       "2027-01-02T05:53:32Z"
+       "2027-01-02T06:52:34Z",
+       "2027-01-02T06:53:16Z"
       ],
       "circulating": {
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -6410,10 +6410,10 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "0.00000802347888352983",
-      "text": "$0.00000802347888352983",
-      "price_time": "2027-01-02T05:51:39Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "0.000007991290194108174",
+      "text": "$0.000007991290194108174",
+      "price_time": "2027-01-02T06:52:19Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "ergo:01dce8a5632d19799950ff90bca3b5d0ca3ebfa8aaafd06f0cc6dd1e97150e7f",
       "checked_against_history": true,
@@ -6622,26 +6622,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:52:50Z",
-       "2027-01-02T05:53:32Z"
+       "2027-01-02T06:52:34Z",
+       "2027-01-02T06:53:16Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     }
@@ -6934,10 +6934,10 @@
     "SUNDAE",
     "VYFI"
    ],
-   "value_basis": "at the price read at 2027-01-02T05:54:37Z (oldest price from 2027-01-02T04:07:59Z)",
+   "value_basis": "at the price read at 2027-01-02T06:54:23Z (oldest price from 2027-01-02T04:07:59Z)",
    "custody_value": {
-    "usd": "58084.50",
-    "text": "$58,084.50",
+    "usd": "58113.69",
+    "text": "$58,113.69",
     "complete": false,
     "assets_counted": 10,
     "assets_unpriced": 13,
@@ -6970,8 +6970,8 @@
     "assets_not_read_names": []
    },
    "owed_value": {
-    "usd": "58755.45",
-    "text": "$58,755.45",
+    "usd": "58786.00",
+    "text": "$58,786.00",
     "complete": false,
     "assets_counted": 10,
     "assets_unpriced": 13,
@@ -7009,8 +7009,8 @@
     "assets_not_read_names": []
    },
    "shortfall_value": {
-    "usd": "670.95",
-    "text": "$670.95",
+    "usd": "672.31",
+    "text": "$672.31",
     "complete": true,
     "assets_counted": 1,
     "assets_unpriced": 0,
@@ -7020,8 +7020,8 @@
     "assets_not_read_names": []
    },
    "shortfall_explained_value": {
-    "usd": "670.95",
-    "text": "$670.95",
+    "usd": "672.31",
+    "text": "$672.31",
     "complete": true,
     "assets_counted": 1,
     "assets_unpriced": 0,
@@ -7053,8 +7053,8 @@
     "assets_not_read_names": []
    },
    "fee_wallets_owed_value": {
-    "usd": "316.79",
-    "text": "$316.79",
+    "usd": "317.41",
+    "text": "$317.41",
     "complete": false,
     "assets_counted": 10,
     "assets_unpriced": 13,
@@ -7108,45 +7108,45 @@
     {
      "asset": "ADA",
      "custody_value": {
-      "usd": "12788.69",
-      "text": "$12,788.69"
+      "usd": "12814.55",
+      "text": "$12,814.55"
      },
-     "share_percent": "22.0",
-     "price": "$0.119169",
-     "price_time": "2027-01-02T05:54:34Z",
+     "share_percent": "22.1",
+     "price": "$0.11941",
+     "price_time": "2027-01-02T06:54:17Z",
      "id": "coingecko:cardano"
     },
     {
      "asset": "HOSKY",
      "custody_value": {
-      "usd": "413.57",
-      "text": "$413.57"
+      "usd": "415.14",
+      "text": "$415.14"
      },
      "share_percent": "0.7",
-     "price": "$0.0000000031378585049921215",
-     "price_time": "2027-01-02T05:53:01Z",
+     "price": "$0.000000003149782635175496",
+     "price_time": "2027-01-02T06:53:02Z",
      "id": "coingecko:hosky"
     },
     {
      "asset": "SNEK",
      "custody_value": {
-      "usd": "247.79",
-      "text": "$247.79"
+      "usd": "248.62",
+      "text": "$248.62"
      },
      "share_percent": "0.4",
-     "price": "$0.0002972510553327479",
-     "price_time": "2027-01-02T05:52:53Z",
+     "price": "$0.0002982419698966471",
+     "price_time": "2027-01-02T06:52:49Z",
      "id": "cardano:279c909f348e533da5808898f87f9a14bb2c3dfbbacccd631d927a3f534e454b"
     },
     {
      "asset": "MIN",
      "custody_value": {
-      "usd": "81.98",
-      "text": "$81.98"
+      "usd": "82.67",
+      "text": "$82.67"
      },
      "share_percent": "0.1",
-     "price": "$0.0017528731317214162",
-     "price_time": "2027-01-02T05:52:53Z",
+     "price": "$0.0017677361007845521",
+     "price_time": "2027-01-02T06:52:49Z",
      "id": "cardano:29d222ce763455e3d7a09a665ce554f00ac89d2e99a1a83d267170c64d494e"
     }
    ],
@@ -7156,8 +7156,8 @@
    "unresolved": [],
    "caveats": [],
    "read_window": [
-    "2027-01-02T05:53:32Z",
-    "2027-01-02T05:53:36Z"
+    "2027-01-02T06:53:16Z",
+    "2027-01-02T06:53:21Z"
    ],
    "read_error": null,
    "pinned_to": {},
@@ -7468,26 +7468,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:32Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:16Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -7518,22 +7518,22 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "0.030980877992861214",
-      "text": "$0.030980877992861214",
-      "price_time": "2027-01-02T05:53:01Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "0.031018969415517662",
+      "text": "$0.031018969415517662",
+      "price_time": "2027-01-02T06:53:02Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "cardano:5d16cc1a177b5d9ba9cfa9793b07e60f1fb70fea1f8aef064415d114494147",
       "checked_against_history": true,
       "reason": null
      },
      "custody_value": {
-      "usd": "15.30",
-      "text": "$15.30"
+      "usd": "15.32",
+      "text": "$15.32"
      },
      "owed_value": {
-      "usd": "15.30",
-      "text": "$15.30"
+      "usd": "15.32",
+      "text": "$15.32"
      },
      "balance_value": {
       "usd": "0.00",
@@ -7746,26 +7746,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:32Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:16Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -7796,22 +7796,22 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "0.014531603987031497",
-      "text": "$0.014531603987031497",
-      "price_time": "2027-01-02T05:49:57Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "0.014619605479285152",
+      "text": "$0.014619605479285152",
+      "price_time": "2027-01-02T06:51:16Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "cardano:016be5325fd988fea98ad422fcfd53e5352cacfced5c106a932a35a442544e",
       "checked_against_history": true,
       "reason": null
      },
      "custody_value": {
-      "usd": "6.19",
-      "text": "$6.19"
+      "usd": "6.23",
+      "text": "$6.23"
      },
      "owed_value": {
-      "usd": "6.19",
-      "text": "$6.19"
+      "usd": "6.23",
+      "text": "$6.23"
      },
      "balance_value": {
       "usd": "0.00",
@@ -8024,26 +8024,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:32Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:16Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -8305,26 +8305,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:32Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:16Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -8355,22 +8355,22 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "0.014881470493305661",
-      "text": "$0.014881470493305661",
-      "price_time": "2027-01-02T05:51:14Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "0.014966959367658659",
+      "text": "$0.014966959367658659",
+      "price_time": "2027-01-02T06:51:16Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "cardano:da8c30857834c6ae7203935b89278c532b3995245295456f993e1d244c51",
       "checked_against_history": true,
       "reason": null
      },
      "custody_value": {
-      "usd": "2.97",
-      "text": "$2.97"
+      "usd": "2.98",
+      "text": "$2.98"
      },
      "owed_value": {
-      "usd": "2.97",
-      "text": "$2.97"
+      "usd": "2.98",
+      "text": "$2.98"
      },
      "balance_value": {
       "usd": "0.00",
@@ -8583,26 +8583,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:32Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:16Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -8633,22 +8633,22 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "0.0002972510553327479",
-      "text": "$0.0002972510553327479",
-      "price_time": "2027-01-02T05:52:53Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "0.0002982419698966471",
+      "text": "$0.0002982419698966471",
+      "price_time": "2027-01-02T06:52:49Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "cardano:279c909f348e533da5808898f87f9a14bb2c3dfbbacccd631d927a3f534e454b",
       "checked_against_history": true,
       "reason": null
      },
      "custody_value": {
-      "usd": "247.79",
-      "text": "$247.79"
+      "usd": "248.62",
+      "text": "$248.62"
      },
      "owed_value": {
-      "usd": "247.79",
-      "text": "$247.79"
+      "usd": "248.62",
+      "text": "$248.62"
      },
      "balance_value": {
       "usd": "0.00",
@@ -8861,26 +8861,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:32Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:16Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -9142,26 +9142,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:32Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:16Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -9192,22 +9192,22 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "0.09084548278291082",
-      "text": "$0.09084548278291082",
-      "price_time": "2027-01-02T05:53:01Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "0.09132894260511792",
+      "text": "$0.09132894260511792",
+      "price_time": "2027-01-02T06:53:02Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "cardano:533bb94a8850ee3ccbe483106489399112b74c905342cb1792a797a0494e4459",
       "checked_against_history": true,
       "reason": null
      },
      "custody_value": {
-      "usd": "31.55",
-      "text": "$31.55"
+      "usd": "31.71",
+      "text": "$31.71"
      },
      "owed_value": {
-      "usd": "31.55",
-      "text": "$31.55"
+      "usd": "31.71",
+      "text": "$31.71"
      },
      "balance_value": {
       "usd": "0.00",
@@ -9420,26 +9420,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:32Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:16Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -9701,26 +9701,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:32Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:16Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -9982,26 +9982,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:32Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:16Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -10035,7 +10035,7 @@
       "usd": "0.00001180203667476279",
       "text": "$0.00001180203667476279",
       "price_time": "2027-01-02T04:07:59Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "cardano:b7c5cd554f3e83c8aa0900a0c9053284a5348244d23d0406c28eaf4d50414c4d0a",
       "checked_against_history": true,
@@ -10246,22 +10246,22 @@
      ],
      "read": {
       "custody": [
-       "2027-01-02T05:53:32Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:16Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ],
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -10295,7 +10295,7 @@
       "usd": "0.000018976685566837114",
       "text": "$0.000018976685566837114",
       "price_time": "2027-01-02T04:07:59Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "coingecko:sugar-bush",
       "checked_against_history": false,
@@ -10529,26 +10529,26 @@
      ],
      "read": {
       "custody": [
-       "2027-01-02T05:53:32Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:16Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -10819,26 +10819,26 @@
      ],
      "read": {
       "custody": [
-       "2027-01-02T05:53:32Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:16Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ],
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -11109,26 +11109,26 @@
      ],
      "read": {
       "custody": [
-       "2027-01-02T05:53:32Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:16Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -11159,22 +11159,22 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "0.0017528731317214162",
-      "text": "$0.0017528731317214162",
-      "price_time": "2027-01-02T05:52:53Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "0.0017677361007845521",
+      "text": "$0.0017677361007845521",
+      "price_time": "2027-01-02T06:52:49Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "cardano:29d222ce763455e3d7a09a665ce554f00ac89d2e99a1a83d267170c64d494e",
       "checked_against_history": true,
       "reason": null
      },
      "custody_value": {
-      "usd": "81.98",
-      "text": "$81.98"
+      "usd": "82.67",
+      "text": "$82.67"
      },
      "owed_value": {
-      "usd": "81.98",
-      "text": "$81.98"
+      "usd": "82.67",
+      "text": "$82.67"
      },
      "balance_value": {
       "usd": "0.00",
@@ -11387,26 +11387,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:32Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:16Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -11677,26 +11677,26 @@
      ],
      "read": {
       "custody": [
-       "2027-01-02T05:53:32Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:16Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -11958,26 +11958,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:32Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:16Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -12239,26 +12239,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:32Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:16Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -12289,30 +12289,30 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "0.119169",
-      "text": "$0.119169",
-      "price_time": "2027-01-02T05:54:34Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "0.11941",
+      "text": "$0.11941",
+      "price_time": "2027-01-02T06:54:17Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "coingecko:cardano",
       "checked_against_history": true,
       "reason": null
      },
      "custody_value": {
-      "usd": "12788.69",
-      "text": "$12,788.69"
+      "usd": "12814.55",
+      "text": "$12,814.55"
      },
      "owed_value": {
-      "usd": "13459.64",
-      "text": "$13,459.64"
+      "usd": "13486.86",
+      "text": "$13,486.86"
      },
      "balance_value": {
-      "usd": "-670.95",
-      "text": "-$670.95"
+      "usd": "-672.31",
+      "text": "-$672.31"
      },
      "shortfall_value": {
-      "usd": "670.95",
-      "text": "$670.95"
+      "usd": "672.31",
+      "text": "$672.31"
      },
      "retired_wallet_owed_value": null,
      "custody": {
@@ -12522,10 +12522,10 @@
       "chain_not_read": false,
       "text": "fall 34.791270; running cost measured 44.200000: 13 payouts 44.200000, 3.400000 each, ceiling 3.400000 each; 0 moves between own wallets 0.000000, ceiling 0.400000 each; sum of the ceilings 44.200000, no cap on the sum; allowed 44.200000; not explained 0.000000; 9.408730 of the allowance is not used, so other coin came in",
       "since": "2026-12-24T18:25:41Z",
-      "history_read_at": "2027-01-02T05:52:27Z",
+      "history_read_at": "2027-01-02T06:52:10Z",
       "rule": "trigger in our own table",
-      "trigger_table_height": 1951435,
-      "trigger_table_read_to": "2027-01-02T05:28:13Z",
+      "trigger_table_height": 1951470,
+      "trigger_table_read_to": "2027-01-02T06:19:48Z",
       "trigger_table_read_to_is_the_time_of": "the last block read",
       "payouts_allowed_ahead_of_the_trigger_table": 0,
       "fee_hand_outs_allowed_ahead_of_the_trigger_table": 0,
@@ -12618,14 +12618,14 @@
        "decimals": 6,
        "text": "0.000000"
       },
-      "mark_text": "rest -9.408730 (baseline balance less balance less allowed); the mark is -9.408730, the lowest level that held for 6 hours, from state/reserves-20270101T055112Z.json to state/reserves-20270101T115316Z.json; 35 earlier runs looked at, the oldest read 2026-12-26T06:38:32Z; 0.000000 above the mark",
+      "mark_text": "rest -9.408730 (baseline balance less balance less allowed); the mark is -9.408730, the lowest level that held for 6 hours, from state/reserves-20270101T065102Z.json to state/reserves-20270101T124948Z.json; 35 earlier runs looked at, the oldest read 2026-12-26T06:38:32Z; 0.000000 above the mark",
       "mark": {
        "raw": -9408730,
        "decimals": 6,
        "text": "-9.408730",
        "source": "the lowest rest that held over the earlier run files with this baseline",
-       "from_file": "reserves-20270101T055112Z.json",
-       "to_file": "reserves-20270101T115316Z.json",
+       "from_file": "reserves-20270101T065102Z.json",
+       "to_file": "reserves-20270101T124948Z.json",
        "earlier_runs": 35,
        "earlier_runs_left_out": 0,
        "earlier_runs_by_an_earlier_rule": 0,
@@ -12667,30 +12667,30 @@
      ],
      "read": {
       "custody": [
-       "2027-01-02T05:53:32Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:16Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ],
        "bitcoin-runes": [
-        "2027-01-02T05:53:36Z",
-        "2027-01-02T05:54:09Z"
+        "2027-01-02T06:53:21Z",
+        "2027-01-02T06:53:54Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -12952,26 +12952,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:32Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:16Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -13002,22 +13002,22 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "0.0000000031378585049921215",
-      "text": "$0.0000000031378585049921215",
-      "price_time": "2027-01-02T05:53:01Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "0.000000003149782635175496",
+      "text": "$0.000000003149782635175496",
+      "price_time": "2027-01-02T06:53:02Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "coingecko:hosky",
       "checked_against_history": true,
       "reason": null
      },
      "custody_value": {
-      "usd": "413.57",
-      "text": "$413.57"
+      "usd": "415.14",
+      "text": "$415.14"
      },
      "owed_value": {
-      "usd": "413.57",
-      "text": "$413.57"
+      "usd": "415.14",
+      "text": "$415.14"
      },
      "balance_value": {
       "usd": "0.00",
@@ -13230,26 +13230,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:32Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:16Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -13511,26 +13511,26 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:32Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:16Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -13815,30 +13815,30 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:32Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:16Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ],
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "bitcoin-runes": [
-        "2027-01-02T05:53:36Z",
-        "2027-01-02T05:54:09Z"
+        "2027-01-02T06:53:21Z",
+        "2027-01-02T06:53:54Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     }
@@ -14103,10 +14103,10 @@
    "assets_unresolved_names": [],
    "assets_not_read_names": [],
    "assets_within_dust_names": [],
-   "value_basis": "at the price read at 2027-01-02T05:54:37Z (oldest price from 2027-01-02T05:54:34Z)",
+   "value_basis": "at the price read at 2027-01-02T06:54:23Z (oldest price from 2027-01-02T06:54:17Z)",
    "custody_value": {
-    "usd": "91401.87",
-    "text": "$91,401.87",
+    "usd": "91219.43",
+    "text": "$91,219.43",
     "complete": true,
     "assets_counted": 1,
     "assets_unpriced": 0,
@@ -14116,8 +14116,8 @@
     "assets_not_read_names": []
    },
    "owed_value": {
-    "usd": "90981.22",
-    "text": "$90,981.22",
+    "usd": "90799.62",
+    "text": "$90,799.62",
     "complete": true,
     "assets_counted": 1,
     "assets_unpriced": 0,
@@ -14127,8 +14127,8 @@
     "assets_not_read_names": []
    },
    "shortfall_value": {
-    "usd": "99.86",
-    "text": "$99.86",
+    "usd": "99.66",
+    "text": "$99.66",
     "complete": true,
     "assets_counted": 1,
     "assets_unpriced": 0,
@@ -14149,8 +14149,8 @@
     "assets_not_read_names": []
    },
    "shortfall_unexplained_value": {
-    "usd": "99.86",
-    "text": "$99.86",
+    "usd": "99.66",
+    "text": "$99.66",
     "complete": true,
     "assets_counted": 1,
     "assets_unpriced": 0,
@@ -14171,8 +14171,8 @@
     "assets_not_read_names": []
    },
    "fee_wallets_owed_value": {
-    "usd": "286.48",
-    "text": "$286.48",
+    "usd": "285.91",
+    "text": "$285.91",
     "complete": true,
     "assets_counted": 1,
     "assets_unpriced": 0,
@@ -14196,23 +14196,23 @@
     {
      "asset": "BTC",
      "custody_value": {
-      "usd": "91401.87",
-      "text": "$91,401.87"
+      "usd": "91219.43",
+      "text": "$91,219.43"
      },
      "share_percent": "100.0",
-     "price": "$46,967.48",
-     "price_time": "2027-01-02T05:54:34Z",
+     "price": "$46,873.7334912",
+     "price_time": "2027-01-02T06:54:17Z",
      "id": "coingecko:bitcoin"
     }
    ],
-   "oldest_price_time": "2027-01-02T05:54:34Z",
+   "oldest_price_time": "2027-01-02T06:54:17Z",
    "oldest_price_asset": "BTC",
    "alarms_count": 2,
    "unresolved": [],
    "caveats": [],
    "read_window": [
-    "2027-01-02T05:53:36Z",
-    "2027-01-02T05:53:36Z"
+    "2027-01-02T06:53:21Z",
+    "2027-01-02T06:53:21Z"
    ],
    "read_error": null,
    "pinned_to": {},
@@ -14266,30 +14266,30 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "46967.48",
-      "text": "$46,967.48",
-      "price_time": "2027-01-02T05:54:34Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "46873.7334912",
+      "text": "$46,873.7334912",
+      "price_time": "2027-01-02T06:54:17Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "coingecko:bitcoin",
       "checked_against_history": true,
       "reason": null
      },
      "custody_value": {
-      "usd": "91401.87",
-      "text": "$91,401.87"
+      "usd": "91219.43",
+      "text": "$91,219.43"
      },
      "owed_value": {
-      "usd": "90981.22",
-      "text": "$90,981.22"
+      "usd": "90799.62",
+      "text": "$90,799.62"
      },
      "balance_value": {
-      "usd": "420.65",
-      "text": "$420.65"
+      "usd": "419.81",
+      "text": "$419.81"
      },
      "shortfall_value": {
-      "usd": "99.86",
-      "text": "$99.86"
+      "usd": "99.66",
+      "text": "$99.66"
      },
      "retired_wallet_owed_value": null,
      "custody": {
@@ -14496,10 +14496,10 @@
       "chain_not_read": false,
       "text": "fall 0.00000000; running cost measured 0.00000000: 0 payouts 0.00000000, ceiling 0.00008166 each; 0 moves between own wallets 0.00000000, ceiling 0.00007620 each; sum of the ceilings 0.00000000, capped at 0.00000000; allowed 0.00000000; not explained 0.00000000",
       "since": "2026-12-24T18:25:41Z",
-      "history_read_at": "2027-01-02T05:51:59Z",
+      "history_read_at": "2027-01-02T06:51:53Z",
       "rule": "trigger in our own table",
-      "trigger_table_height": 1951435,
-      "trigger_table_read_to": "2027-01-02T05:28:13Z",
+      "trigger_table_height": 1951470,
+      "trigger_table_read_to": "2027-01-02T06:19:48Z",
       "trigger_table_read_to_is_the_time_of": "the last block read",
       "payouts_allowed_ahead_of_the_trigger_table": 0,
       "fee_hand_outs_allowed_ahead_of_the_trigger_table": 0,
@@ -14758,30 +14758,30 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:36Z",
-       "2027-01-02T05:53:36Z"
+       "2027-01-02T06:53:21Z",
+       "2027-01-02T06:53:21Z"
       ],
       "circulating": {
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     }
@@ -14813,10 +14813,10 @@
     "PUPS•WORLD•PEACE",
     "UNCOMMON•GOODS"
    ],
-   "value_basis": "at the price read at 2027-01-02T05:54:37Z (oldest price from 2027-01-02T05:52:53Z)",
+   "value_basis": "at the price read at 2027-01-02T06:54:23Z (oldest price from 2027-01-02T06:52:49Z)",
    "custody_value": {
-    "usd": "149.34",
-    "text": "$149.34",
+    "usd": "149.19",
+    "text": "$149.19",
     "complete": false,
     "assets_counted": 3,
     "assets_unpriced": 4,
@@ -14833,8 +14833,8 @@
     "assets_not_read_names": []
    },
    "owed_value": {
-    "usd": "149.34",
-    "text": "$149.34",
+    "usd": "149.19",
+    "text": "$149.19",
     "complete": false,
     "assets_counted": 3,
     "assets_unpriced": 4,
@@ -14898,8 +14898,8 @@
     "assets_not_read_names": []
    },
    "fee_wallets_owed_value": {
-    "usd": "5.20",
-    "text": "$5.20",
+    "usd": "5.22",
+    "text": "$5.22",
     "complete": false,
     "assets_counted": 3,
     "assets_unpriced": 4,
@@ -14930,45 +14930,45 @@
     {
      "asset": "DOG•GO•TO•THE•MOON",
      "custody_value": {
-      "usd": "75.73",
-      "text": "$75.73"
+      "usd": "75.69",
+      "text": "$75.69"
      },
      "share_percent": "50.7",
-     "price": "$0.0005978860467107451",
-     "price_time": "2027-01-02T05:52:53Z",
+     "price": "$0.0005976153786689142",
+     "price_time": "2027-01-02T06:52:49Z",
      "id": "coingecko:dog-go-to-the-moon-rune"
     },
     {
      "asset": "MAGIC•INTERNET•MONEY",
      "custody_value": {
-      "usd": "65.16",
-      "text": "$65.16"
+      "usd": "64.91",
+      "text": "$64.91"
      },
-     "share_percent": "43.6",
-     "price": "$0.00022849672643401438",
-     "price_time": "2027-01-02T05:53:01Z",
+     "share_percent": "43.5",
+     "price": "$0.00022761993785945086",
+     "price_time": "2027-01-02T06:53:02Z",
      "id": "coingecko:magic-internet-money-runes"
     },
     {
      "asset": "PUPS•WORLD•PEACE",
      "custody_value": {
-      "usd": "8.45",
-      "text": "$8.45"
+      "usd": "8.59",
+      "text": "$8.59"
      },
-     "share_percent": "5.7",
-     "price": "$0.002012742315121562",
-     "price_time": "2027-01-02T05:53:01Z",
+     "share_percent": "5.8",
+     "price": "$0.0020442403927673557",
+     "price_time": "2027-01-02T06:53:02Z",
      "id": "coingecko:rune-pups"
     }
    ],
-   "oldest_price_time": "2027-01-02T05:52:53Z",
+   "oldest_price_time": "2027-01-02T06:52:49Z",
    "oldest_price_asset": "DOG•GO•TO•THE•MOON",
    "alarms_count": 0,
    "unresolved": [],
    "caveats": [],
    "read_window": [
-    "2027-01-02T05:53:36Z",
-    "2027-01-02T05:54:09Z"
+    "2027-01-02T06:53:21Z",
+    "2027-01-02T06:53:54Z"
    ],
    "read_error": null,
    "pinned_to": {},
@@ -15035,22 +15035,22 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "0.0005978860467107451",
-      "text": "$0.0005978860467107451",
-      "price_time": "2027-01-02T05:52:53Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "0.0005976153786689142",
+      "text": "$0.0005976153786689142",
+      "price_time": "2027-01-02T06:52:49Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "coingecko:dog-go-to-the-moon-rune",
       "checked_against_history": true,
       "reason": null
      },
      "custody_value": {
-      "usd": "75.73",
-      "text": "$75.73"
+      "usd": "75.69",
+      "text": "$75.69"
      },
      "owed_value": {
-      "usd": "75.73",
-      "text": "$75.73"
+      "usd": "75.69",
+      "text": "$75.69"
      },
      "balance_value": {
       "usd": "0.00",
@@ -15286,30 +15286,30 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:36Z",
-       "2027-01-02T05:54:09Z"
+       "2027-01-02T06:53:21Z",
+       "2027-01-02T06:53:54Z"
       ],
       "circulating": {
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -15594,30 +15594,30 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:36Z",
-       "2027-01-02T05:54:09Z"
+       "2027-01-02T06:53:21Z",
+       "2027-01-02T06:53:54Z"
       ],
       "circulating": {
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -15648,22 +15648,22 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "0.00022849672643401438",
-      "text": "$0.00022849672643401438",
-      "price_time": "2027-01-02T05:53:01Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "0.00022761993785945086",
+      "text": "$0.00022761993785945086",
+      "price_time": "2027-01-02T06:53:02Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "coingecko:magic-internet-money-runes",
       "checked_against_history": true,
       "reason": null
      },
      "custody_value": {
-      "usd": "65.16",
-      "text": "$65.16"
+      "usd": "64.91",
+      "text": "$64.91"
      },
      "owed_value": {
-      "usd": "65.16",
-      "text": "$65.16"
+      "usd": "64.91",
+      "text": "$64.91"
      },
      "balance_value": {
       "usd": "0.00",
@@ -15899,30 +15899,30 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:36Z",
-       "2027-01-02T05:54:09Z"
+       "2027-01-02T06:53:21Z",
+       "2027-01-02T06:53:54Z"
       ],
       "circulating": {
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -16207,30 +16207,30 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:36Z",
-       "2027-01-02T05:54:09Z"
+       "2027-01-02T06:53:21Z",
+       "2027-01-02T06:53:54Z"
       ],
       "circulating": {
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -16515,30 +16515,30 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:36Z",
-       "2027-01-02T05:54:09Z"
+       "2027-01-02T06:53:21Z",
+       "2027-01-02T06:53:54Z"
       ],
       "circulating": {
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -16823,30 +16823,30 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:36Z",
-       "2027-01-02T05:54:09Z"
+       "2027-01-02T06:53:21Z",
+       "2027-01-02T06:53:54Z"
       ],
       "circulating": {
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     },
@@ -16877,22 +16877,22 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "0.002012742315121562",
-      "text": "$0.002012742315121562",
-      "price_time": "2027-01-02T05:53:01Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "0.0020442403927673557",
+      "text": "$0.0020442403927673557",
+      "price_time": "2027-01-02T06:53:02Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "coingecko:rune-pups",
       "checked_against_history": true,
       "reason": null
      },
      "custody_value": {
-      "usd": "8.45",
-      "text": "$8.45"
+      "usd": "8.59",
+      "text": "$8.59"
      },
      "owed_value": {
-      "usd": "8.45",
-      "text": "$8.45"
+      "usd": "8.59",
+      "text": "$8.59"
      },
      "balance_value": {
       "usd": "0.00",
@@ -17128,30 +17128,30 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:53:36Z",
-       "2027-01-02T05:54:09Z"
+       "2027-01-02T06:53:21Z",
+       "2027-01-02T06:53:54Z"
       ],
       "circulating": {
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     }
@@ -17281,10 +17281,10 @@
    "assets_unresolved_names": [],
    "assets_not_read_names": [],
    "assets_within_dust_names": [],
-   "value_basis": "at the price read at 2027-01-02T05:54:37Z (oldest price from 2027-01-02T05:54:34Z)",
+   "value_basis": "at the price read at 2027-01-02T06:54:23Z (oldest price from 2027-01-02T06:54:17Z)",
    "custody_value": {
-    "usd": "3899.29",
-    "text": "$3,899.29",
+    "usd": "3890.49",
+    "text": "$3,890.49",
     "complete": true,
     "assets_counted": 1,
     "assets_unpriced": 0,
@@ -17294,8 +17294,8 @@
     "assets_not_read_names": []
    },
    "owed_value": {
-    "usd": "3184.12",
-    "text": "$3,184.12",
+    "usd": "3176.94",
+    "text": "$3,176.94",
     "complete": true,
     "assets_counted": 1,
     "assets_unpriced": 0,
@@ -17349,8 +17349,8 @@
     "assets_not_read_names": []
    },
    "fee_wallets_owed_value": {
-    "usd": "40.87",
-    "text": "$40.87",
+    "usd": "40.78",
+    "text": "$40.78",
     "complete": true,
     "assets_counted": 1,
     "assets_unpriced": 0,
@@ -17374,27 +17374,27 @@
     {
      "asset": "ETH",
      "custody_value": {
-      "usd": "3899.29",
-      "text": "$3,899.29"
+      "usd": "3890.49",
+      "text": "$3,890.49"
      },
      "share_percent": "100.0",
-     "price": "$1,527.4635936",
-     "price_time": "2027-01-02T05:54:34Z",
+     "price": "$1,524.02",
+     "price_time": "2027-01-02T06:54:17Z",
      "id": "coingecko:ethereum"
     }
    ],
-   "oldest_price_time": "2027-01-02T05:54:34Z",
+   "oldest_price_time": "2027-01-02T06:54:17Z",
    "oldest_price_asset": "ETH",
    "alarms_count": 0,
    "unresolved": [],
    "caveats": [],
    "read_window": [
-    "2027-01-02T05:54:09Z",
-    "2027-01-02T05:54:17Z"
+    "2027-01-02T06:53:54Z",
+    "2027-01-02T06:54:02Z"
    ],
    "read_error": null,
    "pinned_to": {
-    "block": 26762593
+    "block": 26762887
    },
    "wallets": {
     "lock": [
@@ -17483,26 +17483,26 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "1527.4635936",
-      "text": "$1,527.4635936",
-      "price_time": "2027-01-02T05:54:34Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "1524.02",
+      "text": "$1,524.02",
+      "price_time": "2027-01-02T06:54:17Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "coingecko:ethereum",
       "checked_against_history": true,
       "reason": null
      },
      "custody_value": {
-      "usd": "3899.29",
-      "text": "$3,899.29"
+      "usd": "3890.49",
+      "text": "$3,890.49"
      },
      "owed_value": {
-      "usd": "3184.12",
-      "text": "$3,184.12"
+      "usd": "3176.94",
+      "text": "$3,176.94"
      },
      "balance_value": {
-      "usd": "715.16",
-      "text": "$715.16"
+      "usd": "713.55",
+      "text": "$713.55"
      },
      "shortfall_value": null,
      "retired_wallet_owed_value": null,
@@ -17721,10 +17721,10 @@
       "chain_not_read": false,
       "text": "fall 0.000017943731661924; running cost measured 0.000017943731661924: 4 payouts 0.000017943731661924, 0.000004485932915481 each, ceiling 0.000882175818759120 each; 0 moves between own wallets 0.000000000000000000, ceiling 0.000882175818759120 each; sum of the ceilings 0.003528703275036480, capped at 0.000882175818759120; allowed 0.000017943731661924; not explained 0.000000000000000000",
       "since": "2026-12-24T18:25:41Z",
-      "history_read_at": "2027-01-02T05:52:37Z",
+      "history_read_at": "2027-01-02T06:52:21Z",
       "rule": "trigger in our own table",
-      "trigger_table_height": 1951435,
-      "trigger_table_read_to": "2027-01-02T05:28:13Z",
+      "trigger_table_height": 1951470,
+      "trigger_table_read_to": "2027-01-02T06:19:48Z",
       "trigger_table_read_to_is_the_time_of": "the last block read",
       "payouts_allowed_ahead_of_the_trigger_table": 0,
       "fee_hand_outs_allowed_ahead_of_the_trigger_table": 0,
@@ -17889,30 +17889,30 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:54:09Z",
-       "2027-01-02T05:54:17Z"
+       "2027-01-02T06:53:54Z",
+       "2027-01-02T06:54:02Z"
       ],
       "circulating": {
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ],
        "bitcoin-runes": [
-        "2027-01-02T05:53:36Z",
-        "2027-01-02T05:54:09Z"
+        "2027-01-02T06:53:21Z",
+        "2027-01-02T06:53:54Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     }
@@ -18322,10 +18322,10 @@
    "assets_unresolved_names": [],
    "assets_not_read_names": [],
    "assets_within_dust_names": [],
-   "value_basis": "at the price read at 2027-01-02T05:54:37Z (oldest price from 2027-01-02T05:54:34Z)",
+   "value_basis": "at the price read at 2027-01-02T06:54:23Z (oldest price from 2027-01-02T06:54:17Z)",
    "custody_value": {
-    "usd": "456.69",
-    "text": "$456.69",
+    "usd": "456.67",
+    "text": "$456.67",
     "complete": true,
     "assets_counted": 1,
     "assets_unpriced": 0,
@@ -18335,8 +18335,8 @@
     "assets_not_read_names": []
    },
    "owed_value": {
-    "usd": "434.81",
-    "text": "$434.81",
+    "usd": "434.79",
+    "text": "$434.79",
     "complete": true,
     "assets_counted": 1,
     "assets_unpriced": 0,
@@ -18415,27 +18415,27 @@
     {
      "asset": "BNB",
      "custody_value": {
-      "usd": "456.69",
-      "text": "$456.69"
+      "usd": "456.67",
+      "text": "$456.67"
      },
      "share_percent": "100.0",
-     "price": "$446",
-     "price_time": "2027-01-02T05:54:34Z",
+     "price": "$445.977595",
+     "price_time": "2027-01-02T06:54:17Z",
      "id": "coingecko:binancecoin"
     }
    ],
-   "oldest_price_time": "2027-01-02T05:54:34Z",
+   "oldest_price_time": "2027-01-02T06:54:17Z",
    "oldest_price_asset": "BNB",
    "alarms_count": 0,
    "unresolved": [],
    "caveats": [],
    "read_window": [
-    "2027-01-02T05:54:17Z",
-    "2027-01-02T05:54:24Z"
+    "2027-01-02T06:54:02Z",
+    "2027-01-02T06:54:09Z"
    ],
    "read_error": null,
    "pinned_to": {
-    "block": 142890906
+    "block": 142898868
    },
    "wallets": {
     "lock": [
@@ -18524,22 +18524,22 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "446",
-      "text": "$446",
-      "price_time": "2027-01-02T05:54:34Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "445.977595",
+      "text": "$445.977595",
+      "price_time": "2027-01-02T06:54:17Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "coingecko:binancecoin",
       "checked_against_history": true,
       "reason": null
      },
      "custody_value": {
-      "usd": "456.69",
-      "text": "$456.69"
+      "usd": "456.67",
+      "text": "$456.67"
      },
      "owed_value": {
-      "usd": "434.81",
-      "text": "$434.81"
+      "usd": "434.79",
+      "text": "$434.79"
      },
      "balance_value": {
       "usd": "21.88",
@@ -18762,10 +18762,10 @@
       "chain_not_read": false,
       "text": "fall 0.000024644400000000; running cost measured 0.000024644400000000: 10 payouts 0.000024644400000000, 0.000002464440000000 each, ceiling 0.000052722000000000 each; 0 moves between own wallets 0.000000000000000000, ceiling 0.000052722000000000 each; sum of the ceilings 0.000527220000000000, capped at 0.000131805000000000; allowed 0.000024644400000000; not explained 0.000000000000000000",
       "since": "2026-12-24T18:25:41Z",
-      "history_read_at": "2027-01-02T05:52:31Z",
+      "history_read_at": "2027-01-02T06:52:15Z",
       "rule": "trigger in our own table",
-      "trigger_table_height": 1951435,
-      "trigger_table_read_to": "2027-01-02T05:28:13Z",
+      "trigger_table_height": 1951470,
+      "trigger_table_read_to": "2027-01-02T06:19:48Z",
       "trigger_table_read_to_is_the_time_of": "the last block read",
       "payouts_allowed_ahead_of_the_trigger_table": 0,
       "fee_hand_outs_allowed_ahead_of_the_trigger_table": 0,
@@ -18912,30 +18912,30 @@
      ],
      "read": {
       "custody": [
-       "2027-01-02T05:54:17Z",
-       "2027-01-02T05:54:24Z"
+       "2027-01-02T06:54:02Z",
+       "2027-01-02T06:54:09Z"
       ],
       "circulating": {
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "bitcoin-runes": [
-        "2027-01-02T05:53:36Z",
-        "2027-01-02T05:54:09Z"
+        "2027-01-02T06:53:21Z",
+        "2027-01-02T06:53:54Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     }
@@ -19354,10 +19354,10 @@
    "assets_unresolved_names": [],
    "assets_not_read_names": [],
    "assets_within_dust_names": [],
-   "value_basis": "at the price read at 2027-01-02T05:54:37Z (oldest price from 2027-01-02T05:54:34Z)",
+   "value_basis": "at the price read at 2027-01-02T06:54:23Z (oldest price from 2027-01-02T06:54:17Z)",
    "custody_value": {
-    "usd": "65.52",
-    "text": "$65.52",
+    "usd": "65.35",
+    "text": "$65.35",
     "complete": true,
     "assets_counted": 1,
     "assets_unpriced": 0,
@@ -19367,8 +19367,8 @@
     "assets_not_read_names": []
    },
    "owed_value": {
-    "usd": "65.52",
-    "text": "$65.52",
+    "usd": "65.35",
+    "text": "$65.35",
     "complete": true,
     "assets_counted": 1,
     "assets_unpriced": 0,
@@ -19422,8 +19422,8 @@
     "assets_not_read_names": []
    },
    "fee_wallets_owed_value": {
-    "usd": "2.12",
-    "text": "$2.12",
+    "usd": "2.11",
+    "text": "$2.11",
     "complete": true,
     "assets_counted": 1,
     "assets_unpriced": 0,
@@ -19447,23 +19447,23 @@
     {
      "asset": "DOGE",
      "custody_value": {
-      "usd": "65.52",
-      "text": "$65.52"
+      "usd": "65.35",
+      "text": "$65.35"
      },
      "share_percent": "100.0",
-     "price": "$0.0438255",
-     "price_time": "2027-01-02T05:54:34Z",
+     "price": "$0.0437109004",
+     "price_time": "2027-01-02T06:54:17Z",
      "id": "coingecko:dogecoin"
     }
    ],
-   "oldest_price_time": "2027-01-02T05:54:34Z",
+   "oldest_price_time": "2027-01-02T06:54:17Z",
    "oldest_price_asset": "DOGE",
    "alarms_count": 0,
    "unresolved": [],
    "caveats": [],
    "read_window": [
-    "2027-01-02T05:54:24Z",
-    "2027-01-02T05:54:24Z"
+    "2027-01-02T06:54:09Z",
+    "2027-01-02T06:54:09Z"
    ],
    "read_error": null,
    "pinned_to": {},
@@ -19517,22 +19517,22 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "0.0438255",
-      "text": "$0.0438255",
-      "price_time": "2027-01-02T05:54:34Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "0.0437109004",
+      "text": "$0.0437109004",
+      "price_time": "2027-01-02T06:54:17Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "coingecko:dogecoin",
       "checked_against_history": true,
       "reason": null
      },
      "custody_value": {
-      "usd": "65.52",
-      "text": "$65.52"
+      "usd": "65.35",
+      "text": "$65.35"
      },
      "owed_value": {
-      "usd": "65.52",
-      "text": "$65.52"
+      "usd": "65.35",
+      "text": "$65.35"
      },
      "balance_value": {
       "usd": "0.00",
@@ -19765,10 +19765,10 @@
       "chain_not_read": false,
       "text": "fall 0.00000000; running cost measured 0.00000000: 0 payouts 0.00000000, ceiling 0.08330400 each; 0 moves between own wallets 0.00000000, ceiling 0.07330400 each; sum of the ceilings 0.00000000, capped at 0.00000000; allowed 0.00000000; not explained 0.00000000",
       "since": "2026-12-24T18:25:41Z",
-      "history_read_at": "2027-01-02T05:52:27Z",
+      "history_read_at": "2027-01-02T06:52:10Z",
       "rule": "trigger in our own table",
-      "trigger_table_height": 1951435,
-      "trigger_table_read_to": "2027-01-02T05:28:13Z",
+      "trigger_table_height": 1951470,
+      "trigger_table_read_to": "2027-01-02T06:19:48Z",
       "trigger_table_read_to_is_the_time_of": "the last block read",
       "payouts_allowed_ahead_of_the_trigger_table": 0,
       "fee_hand_outs_allowed_ahead_of_the_trigger_table": 0,
@@ -19906,34 +19906,34 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:54:24Z",
-       "2027-01-02T05:54:24Z"
+       "2027-01-02T06:54:09Z",
+       "2027-01-02T06:54:09Z"
       ],
       "circulating": {
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ],
        "bitcoin-runes": [
-        "2027-01-02T05:53:36Z",
-        "2027-01-02T05:54:09Z"
+        "2027-01-02T06:53:21Z",
+        "2027-01-02T06:53:54Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     }
@@ -19959,10 +19959,10 @@
    ],
    "assets_not_read_names": [],
    "assets_within_dust_names": [],
-   "value_basis": "at the price read at 2027-01-02T05:54:37Z (oldest price from 2027-01-02T05:52:53Z)",
+   "value_basis": "at the price read at 2027-01-02T06:54:23Z (oldest price from 2027-01-02T06:52:49Z)",
    "custody_value": {
-    "usd": "139098.69",
-    "text": "$139,098.69",
+    "usd": "139679.39",
+    "text": "$139,679.39",
     "complete": true,
     "assets_counted": 1,
     "assets_unpriced": 0,
@@ -19972,8 +19972,8 @@
     "assets_not_read_names": []
    },
    "owed_value": {
-    "usd": "132402.22",
-    "text": "$132,402.22",
+    "usd": "132954.96",
+    "text": "$132,954.96",
     "complete": true,
     "assets_counted": 1,
     "assets_unpriced": 0,
@@ -20016,8 +20016,8 @@
     "assets_not_read_names": []
    },
    "unresolved_balance_if_owed_value": {
-    "usd": "-8959.41",
-    "text": "-$8,959.41",
+    "usd": "-8996.81",
+    "text": "-$8,996.81",
     "complete": true,
     "assets_counted": 1,
     "assets_unpriced": 0,
@@ -20027,8 +20027,8 @@
     "assets_not_read_names": []
    },
    "fee_wallets_owed_value": {
-    "usd": "2765.77",
-    "text": "$2,765.77",
+    "usd": "2777.31",
+    "text": "$2,777.31",
     "complete": true,
     "assets_counted": 1,
     "assets_unpriced": 0,
@@ -20052,16 +20052,16 @@
     {
      "asset": "FIRO",
      "custody_value": {
-      "usd": "139098.69",
-      "text": "$139,098.69"
+      "usd": "139679.39",
+      "text": "$139,679.39"
      },
      "share_percent": "100.0",
-     "price": "$0.5591387244065555",
-     "price_time": "2027-01-02T05:52:53Z",
+     "price": "$0.561472998056016",
+     "price_time": "2027-01-02T06:52:49Z",
      "id": "coingecko:zcoin"
     }
    ],
-   "oldest_price_time": "2027-01-02T05:52:53Z",
+   "oldest_price_time": "2027-01-02T06:52:49Z",
    "oldest_price_asset": "FIRO",
    "alarms_count": 0,
    "unresolved": [
@@ -20079,8 +20079,8 @@
       "text": "16,023.59310120"
      },
      "balance_if_owed_value": {
-      "usd": "-8959.41",
-      "text": "-$8,959.41"
+      "usd": "-8996.81",
+      "text": "-$8,996.81"
      },
      "text": "short 16,023.59310120 if event 6162 is owed",
      "event_ids": [
@@ -20090,8 +20090,8 @@
    ],
    "caveats": [],
    "read_window": [
-    "2027-01-02T05:54:24Z",
-    "2027-01-02T05:54:24Z"
+    "2027-01-02T06:54:09Z",
+    "2027-01-02T06:54:10Z"
    ],
    "read_error": null,
    "pinned_to": {},
@@ -20145,26 +20145,26 @@
       "source": "10 units of the asset's coarsest scale"
      },
      "price": {
-      "usd": "0.5591387244065555",
-      "text": "$0.5591387244065555",
-      "price_time": "2027-01-02T05:52:53Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "usd": "0.561472998056016",
+      "text": "$0.561472998056016",
+      "price_time": "2027-01-02T06:52:49Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "coingecko:zcoin",
       "checked_against_history": true,
       "reason": null
      },
      "custody_value": {
-      "usd": "139098.69",
-      "text": "$139,098.69"
+      "usd": "139679.39",
+      "text": "$139,679.39"
      },
      "owed_value": {
-      "usd": "132402.22",
-      "text": "$132,402.22"
+      "usd": "132954.96",
+      "text": "$132,954.96"
      },
      "balance_value": {
-      "usd": "6696.47",
-      "text": "$6,696.47"
+      "usd": "6724.43",
+      "text": "$6,724.43"
      },
      "shortfall_value": null,
      "retired_wallet_owed_value": null,
@@ -20390,10 +20390,10 @@
       "chain_not_read": false,
       "text": "fall 0.01000470; running cost measured 0.01000470: 2 payouts 0.01000470, 0.00500235 each, ceiling 0.00974100 each; 0 moves between own wallets 0.00000000, ceiling 0.00474100 each; sum of the ceilings 0.01948200, capped at 0.01237050; allowed 0.01000470; not explained 0.00000000",
       "since": "2026-12-24T18:25:41Z",
-      "history_read_at": "2027-01-02T05:52:42Z",
+      "history_read_at": "2027-01-02T06:52:26Z",
       "rule": "trigger in our own table",
-      "trigger_table_height": 1951435,
-      "trigger_table_read_to": "2027-01-02T05:28:13Z",
+      "trigger_table_height": 1951470,
+      "trigger_table_read_to": "2027-01-02T06:19:48Z",
       "trigger_table_read_to_is_the_time_of": "the last block read",
       "payouts_allowed_ahead_of_the_trigger_table": 0,
       "fee_hand_outs_allowed_ahead_of_the_trigger_table": 0,
@@ -20519,8 +20519,8 @@
        "text": "16,023.59310120"
       },
       "balance_if_owed_value": {
-       "usd": "-8959.41",
-       "text": "-$8,959.41"
+       "usd": "-8996.81",
+       "text": "-$8,996.81"
       },
       "text": "short 16,023.59310120 if event 6162 is owed",
       "event_ids": [
@@ -20577,34 +20577,34 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:54:24Z",
-       "2027-01-02T05:54:24Z"
+       "2027-01-02T06:54:09Z",
+       "2027-01-02T06:54:10Z"
       ],
       "circulating": {
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ],
        "bitcoin-runes": [
-        "2027-01-02T05:53:36Z",
-        "2027-01-02T05:54:09Z"
+        "2027-01-02T06:53:21Z",
+        "2027-01-02T06:53:54Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     }
@@ -20630,7 +20630,7 @@
    "assets_unresolved_names": [],
    "assets_not_read_names": [],
    "assets_within_dust_names": [],
-   "value_basis": "at the price read at 2027-01-02T05:54:37Z (oldest price from 2027-01-02T04:07:59Z)",
+   "value_basis": "at the price read at 2027-01-02T06:54:23Z (oldest price from 2027-01-02T04:07:59Z)",
    "custody_value": {
     "usd": "14052.78",
     "text": "$14,052.78",
@@ -20738,8 +20738,8 @@
    "unresolved": [],
    "caveats": [],
    "read_window": [
-    "2027-01-02T05:54:24Z",
-    "2027-01-02T05:54:30Z"
+    "2027-01-02T06:54:10Z",
+    "2027-01-02T06:54:15Z"
    ],
    "read_error": null,
    "pinned_to": {},
@@ -20796,7 +20796,7 @@
       "usd": "0.0010993876945574023",
       "text": "$0.0010993876945574023",
       "price_time": "2027-01-02T04:07:59Z",
-      "read_at": "2027-01-02T05:54:37Z",
+      "read_at": "2027-01-02T06:54:23Z",
       "source": "DefiLlama current prices (coins.llama.fi)",
       "id": "coingecko:handshake",
       "checked_against_history": true,
@@ -21041,10 +21041,10 @@
       "chain_not_read": false,
       "text": "fall 0.027250; running cost measured 0.027250: 3 payouts 0.027250, 0.009083 each, ceiling 0.281220 each; 0 moves between own wallets 0.000000, ceiling 0.280220 each; sum of the ceilings 0.843660, capped at 0.213165; allowed 0.027250; not explained 0.000000",
       "since": "2026-12-24T18:25:41Z",
-      "history_read_at": "2027-01-02T05:51:54Z",
+      "history_read_at": "2027-01-02T06:51:47Z",
       "rule": "trigger in our own table",
-      "trigger_table_height": 1951435,
-      "trigger_table_read_to": "2027-01-02T05:28:13Z",
+      "trigger_table_height": 1951470,
+      "trigger_table_read_to": "2027-01-02T06:19:48Z",
       "trigger_table_read_to_is_the_time_of": "the last block read",
       "payouts_allowed_ahead_of_the_trigger_table": 0,
       "fee_hand_outs_allowed_ahead_of_the_trigger_table": 0,
@@ -21182,34 +21182,34 @@
      "retired_wallet_holding": [],
      "read": {
       "custody": [
-       "2027-01-02T05:54:24Z",
-       "2027-01-02T05:54:30Z"
+       "2027-01-02T06:54:10Z",
+       "2027-01-02T06:54:15Z"
       ],
       "circulating": {
        "ergo": [
-        "2027-01-02T05:52:50Z",
-        "2027-01-02T05:53:32Z"
+        "2027-01-02T06:52:34Z",
+        "2027-01-02T06:53:16Z"
        ],
        "cardano": [
-        "2027-01-02T05:53:32Z",
-        "2027-01-02T05:53:36Z"
+        "2027-01-02T06:53:16Z",
+        "2027-01-02T06:53:21Z"
        ],
        "ethereum": [
-        "2027-01-02T05:54:09Z",
-        "2027-01-02T05:54:17Z"
+        "2027-01-02T06:53:54Z",
+        "2027-01-02T06:54:02Z"
        ],
        "binance": [
-        "2027-01-02T05:54:17Z",
-        "2027-01-02T05:54:24Z"
+        "2027-01-02T06:54:02Z",
+        "2027-01-02T06:54:09Z"
        ],
        "bitcoin-runes": [
-        "2027-01-02T05:53:36Z",
-        "2027-01-02T05:54:09Z"
+        "2027-01-02T06:53:21Z",
+        "2027-01-02T06:53:54Z"
        ]
       },
       "events": [
-       "2027-01-02T05:54:30Z",
-       "2027-01-02T05:54:36Z"
+       "2027-01-02T06:54:15Z",
+       "2027-01-02T06:54:21Z"
       ]
      }
     }
